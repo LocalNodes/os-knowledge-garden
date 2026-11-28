@@ -72,6 +72,7 @@ class DecisionsController extends ControllerBase {
       ->addCacheContexts(['user'])
       ->addCacheTags(['group_content_list']);
     [$build['#who_decides'], $build['#reads_line']] = $this->whoDecides($group, $account, $cacheability);
+    $build['#people_link'] = $this->peopleLink($group, $account, $cacheability);
     $cacheability
       ->merge(CacheableMetadata::createFromRenderArray($build))
       ->applyTo($build);
@@ -132,6 +133,30 @@ class DecisionsController extends ControllerBase {
       ];
     }
     return [[], []];
+  }
+
+  /**
+   * The organizer's link to the list of the people who decide.
+   *
+   * Shown to whoever may open that list, once someone is on it: while
+   * nobody is, the panel's own sentence already links there. "Organizer" is
+   * the list page's own access, asked of the router, as in whoDecides().
+   */
+  protected function peopleLink(GroupInterface $group, AccountInterface $account, CacheableMetadata $cacheability): array {
+    if ($this->roster->currentRoster($group) === []) {
+      return [];
+    }
+    $organizer = $this->accessManager->checkNamedRoute('localnodes_consensus.roster', ['group' => $group->id()], $account, TRUE);
+    $cacheability->addCacheableDependency($organizer);
+    if (!$organizer->isAllowed()) {
+      return [];
+    }
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#attributes' => ['class' => ['decision-register__people']],
+      'link' => Link::fromTextAndUrl($this->t('The people who decide'), Url::fromRoute('localnodes_consensus.roster', ['group' => $group->id()]))->toRenderable(),
+    ];
   }
 
   /**

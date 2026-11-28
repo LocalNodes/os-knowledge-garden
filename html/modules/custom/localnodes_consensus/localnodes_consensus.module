@@ -201,8 +201,9 @@ function localnodes_consensus_mail(string $key, array &$message, array $params):
  * replace non_authority_line and add keyed render arrays to panels, ordered
  * by #weight and printed after the record body; this module names no panel.
  * decision_register is the Group's register: its open part apart from its
- * recorded results, with the non-authority line once, and who_decides, the
- * sentence shown while nobody is among the people who decide.
+ * recorded results, with the non-authority line once, who_decides, the
+ * sentence shown while nobody is among the people who decide, and
+ * people_link, the organizer's link to that list once someone is on it.
  */
 function localnodes_consensus_theme(): array {
   return [
@@ -226,6 +227,7 @@ function localnodes_consensus_theme(): array {
         'non_authority_line' => [],
         'who_decides' => [],
         'reads_line' => [],
+        'people_link' => [],
       ],
     ],
   ];

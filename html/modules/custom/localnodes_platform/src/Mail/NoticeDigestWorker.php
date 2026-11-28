@@ -74,6 +74,9 @@ final class NoticeDigestWorker extends ActivityDigestWorker {
           ':frequency' => $this->t($instance->getName()->getUntranslatedString(), [], ['langcode' => $langcode]),
         ], ['langcode' => $langcode]),
     ];
+    // Open Social's mail builder reads a subject; an empty one gives its
+    // default subject for a summary, without a warning on every summary.
+    $params['subject'] = '';
     $params['body'] = $this->renderer->renderRoot($build);
     $this->mailManager->mail('activity_send_email', 'activity_send_email', $target->getEmail(), $langcode, $params, NULL, TRUE);
   }

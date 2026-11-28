@@ -46,6 +46,14 @@ jobs:
       - name: Fetch and verify the tiktoken vocab (tokenizer data, not a model call)
         run: bash scripts/ci/tiktoken-vocab.sh
 
+      # Before arming: what listens and resolves on this runner, then the
+      # process behind every connect to the guard's address. Names and pids
+      # only. It observes; the guard's verdict does not depend on it.
+      - name: Trace connections to the AI egress guard's address
+        continue-on-error: true
+        timeout-minutes: 3
+        run: bash scripts/ci/ai-egress-trace.sh start
+
       - name: Arm the AI egress guard
         run: bash scripts/ci/ai-egress-guard.sh arm
 
@@ -77,3 +85,9 @@ jobs:
       - name: Check the AI egress guard
         if: always()
         run: bash scripts/ci/ai-egress-guard.sh check
+
+      - name: What the tracer saw
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: bash scripts/ci/ai-egress-trace.sh stop

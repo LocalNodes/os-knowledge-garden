@@ -20,6 +20,9 @@
  *   decision is, as on the approved canvas.
  * - reads_line: for a member, under that panel, that they can read every
  *   decision shared with the group; empty otherwise.
+ * - people_link: for whoever may manage the list of the people who decide,
+ *   once someone is on it, a link to that list: under the panel before the
+ *   first decision, above the decisions after; empty otherwise.
  *
  * Items hold no decision text past a round's title; each links to its own
  * page.
@@ -33,8 +36,10 @@
       {{ who_decides }}
     </div>
     {{ reads_line }}
+    {{ people_link }}
   {% else %}
     {{ who_decides }}
+    {{ people_link }}
     <h2>{{ 'Open decisions'|t }}</h2>
     {% if open is empty %}
       <p>{{ 'Nothing is open right now.'|t }}</p>
