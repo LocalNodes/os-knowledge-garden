@@ -6,19 +6,31 @@
 # job fail if any request to an AI provider is attempted anyway, even one
 # whose error a test swallows.
 #
-#   arm    Map each provider host to 127.0.0.2 in /etc/hosts, start a
-#          recorder on 127.0.0.2:443 and :80 that logs every connection it
-#          accepts (and answers none), and check that nothing can reach the
-#          real host: each name resolves only to 127.0.0.2, the recorder
-#          logs a self-test connection, and no provider key is in the
-#          environment. Run before the tests.
+#   arm    Map each provider host to the guard's own loopback address
+#          (SINK_IP below) in /etc/hosts, start a recorder on that address,
+#          ports 443 and 80, that logs every connection it accepts (and
+#          answers none), and check that nothing can reach the real host:
+#          each name resolves only to that address, the recorder logs a
+#          self-test connection, and no provider key is in the environment.
+#          Then listen for a few seconds: nothing has a reason to connect
+#          yet, so a connection in that time comes from the machine itself
+#          and arming fails, saying so. Run before the tests.
 #   check  Fail if the recorder logged any connection, if it died (a dead
 #          recorder would be blind), or if a mapping was lost. Run after
 #          the tests, with `if: always()`.
+#   sink-ip  Print the guard's address (for the tracer and the self-test).
 #
 # The guard is network-level, so it sees an attempt whether or not the test
 # that made it fails. It doesn't see a client that bypasses the system
 # resolver (DNS over HTTPS, a hard-coded IP); nothing in the tree does that.
+#
+# The count rule has no exceptions: every connection the recorder accepts
+# counts, whoever makes it. So the address must be one nothing else on the
+# machine uses. When scripts/ci/ai-egress-trace.sh ran before arming, a
+# failure also prints the process that made each connection and its parents,
+# taken at connect time (names and pids only).
+#
+# Self-test: scripts/ci/tests/ai-egress-guard.test.sh.
 #
 # Needs root or passwordless sudo (GitHub's ubuntu runners have it).
 # Proof that it fires: 22-29-GUARD-PROOF.txt in the Phase 22 folder.
@@ -33,10 +45,27 @@ HOSTS=(
   api.groq.com
   api.deepseek.com
 )
-SINK_IP=127.0.0.2
+# The guard's address. All of 127.0.0.0/8 is the loopback on Linux, so any
+# address in it can be bound without set-up and never leaves the machine.
+# It is not 127.0.0.2, which this guard used before: twice a runner's own
+# service connected to 127.0.0.2:443 once a second, with no test involved,
+# and every connection was counted. Why it goes there has not been shown.
+# One documented use of that address: systemd-resolved and nss-myhostname
+# answer the machine's own host name with 127.0.0.2 when it has no other
+# address, so a service that talks to "this host" can land there. Whether
+# the new address stays quiet on a runner is for the runs to show; arm's
+# listening time and the tracer say so if it does not.
+# It is none of the other addresses with a customary use either (127.0.0.1
+# localhost, 127.0.1.1 the Debian host name, 127.0.0.53 and 127.0.0.54 the
+# systemd-resolved stubs, 127.0.0.11 Docker's resolver). The octets below
+# mean nothing; they are just far from those.
+SINK_IP=127.83.19.7
+# Seconds arm listens before it reports "armed".
+QUIET_SECONDS=3
 STATE_DIR="${AI_GUARD_DIR:-/tmp/ai-egress-guard}"
 LOG="$STATE_DIR/connections.log"
 DIAG="$STATE_DIR/diagnostics.log"
+TRACE_LOG="${AI_TRACE_DIR:-/tmp/ai-egress-trace}/connects.log"
 PIDFILE="$STATE_DIR/recorder.pid"
 KEY_VARS=(GEMINI_API_KEY GOOGLE_API_KEY OPENAI_API_KEY ANTHROPIC_API_KEY MISTRAL_API_KEY GROQ_API_KEY DEEPSEEK_API_KEY)
 
@@ -53,9 +82,34 @@ fail() {
 check_mapping() {
   local host addrs
   for host in "${HOSTS[@]}"; do
-    addrs="$(getent ahosts "$host" | awk '{print $1}' | sort -u | tr '\n' ' ')"
+    # A name that does not resolve at all must reach the message below.
+    addrs="$({ getent ahosts "$host" || true; } | awk '{print $1}' | sort -u | tr '\n' ' ')"
     [ "$addrs" = "$SINK_IP " ] || fail "$host resolves to '${addrs}', not only $SINK_IP"
   done
+}
+
+# What connected: the accept lines, then the host each asked for and its
+# process as the recorder saw them, then the tracer's connect-time lines.
+# $1: how many of the tracer's lines to leave out from the top (the ones
+# written before the guard was armed, its own self-test among them).
+report_connections() {
+  local skip="$1"
+  cat "$LOG" >&2
+  # The diagnostics finish within two seconds of each connection.
+  sleep 3
+  echo "ai-egress-guard: by host and process (best effort):" >&2
+  sed -E 's/^.* (host=.*)$/\1/' "$DIAG" | sort | uniq -c | sort -rn >&2
+  if [ -r "$TRACE_LOG" ]; then
+    if [ "$skip" = 0 ]; then
+      echo "ai-egress-guard: by process and its parents at connect time (pids left out of the count; the guard's own self-test, a bash under this step, is among them):" >&2
+    else
+      echo "ai-egress-guard: by process and its parents at connect time, since the guard was armed (pids left out of the count):" >&2
+    fi
+    { tail -n +"$((skip + 1))" "$TRACE_LOG" | grep -F " dst=$SINK_IP port=" || true; } \
+      | sed -E 's/pid=[0-9]+ ppid=[0-9]+ //g' | sort | uniq -c | sort -rn | head -n 20 >&2
+  else
+    echo "ai-egress-guard: no connect-time trace was taken (scripts/ci/ai-egress-trace.sh did not run or could not attach)" >&2
+  fi
 }
 
 arm() {
@@ -241,20 +295,35 @@ PY
     sleep 0.1
   done
   $SUDO sh -c ": > '$LOG'; : > '$DIAG'"
+
+  # Nothing has been told to use a provider yet and no test has started, so
+  # a connection now is the machine's own. Counting it later as an AI
+  # request would be wrong and ignoring it would weaken the count, so stop
+  # here and say what it was.
+  sleep "$QUIET_SECONDS"
+  if [ -s "$LOG" ]; then
+    echo "ai-egress-guard: connections reached $SINK_IP while the guard was being armed, before any test ran:" >&2
+    report_connections 0
+    fail "$(wc -l < "$LOG" | tr -d ' ') connection(s) to the guard's address before any test ran; something on this machine uses $SINK_IP, and that is not a test's AI request"
+  fi
+  # The tracer's lines so far are from before this point (the self-test
+  # above is one); a later report starts after them.
+  if [ -r "$TRACE_LOG" ]; then
+    wc -l < "$TRACE_LOG" | tr -d ' ' > "$STATE_DIR/trace-lines-at-arm"
+  fi
   echo "ai-egress-guard: armed (${#HOSTS[@]} provider hosts -> $SINK_IP, recorder pid $(cat "$PIDFILE"))"
 }
 
 check() {
+  local skip
   [ -f "$PIDFILE" ] || fail "the guard was never armed"
   $SUDO kill -0 "$(cat "$PIDFILE")" 2>/dev/null || fail "the recorder is not running, so attempts would go unseen"
   check_mapping
   if [ -s "$LOG" ]; then
     echo "ai-egress-guard: connections to an AI provider host were attempted:" >&2
-    cat "$LOG" >&2
-    # The diagnostics finish within two seconds of each connection.
-    sleep 3
-    echo "ai-egress-guard: by host and process (best effort):" >&2
-    sed -E 's/^.* (host=.*)$/\1/' "$DIAG" | sort | uniq -c | sort -rn >&2
+    skip="$(cat "$STATE_DIR/trace-lines-at-arm" 2>/dev/null || true)"
+    case "$skip" in '' | *[!0-9]*) skip=0 ;; esac
+    report_connections "$skip"
     fail "$(wc -l < "$LOG" | tr -d ' ') attempted AI request(s); the CI tests must make none"
   fi
   echo "ai-egress-guard: OK, no AI request was attempted"
@@ -263,5 +332,6 @@ check() {
 case "${1:-}" in
   arm) arm ;;
   check) check ;;
-  *) echo "usage: $0 arm|check" >&2; exit 2 ;;
+  sink-ip) echo "$SINK_IP" ;;
+  *) echo "usage: $0 arm|check|sink-ip" >&2; exit 2 ;;
 esac

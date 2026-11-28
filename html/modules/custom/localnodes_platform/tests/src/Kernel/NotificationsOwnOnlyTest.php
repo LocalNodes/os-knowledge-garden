@@ -30,7 +30,7 @@ final class NotificationsOwnOnlyTest extends GroupAccessKernelTestBase {
   protected static $modules = [
     'block', 'dropdown', 'profile', 'social_user', 'role_delegation', 'social_post',
     'message', 'dynamic_entity_reference', 'activity_creator', 'activity_logger',
-    'activity_basics', 'activity_viewer', 'mentions', 'votingapi', 'social_event', 'localnodes_platform',
+    'activity_basics', 'activity_viewer', 'mentions', 'votingapi', 'social_event', 'social_event_managers', 'localnodes_platform',
   ];
 
   protected function setUp(): void {
@@ -56,6 +56,7 @@ final class NotificationsOwnOnlyTest extends GroupAccessKernelTestBase {
     foreach (['field_event', 'field_account', 'field_enrollment_status', 'field_request_or_invite_status'] as $name) {
       $this->installShippedConfig('social_event', ["field.storage.event_enrollment.$name", "field.field.event_enrollment.event_enrollment.$name"]);
     }
+    $this->installShippedConfig('social_event_managers', ['field.storage.node.field_event_managers', 'field.field.node.event.field_event_managers']);
     $this->installShippedConfig('social_group_flexible_group', ['taxonomy.vocabulary.group_type', 'group.content_type.flexible_group-group_node-event']);
     $this->installShippedConfig('social_group', ['flag.flag.mute_group_notifications']);
     require_once DRUPAL_ROOT . '/core/includes/module.inc';
@@ -121,7 +122,13 @@ final class NotificationsOwnOnlyTest extends GroupAccessKernelTestBase {
     foreach ($kinds as $kind => [$entity, $gid, $text]) {
       $ids[$kind] = $this->notification($ana, $carl, $entity, $gid, $text);
     }
-    $own = $this->notification($ana, $ben, $post, NULL, "$a mentioned you in a post");
+    // Ben's own notice is about a public post, which he may view.
+    $public = Post::create([
+      'type' => 'post', 'user_id' => $ana->id(), 'status' => 1, 'field_visibility' => '1',
+      'field_post' => ['value' => 'Public post.', 'format' => 'plain_text'],
+    ]);
+    $public->save();
+    $own = $this->notification($ana, $ben, $public, NULL, "$a mentioned you in a post");
     return ['ana' => $ana, 'carl' => $carl, 'ben' => $ben, 'carls' => $ids, 'bens' => $own];
   }
 
@@ -392,6 +399,86 @@ final class NotificationsOwnOnlyTest extends GroupAccessKernelTestBase {
     $event->delete();
     $this->resetAccess();
     $this->assertTrue($access->checkNamedRoute('entity.activity.canonical', ['activity' => $bens], $f['ben']), 'When the event is gone, being invited is enough.');
+  }
+
+  /**
+   * The list shows only the notices the viewer may open.
+   *
+   * A notice stays listed while its recipient may open it; when they may no
+   * longer (they left the group, are no longer the event's co-host, or the
+   * event is unpublished), it leaves the list and the notification centre.
+   */
+  public function testNoticesTheViewerMayNoLongerOpenAreNotListed(): void {
+    $f = $this->fixture();
+    $hidden = $this->createFlexibleGroup('Larkspur Quiet Council', 'members');
+    $this->addMember($hidden, $f['ana']);
+    $this->addMember($hidden, $f['carl']);
+    $topic = $this->createGroupTopic($hidden, 'Larkspur private agenda', 'Body.', 'group');
+    $topicNotice = $this->notification($f['ana'], $f['carl'], $topic, $hidden->id(), 'Ana_Author created a Topic Larkspur private agenda in the Larkspur Quiet Council group');
+
+    user_role_grant_permissions('verified', ['view node.event.field_content_visibility:community content']);
+    $open = $this->createFlexibleGroup('Creek Walkers', 'public');
+    foreach (['ana', 'carl', 'ben'] as $who) $this->addMember($open, $f[$who]);
+    $event = \Drupal\node\Entity\Node::create([
+      'type' => 'event', 'title' => 'Evening walk by the creek', 'uid' => $f['ana']->id(),
+      'status' => 1, 'field_content_visibility' => 'community',
+      'field_event_managers' => [['target_id' => $f['carl']->id()], ['target_id' => $f['ben']->id()]],
+    ]);
+    $event->save();
+    $open->addRelationship($event, 'group_node:event');
+    \Drupal\message\Entity\MessageTemplate::create([
+      'template' => 'activity_on_events_im_organizing', 'label' => 'Sign-up',
+      'text' => [['value' => '<p>Ana_Author has enrolled to the event Evening walk by the creek you are organizing</p>', 'format' => 'plain_text']],
+      'settings' => ['token options' => ['clear' => FALSE, 'token replace' => TRUE]],
+    ])->save();
+    $this->installShippedConfig('activity_logger', ['field.storage.message.field_message_related_object']);
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_name' => 'field_message_related_object', 'entity_type' => 'message', 'bundle' => 'activity_on_events_im_organizing',
+    ])->save();
+    $enrollment = \Drupal\social_event\Entity\EventEnrollment::create([
+      'user_id' => $f['ana']->id(), 'field_event' => $event->id(), 'field_account' => $f['ana']->id(),
+      'field_enrollment_status' => 1, 'status' => 1,
+    ]);
+    $enrollment->save();
+    $signUp = function (AccountInterface $organizer) use ($f, $enrollment): int {
+      $message = \Drupal\message\Entity\Message::create([
+        'template' => 'activity_on_events_im_organizing', 'uid' => $f['ana']->id(),
+        'field_message_related_object' => ['target_type' => 'event_enrollment', 'target_id' => $enrollment->id()],
+      ]);
+      $message->save();
+      $id = $this->notification($f['ana'], $organizer, $enrollment, NULL, 'Ana_Author has enrolled to the event Evening walk by the creek you are organizing');
+      Activity::load($id)->set('field_activity_message', $message->id())->save();
+      return $id;
+    };
+    $carlsSignUp = $signUp($f['carl']);
+    $bensSignUp = $signUp($f['ben']);
+
+    $listed = function (AccountInterface $viewer, int $id, string $text): array {
+      $this->resetAccess();
+      $seen = [];
+      foreach (['page_1', 'block_1'] as $display) {
+        [$ids, $html] = $this->notifications($viewer, $display, NULL);
+        $seen[$display] = in_array($id, $ids, TRUE) || str_contains($html, $text);
+      }
+      return $seen;
+    };
+    $both = ['page_1' => TRUE, 'block_1' => TRUE];
+    $neither = ['page_1' => FALSE, 'block_1' => FALSE];
+    $this->assertSame($both, $listed($f['carl'], $topicNotice, 'Larkspur private agenda'), 'A member lists a notice about the group\'s topic.');
+    $this->assertSame($both, $listed($f['carl'], $carlsSignUp, 'Evening walk by the creek'), 'A co-host lists the sign-up notice.');
+    $this->assertSame($both, $listed($f['ben'], $bensSignUp, 'Evening walk by the creek'), 'A co-host lists the sign-up notice.');
+
+    $hidden->removeMember(\Drupal\user\Entity\User::load($f['carl']->id()));
+    $this->assertSame($neither, $listed($f['carl'], $topicNotice, 'Larkspur private agenda'), 'A recipient who left the group no longer lists the notice.');
+
+    $event->set('field_event_managers', [['target_id' => $f['ben']->id()]])->save();
+    $this->assertSame($neither, $listed($f['carl'], $carlsSignUp, 'Evening walk by the creek'), 'A co-host taken off the event no longer lists its sign-up notice.');
+    $this->assertSame($both, $listed($f['ben'], $bensSignUp, 'Evening walk by the creek'), 'A current co-host still lists it.');
+
+    $event->setUnpublished()->save();
+    $this->resetAccess();
+    $this->assertFalse($event->access('view', $f['ben']), 'A co-host may not view the unpublished event.');
+    $this->assertSame($neither, $listed($f['ben'], $bensSignUp, 'Evening walk by the creek'), 'A co-host who may not view the event no longer lists its sign-up notice.');
   }
 
   private function resetAccess(): void {

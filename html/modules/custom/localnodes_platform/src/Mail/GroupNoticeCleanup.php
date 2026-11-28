@@ -11,6 +11,7 @@ use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreInterface;
 use Drupal\group\Entity\GroupRelationshipInterface;
 use Drupal\message\MessageInterface;
+use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
 
 /**
@@ -24,6 +25,12 @@ final class GroupNoticeCleanup {
   public const DROP = 0;
   public const FULL = 1;
   public const GENERIC_REPORT = 2;
+
+  /** Sign-up notices for the event's organizers (its maker and co-hosts). */
+  private const ORGANIZER_SIGN_UP_NOTICES = ['activity_on_events_im_organizing', 'request_event_enrollment'];
+
+  /** Sign-up notices for the person signed up. */
+  private const ATTENDEE_SIGN_UP_NOTICES = ['member_added_by_event_organiser'];
 
   public function __construct(
     private readonly Connection $database,
@@ -209,8 +216,9 @@ final class GroupNoticeCleanup {
         }
         $this->resetAccess('group');
       }
-      $targets = $this->viewTargets($activity->getRelatedEntity(), TRUE);
-      if ($targets === NULL) {
+      $signUp = $this->signUpNoticeTargets($activity, $account);
+      $targets = $signUp ?? $this->viewTargets($activity->getRelatedEntity(), TRUE);
+      if ($targets === NULL || $signUp === []) {
         return FALSE;
       }
       foreach ($targets as $target) {
@@ -250,7 +258,7 @@ final class GroupNoticeCleanup {
         }
         $this->resetAccess('group');
       }
-      $targets = $this->viewTargets($activity->getRelatedEntity());
+      $targets = $this->signUpNoticeTargets($activity, $account) ?? $this->viewTargets($activity->getRelatedEntity());
       $viewable = $targets !== [];
       foreach ($targets as $target) {
         $this->resetAccess($target->getEntityTypeId());
@@ -268,6 +276,54 @@ final class GroupNoticeCleanup {
       // An unavailable access check is not permission to send content.
       return self::DROP;
     }
+  }
+
+  /**
+   * What a notice about an event sign-up is asked of, for this recipient.
+   *
+   * The sign-up record itself is open only to site administrators, so it is
+   * not asked. An organizer notice reaches the event's maker or a current
+   * co-host, a notice to the person signed up reaches that person, and either
+   * only while they may see the event. NULL: not a sign-up notice; an empty
+   * list: refused.
+   *
+   * @return \Drupal\Core\Entity\EntityInterface[]|null
+   */
+  private function signUpNoticeTargets(FieldableEntityInterface $activity, UserInterface $account): ?array {
+    $message = $activity->hasField('field_activity_message') ? $activity->get('field_activity_message')->entity : NULL;
+    $template = $message instanceof MessageInterface ? $message->bundle() : '';
+    $organizers = in_array($template, self::ORGANIZER_SIGN_UP_NOTICES, TRUE);
+    if (!$organizers && !in_array($template, self::ATTENDEE_SIGN_UP_NOTICES, TRUE)) {
+      return NULL;
+    }
+    $enrollment = $activity->getRelatedEntity();
+    if (!$enrollment instanceof EntityInterface || $enrollment->getEntityTypeId() !== 'event_enrollment') {
+      return NULL;
+    }
+    $enrollments = $this->entityTypeManager->getStorage('event_enrollment');
+    $enrollments->resetCache([$enrollment->id()]);
+    $enrollment = $enrollments->load($enrollment->id());
+    if (!$enrollment instanceof FieldableEntityInterface || !$enrollment->hasField('field_event') || !$enrollment->hasField('field_account')) {
+      return [];
+    }
+    $nodes = $this->entityTypeManager->getStorage('node');
+    $eventId = (int) $enrollment->get('field_event')->target_id;
+    $nodes->resetCache([$eventId]);
+    $event = $nodes->load($eventId);
+    if (!$event instanceof NodeInterface) {
+      return [];
+    }
+    $uid = (int) $account->id();
+    if ($organizers) {
+      $cohosts = $event->hasField('field_event_managers')
+        ? array_map('intval', array_column($event->get('field_event_managers')->getValue(), 'target_id'))
+        : [];
+      $allowed = (int) $event->getOwnerId() === $uid || in_array($uid, $cohosts, TRUE);
+    }
+    else {
+      $allowed = (int) $enrollment->get('field_account')->target_id === $uid;
+    }
+    return $allowed ? [$event] : [];
   }
 
   private function resetAccess(string $type): void {

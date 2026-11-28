@@ -1045,6 +1045,13 @@ function localnodes_platform_views_pre_view(\Drupal\views\ViewExecutable $view, 
 }
 
 /**
+ * Implements hook_views_post_execute().
+ */
+function localnodes_platform_views_post_execute(\Drupal\views\ViewExecutable $view): void {
+  \Drupal\localnodes_platform\Plugin\views\filter\ActivityRecipientOnlyFilter::dropNoticesTheViewerMayNotOpen($view);
+}
+
+/**
  * Implements hook_library_info_alter().
  *
  * Core's tour scrolls to each tip with a smooth animation, set in its

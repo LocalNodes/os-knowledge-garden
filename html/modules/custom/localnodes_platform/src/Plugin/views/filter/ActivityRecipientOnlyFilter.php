@@ -9,6 +9,7 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
 use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -180,6 +181,44 @@ final class ActivityRecipientOnlyFilter extends ActivityVisibilityAccess {
       return NULL;
     }
     return [$items, $records];
+  }
+
+  /**
+   * The notifications list keeps only the notices the viewer may open.
+   *
+   * The list is read by recipient; whether a recipient may still open a
+   * notice (they may still view its item, are still in its group, still
+   * organize its event) is decided by the notice's own access, so a notice
+   * they may no longer open leaves the list and the notification centre.
+   * The list's cache varies by what each decision depended on.
+   *
+   * Called from hook_views_post_execute().
+   */
+  public static function dropNoticesTheViewerMayNotOpen(ViewExecutable $view): void {
+    if ($view->id() !== 'activity_stream_notifications' || !$view->result) {
+      return;
+    }
+    $viewer = $view->getUser();
+    $cacheability = new CacheableMetadata();
+    $kept = [];
+    foreach ($view->result as $row) {
+      $activity = $row->_entity ?? NULL;
+      if (!$activity instanceof EntityInterface) {
+        continue;
+      }
+      $access = $activity->access('view', $viewer, TRUE);
+      $cacheability->addCacheableDependency($access);
+      if ($access->isAllowed()) {
+        $kept[] = $row;
+      }
+    }
+    foreach (array_values($kept) as $index => $row) {
+      $row->index = $index;
+    }
+    $view->result = array_values($kept);
+    $cacheability->addCacheContexts(['user'])
+      ->merge(CacheableMetadata::createFromRenderArray($view->element))
+      ->applyTo($view->element);
   }
 
   /**

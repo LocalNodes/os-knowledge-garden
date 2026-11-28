@@ -96,6 +96,16 @@ test.describe('group header', () => {
     await context.close();
   });
 
+  test('on the Decisions tab too: Invite for one who may invite, not for a member', async ({ browser, baseURL }) => {
+    const group = gid('LN_GROUP');
+    for (const [persona, expected] of [['steward', ['New post', 'Invite']], ['member', ['New post']]] as const) {
+      const { context, page } = await open(browser, baseURL, persona, `/group/${group}/decisions`);
+      await expect(page.locator('.decision-register'), `${persona}: the Decisions page`).toHaveCount(1);
+      await expect(actions(page).getByRole('link'), persona).toHaveText([...expected]);
+      await context.close();
+    }
+  });
+
   test('a non-member sees neither button, and does see the description', async ({ browser, baseURL }) => {
     const { context, page } = await open(browser, baseURL, 'member', `/group/${gid('LN_COVER_GROUP')}/about`);
     await expect(page.locator('.cover a', { hasText: /^(New post|Invite)$/ })).toHaveCount(0);
