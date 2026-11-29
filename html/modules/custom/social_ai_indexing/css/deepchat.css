@@ -212,3 +212,93 @@
     height: auto !important;
   }
 }
+
+/*
+ * On a phone the closed launcher is a round 48px "AI" button resting at the
+ * foot of the page:
+ * it does not float. The wide floating bar sat over a group's tab strip and
+ * the "No decisions yet" heading as a page first loaded, and a floating
+ * button of any size still sits on whatever reaches the window's bottom (the
+ * organizer's tab strip). Under 600px only, and closed only: the open panel
+ * (fixed, as before) and every wider window keep the rules above.
+ * - Where it rests: just below the content region, in the main container's
+ *   bottom room above the footer (--ln-chat-clearance, 96px,
+ *   ln-overrides.css), so it covers nothing and the last line of the content
+ *   ends above it.
+ * - The visible name and the toggle cross are aria-hidden, so hiding them
+ *   takes nothing from a screen reader: the header's name stays the spoken
+ *   name and "AI" (the visually hidden span is untouched), and "AI", the
+ *   label a person sees, is in it (WCAG 2.5.3, EU AI Act Art. 50).
+ * - The green dot sits on the button's top right, as drawn; the container
+ *   stops clipping while closed so the dot is whole (its body takes no box
+ *   then, see .chat-collapsed .chat-element above).
+ * No colour is set here: the fill is the header's --ln-color-text and the
+ * label's colour is ln-overrides.css's, as on the wide bar.
+ */
+@media (max-width: 599px) {
+  /* The block is placed in the content region, which socialblue already
+     positions; the button hangs just below it, in the main container's
+     bottom room. (Anchored to the region's own bottom it sat on a form's
+     last button, such as "Save".) */
+  body:has(.ai-deepchat.chat-container.chat-collapsed) .region--content {
+    position: relative;
+  }
+  /* The footer's extra room (ln-overrides.css: socialblue's 25px plus
+     --ln-chat-clearance) was for the floating bar, which no longer floats
+     here: below the footer's last line only socialblue's own 25px stays. The
+     open panel covers the window's lower 80% anyway. One more element than
+     ln-overrides.css's rule, so this wins whatever the load order. */
+  html body:has(.ai-deepchat.chat-container) .site-footer {
+    padding-bottom: 25px;
+  }
+  .ai-deepchat.chat-container.chat-collapsed {
+    position: absolute;
+    top: calc(100% + 16px);
+    right: 14px;
+    bottom: auto;
+    width: 48px;
+    height: 48px;
+    overflow: visible;
+    border-radius: 50%;
+  }
+  .ai-deepchat.chat-container.chat-collapsed .ln-chat-bar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+  }
+  .ai-deepchat.chat-container.chat-collapsed .ln-chat-bar .ai-deepchat--header {
+    position: relative;
+    justify-content: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .ai-deepchat.chat-container.chat-collapsed .ai-deepchat--label {
+    justify-content: center;
+    width: auto;
+    padding: 0;
+    gap: 0;
+  }
+  .ai-deepchat.chat-container.chat-collapsed .ln-assistant-name,
+  .ai-deepchat.chat-container.chat-collapsed .toggle-icon {
+    display: none;
+  }
+  .ai-deepchat.chat-container.chat-collapsed .ln-ai-label {
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ai-deepchat.chat-container.chat-collapsed .ai-deepchat--bullet {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    line-height: 0;
+  }
+  .ai-deepchat.chat-container.chat-collapsed .ai-deepchat--bullet::before {
+    width: 9px;
+    height: 9px;
+    margin: 0;
+  }
+}
