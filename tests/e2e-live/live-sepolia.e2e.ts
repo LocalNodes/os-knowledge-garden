@@ -380,7 +380,14 @@ test.describe.serial('live Sepolia', () => {
     await test.step('send', async () => {
       await sendPayment(page, paymentUrl, driver);
       reportPrompts(info, 'send', log);
-      await expect(paymentPanel(page)).toContainText('Payment sent.', { timeout: 300_000 });
+      // The panel says "Payment sent." when the page finds the send on the public record. When it
+      // isn't there yet as the wallet stops waiting, the panel says the page will check again when
+      // it is opened, and stops there. Sepolia can take minutes to include a send, so either end
+      // is accepted; the reloads below then wait for "Sent", and the next step checks the chain.
+      await expect(paymentPanel(page)).toContainText(
+        /Payment sent\.|We'll check again when you open this page\./,
+        { timeout: 300_000 },
+      );
       await expect
         .poll(async () => {
           await page.reload();
