@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\localnodes_import\Kernel;
 
+use Drupal\Component\Utility\Environment;
 use Drupal\Core\File\Exception\FileWriteException;
 use Drupal\file\FileInterface;
 use Drupal\file\Upload\FileUploadHandler;
@@ -123,6 +124,12 @@ final class UploadRouteTest extends ImportKernelTestBase {
     $this->assertControllerExists();
     $this->setCurrentUser($this->manager);
     $file_storage = $this->container->get('entity_type.manager')->getStorage('file');
+    // The limit is the importer's 20 MB setting, capped by PHP's own upload
+    // limit. The site image allows 64 MB, so a site says 20 MB. PHP's
+    // default is 2 MB, so a plain PHP (a CI runner, for one) says 2 MB. The
+    // copy has to name whichever limit applies.
+    $php = (int) Environment::getUploadMaxSize();
+    $limit = (int) floor(($php > 0 ? min(20 * 1048576, $php) : 20 * 1048576) / 1048576);
 
     $cases = [
       'setup.exe' => [
@@ -135,7 +142,7 @@ final class UploadRouteTest extends ImportKernelTestBase {
       ],
       'huge.pdf' => [
         $this->bigUpload('huge.pdf', 21 * 1048576),
-        'This file is bigger than 20 MB. Make it smaller or split it, then add it again.',
+        "This file is bigger than $limit MB. Make it smaller or split it, then add it again.",
       ],
       'blank.txt' => [
         $this->fakeUpload('blank.txt', ''),
