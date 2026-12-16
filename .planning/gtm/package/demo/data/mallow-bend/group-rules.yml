@@ -1,0 +1,99 @@
+ae0442bb-fdbc-4c05-98d5-6303209ca1cd:
+  uuid: ae0442bb-fdbc-4c05-98d5-6303209ca1cd
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  everyone_flag: null
+  rule_pages:
+  - bdc0020d-6c09-4d4d-909b-bf99c769f260
+  rules_text:
+  - page: bdc0020d-6c09-4d4d-909b-bf99c769f260
+    title: Market handbook
+    body_html: |-
+      <p>Vendors arrive at 8 am and finish setup by 8:45 am. Market opening is 9 am. Ask Quentin about a stall position or a rota change before moving equipment.</p>
+      <p>Each vendor keeps its working records in its own group. Share a particular page when it will help other vendors; do not copy another vendor's private notes into office records.</p>
+      <p>Read Practice market tokens for the paper exercise. It uses practice money and offers no on-site sale, redemption or vendor settlement. The separate office operating pot also uses practice money. No visitor is asked to pay a real fee on this demo.</p>
+  joining: direct
+  sample_decisions:
+  - 89bc5307-70c0-44f5-bcd1-4d8ba74d617c
+  - 9a7fbbe1-41f6-4e29-a376-42931ad73c51
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 50
+    - 61
+c680234c-5bfa-4d4b-a5fc-0ab7fe9eaf53:
+  uuid: c680234c-5bfa-4d4b-a5fc-0ab7fe9eaf53
+  group: d28030f8-e8e8-4b7a-b0c8-faa527f5556e
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 51
+    - 65
+5a04625e-b460-43dc-a8a6-d5db3804824c:
+  uuid: 5a04625e-b460-43dc-a8a6-d5db3804824c
+  group: c4554bd1-e0ae-417e-bd6c-4c42acc68dd3
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 52
+    - 69
+b3ee2bf5-b77b-48c2-8ef8-2e472196e0e4:
+  uuid: b3ee2bf5-b77b-48c2-8ef8-2e472196e0e4
+  group: bff875a9-087a-410d-914f-3bcafa8f34c3
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 53
+    - 73
+a8241470-075e-46ed-bcd7-8fe0fecfb432:
+  uuid: a8241470-075e-46ed-bcd7-8fe0fecfb432
+  group: c01524c0-e954-4c78-a606-69e6d1deea38
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 54
+    - 77
+5a342ec7-2d70-479c-9c90-90b1be878500:
+  uuid: 5a342ec7-2d70-479c-9c90-90b1be878500
+  group: 52d3b1e5-6344-4ca3-a1b2-62449c09788c
+  everyone_flag: null
+  rule_pages:
+  - 3e1f6017-d066-4465-982c-e3c182b89174
+  rules_text:
+  - page: 3e1f6017-d066-4465-982c-e3c182b89174
+    title: Season opening checklist
+    body_html: |-
+      <p>Meet on day +3 at 10 am at the office marquee. Quentin brings the map; Maren checks the shared signs. Asha, Ewan, Lucio and Piers each check the route from the entrance to their stall. Check that tables are ready and the central path is clear.</p>
+      <p>The food-safety walk-through is the next day, +4 at 8:30 am. The first market opens at 9 am on day +5. Each vendor still prepares its own stall and handles its own product questions.</p>
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 55
+    - 81

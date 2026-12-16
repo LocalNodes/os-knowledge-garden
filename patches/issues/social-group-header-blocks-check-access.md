@@ -1,4 +1,4 @@
-Status: draft, not posted. Reported privately by the owner; details are not kept here.
+Status: draft, not posted. Reported privately; details are not kept here.
 
 Attach `patches/social-group-header-blocks-check-access.patch` from our repository.
 

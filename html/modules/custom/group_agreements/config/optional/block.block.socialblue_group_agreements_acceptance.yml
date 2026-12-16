@@ -1,0 +1,23 @@
+# The member's own acceptance, in the theme's side column beside the rules (it
+# drops below them on a phone). Optional config: it installs once socialblue
+# is installed. The plugin checks the route itself, so there are no
+# visibility conditions to keep in step with it.
+langcode: en
+status: true
+dependencies:
+  module:
+    - group_agreements
+  theme:
+    - socialblue
+id: socialblue_group_agreements_acceptance
+theme: socialblue
+region: complementary_top
+weight: -90
+provider: null
+plugin: group_agreements_acceptance
+settings:
+  id: group_agreements_acceptance
+  label: 'Your acceptance'
+  label_display: '0'
+  provider: group_agreements
+visibility: {  }

@@ -1,0 +1,54 @@
+a227b327-e091-45fa-bfc4-e595cb84cf2f:
+  uuid: a227b327-e091-45fa-bfc4-e595cb84cf2f
+  title: One shared practice fund
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  asset_name: Practice Money
+  symbol: PRACTICE
+  has_real_value: false
+  approvers:
+  - f752e26e-e66a-47ae-8511-d8946be556af
+  - c4b25bb2-7730-4717-9ba4-0eb11806b017
+  - e289495e-d94b-4356-9d54-bd009e46aaf7
+  required_approvals: 2
+  history:
+  - uuid: abfd6b29-7247-48ab-a01d-8f05d3eff325
+    day: -20
+    what_for: One-time creation grant
+    amount: 1000
+    decision: null
+    decision_title: null
+    status: opening
+    balance: 1000
+    approvals: []
+    decision_exception: null
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 446
+      - 446
+  - uuid: 9795f819-2d76-4a71-862e-160ced11e894
+    day: -2
+    what_for: Seed-label grant to Lena
+    amount: -24
+    decision: 7a77fa66-9a67-4b1c-92c5-531eb909e5a0
+    decision_title: a practice grant for the seed-label table
+    status: paid
+    balance: 976
+    approvals:
+    - f752e26e-e66a-47ae-8511-d8946be556af
+    - c4b25bb2-7730-4717-9ba4-0eb11806b017
+    decision_exception: null
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 447
+      - 447
+  ending_balance: 976
+  pending_if_paid_balance: null
+  feature_required: practice_fund
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 440
+    - 449

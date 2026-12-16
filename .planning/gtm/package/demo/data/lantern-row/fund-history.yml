@@ -1,0 +1,71 @@
+dbacaf75-43d8-42ef-b096-2b78e1b6236f:
+  uuid: dbacaf75-43d8-42ef-b096-2b78e1b6236f
+  title: Willow House repair fund
+  group: 0e1ab3bf-8944-4d4c-832e-71c6cac308f6
+  visibility: group
+  asset_name: Practice Money
+  symbol: PRACTICE
+  has_real_value: false
+  approvers:
+  - b8963366-a516-4bd2-b545-1cea263bc859
+  - d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+  - 41bdd5a3-b183-4120-8d31-a2447c8757e1
+  required_approvals: 2
+  history:
+  - uuid: c9ae7428-ef5b-46a1-988d-7e4332f9c861
+    day: -74
+    what_for: One-time creation grant
+    amount: 1000
+    decision: null
+    decision_title: null
+    status: opening
+    balance: 1000
+    approvals: []
+    decision_exception: null
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 823
+      - 823
+  - uuid: fec9550e-13ac-465d-a690-1e3add4c1458
+    day: -5
+    what_for: Hollis the joiner, back steps
+    amount: -600
+    decision: 119f1c13-53ea-4fb0-9c65-ac7695fd7b36
+    decision_title: Back steps, hire Hollis the joiner
+    status: paid
+    balance: 400
+    approvals:
+    - b8963366-a516-4bd2-b545-1cea263bc859
+    - d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+    decision_exception: null
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 826
+      - 826
+  - uuid: 70c82f65-432c-43fe-a761-8f272f062189
+    day: -1
+    what_for: Plumber, new kitchen tap
+    amount: -140
+    decision: null
+    decision_title: null
+    status: pending
+    balance: 400
+    approvals:
+    - 41bdd5a3-b183-4120-8d31-a2447c8757e1
+    decision_exception: None — the existing House rules, Repairs entry permits this under 300 without
+      a separate house decision
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 827
+      - 827
+  ending_balance: 400
+  pending_if_paid_balance: 260
+  feature_required: practice_fund
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 817
+    - 829

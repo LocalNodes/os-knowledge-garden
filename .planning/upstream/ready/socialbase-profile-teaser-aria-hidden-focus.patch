@@ -1,0 +1,21 @@
+diff --git a/themes/socialbase/templates/profile/profile--profile--teaser.html.twig b/themes/socialbase/templates/profile/profile--profile--teaser.html.twig
+index d162f7f..6a8e293 100644
+--- a/themes/socialbase/templates/profile/profile--profile--teaser.html.twig
++++ b/themes/socialbase/templates/profile/profile--profile--teaser.html.twig
+@@ -26,14 +26,14 @@
+ 
+   {% block card_image %}
+     <div class="teaser__image" aria-hidden="true">
+-      <a href="{{ profile_home }}">
++      <a href="{{ profile_home }}" tabindex="-1">
+         {{ content.field_profile_image }}
+       </a>
+     </div>
+   {% endblock %}
+ 
+   {% block card_teaser_type %}
+-    <a href="{{ profile_home }}" aria-hidden="true" title="{% trans %}Profile: &nbsp;{% endtrans %}{{- profile_name|render|striptags|trim -}} {{- profile_name_extra|render|striptags|trim -}}">
++    <a href="{{ profile_home }}" aria-hidden="true" tabindex="-1" title="{% trans %}Profile: &nbsp;{% endtrans %}{{- profile_name|render|striptags|trim -}} {{- profile_name_extra|render|striptags|trim -}}">
+       <div class="teaser__teaser-type">
+         <svg class="teaser__teaser-type-icon">
+           <title>{% trans %}Profile: &nbsp;{% endtrans %}{{- profile_name|render|striptags|trim -}} {{- profile_name_extra|render|striptags|trim -}}</title>

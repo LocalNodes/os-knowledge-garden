@@ -1,0 +1,15 @@
+f3480400-c95e-4c76-b16b-19a5de0984ad:
+  uuid: f3480400-c95e-4c76-b16b-19a5de0984ad
+  title: Farmers' market
+  langcode: en
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  url: https://en.wikipedia.org/wiki/Farmers'_market
+  licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+  credit: Wikipedia contributors, “Farmers' market”, English Wikipedia
+  question: What is a farmers' market?
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 501
+    - 508

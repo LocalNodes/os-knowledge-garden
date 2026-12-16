@@ -1,0 +1,3 @@
+# Inline plan check
+
+2026-11-11. All required cases mapped to existing or new kernel fixtures plus unit regressions. No independent review claimed. Content access uses manage all groups (Open Social EntityAccessHelper) or bypass node access (Drupal NodeAccessControlHandler), never view group. Predelete also preserves manager digest rows, because a send-time exemption alone cannot restore rows already deleted. Marker persistence still records departures for managers, so later permission loss blocks them. No queue rewrite, template change, age purge or migration. Existing real-entity fixture is reused; test permission provider declares Open Social's permission without booting the full distribution. Platform-kernel discovers both changed kernel files.

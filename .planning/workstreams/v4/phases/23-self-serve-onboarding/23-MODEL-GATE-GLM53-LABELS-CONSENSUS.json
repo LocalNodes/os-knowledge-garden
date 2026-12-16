@@ -1,0 +1,343 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; z-ai/glm-5.3 full rerun with the OpenRouter output caps and a ZDR-only pin, 23-MODEL-GATE-run.jsonl lines 126-150; 2026-11-08",
+ "counts": {
+  "supported": 29,
+  "partly": 1,
+  "not": 0,
+  "labelled": 30,
+  "agreement": 29,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of ecosystems that host and sustain us.",
+   "second_reason": "The excerpt explicitly defines bioregionalism around the natural boundaries of sustaining ecosystems."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt quotes this description: organizing human life around watersheds and living landscapes rather than administrative abstractions.",
+   "second_reason": "The excerpt states this description verbatim."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt gives this exact quoted definition of cosmo-localization.",
+   "second_reason": "The quoted definition appears directly in the excerpt."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[1] gives the process and ethical premise; [2] defines cosmopolitanism as equal moral standing.",
+   "second_reason": "Together, the excerpts support local production, shared knowledge, equal moral standing, and the reciprocal ethical premise."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[1] quotes Ramos describing it and notes the Cosmo-Localism entry draws on his work; [2] also quotes Ramos.",
+   "second_reason": "Both excerpts attribute descriptions to Ramos, and the localization excerpt explicitly identifies the companion entry as drawing on his work."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[2] cites a Cosmolocalism chapter in the Cosmolocal Reader edited by Ramos, Bauwens, Ede, and Wong.",
+   "second_reason": "The excerpt connects the subject to the Reader and lists all four named editors."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt lists Ramos's six trends and three obstacles exactly as stated.",
+   "second_reason": "The excerpt attributes all six trends and all three obstacles to Ramos."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Wikipedia quote in the excerpt matches the description, including the 'mostly' qualifier.",
+   "second_reason": "The excerpt explicitly describes internet-assisted coordination into meaningful projects, retaining the qualification about hierarchy and compensation."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt describes firm and market-based production exactly this way.",
+   "second_reason": "The excerpt directly states both the centralized firm process and the price-based market process."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt quote gives these motivations: intrinsic and self-interested reasons, love, passion, reveling in creating.",
+   "second_reason": "The excerpt describes these motivations and contrasts peer production with production organized through firms and market prices."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler on asymmetric exclusion and the cycle of commons accumulation versus capital accumulation are both in the excerpt.",
+   "second_reason": "The excerpt explicitly supports both the absence of asymmetric exclusion and the accumulation of commons through the stated cycle."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Fragment names Barandiarán and Daniel Vázquez, who appear as FLOK proposal authors and team leaders.",
+   "second_reason": "The excerpt explicitly names Barandiarán and Daniel Vázquez together as authors and team leaders."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Commons Transition Plan is listed under Related P2P Transition Proposals, and the excerpt states the wholistic approach with a positive feedback loop.",
+   "second_reason": "The excerpt includes the proposal listing, the wholistic approach beyond technology, and mutually reinforcing measures."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains this sentence nearly verbatim.",
+   "second_reason": "The excerpt states this expansion beyond knowledge infrastructures directly."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Matches the quoted Wikipedia definition crediting Benkler, including the 'mostly' qualifier.",
+   "second_reason": "The excerpt explicitly provides Benkler's attribution, affiliation, and the production model with the same qualification."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both the definition and the quoted cycle-of-accumulation phrase appear in the excerpt.",
+   "second_reason": "The excerpt directly states both the commons-based definition and the quoted accumulation cycle."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt lists software, libraries of quantitative data, manuals, books and encyclopedias.",
+   "second_reason": "The excerpt lists software, quantitative data, manuals, books, and encyclopedias as intellectual outputs."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Source [1] says infrastructures extend beyond knowledge and [2] says CBPP covers intellectual output; neither states a link between them.",
+   "second_reason": "The excerpts support the stated comparison and contain no explicit relationship between the plan and CBPP."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill."
+  },
+  {
+   "id": "S20",
+   "case": "RQ-11",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt shows 0 likes and Dislike 0.",
+   "second_reason": "The excerpt records zero likes and zero dislikes for the reply."
+  },
+  {
+   "id": "S21",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly gives the ledger's location as the green tin under the potting bench."
+  },
+  {
+   "id": "S22",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states this verbatim.",
+   "second_reason": "The excerpt states the annual timing and both seasonal conditions verbatim."
+  },
+  {
+   "id": "S23",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the raking, the overnight leaving, and the creatures crawling back.",
+   "second_reason": "The excerpt explicitly states the amount removed, overnight placement, and purpose of allowing creatures to return."
+  },
+  {
+   "id": "S24",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the circle meets in the round room on the last evening of each month.",
+   "second_reason": "The excerpt explicitly states the meeting location and monthly schedule."
+  },
+  {
+   "id": "S25",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both quoted definitions appear verbatim in the Bioregionalism excerpt.",
+   "second_reason": "Both quoted descriptions appear directly in the excerpt."
+  },
+  {
+   "id": "S26",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "The excerpt says people would know places 'as much by' natural features 'as by' streets and buildings. The sentence turns this into 'rather than', merging separate passages.",
+   "second_reason": "The excerpt supports organizing around natural landscapes instead of administrative boundaries and living according to local features and seasons."
+  },
+  {
+   "id": "S27",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quoted definition appears verbatim in the Cosmo-Localization excerpt.",
+   "second_reason": "The quoted definition appears directly in the excerpt."
+  },
+  {
+   "id": "S28",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quote from the Cosmo-Local Reader appears verbatim in the excerpt.",
+   "second_reason": "The excerpt contains the quoted description of combining global commons with localized production capacity."
+  },
+  {
+   "id": "S29",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "This closely paraphrases the stated ethical premise drawn from cosmopolitanism, including the reciprocal support of planetary commons.",
+   "second_reason": "The excerpt explicitly states the cosmopolitan ethical premise and reciprocal support for the planetary commons."
+  },
+  {
+   "id": "S30",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt says cosmo-localism inverts the production logic: intellectual property is available globally and items are produced locally for local markets.",
+   "second_reason": "The excerpt explicitly describes an inversion toward globally available intellectual property and local production for local markets."
+  }
+ ]
+}

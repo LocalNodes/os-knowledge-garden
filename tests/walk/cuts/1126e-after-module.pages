@@ -1,0 +1,24 @@
+# Cut 1126e, moved site only: the pages opened again after one module is
+# turned on (existing.sh WALK_ENABLE_AFTER and WALK_PAGES_AFTER_ENABLE).
+# Turning a module on writes the administrator role again from the fixed
+# list, so from then on the moved site's administrator is refused the roles,
+# permissions and modules pages and is not offered the role actions.
+admin-none /admin/people
+  action Add members to group
+  expect no action Add a role to the selected users
+  expect no action Remove a role from the selected users
+  expect choices none
+sitemanager /admin/people
+  action Add members to group
+  expect choices none
+admin-none /admin/people/roles
+  expect refused
+admin-none /admin/people/permissions
+  expect refused
+admin-none /admin/modules
+  expect refused
+admin-none /user/{member_uid}/edit
+  expect open
+  expect no field input[name="mail"]
+  expect no field input[name="pass[pass1]"]
+  expect no field input[name="roles[administrator]"]

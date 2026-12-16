@@ -1,0 +1,33 @@
+# Walk on the final code (fcae49bc/bde53bc4), 2026-11-24T07:16:39-07:00, fresh house 'Walk private house 2'
+author           own page (author wrote)            /node/15                     HTTP 200  text-shown=yes
+author           reply under own page               /node/15                     HTTP 200  text-shown=yes
+author           someone else's page                /node/16                     HTTP 403  text-shown=no
+author           page author only commented         /node/17                     HTTP 403  text-shown=no
+author           author's comment, direct           /comment/4                   HTTP 403  text-shown=no
+author           house stream                       /group/2/stream              HTTP 403  text-shown=no
+other            own page (author wrote)            /node/15                     HTTP 200  text-shown=yes
+other            reply under own page               /node/15                     HTTP 200  text-shown=yes
+other            someone else's page                /node/16                     HTTP 200  text-shown=yes
+other            page author only commented         /node/17                     HTTP 200  text-shown=yes
+other            author's comment, direct           /comment/4                   HTTP 302  text-shown=no
+other            house stream                       /group/2/stream              HTTP 200  text-shown=yes
+staff            own page (author wrote)            /node/15                     HTTP 403  text-shown=no
+staff            reply under own page               /node/15                     HTTP 403  text-shown=no
+staff            someone else's page                /node/16                     HTTP 403  text-shown=no
+staff            page author only commented         /node/17                     HTTP 403  text-shown=no
+staff            author's comment, direct           /comment/4                   HTTP 403  text-shown=no
+staff            house stream                       /group/2/stream              HTTP 403  text-shown=no
+author: comment form on own page: 0
+author: retained-reading panel text:
+You were removed from Walk private house 2 on November 24, 2026. You can read this page and all 
+other member: departed-author line:
+walk_author left this house on November 24, 2026 and can still read this page and its replies.
+organizer: close-reading form HTTP 200
+ordinary member: close-reading form HTTP 302
+organizer: close-reading submit HTTP 303 (form_id=localnodes_close_retained_reading)
+author           own page after safety close        /node/15                     HTTP 403  text-shown=no
+page 16 owner now 8
+author: someone else's older page handed to them after leaving (/node/16): HTTP 403 (NOT evidence: reading in house 2 was already closed for safety above; see the house 3 check below)
+# Handover check, house 3, no safety close, 2026-11-24T07:17:09-07:00
+author (uid 12): /node/18 HTTP 200  (own page)
+author (uid 12): /node/19 HTTP 403  (someone else's older page, owner changed to the author after leaving)

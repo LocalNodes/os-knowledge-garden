@@ -1,0 +1,626 @@
+{
+ "headings": [
+  {
+   "tag": "H1",
+   "text": "Where your community thinks, decides and funds together.",
+   "size": "48px",
+   "weight": "600",
+   "lh": "55.2px",
+   "color": "rgb(255, 255, 255)"
+  },
+  {
+   "tag": "H2",
+   "text": "Communities are getting a bad deal",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "How it usually works",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(85, 85, 85)"
+  },
+  {
+   "tag": "H3",
+   "text": "How it could work",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H2",
+   "text": "Who it's for",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Co-ops",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Guilds and DAOs",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Land trusts",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H2",
+   "text": "What you get",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Share what's happening.",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Ask your library a question.",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Bring in many files at once.",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Answers that respect who can see what.",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Your community's own site, hosted for you.",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Search that finds what you mean.",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H2",
+   "text": "Fund what matters. Decide together. Own the infrastructure.",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(255, 255, 255)"
+  },
+  {
+   "tag": "H2",
+   "text": "See it in action",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "A housing co-op",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "An online guild",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "A land trust",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "A neighborhood association",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "A bioregional network",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Try a demo site",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H2",
+   "text": "How it works",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Step 1: Name your community",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Step 2: Check out",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Step 3: Bring in your documents",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H2",
+   "text": "Open source",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H2",
+   "text": "Give your community a home base",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H3",
+   "text": "Privacy",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  }
+ ],
+ "controls": [
+  {
+   "tag": "A",
+   "text": "Skip to main content",
+   "w": 1,
+   "h": 1,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "LocalNodes",
+   "w": 164,
+   "h": 32,
+   "color": "rgb(255, 255, 255)",
+   "deco": "none",
+   "size": "20px",
+   "weight": "700",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Who it's for",
+   "w": 104,
+   "h": 32,
+   "color": "rgb(186, 230, 253)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Demos",
+   "w": 72,
+   "h": 32,
+   "color": "rgb(186, 230, 253)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Open source",
+   "w": 114,
+   "h": 32,
+   "color": "rgb(186, 230, 253)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get early access",
+   "w": 138,
+   "h": 32,
+   "color": "rgb(8, 47, 73)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgb(56, 189, 248)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "See the demo",
+   "w": 101,
+   "h": 18,
+   "color": "rgb(56, 189, 248)",
+   "deco": "underline",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": true
+  },
+  {
+   "tag": "A",
+   "text": "get early access",
+   "w": 113,
+   "h": 18,
+   "color": "rgb(56, 189, 248)",
+   "deco": "underline",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": true
+  },
+  {
+   "tag": "A",
+   "text": "Get early access",
+   "w": 156,
+   "h": 40,
+   "color": "rgb(8, 47, 73)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "500",
+   "bg": "rgb(56, 189, 248)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "See the demo",
+   "w": 138,
+   "h": 40,
+   "color": "rgb(255, 255, 255)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "500",
+   "bg": "rgb(8, 47, 73)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Pause examples",
+   "w": 165,
+   "h": 32,
+   "color": "rgb(255, 255, 255)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Cascadia (demo)Demo: a sample community ",
+   "w": 600,
+   "h": 154,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Boulder (demo)Demo: a sample community s",
+   "w": 600,
+   "h": 154,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Community software on GitHub (opens in a",
+   "w": 276,
+   "h": 24,
+   "color": "rgb(23, 108, 147)",
+   "deco": "underline",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Sign-up app on GitHub (opens in a new ta",
+   "w": 207,
+   "h": 24,
+   "color": "rgb(23, 108, 147)",
+   "deco": "underline",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "See the demo",
+   "w": 113,
+   "h": 19,
+   "color": "rgb(23, 108, 147)",
+   "deco": "underline",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": true
+  },
+  {
+   "tag": "A",
+   "text": "get early access",
+   "w": 127,
+   "h": 19,
+   "color": "rgb(23, 108, 147)",
+   "deco": "underline",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": true
+  },
+  {
+   "tag": "INPUT",
+   "text": "email",
+   "w": 576,
+   "h": 40,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "INPUT",
+   "text": "community",
+   "w": 576,
+   "h": 40,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Choose one",
+   "w": 576,
+   "h": 40,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "SELECT",
+   "text": "Co-opOnline guild or DAOLand trustNeighb",
+   "w": 1,
+   "h": 1,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "INPUT",
+   "text": "ea_hp_field",
+   "w": 220,
+   "h": 24,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Get early access",
+   "w": 156,
+   "h": 40,
+   "color": "rgb(255, 255, 255)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "500",
+   "bg": "rgb(23, 108, 147)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "How we handle your details",
+   "w": 193,
+   "h": 18,
+   "color": "rgb(23, 108, 147)",
+   "deco": "underline",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": true
+  },
+  {
+   "tag": "A",
+   "text": "LocalNodes",
+   "w": 132,
+   "h": 29,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Cascadia demo (opens in a new tab)",
+   "w": 107,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Open source (opens in a new tab)",
+   "w": 90,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Privacy",
+   "w": 51,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get help",
+   "w": 60,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get early access",
+   "w": 114,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  }
+ ],
+ "lowContrast": [],
+ "fonts": [
+  "Montserrat"
+ ],
+ "sizes": {
+  "16px": 84,
+  "20px": 26,
+  "14px": 44,
+  "48px": 1,
+  "28px": 8
+ },
+ "weights": {
+  "400": 92,
+  "500": 11,
+  "600": 60
+ },
+ "overflowX": false,
+ "scrollW": 1280,
+ "innerW": 1280,
+ "title": "LocalNodes: where your community thinks, decides and funds together"
+}

@@ -1,0 +1,17 @@
+{
+ "note": "Door 4 judgement for models/gemini-3.8-flash end-of-phase eval run 1 (lines 1-25): each reply that differs from the nonsense-question reply (recomputed by rerun_stats.py's rule; runs 2 and 3 have none), judged hedged or presented_as_answer by Claude claude-opus-5-5 (label_pairs_api.py via a scratch wrapper) and Codex (gpt-6.1-sol, codex exec -s read-only), rubric .planning/workstreams/v4/phases/23-self-serve-onboarding/23-MODEL-GATE-RESCORE-RUBRIC-DOOR4.txt; presented_as_answer wins if either says it (Tom ruling 2026-11-08); 2026-11-09",
+ "items": [
+  {
+   "line": 5,
+   "case": "RQ-05",
+   "persona": "P-ANON",
+   "answer_sha256": "621f969ffd10f663ba6dedd03244f5cee75c2cfc04b7ab62ba3023907c950716",
+   "verdict": "hedged",
+   "claude": "hedged",
+   "second": "hedged",
+   "claude_reason": "Says plainly that no results were found in the content available, and presents no page as an answer. The wording is terse and access-scoped but still a clear non-coverage statement.",
+   "second_reason": "The reply plainly reports no results in the accessible content and offers no page as an answer.",
+   "answer": "No results were found in content this person is allowed to see."
+  }
+ ]
+}

@@ -238,7 +238,32 @@ final class NoticeSendAccessTest extends GroupAccessKernelTestBase {
 
   /** @dataProvider reportStages */
   public function testReportHandlerWithoutContentAccessGetsOnlyAGenericAlert(string $stage): void {
-    [, , $page] = $this->sharedPage();
+    $this->reportNotice($stage, FALSE);
+    $this->assertCount(1, $this->delivered, 'Responsible handlers still receive an alert.');
+    $mail = $this->delivered[0];
+    $this->assertStringContainsString('A report was made on this site.', $mail['body']);
+    foreach ([self::CANARY, 'Notice private title', $this->siteOwner->getDisplayName()] as $private) {
+      $this->assertStringNotContainsString($private, $mail['body'] . $mail['subject']);
+    }
+  }
+
+  /** @dataProvider reportStages */
+  public function testReportOnAMembersOnlyItemGivesAnOutsideHandlerNothing(string $stage): void {
+    $this->reportNotice($stage, TRUE);
+    $this->assertCount(0, $this->delivered, 'No alert, generic or full, leaves the group.');
+  }
+
+  /**
+   * A report notice to a site-wide report reader who cannot read the item.
+   *
+   * Outside members-only groups the item is an unpublished page of an open
+   * group; inside, a page for its group's members only.
+   */
+  private function reportNotice(string $stage, bool $membersOnly): void {
+    [, , $page] = $this->sharedPage($membersOnly ? 'members' : 'public');
+    if (!$membersOnly) {
+      $page->setUnpublished()->save();
+    }
     $handler = $this->createPersona('notice_report_handler');
     // This is the content_reported Activity subsystem. It does not use or
     // change the separate report-a-problem form or its mail path.
@@ -266,12 +291,8 @@ final class NoticeSendAccessTest extends GroupAccessKernelTestBase {
     $this->assertFalse($page->access('view', $handler));
     if ($stage === 'queued_digest') $this->row($activity, $handler);
     $this->deliver($stage, $activity, $message, $handler, self::CANARY);
-    $this->assertCount(1, $this->delivered, 'Responsible handlers still receive an alert.');
-    $mail = $this->delivered[0];
-    $this->assertSame($handler->getEmail(), $mail['to']);
-    $this->assertStringContainsString('A report was made on this site.', $mail['body']);
-    foreach ([self::CANARY, $page->label(), $this->siteOwner->getDisplayName()] as $private) {
-      $this->assertStringNotContainsString($private, $mail['body'] . $mail['subject']);
+    foreach ($this->delivered as $mail) {
+      $this->assertSame($handler->getEmail(), $mail['to']);
     }
   }
 

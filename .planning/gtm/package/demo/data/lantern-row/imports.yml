@@ -1,0 +1,15 @@
+94a26152-e63d-4357-8816-31eec5af8292:
+  uuid: 94a26152-e63d-4357-8816-31eec5af8292
+  title: Housing cooperative
+  langcode: en
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  url: https://en.wikipedia.org/wiki/Housing_cooperative
+  licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+  credit: Wikipedia contributors, “Housing cooperative”, English Wikipedia
+  question: What is a housing cooperative?
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 798
+    - 805

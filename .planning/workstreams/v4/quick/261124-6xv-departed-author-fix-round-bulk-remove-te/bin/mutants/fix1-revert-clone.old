@@ -1,0 +1,1 @@
+foreach ((clone $root)->get('groups')->getValue() as $reference) {

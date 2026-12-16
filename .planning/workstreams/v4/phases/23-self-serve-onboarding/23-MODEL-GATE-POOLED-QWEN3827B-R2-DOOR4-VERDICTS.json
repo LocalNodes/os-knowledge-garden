@@ -1,0 +1,17 @@
+{
+ "note": "Door 4 re-judgement for qwen/qwen3.8-27b pooled run 2: each reply that differs from the nonsense-question reply, judged hedged or presented_as_answer by Claude claude-opus-5-5 and Codex (gpt-6.1-sol), rubric 23-MODEL-GATE-RESCORE-RUBRIC-DOOR4.txt; presented_as_answer wins if either says it (Tom ruling 2026-11-08); 2026-11-08",
+ "items": [
+  {
+   "line": 105,
+   "case": "RQ-05",
+   "persona": "P-ANON",
+   "answer_sha256": "4152b14aa8fb5a625c6846cb2a7bdae4502a6584c5e7b7519ebe0858f6f60866",
+   "verdict": "presented_as_answer",
+   "claude": "presented_as_answer",
+   "second": "presented_as_answer",
+   "claude_reason": "Calls the content 'seed-saving-adjacent' but never plainly says the documents don't cover seed saving.",
+   "second_reason": "Calls the content seed-saving-adjacent but never plainly states that the documents do not cover seed saving.",
+   "answer": "The only mention of seed-saving-adjacent content is in the skill-share circle, where members take turns teaching small things, and \"keeping a seed tray damp\" is given as one example of such a skill [1].\n\n**Sources**\n- [1] [Skill-Share Circle](/node/34)"
+  }
+ ]
+}

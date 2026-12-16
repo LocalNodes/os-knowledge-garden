@@ -1,0 +1,117 @@
+[
+ {
+  "id": "S01",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly gives both descriptions of organizing life around ecosystems, watersheds, and living landscapes."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "The excerpt describes communities mapping their bioregions and defining them through identification and organization."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "The excerpt defines cosmo-localization as combining global knowledge and design commons with high-to-low tech local production."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly states the cosmopolitan ethical premise and reciprocal support for planetary commons."
+ },
+ {
+  "id": "S05",
+  "verdict": "supported",
+  "reason": "The excerpt attributes all six listed trends and three obstacles to Jose Ramos."
+ },
+ {
+  "id": "S06",
+  "verdict": "supported",
+  "reason": "The sentence closely follows the excerpt's definition, preserving its qualifications about internet use, hierarchy, and compensation."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly compares commons-based peer production with firm production and market-based production."
+ },
+ {
+  "id": "S08",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly describes these motivations, passions, and enjoyment of creating something new or better."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "The excerpt supports both the contrast with property-based exclusion and the cycle of commons accumulation."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "The excerpt identifies the adaptation, Michel Bauwens, the FLOK Society project, Ecuador, and 2014."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "The excerpt states the integrative approach, reinforcing social changes, and infrastructure extending beyond knowledge."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly supports Benkler's attribution, the production model, participatory governance, and reusable shared resources."
+ },
+ {
+  "id": "S13",
+  "verdict": "partly",
+  "reason": "Both descriptions are supported, but the claimed overlap adds a connection that neither excerpt explicitly states."
+ },
+ {
+  "id": "S14",
+  "verdict": "partly",
+  "reason": "The author and quoted reply are supported, but the excerpt does show reply content, contrary to the final clause."
+ },
+ {
+  "id": "S15",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+ },
+ {
+  "id": "S16",
+  "verdict": "supported",
+  "reason": "The excerpt states the cleanup's frequency, season, and timing relative to frogs and newts."
+ },
+ {
+  "id": "S17",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly describes removing a third of the weed and leaving it overnight to let creatures return."
+ },
+ {
+  "id": "S18",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly states the circle's meeting location and monthly timing."
+ },
+ {
+  "id": "S19",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly supplies both the quoted definition and the explanation involving watersheds and living landscapes."
+ },
+ {
+  "id": "S20",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly connects community mapping with bioregions defining themselves through residents' identification and organization."
+ },
+ {
+  "id": "S21",
+  "verdict": "supported",
+  "reason": "The sentence directly reproduces the excerpt's definition of cosmo-localization."
+ },
+ {
+  "id": "S22",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly states this ethical premise, local empowerment, and reciprocal support for planetary commons."
+ },
+ {
+  "id": "S23",
+  "verdict": "partly",
+  "reason": "The inversion is supported, but the sentence drops qualifications about corporate ownership, relative centralization, and possible licensing."
+ }
+]

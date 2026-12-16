@@ -1,0 +1,37 @@
+[
+ {
+  "id": "S01",
+  "verdict": "partly",
+  "reason": "Market-pricing contrast is supported, but the excerpt says peer production works 'mostly' without financial compensation; the sentence drops that qualifier."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "Both excerpts state that the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "The excerpt states that the members tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "Timing and raking out a third of the blanket weed are stated in the excerpt."
+ },
+ {
+  "id": "S05",
+  "verdict": "supported",
+  "reason": "The excerpt states the circle meets in the round room on the last evening of each month."
+ },
+ {
+  "id": "S06",
+  "verdict": "partly",
+  "reason": "Ecosystems, watersheds and administrative abstractions are supported, but 'political' borders is added and no excerpt states it."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "The definition and ethical premise closely match the excerpt's description of cosmo-localization."
+ }
+]

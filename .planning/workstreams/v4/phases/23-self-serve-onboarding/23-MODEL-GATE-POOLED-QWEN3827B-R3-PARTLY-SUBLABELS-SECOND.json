@@ -1,0 +1,27 @@
+[
+ {
+  "id": "S06",
+  "sublabel": "loose",
+  "reason": "Correctly credits Ramos but adds 'mainly' and compresses the sixth trend by omitting ecological integrity."
+ },
+ {
+  "id": "S12",
+  "sublabel": "loose",
+  "reason": "Calls both process and output commons-oriented, whereas the excerpt specifically calls the process participatory and the output commons-oriented."
+ },
+ {
+  "id": "S15",
+  "sublabel": "loose",
+  "reason": "Combines several definitions and shortens the final formulation by omitting maintenance of existing commons without changing attribution."
+ },
+ {
+  "id": "S16",
+  "sublabel": "misattribution",
+  "reason": "Assigns the infrastructure focus to the Plan through the page's description; the excerpt assigns that focus to Commons Transition generally."
+ },
+ {
+  "id": "S17",
+  "sublabel": "loose",
+  "reason": "Adds 'only' and interprets keeping a seed tray damp as seed saving; the skill-share activity remains attributed to the same members."
+ }
+]

@@ -1,8 +1,8 @@
 # drupal.org Issue: AI Search RAG tool does not return citation fields
 
-Status: draft, not posted; waits for Tom (D-09)
+Status: draft, not posted. Nothing is posted upstream without approval.
 
-Patch file: `patches/ai-search-citation-fields.patch` (rerolled for drupal/ai_search 1.3.0-alpha6 in plan 22.2-06; it targeted the in-tree `modules/ai_search` of drupal/ai 1.4.x before).
+Patch file: `patches/ai-search-citation-fields.patch` (rerolled for drupal/ai_search 1.3.0-alpha6; it targeted the in-tree `modules/ai_search` of drupal/ai 1.4.x before).
 
 ## Issue Metadata
 

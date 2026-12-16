@@ -1,0 +1,67 @@
+# The cut walk's local throwaway site (tests/walk/local.sh), laid over the
+# repo's own docker-compose.yaml from the walked commit:
+#
+#   docker compose -p walk-<sha7> -f <export>/docker-compose.yaml -f tests/walk/compose.walk.yaml up -d
+#
+# - opensocial runs the image local.sh built from that commit (never pulled).
+# - Every service sits on one internal network: nothing in the stack can reach
+#   the outside. The site's port reaches this machine only through the socat
+#   sidecar, published on 127.0.0.1.
+# - Web3 on in its practice shape (Sepolia, WaaP production), but no key, no
+#   token and every chain address pointed at a closed local port. The fee
+#   service runs keyless and idle. Chain reads on the walked pages come from
+#   the test-only fixture modules local.sh enables.
+# - All values here are made up for a throwaway site.
+services:
+  opensocial:
+    image: localnodes-walk:${WALK_SHA7:?WALK_SHA7 is the walked commit's 7-character id}
+    pull_policy: never
+    environment:
+      # The demo module and, for the content pack loader, the pack come from
+      # two settings; the defaults are the read-only walk's own site.
+      DEMO_MODULE: ${WALK_DEMO_MODULE:-neighbors_demo}
+      DEMO_PACK: ${WALK_DEMO_PACK:-}
+      DRUPAL_ADMIN_PASS: walk-local-only
+      DRUPAL_ADMIN_EMAIL: walk-admin@example.com
+      DRUPAL_SITE_NAME: Cut walk
+      SERVICE_URL_OPENSOCIAL: http://127.0.0.1:${WALK_PORT:-38080}
+      # settings.php trusts this host name (and localhost) only.
+      SERVICE_FQDN_OPENSOCIAL: 127.0.0.1
+      DRUPAL_HASH_SALT: walk-local-throwaway-salt
+      WEB3_ENABLED: "true"
+      SIWE_CHAIN_ID: "11155111"
+      WAAP_ENVIRONMENT: production
+      ETHEREUM_PROVIDER_URL: http://127.0.0.1:9
+      SIWE_CHAIN_RPC_URL: http://127.0.0.1:9
+      SAFE_RPC_URL_ETHEREUM_SEPOLIA: http://127.0.0.1:9
+      SAFE_RPC_URL_BASE_SEPOLIA: http://127.0.0.1:9
+      WORKER_ENABLED: "false"
+    volumes:
+      # The AI module keeps the tokenizer's cache in Drupal's temporary directory.
+      - ${WALK_TIKTOKEN_FILE:?local.sh sets WALK_TIKTOKEN_FILE}:/tmp/${WALK_TIKTOKEN_NAME:?local.sh sets WALK_TIKTOKEN_NAME}:ro
+    networks: [walk]
+  mariadb:
+    networks: [walk]
+  solr:
+    networks: [walk]
+  qdrant:
+    networks: [walk]
+  gas-sponsor-relayer:
+    scale: 1
+    environment:
+      WEB3_ENABLED: "true"
+      SPONSOR_RELAYER_RPC_URL_11155111: http://127.0.0.1:9
+      SPONSOR_RELAYER_RPC_URL_84532: http://127.0.0.1:9
+    networks: [walk]
+  walk-port:
+    image: alpine/socat:1.8.0.3
+    pull_policy: missing
+    command: TCP-LISTEN:8080,fork,reuseaddr TCP:opensocial:80
+    ports:
+      - "127.0.0.1:${WALK_PORT:-38080}:8080"
+    networks: [walk, walk-edge]
+
+networks:
+  walk:
+    internal: true
+  walk-edge: {}

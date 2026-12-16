@@ -1,0 +1,15 @@
+{
+  "viewport": {
+    "width": 400,
+    "height": 860
+  },
+  "marks": {
+    "load_plus_20s": 0,
+    "hero_cycle": 0,
+    "decide": 0,
+    "fund": 0,
+    "yours": 0,
+    "final": 0
+  },
+  "entries": []
+}

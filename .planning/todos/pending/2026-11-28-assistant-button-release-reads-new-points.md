@@ -1,0 +1,11 @@
+priority: P3 | cluster: assistant
+created: 2026-11-28
+title: The phone check for the assistant button needs walk tooling the public tree does not have, and four small points from the release reads
+area: tests/assistant-phone/run.sh, html/modules/custom/social_ai_indexing/css/deepchat.css, html/modules/custom/social_ai_indexing/src/Service/AssistantName.php
+source: Codex, two reads of the release candidate 49b5e1669 (hub branch cut-1128b-assistant-button), ~/Code/localnodes/lead-handoff/site-lead-1128/cut-1128b/codex-first-pass.md and codex-second-pass.md; both ended VERDICT: FAIL, no HIGH. The reviewers' ratings, from reading, no run. Points already in 2026-11-28-assistant-button-on-a-phone-keyboard-order-and-smaller-points.md (the check clicks one page only, the look differences, the spoken name, keyboard order) and the contextual-links line on the launch-gate list are not repeated here.
+
+- MEDIUM (both reads): `tests/assistant-phone/run.sh` says to bring up a site with `tests/walk/local.sh` or `tests/walk/site.sh`, and its seed assumes that site's group 1 and two test accounts. The walk tooling is not in the public tree, so someone with only the public repository cannot run the check. Fix: make the runner bring up and seed its own throwaway site from what the public tree has, or keep the runner out of public releases with the walk tooling.
+- LOW (first read): on a short page (an empty search) the button hangs under the content region, which can end well above the foot of the main container, so it can sit in the middle of empty space. Fix: place it at the main container's end and add a short-page check.
+- LOW (both reads): the rule that drops the footer's old room for the floating bar applies while the panel is open too, not only while it is closed. Fix: scope it to the closed state, or say the open state's footer change is meant.
+- LOW (both reads): the button sits 16px under the content region; the review brief said 24px, the drawing says 16px. The brief was wrong; nothing to change unless the drawing changes.
+- LOW (second read, older than this change): the spoken name comes from the assistant's own configured name ("LocalNodes Liaison"), not the community's site name. Decide which one it should be.

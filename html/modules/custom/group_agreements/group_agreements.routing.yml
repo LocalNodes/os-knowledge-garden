@@ -1,0 +1,38 @@
+group_agreements.rules:
+  path: '/group/{group}/rules'
+  defaults:
+    _controller: '\Drupal\group_agreements\Controller\RulesPageController::view'
+    _title: 'Group Rules'
+  requirements:
+    _custom_access: 'group_agreements.scope::readAccess'
+    group: \d+
+  options:
+    parameters:
+      group:
+        type: entity:group
+
+group_agreements.publish:
+  path: '/group/{group}/rules/publish'
+  defaults:
+    _form: '\Drupal\group_agreements\Form\PublishRulesForm'
+    _title: 'Publish Group Rules'
+  requirements:
+    _custom_access: 'group_agreements.scope::publishAccess'
+    group: \d+
+  options:
+    parameters:
+      group:
+        type: entity:group
+
+group_agreements.acceptances:
+  path: '/group/{group}/rules/acceptances'
+  defaults:
+    _controller: '\Drupal\group_agreements\Controller\AcceptanceListController::view'
+    _title: 'Rules Acceptance'
+  requirements:
+    _custom_access: 'group_agreements.scope::listAccess'
+    group: \d+
+  options:
+    parameters:
+      group:
+        type: entity:group

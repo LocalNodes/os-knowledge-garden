@@ -1,0 +1,27 @@
+7edd839c-5a51-4ac8-8c74-76ccc85ad2e0:
+  uuid: 7edd839c-5a51-4ac8-8c74-76ccc85ad2e0
+  poll: ed7c7144-6eec-4792-ba05-556ea19abe90
+  state: closed
+  closes_day: -1
+  unanswered: []
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 280
+    - 290
+f6655f09-a20c-41bd-b08a-324df2f19b7d:
+  uuid: f6655f09-a20c-41bd-b08a-324df2f19b7d
+  poll: 654cb027-fc8a-4ee4-bb41-7a9206eb41e3
+  state: open
+  closes_day: 3
+  unanswered:
+  - cde533a6-36cf-4e4e-ba4f-61184a21d267
+  - daca3322-d5a9-4800-9cb9-7dd00466ee04
+  - ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  - fe5b592e-8437-4f51-a170-992666c22d8b
+  - 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 292
+    - 303

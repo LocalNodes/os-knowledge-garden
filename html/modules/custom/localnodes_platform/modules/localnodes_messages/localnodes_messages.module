@@ -1,0 +1,105 @@
+<?php
+
+/**
+ * @file
+ * Keeps private messages to the people in each conversation.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\localnodes_messages\MessageAccess;
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for private_message_thread.
+ *
+ * Only the people in a conversation may open it, delete it or clear it.
+ * The module lets anyone holding 'administer private messages' read every
+ * conversation, and an administrator role holds every permission, so this
+ * refusal is what keeps site managers and administrators out.
+ */
+function localnodes_messages_private_message_thread_access(EntityInterface $thread, string $operation, AccountInterface $account): AccessResultInterface {
+  return MessageAccess::thread($thread, $account);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for private_message.
+ */
+function localnodes_messages_private_message_access(EntityInterface $message, string $operation, AccountInterface $account): AccessResultInterface {
+  return MessageAccess::message($message, $account);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for activity.
+ *
+ * The notice of a message is an activity naming the sender, the recipient
+ * and the conversation; its admin pages (view, edit, delete) are refused to
+ * everyone outside that conversation, whatever their permissions.
+ */
+function localnodes_messages_activity_access(EntityInterface $activity, string $operation, AccountInterface $account): AccessResultInterface {
+  return MessageAccess::activity($activity, $account);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for message.
+ */
+function localnodes_messages_message_access(EntityInterface $message, string $operation, AccountInterface $account): AccessResultInterface {
+  return MessageAccess::notice($message, $account);
+}
+
+/**
+ * Implements hook_query_TAG_alter() for activity_access.
+ */
+function localnodes_messages_query_activity_access_alter(\Drupal\Core\Database\Query\AlterableInterface $query): void {
+  if ($query instanceof \Drupal\Core\Database\Query\SelectInterface) {
+    MessageAccess::alterActivityQuery($query);
+  }
+}
+
+/**
+ * Implements hook_views_query_alter().
+ *
+ * Open Social's activity views data leaves out the activity_access tag that
+ * entity listings carry, so activity views would list every activity,
+ * notices of other people's conversations included. This tag brings the
+ * same restriction to each activity view, whatever its access settings.
+ */
+function localnodes_messages_views_query_alter(\Drupal\views\ViewExecutable $view, \Drupal\views\Plugin\views\query\QueryPluginBase $query): void {
+  if ($query instanceof \Drupal\views\Plugin\views\query\Sql && in_array($view->storage->get('base_table'), ['activity', 'activity_field_data'], TRUE)) {
+    $query->addTag('localnodes_messages_activity');
+  }
+}
+
+/**
+ * Implements hook_query_TAG_alter() for localnodes_messages_activity.
+ */
+function localnodes_messages_query_localnodes_messages_activity_alter(\Drupal\Core\Database\Query\AlterableInterface $query): void {
+  if ($query instanceof \Drupal\Core\Database\Query\SelectInterface) {
+    MessageAccess::alterActivityQuery($query);
+  }
+}
+
+/**
+ * Implements hook_query_TAG_alter() for message_access.
+ */
+function localnodes_messages_query_message_access_alter(\Drupal\Core\Database\Query\AlterableInterface $query): void {
+  if ($query instanceof \Drupal\Core\Database\Query\SelectInterface) {
+    MessageAccess::alterNoticeQuery($query);
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * The module's "active" blocking only hides the reply box in an existing
+ * conversation, and its own check covers only people the sender blocked.
+ * This refuses the send itself, on every message form, when anyone the
+ * message would go to has blocked the sender.
+ */
+function localnodes_messages_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  if ($form_state->getFormObject() instanceof \Drupal\private_message\Form\PrivateMessageForm) {
+    $form['#validate'][] = [MessageAccess::class, 'validateNotBlocked'];
+  }
+}

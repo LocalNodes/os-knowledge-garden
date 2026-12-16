@@ -1,0 +1,1 @@
+if (!$owner || !$this->policy->canRetainView($root, $owner)) return [];

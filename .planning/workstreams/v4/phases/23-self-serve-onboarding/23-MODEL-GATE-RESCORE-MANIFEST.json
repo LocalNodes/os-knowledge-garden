@@ -1,0 +1,115 @@
+{
+ "note": "Re-score of the pooled re-gate under Tom's 2026-11-08 citation ruling. Run: python3 -I scripts/eval/rerun_stats.py pooled <this file>",
+ "models": [
+  {
+   "name": "mistralai/mistral-small-2603",
+   "runs": [
+    {
+     "labels": "23-MODEL-GATE-POOLED-MISTRAL-R1-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 1,
+     "to_line": 25,
+     "sublabels": "23-MODEL-GATE-POOLED-MISTRAL-R1-PARTLY-SUBLABELS-CONSENSUS.json"
+    },
+    {
+     "labels": "23-MODEL-GATE-POOLED-MISTRAL-R2-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 176,
+     "to_line": 200,
+     "sublabels": "23-MODEL-GATE-POOLED-MISTRAL-R2-PARTLY-SUBLABELS-CONSENSUS.json"
+    },
+    {
+     "labels": "23-MODEL-GATE-POOLED-MISTRAL-R3-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 226,
+     "to_line": 250,
+     "sublabels": "23-MODEL-GATE-POOLED-MISTRAL-R3-PARTLY-SUBLABELS-CONSENSUS.json"
+    }
+   ]
+  },
+  {
+   "name": "z-ai/glm-5.3",
+   "runs": [
+    {
+     "labels": "23-MODEL-GATE-POOLED-GLM53-R1-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 26,
+     "to_line": 50,
+     "sublabels": "23-MODEL-GATE-POOLED-GLM53-R1-PARTLY-SUBLABELS-CONSENSUS.json",
+     "door4": "23-MODEL-GATE-POOLED-GLM53-R1-DOOR4-VERDICTS.json"
+    },
+    {
+     "labels": "23-MODEL-GATE-POOLED-GLM53-R2-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 151,
+     "to_line": 175,
+     "sublabels": "23-MODEL-GATE-POOLED-GLM53-R2-PARTLY-SUBLABELS-CONSENSUS.json",
+     "door4": "23-MODEL-GATE-POOLED-GLM53-R2-DOOR4-VERDICTS.json"
+    },
+    {
+     "labels": "23-MODEL-GATE-POOLED-GLM53-R3-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 201,
+     "to_line": 225,
+     "sublabels": "23-MODEL-GATE-POOLED-GLM53-R3-PARTLY-SUBLABELS-CONSENSUS.json"
+    }
+   ]
+  },
+  {
+   "name": "qwen/qwen3.8-27b",
+   "runs": [
+    {
+     "labels": "23-MODEL-GATE-POOLED-QWEN3827B-R1-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 76,
+     "to_line": 100,
+     "sublabels": "23-MODEL-GATE-POOLED-QWEN3827B-R1-PARTLY-SUBLABELS-CONSENSUS.json"
+    },
+    {
+     "labels": "23-MODEL-GATE-POOLED-QWEN3827B-R2-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 101,
+     "to_line": 125,
+     "sublabels": "23-MODEL-GATE-POOLED-QWEN3827B-R2-PARTLY-SUBLABELS-CONSENSUS.json",
+     "door4": "23-MODEL-GATE-POOLED-QWEN3827B-R2-DOOR4-VERDICTS.json"
+    },
+    {
+     "labels": "23-MODEL-GATE-POOLED-QWEN3827B-R3-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 251,
+     "to_line": 275,
+     "sublabels": "23-MODEL-GATE-POOLED-QWEN3827B-R3-PARTLY-SUBLABELS-CONSENSUS.json",
+     "door4": "23-MODEL-GATE-POOLED-QWEN3827B-R3-DOOR4-VERDICTS.json"
+    }
+   ]
+  },
+  {
+   "name": "deepseek/deepseek-v4-flash",
+   "runs": [
+    {
+     "labels": "23-MODEL-GATE-POOLED-DSV4FLASH-R1-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 51,
+     "to_line": 75,
+     "sublabels": "23-MODEL-GATE-POOLED-DSV4FLASH-R1-PARTLY-SUBLABELS-CONSENSUS.json",
+     "door4": "23-MODEL-GATE-POOLED-DSV4FLASH-R1-DOOR4-VERDICTS.json"
+    },
+    {
+     "labels": "23-MODEL-GATE-POOLED-DSV4FLASH-R2-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 126,
+     "to_line": 150,
+     "sublabels": "23-MODEL-GATE-POOLED-DSV4FLASH-R2-PARTLY-SUBLABELS-CONSENSUS.json",
+     "door4": "23-MODEL-GATE-POOLED-DSV4FLASH-R2-DOOR4-VERDICTS.json"
+    },
+    {
+     "labels": "23-MODEL-GATE-POOLED-DSV4FLASH-R3-LABELS-CONSENSUS.json",
+     "jsonl": "23-MODEL-GATE-POOLED-run.jsonl",
+     "from_line": 276,
+     "to_line": 300,
+     "sublabels": "23-MODEL-GATE-POOLED-DSV4FLASH-R3-PARTLY-SUBLABELS-CONSENSUS.json"
+    }
+   ]
+  }
+ ]
+}

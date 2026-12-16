@@ -1,0 +1,14 @@
+services:
+  localnodes_messages.plain_words:
+    class: Drupal\localnodes_messages\PlainWords
+    tags:
+      # Above the settings-file overrides (30), so these words win.
+      - { name: string_translator, priority: 40 }
+  localnodes_messages.inbox_title:
+    class: Drupal\localnodes_messages\InboxTitleOverride
+    tags:
+      - { name: config.factory.override, priority: 5 }
+  localnodes_messages.route_subscriber:
+    class: Drupal\localnodes_messages\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }

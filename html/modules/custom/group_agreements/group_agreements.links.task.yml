@@ -1,0 +1,7 @@
+# The group's own tab for its rules, after Topics and before Import. Whether
+# it shows follows the rules route's own access, so it needs none of its own.
+group_agreements.rules_tab:
+  route_name: group_agreements.rules
+  base_route: entity.group.canonical
+  title: 'Rules'
+  weight: 52

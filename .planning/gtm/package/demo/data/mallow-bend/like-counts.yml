@@ -1,0 +1,66 @@
+a220b08f-c512-4224-9e04-719b9ff99326:
+  uuid: a220b08f-c512-4224-9e04-719b9ff99326
+  entity: c39f7252-07cd-46d7-8f77-c66218a57ed4
+  entity_type: post
+  target_count: 9
+  actor_assignments: null
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 330
+    - 330
+7026b7b1-0e3b-49b7-acb0-d87d58b5ee1b:
+  uuid: 7026b7b1-0e3b-49b7-acb0-d87d58b5ee1b
+  entity: 20348b75-6e6d-4f8f-b779-cf88d9ce1232
+  entity_type: post
+  target_count: 4
+  actor_assignments: null
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 348
+    - 348
+82514793-d6a7-47f0-be98-63e88ef41a32:
+  uuid: 82514793-d6a7-47f0-be98-63e88ef41a32
+  entity: ba58b1ce-79fd-4b56-a736-ef433c696b23
+  entity_type: post
+  target_count: 5
+  actor_assignments: null
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 356
+    - 356
+012dfdd2-ceb8-4cf8-a444-7e50eee3cbdf:
+  uuid: 012dfdd2-ceb8-4cf8-a444-7e50eee3cbdf
+  entity: 12be2ace-80e7-4178-b642-17727f7cac68
+  entity_type: post
+  target_count: 6
+  actor_assignments: null
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 366
+    - 366
+8a3f7c17-0003-4486-9ac7-6e3a6890e884:
+  uuid: 8a3f7c17-0003-4486-9ac7-6e3a6890e884
+  entity: 79312be4-5cea-4d0a-814a-c4372df317e5
+  entity_type: post
+  target_count: 3
+  actor_assignments: null
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 374
+    - 374
+fe6790d4-6386-498d-b16e-ea20a1bb5d37:
+  uuid: fe6790d4-6386-498d-b16e-ea20a1bb5d37
+  entity: 9a3316a1-f3b3-4e7a-aad6-74bd76f55d28
+  entity_type: post
+  target_count: 7
+  actor_assignments: null
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 382
+    - 382

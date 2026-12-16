@@ -1,0 +1,1 @@
+        $former->condition('retained_house_node.gid', $departedGroups, 'IN');

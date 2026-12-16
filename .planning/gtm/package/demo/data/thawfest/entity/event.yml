@@ -1,0 +1,51 @@
+851b0041-a6e7-487a-be95-ee565c0456bf:
+  uuid: 851b0041-a6e7-487a-be95-ee565c0456bf
+  title: 'Thawfest: first day'
+  type: event
+  langcode: en
+  uid: f752e26e-e66a-47ae-8511-d8946be556af
+  body: <p>Welcome at 9:30 am; the first sessions start at 10 am. Read Gathering schedule for the sessions
+    and rooms, and Venue and access guide for the entrance and quiet space. These are fictional demo sessions.
+    Signing up here is separate from joining a track.</p>
+  field_event_address: {}
+  field_event_date: +7 day|09:30
+  field_event_date_end: +7 day|16:00
+  image: null
+  image_alt: ''
+  field_event_location: Main room, The Lantern Rooms
+  field_content_visibility: public
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+e181526d-1ee7-479a-8b95-c04a4b8853fa:
+  uuid: e181526d-1ee7-479a-8b95-c04a4b8853fa
+  title: Mend a torn tote
+  type: event
+  langcode: en
+  uid: d3427800-575f-40a7-a991-15c306d0f2bb
+  body: <p>Bring a clean torn tote. Pia and Lena provide needles, thread and scrap fabric and show hand
+    stitching. No sewing machine is needed. Read the shared session note; you do not need hosts' group
+    membership to read it. Sign up here if you want to come.</p>
+  field_event_address: {}
+  field_event_date: +8 day|10:00
+  field_event_date_end: +8 day|11:00
+  image: null
+  image_alt: ''
+  field_event_location: Workshop, The Lantern Rooms
+  field_content_visibility: community
+  group: 901e2ae6-2fdf-43b0-9146-874814ffd052
+7e429ef0-efd7-442b-a03a-742c21801576:
+  uuid: 7e429ef0-efd7-442b-a03a-742c21801576
+  title: Keep the gathering record
+  type: event
+  langcode: en
+  uid: f752e26e-e66a-47ae-8511-d8946be556af
+  body: <p>Bring one note you want to keep useful after the gathering. Read Leaving useful notes first.
+    We will check keepers, audiences and open questions together; this meetup does not automatically publish,
+    record or transcribe anything.</p>
+  field_event_address: {}
+  field_event_date: +9 day|18:00
+  field_event_date_end: +9 day|19:00
+  image: null
+  image_alt: ''
+  field_event_location: Side room, The Lantern Rooms
+  field_content_visibility: community
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4

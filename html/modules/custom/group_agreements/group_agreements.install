@@ -1,0 +1,78 @@
+<?php
+
+/**
+ * @file
+ * Install-time configuration for Group Agreements.
+ *
+ * This is a distribution in development: config lives in config/install and
+ * in this hook_install(). There is no hook_update_N() (CLAUDE.md).
+ */
+
+declare(strict_types=1);
+
+use Drupal\group\Entity\GroupRole;
+
+/**
+ * Implements hook_install().
+ */
+function group_agreements_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  _group_agreements_grant_group_permissions();
+  _group_agreements_show_group_blocks();
+}
+
+/**
+ * Grants the two group permissions to the group organiser role only.
+ *
+ * The site-manager group roles are not given these here: membership first,
+ * then the group permission, decides every check in this module. Idempotent.
+ */
+function _group_agreements_grant_group_permissions(): void {
+  $role = GroupRole::load('flexible_group-group_manager');
+  if ($role === NULL) {
+    return;
+  }
+  $changed = FALSE;
+  foreach (['publish group rules', 'view group rules acceptances'] as $permission) {
+    if (!$role->hasPermission($permission)) {
+      $role->grantPermission($permission);
+      $changed = TRUE;
+    }
+  }
+  if ($changed) {
+    $role->save();
+  }
+}
+
+/**
+ * Shows the group's header and side blocks on the module's pages.
+ *
+ * Open Social lists the group pages these theme blocks appear on by path, so
+ * without this the rules, publish and acceptance pages would lose the group's
+ * header and member count. Blocks a site does not have are skipped, and a
+ * path already listed is not added twice.
+ */
+function _group_agreements_show_group_blocks(): void {
+  if (!\Drupal::moduleHandler()->moduleExists('block')) {
+    return;
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('block');
+  $ids = ['socialblue_groupheroblock', 'socialblue_group_statistic_block'];
+  foreach ($storage->loadMultiple($ids) as $block) {
+    $visibility = $block->getVisibility();
+    if (!isset($visibility['request_path']['pages'])) {
+      continue;
+    }
+    $pages = $visibility['request_path']['pages'];
+    $lines = array_map('trim', preg_split('/\R/', $pages));
+    $missing = array_diff(['/group/*/rules', '/group/*/rules/*'], $lines);
+    if ($missing === []) {
+      continue;
+    }
+    $visibility['request_path']['pages'] = rtrim($pages) . "\n" . implode("\n", $missing);
+    $block->setVisibilityConfig('request_path', $visibility['request_path']);
+    $block->save();
+  }
+}

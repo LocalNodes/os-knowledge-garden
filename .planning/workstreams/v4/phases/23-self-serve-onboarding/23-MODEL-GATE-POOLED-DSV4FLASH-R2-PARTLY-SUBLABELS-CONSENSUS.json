@@ -1,0 +1,33 @@
+{
+ "note": "Sub-labels for the consensus partly items of deepseek/deepseek-v4-flash pooled run 2 (23-MODEL-GATE-POOLED-run.jsonl lines 126-150); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 2,
+  "misattribution": 0,
+  "partly": 2,
+  "agreement": 2
+ },
+ "items": [
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The excerpt does credit the quoted description to Jose Ramos. 'Most closely associated' is added framing, and 'describes' becomes 'defines'.",
+   "second_reason": "Ramos is correctly credited with the definition; 'most closely associated' adds a comparative emphasis absent from the excerpts."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Ramos is correctly credited with the six trends and three obstacles. Wording is paraphrased: 'adjudication of national policy' becomes 'national policy' and 'potentiate' becomes 'enable'.",
+   "second_reason": "Correctly credits Ramos but changes 'potentiate' to 'enable' and abbreviates the national-policy obstacle."
+  }
+ ]
+}

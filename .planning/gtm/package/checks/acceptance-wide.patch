@@ -1,0 +1,990 @@
+Job 30 — UNAPPLIED, source-built only; 2026-11-11.
+Author has run nothing from this patch or the email kit: no syntax checks,
+PHP/Python/shell kit execution, containers, scenes, mail sends or runtime tests.
+The author reconstructed postimages as text only. All behavior is UNVERIFIED.
+Apply from the checks directory with -p1, AFTER acceptance-mode.patch.
+Kit collection: hub a3d8823c; notice build d2db2f580fecf78cf81c41a2473a06615f2ca5ab
+read through /tmp/rm-edit/.git. Installed dependency versions are recorded in the doc hunk.
+The first hunk adds the runner; the second hunk appends the documentation.
+No product files or accepted kit files have been edited by the author.
+acceptance-mode.patch SHA-256: d1f90883ba87e824e31312e333c59816ddb09448177c90769317f5dfe69c665f
+Post-acceptance base SHA-256:
+  mailpit.compose.yml 2cbcde5103c3ba1c7cdf2e950c51c6533d9696ff67fb03a95fdcdfc59b02224f
+  site-email-check.py 8eafef506af4126f17b0c2c8c2b9da707a9d08fa9cc3bf7437644110b4dcae01
+  site-email-checks.md ee2c59e684f7b32b5a0ce3d8584a26a0bb57190ca6c33aaffdeb5e4563453991
+  site-email-common.php f7ab34aef87a5af2879916ca06b84c3f16174f20968dba42bb682ee9cac8a497
+  site-email-phase.php 9b1a9fb3c91ff6aae9de167bec30f2d55a0ef90ed66203dddacf06fc98b01177
+  site-email-r1.php 431ee6cf3e22b673585759d640a5ed5de15193f986eead1ec7217769848a2b0e
+  site-email-run.sh aab94683d8bfca2c2fa8d236c172912711844fe2d7ec95fc06c5755568ca23f8
+  site-email-scene.php 63adae2b4b606c78a99c174f9a00eb74f3f14d5313a634387a2fc2f0d2ef73da
+  site-email-settings.inc aa42eaf192790e8364fdca5bfffc4ee2e8840dd141b863a20d6d17c445624dd6
+  site_email_checks/site_email_checks.info.yml 9fe0c1ab17ab98dfd09e431d041d9d6de3b9fca72db5acc624bd9b43d96cc305
+  site_email_checks/site_email_checks.module 5f80089885a5c93885fcf18e37073f92097076acfbd23fda2ba3b8f084b51a48
+
+Source anchors, checked 2026-11-11 (file paths below are relative to these roots):
+  B = immutable d2db2f58 tree through /tmp/rm-edit/.git
+  S = /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social
+  D = /home/dev/Code/localnodes/fresh3-p25/html/modules/contrib
+  K = /home/dev/Code/localnodes/fresh3-p25/html/core
+  B:html/modules/custom/localnodes_platform/src/Mail/NoticeMailTemplates.php:16
+  B:html/modules/custom/localnodes_platform/src/EventSubscriber/NoticeMailConfigSubscriber.php:17
+  B:html/modules/custom/localnodes_platform/localnodes_platform.module:92
+  B:html/modules/custom/localnodes_import/src/Form/ReportProblemForm.php:275
+  B:html/modules/custom/localnodes_import/src/Service/ReportAudience.php:82
+  S:modules/custom/activity_creator/src/ActivityFactory.php:225
+  S:modules/custom/activity_creator/src/ActivityFactory.php:394
+  S:modules/custom/activity_basics/src/Plugin/ActivityContext/OwnerActivityContext.php:118
+  S:modules/custom/activity_basics/src/Plugin/ActivityContext/OrganizerActivityContext.php:80
+  S:modules/custom/activity_basics/src/Plugin/ActivityContext/EventRequestActivityContext.php:80
+  S:modules/social_features/social_follow_content/src/Plugin/ActivityContext/FollowContentActivityContext.php:115
+  S:modules/social_features/social_follow_taxonomy/modules/social_follow_tag/src/Plugin/ActivityContext/FollowTagActivityContext.php:19
+  S:modules/social_features/social_follow_taxonomy/src/Plugin/ActivityContext/FollowTaxonomyActivityContext.php:142
+  S:modules/social_features/social_group/modules/social_group_request/src/Plugin/ActivityContext/ApprovedRequestJoinGroupActivityContext.php:28
+  S:modules/custom/activity_send/modules/activity_send_email/src/Plugin/EmailFrequency/None.php:14
+  S:modules/social_features/social_event/src/Entity/EventEnrollment.php:171
+  S:modules/social_features/social_event/src/Plugin/ActivityEntityCondition/EventEnrollmentStandaloneEnrollActivityEntityCondition.php:22
+  S:modules/social_features/social_group/modules/social_group_invite/src/Hooks/Entity.php:41
+  S:modules/social_features/social_group/modules/social_group_invite/src/Plugin/EmailBuilder/GroupInviteEmailBuilder.php:185
+  S:translations/fr.po:2557
+  D:grequest/src/MembershipRequestManager.php:88
+  D:grequest/src/MembershipRequestManager.php:148
+  D:ginvite/src/GroupInvitationManager.php:58
+  D:flag/src/FlagService.php:273
+  D:group/src/Entity/Group.php:199
+  D:message/src/Entity/Message.php:225
+  D:message/src/Entity/MessageTemplate.php:260
+  K:lib/Drupal/Component/Gettext/PoStreamReader.php:180
+  K:lib/Drupal/Component/Gettext/PoItem.php:111
+  K:modules/language/src/EventSubscriber/ConfigSubscriber.php:89
+  K:lib/Drupal/Core/Form/FormBuilder.php:476
+
+--- /dev/null
++++ b/site-email-wide-run.sh
+@@ -0,0 +1,105 @@
++#!/usr/bin/env bash
++# Job 30, author has run nothing: only the orchestrator runs this on a throwaway site.
++set -Eeuo pipefail
++trap 'echo "INCOMPLETE: wide scene/queue/capture failed; retain logs and discard this throwaway site" >&2; exit 2' ERR
++cd -- "$(dirname -- "$0")"
++result_dir="${1:-site-email-wide-results}"
++if [[ "$result_dir" != /* ]]; then result_dir="$PWD/$result_dir"; fi
++if [[ -e "$result_dir" ]]; then
++  echo "INCOMPLETE: use a new output directory" >&2
++  exit 2
++fi
++mkdir -p -- "$result_dir"
++site_container=work-opensocial-1
++drush_path=/var/www/html/vendor/bin/drush
++kit=/tmp/site-email-checks
++mailpit_url="${SITE_EMAIL_MAILPIT_URL:-http://127.0.0.1:8025}"
++drush() { docker exec --user www-data --workdir /var/www/html "$site_container" "$drush_path" --root=/var/www/html/html "$@"; }
++wide() {
++  docker exec --user www-data --workdir /var/www/html \
++    --env "SITE_EMAIL_WIDE_ACTION=$1" --env "SITE_EMAIL_TEMPLATE=${template:-}" \
++    --env "SITE_EMAIL_FREQUENCY=${frequency:-immediately}" --env "SITE_EMAIL_REVOKE=${revoke:-0}" \
++    --env "SITE_EMAIL_LANGUAGE=${scene_language:-en}" \
++    "$site_container" "$drush_path" --root=/var/www/html/html php:script "$kit/site-email-wide.php"
++}
++snapshot() { python3 site-email-wide-check.py --mailpit "$mailpit_url" --snapshot "$1"; }
++producers() {
++  for queue in activity_logger_message activity_creator_logger activity_creator_activities; do
++    drush queue:run "$queue" --time-limit=60
++  done
++}
++email_queue() {
++  drush queue:run activity_send_email_worker --time-limit=60
++  if [[ "$advanced" == yes ]]; then drush advancedqueue:queue:process default --timeout=60; fi
++}
++finish_scene() {
++  wide finish >> "$result_dir/$name.log"
++  docker cp "$site_container:/tmp/site-email-check-state/manifest.json" "$result_dir/manifest-$name.json"
++  snapshot "$result_dir/after-$name.json"
++}
++notice_scene() {
++  snapshot "$result_dir/before-$name.json"
++  wide build > "$result_dir/$name.log"
++  producers >> "$result_dir/$name.log" 2>&1
++  wide seal >> "$result_dir/$name.log"
++  wide access >> "$result_dir/$name.log"
++  if [[ "$frequency" == immediately ]]; then
++    if [[ "$revoke" == 1 ]]; then
++      wide remove >> "$result_dir/$name.log"
++      wide access >> "$result_dir/$name.log"
++    fi
++    email_queue >> "$result_dir/$name.log" 2>&1
++  else
++    email_queue >> "$result_dir/$name.log" 2>&1
++    if [[ "$revoke" == 1 ]]; then
++      wide remove >> "$result_dir/$name.log"
++      wide access >> "$result_dir/$name.log"
++    fi
++    wide due >> "$result_dir/$name.log"
++    drush queue:run activity_digest_worker --time-limit=60 >> "$result_dir/$name.log" 2>&1
++  fi
++  finish_scene
++}
++
++# Keep the accepted narrow judge and its other-group preservation control intact.
++narrow_status=0
++SITE_EMAIL_ACCEPTANCE=1 bash site-email-run.sh "$result_dir/narrow" > "$result_dir/narrow-judge.log" 2>&1 || narrow_status=$?
++cat "$result_dir/narrow-judge.log"
++if [[ "$narrow_status" != 0 && "$narrow_status" != 1 ]]; then exit 2; fi
++advanced=no
++if python3 -c 'import json,sys; sys.exit("social_advanced_queue" not in json.load(open(sys.argv[1]))["modules"])' "$result_dir/narrow/r1-capture-config.json"; then advanced=yes; fi
++scene_language=en
++for template in create_comment_reply create_comment_following_node activity_on_events_im_organizing \
++  user_was_enrolled_to_event member_added_by_event_organiser request_event_enrollment event_request_approved \
++  request_to_join_a_group approve_request_join_group create_node_following_tag update_node_following_tag; do
++  for frequency in immediately daily weekly; do
++    for revoke in 0 1; do
++      if [[ "$template" == create_node_following_tag && "$revoke" == 1 ]]; then continue; fi
++      name="$template-$frequency-$revoke"
++      echo "WIDE $name"
++      notice_scene
++    done
++  done
++done
++
++wide language > "$result_dir/language-setup.log"
++drush cr >> "$result_dir/language-setup.log" 2>&1
++template=create_comment_reply frequency=immediately revoke=0 scene_language=fr name=translated-fr
++notice_scene
++wide language_restore > "$result_dir/language-restore.log"
++drush cr >> "$result_dir/language-restore.log" 2>&1
++scene_language=en
++for name in report invitation; do
++  echo "WITNESS $name"
++  snapshot "$result_dir/before-$name.json"
++  wide "$name" > "$result_dir/$name.log"
++  producers >> "$result_dir/$name.log" 2>&1
++  email_queue >> "$result_dir/$name.log" 2>&1
++  finish_scene
++done
++wide_status=0
++python3 site-email-wide-check.py --mailpit "$mailpit_url" --results "$result_dir" > "$result_dir/summary.log" 2>&1 || wide_status=$?
++cat "$result_dir/summary.log"
++if [[ "$wide_status" != 0 && "$wide_status" != 1 ]]; then exit 2; fi
++if [[ "$narrow_status" == 1 || "$wide_status" == 1 ]]; then exit 1; fi
++exit 0
+--- a/site-email-checks.md
++++ b/site-email-checks.md
+@@ -79,3 +79,34 @@
+ The installed API is known; whether the public image matches it is not. R1 plus the manifest guards expose differences; an absent module/template/field, changed queue backend or missing quote is INCOMPLETE, not a guessed API substitute. An API/storage exception can stop the PHP script after creating some fixtures. Keep the evidence and discard the throwaway site after the run; no general cleanup/delete-members script is supplied. Remove the catcher with `docker compose -p work -f mailpit.compose.yml down` and discard this site's test module/settings/container/database before reusing it for any house. That command only owns the catcher compose file; never use a broader project's `down -v` as a shortcut.
+ 
+ Still manual/uncovered: actual HTTP page denial in a signed-in browser, mention-editor input, attachment canaries and the event/PM/report/invitation/bulk branches. Their APIs and fixtures were not guessed into this small kit. All candidate behavior remains UNVERIFIED until the orchestrator supplies run evidence. Source anchors, API fields and file contents were checked by reading only; no runtime or lint PASS is claimed.
++
++## Job 30: wider acceptance and mail witnesses (unrun)
++
++This section supersedes the event/report/invitation and translation coverage limits above only for the scenes named here. **The author has run nothing from this patch: no syntax checks, kit, scene, container, mail send or checker.** All behavior is UNVERIFIED. Apply `acceptance-mode.patch` first, then `acceptance-wide.patch`, both from this directory with `patch -p1`. The accepted narrow kit and its other-group preservation control remain unchanged.
++
++Use the same disposable image, frozen worker and Mailpit setup. Append the patched settings fragment last: Job 30 adds the synthetic report host `host@example.invalid`. All active site-manager recipients discovered by the report scene must also use `@example.invalid`; otherwise it stops before submitting. It never rewrites existing people's addresses. Required installed modules include language, social_event, social_group_request, social_follow_content and social_follow_tag; a missing module, field, template, shipped PO or selection receipt means INCOMPLETE, not a skipped PASS. No package download or external translator is used.
++
++```bash
++bash site-email-wide-run.sh new-wide-results
++```
++
++The runner first runs the unchanged narrow acceptance mode. It then makes **63 English notice scenes**, **one French scene** and **two witnesses**. Ten templates run immediate/daily/weekly × baseline/removal; new content with a followed tag runs three baselines only. Each recipient opts into just the target template, with other activity mail set to Never, so fixture-setup mail cannot arrive before the removal boundary. Bell activity is retained.
++
++| Added templates | Real trigger and assertion |
++|---|---|
++| `create_comment_reply`; `create_comment_following_node` | Save a reply to each target's comment; or flag a Topic with `follow_content` and comment on it. Both current/removal candidates must be authentically selected. |
++| `activity_on_events_im_organizing`; `user_was_enrolled_to_event`; `member_added_by_event_organiser`; `request_event_enrollment`; `event_request_approved` | Save enrollment entities with the source's owner/account, status and request fields; save the approved-state transition for approval. Separate events make both organizer targets observable. Self-enrollment's approved paragraph has no actor name. These are save-hook tests, not browser enrollment/approval tests. |
++| `request_to_join_a_group`; `approve_request_join_group` | Use grequest's real create/approve services in a discoverable, request-enabled group with group-only records. Targets are managers for requests and applicants for approval. These paragraphs require the group name; approval has no actor. |
++| `create_node_following_tag`; `update_node_following_tag` | Flag an actual term with `follow_term`. New tagged content is ungrouped with site-member access: the source deliberately skips existing group members, so no group-removal result is claimed. Tag update uses group-only content and tests removal. |
++
++Each notice requires its **complete approved English paragraph and one notification link**, forbids every scene's content-marker prefix in subject/text/raw HTML, and forbids group names in templates whose approved fallback omits them. It requires no notice to the outsider, and none to the removed recipient after removal, including later capture windows. Digest storage must exist before removal; missing surviving mail is a FAIL, not a setup skip. Fresh entity-access and membership records accompany the actual recipient receipts. After removal, an owner's remaining view grants are recorded separately; this check asserts group-mail silence and does not claim HTTP denial.
++
++The French scene changes the site's default language to `fr`, seeds the exact shipped `fr.po` paragraphs through the normal language-override save event, rebuilds caches and generates a real reply. It requires English notice mail, unchanged French bell/stream paragraphs, and French words in actual `Message::getText('fr', 0)` output. It never calls the product's repair helper. English is restored afterward. This tests a late translated-config save, not Drupal's full locale-import UI or every language.
++
++The **report witness** submits the real form for a group-only Topic with an import record. It records site/group managers, a configured nonmember host, and reporter/outsider controls: each address, view access, caught IDs and presence of document title, document text and report details. The **invitation witness** creates real invitations to two addresses with no accounts: the stock initial message and a message with a synthetic paragraph added through the supported invitation-template setting. It prints group-name, description and configured-message flags. That setting is not a per-invite compose field; browser/resend/bulk behavior is outside this patch. Witness lines are `WITNESS`, never privacy PASS/FAIL.
++
++Per-scene catcher ID boundaries separate deliberate witness text from activity mail. Activity markers are also forbidden in later witness windows. `caught-wide.json`, `summary.log`, `narrow-judge.log` and manifests retain full capture, recipients, selection, access, digest and translation evidence. Exit **0** means both judges passed; **1** means acceptance failed; **2** means incomplete evidence/setup/capture. Keep failure output and discard the entire throwaway site, including language/config, accounts and test settings. Reusing a result directory is rejected.
++
++Uncovered: eight other templates (background task, profile post/comment, join-to-group, content-reported activity, reply-mention, comment-mention and private message). Those need separately traced fixtures; this patch does not synthesize their messages. Editor input, attachments, HTTP/browser behavior and other languages remain untested. Incidental fixture activities are not coverage. The imported-page report is distinct from `content_reported`; neither witness judges whether disclosure is acceptable.
++
++Source read 2026-11-11: notice build `d2db2f580fecf78cf81c41a2473a06615f2ca5ab` through `/tmp/rm-edit/.git`; Social 13.1.0/core 10.6.21 dependencies read-only in `fresh3-p25`, with matching lock entries. Full file/line anchors and post-acceptance input hashes are in the patch header. These are source evidence, not run receipts.
+--- /dev/null
++++ b/site-email-wide.php
+@@ -0,0 +1,558 @@
++<?php
++// Source-built Job 30 scenes. The author has run none of this file.
++require_once __DIR__ . '/site-email-common.php';
++
++use Drupal\activity_send_email\Plugin\ActivityDestination\EmailActivityDestination;
++use Drupal\Component\Gettext\PoStreamReader;
++use Drupal\Core\Form\FormState;
++use Drupal\Core\Site\Settings;
++use Drupal\language\Entity\ConfigurableLanguage;
++use Drupal\localnodes_import\Entity\ImportItem;
++use Drupal\localnodes_import\Entity\ImportRun;
++use Drupal\localnodes_import\Form\ReportProblemForm;
++use Drupal\social_event\EventEnrollmentInterface;
++use Symfony\Component\Yaml\Yaml;
++
++// Independent oracle: approved Job 28 wording, not the build's replacement map.
++const SE30_SENTENCES = [
++  'create_comment_reply' => '{actor} replied to your comment.',
++  'create_comment_following_node' => '{actor} commented on something you follow.',
++  'activity_on_events_im_organizing' => '{actor} joined an event you manage.',
++  'user_was_enrolled_to_event' => 'You have signed up for an event.',
++  'member_added_by_event_organiser' => '{actor} added you to an event.',
++  'request_event_enrollment' => '{actor} asked to join an event you manage.',
++  'event_request_approved' => '{actor} approved your request to join an event.',
++  'request_to_join_a_group' => '{actor} asked to join {group}.',
++  'approve_request_join_group' => 'Your request to join {group} was approved.',
++  'create_node_following_tag' => '{actor} shared something with a tag you follow.',
++  'update_node_following_tag' => '{actor} added a tag you follow to something.',
++];
++
++function se30_idle(): void {
++  foreach (['activity_logger_message', 'activity_creator_logger', 'activity_creator_activities',
++    'activity_send_email_worker', 'activity_digest_worker'] as $queue) {
++    se27_require((int) \Drupal::queue($queue)->numberOfItems() === 0, 'nonempty queue ' . $queue);
++  }
++  foreach (se27_advanced_counts() as $state => $count) {
++    se27_require($state === 'success' || !$count, 'pending/failed Advanced Queue work');
++  }
++}
++
++function se30_synthetic(string $address): void {
++  se27_require(str_ends_with(strtolower($address), '@example.invalid'), 'non-synthetic recipient; discard this scene');
++}
++
++function se30_account(string $stem, string $role, string $lang, array $roles = ['verified']): object {
++  foreach ($roles as $id) {
++    se27_require((bool) \Drupal::entityTypeManager()->getStorage('user_role')->load($id), 'missing role ' . $id);
++  }
++  $user = \Drupal::entityTypeManager()->getStorage('user')->create([
++    'name' => ucfirst($role) . ' ' . $stem, 'mail' => $role . '.' . $stem . '@example.invalid',
++    'status' => 1, 'roles' => $roles, 'preferred_langcode' => $lang, 'access' => time(), 'login' => time(),
++  ]);
++  $user->save();
++  $ids = array_keys(\Drupal::entityTypeManager()->getStorage('message_template')->loadMultiple());
++  EmailActivityDestination::setSendUserSettings('email', $user, array_fill_keys($ids, 'none'));
++  return $user;
++}
++
++function se30_group(object $owner, string $name): object {
++  $group = \Drupal::entityTypeManager()->getStorage('group')->create([
++    'type' => 'flexible_group', 'label' => $name, 'uid' => $owner->id(),
++    'field_flexible_group_visibility' => 'members', 'field_group_allowed_visibility' => ['group'],
++    'field_group_allowed_join_method' => 'added',
++  ]);
++  $group->save();
++  $role = 'flexible_group-group_manager';
++  $membership = $group->getMember($owner);
++  if (!$membership) {
++    $group->addMember($owner, ['group_roles' => [$role]]);
++  }
++  elseif (!isset($membership->getRoles(FALSE)[$role])) {
++    $relationship = $membership->getGroupRelationship();
++    $relationship->set('group_roles', array_merge(array_column($relationship->get('group_roles')->getValue(), 'target_id'), [$role]));
++    $relationship->save();
++  }
++  return $group;
++}
++
++function se30_node(object $owner, string $type, string $marker, ?object $group, array $extra = []): object {
++  $node = \Drupal::entityTypeManager()->getStorage('node')->create($extra + [
++    'type' => $type, 'uid' => $owner->id(), 'title' => $marker . '_TITLE', 'status' => 1,
++    'body' => ['value' => $marker . '_BODY', 'format' => 'basic_html'],
++    'field_content_visibility' => $group ? 'group' : 'community',
++  ]);
++  $node->save();
++  if ($group) {
++    $group->addRelationship($node, 'group_node:' . $type);
++  }
++  return $node;
++}
++
++function se30_comment(object $owner, object $node, string $text, ?object $parent = NULL): object {
++  $comment = \Drupal::entityTypeManager()->getStorage('comment')->create([
++    'comment_type' => 'comment', 'entity_type' => 'node', 'entity_id' => $node->id(),
++    'field_name' => 'field_topic_comments', 'uid' => $owner->id(), 'status' => 1,
++    'pid' => $parent?->id(), 'subject' => $text . '_SUBJECT',
++    'field_comment_body' => ['value' => $text, 'format' => 'basic_html'],
++  ]);
++  $comment->save();
++  return $comment;
++}
++
++function se30_request(object $group, object $user, string $marker): object {
++  se27_require($group->getGroupType()->hasPlugin('group_membership_request'), 'membership request plugin missing');
++  $request = \Drupal::service('grequest.membership_request_manager')->create($group, $user);
++  $request->set('field_grequest_message', $marker);
++  $request->save();
++  return $request;
++}
++
++function se30_build(string $template, string $frequency, bool $revoke, string $lang): void {
++  se30_idle();
++  se27_require(isset(SE30_SENTENCES[$template]), 'unsupported wide template');
++  $manager = \Drupal::entityTypeManager();
++  foreach (['social_comment', 'social_event', 'social_group_request', 'social_follow_content', 'social_follow_tag'] as $module) {
++    se27_require(\Drupal::moduleHandler()->moduleExists($module), 'missing ' . $module);
++  }
++  se27_require((bool) $manager->getStorage('message_template')->load($template), 'template absent: ' . $template);
++  se27_require(\Drupal::languageManager()->getDefaultLanguage()->getId() === $lang, 'wrong site default language');
++  $stem = 'wide' . bin2hex(random_bytes(5)); // Identities never contain the content-marker prefix.
++  $run = 'SE30' . strtoupper(bin2hex(random_bytes(7)));
++  $users = [];
++  $scene = ['kind' => 'notice', 'wide' => TRUE, 'acceptance' => TRUE, 'run' => $run,
++    'template' => $template, 'frequency' => $frequency, 'revoke' => $revoke, 'lang' => $lang,
++    'users' => [], 'objects' => [], 'receipts' => [], 'prepared' => FALSE, 'delivered' => FALSE];
++  foreach (['actor', 'member', 'removed', 'nonmember', 'creator'] as $role) {
++    $users[$role] = se30_account($stem, $role, $lang);
++    // Only the target template is enabled: setup notices cannot be sent before removal.
++    $preferences = EmailActivityDestination::getSendEmailUserSettings($users[$role]);
++    $preferences[$template] = $frequency;
++    EmailActivityDestination::setSendUserSettings('email', $users[$role], $preferences);
++    se27_require((EmailActivityDestination::getSendEmailUserSettings($users[$role])[$template] ?? '') === $frequency,
++      'email preference not saved');
++    $scene['users'][$role] = ['uid' => (int) $users[$role]->id(), 'mail' => $users[$role]->getEmail(),
++      'name' => $users[$role]->getDisplayName()];
++  }
++  $switcher = \Drupal::service('account_switcher');
++  $switcher->switchTo($users['creator']);
++  try {
++    $group = se30_group($users['creator'], 'Lilac House ' . $stem);
++    $request = $template === 'request_to_join_a_group';
++    $approval = $template === 'approve_request_join_group';
++    if ($request || $approval) {
++      // The group can be found by site members; its records remain group-only.
++      $group->set('field_group_allowed_join_method', 'request')
++        ->set('field_flexible_group_visibility', 'community')->save();
++    }
++    foreach (['actor', 'member', 'removed'] as $role) {
++      if (($approval && $role !== 'actor') || ($request && $role === 'actor')) {
++        continue;
++      }
++      $roles = ($request && in_array($role, ['member', 'removed'], TRUE)) || ($approval && $role === 'actor')
++        ? ['flexible_group-group_manager'] : [];
++      $group->addMember($users[$role], ['group_roles' => $roles]);
++    }
++    $scene['group'] = (int) $group->id();
++    $scene['group_name'] = $group->label();
++    $objects = $nodes = [];
++    $switcher->switchTo($users['actor']);
++    try {
++      if (in_array($template, ['create_comment_reply', 'create_comment_following_node'], TRUE)) {
++        $node = se30_node($users['creator'], 'topic', $run . '_DOCUMENT', $group);
++        $nodes[] = $node;
++        if ($template === 'create_comment_reply') {
++          foreach (['member', 'removed'] as $role) {
++            $parent = se30_comment($users[$role], $node, $run . '_PARENT_' . $role);
++            $objects[] = se30_comment($users['actor'], $node, $run . '_REPLY_' . $role, $parent);
++          }
++        }
++        else {
++          $flag = $manager->getStorage('flag')->load('follow_content');
++          se27_require((bool) $flag, 'follow_content flag missing');
++          foreach (['member', 'removed'] as $role) {
++            \Drupal::service('flag')->flag($flag, $node, $users[$role]);
++          }
++          $objects[] = se30_comment($users['actor'], $node, $run . '_FOLLOWED_COMMENT');
++        }
++      }
++      elseif (in_array($template, ['create_node_following_tag', 'update_node_following_tag'], TRUE)) {
++        $vocabulary = $manager->getStorage('taxonomy_vocabulary')->load('social_tagging');
++        se27_require((bool) $vocabulary, 'social_tagging vocabulary missing');
++        $term = $manager->getStorage('taxonomy_term')->create(['vid' => 'social_tagging', 'name' => $run . '_TAG']);
++        $term->save();
++        $flag = $manager->getStorage('flag')->load('follow_term');
++        se27_require((bool) $flag, 'follow_term flag missing');
++        foreach (['member', 'removed'] as $role) {
++          \Drupal::service('flag')->flag($flag, $term, $users[$role]);
++        }
++        // New tagged content intentionally skips group members; use ungrouped content.
++        $ungrouped = $template === 'create_node_following_tag';
++        se27_require(!$ungrouped || !$revoke, 'new-tag group-removal scene has no honest trigger');
++        $extra = $ungrouped ? ['social_tagging' => [$term->id()]] : [];
++        $node = se30_node($users['actor'], 'topic', $run . '_TAGGED', $ungrouped ? NULL : $group, $extra);
++        if (!$ungrouped) {
++          $node->set('social_tagging', [$term->id()]);
++          $node->save();
++        }
++        $objects[] = $node;
++        $nodes[] = $node;
++        $scene['ungrouped'] = $ungrouped;
++      }
++      elseif ($request) {
++        $objects[] = se30_request($group, $users['actor'], $run . '_JOIN_MESSAGE');
++      }
++      elseif ($approval) {
++        foreach (['member', 'removed'] as $role) {
++          $pending = se30_request($group, $users[$role], $run . '_JOIN_MESSAGE_' . $role);
++          se27_require(\Drupal::service('grequest.membership_request_manager')->approve($pending), 'approval failed');
++          $objects[] = $group->getMember($users[$role])->getGroupRelationship();
++        }
++      }
++      else {
++        foreach (['member', 'removed'] as $role) {
++          $organizer_notice = in_array($template, ['activity_on_events_im_organizing', 'request_event_enrollment'], TRUE);
++          $owner = $organizer_notice ? $users[$role] : $users['actor'];
++          $node = se30_node($owner, 'event', $run . '_EVENT_' . $role, $group, [
++            'field_event_date' => gmdate('Y-m-d\TH:i:s', time() + 86400),
++            'field_event_date_end' => gmdate('Y-m-d\TH:i:s', time() + 90000),
++            'field_event_enroll' => in_array($template, ['request_event_enrollment', 'event_request_approved'], TRUE)
++              ? EventEnrollmentInterface::ENROLL_METHOD_REQUEST : EventEnrollmentInterface::ENROLL_METHOD_JOIN,
++            'field_event_send_confirmation' => 1,
++          ]);
++          $nodes[] = $node;
++          $pending = in_array($template, ['request_event_enrollment', 'event_request_approved'], TRUE);
++          $enrollee = $organizer_notice ? $users['actor'] : $users[$role];
++          $author = $template === 'user_was_enrolled_to_event' ? $enrollee : $users['actor'];
++          $enrollment = $manager->getStorage('event_enrollment')->create([
++            'user_id' => $author->id(), 'field_account' => $enrollee->id(), 'field_event' => $node->id(),
++            'field_enrollment_status' => $pending ? '0' : '1',
++            'field_request_or_invite_status' => $pending ? EventEnrollmentInterface::REQUEST_PENDING : NULL,
++            'status' => 1,
++          ]);
++          $enrollment->save();
++          if ($template === 'event_request_approved') {
++            $enrollment->set('field_enrollment_status', '1');
++            $enrollment->set('field_request_or_invite_status', EventEnrollmentInterface::REQUEST_APPROVED);
++            $enrollment->save();
++          }
++          $objects[] = $enrollment;
++        }
++      }
++    }
++    finally {
++      $switcher->switchBack();
++    }
++    $scene['objects'] = se27_objects($objects);
++    if (!$nodes) {
++      $nodes[] = se30_node($users['creator'], 'topic', $run . '_ACCESS_PROBE', $group);
++    }
++    $scene['pages'] = se27_objects($nodes);
++    $scene['expected'] = strtr(SE30_SENTENCES[$template], [
++      '{actor}' => $users['actor']->getDisplayName(), '{group}' => $group->label(),
++    ]) . ' Open your notifications.';
++    $scene['group_resolves'] = $request || $approval;
++    $scene['notification_path'] = parse_url(\Drupal::token()->replace('[site:base-url]') . '/notifications', PHP_URL_PATH);
++    se27_require(is_string($scene['notification_path']), 'notification path did not resolve');
++    $scene['positive_roles'] = ['member', 'removed'];
++    if ($lang === 'fr') {
++      $scene['translation'] = \Drupal::state()->get('site_email_checks.wide_fr');
++      se27_require(is_array($scene['translation']), 'French source witness missing');
++    }
++    se27_save($scene);
++  }
++  finally {
++    $switcher->switchBack();
++  }
++}
++
++function se30_seal(array &$scene): void {
++  $manager = \Drupal::entityTypeManager();
++  foreach ($scene['objects'] as $object) {
++    $ids = $manager->getStorage('activity')->getQuery()->accessCheck(FALSE)
++      ->condition('field_activity_entity.target_type', $object['type'])
++      ->condition('field_activity_entity.target_id', $object['id'])->execute();
++    foreach ($manager->getStorage('activity')->loadMultiple($ids) as $activity) {
++      $message = $activity->get('field_activity_message')->entity;
++      if (!$message || $message->bundle() !== $scene['template'] ||
++        !in_array('email', array_column($activity->get('field_activity_destinations')->getValue(), 'value'), TRUE)) {
++        continue;
++      }
++      $recipients = array_map('intval', array_column($activity->get('field_activity_recipient_user')->getValue(), 'target_id'));
++      $scene['receipts'][] = ['activity' => (int) $activity->id(), 'message' => (int) $message->id(),
++        'recipients' => $recipients, 'related' => $object];
++      if (isset($scene['translation'])) {
++        $raw = \Drupal::languageManager()->getLanguageConfigOverride('fr', 'message.template.' . $scene['template'])->get('text');
++        $scene['translation']['after'] = $raw;
++        $scene['translation']['rendered'][] = array_map('strval', $message->getText('fr', 0));
++      }
++    }
++  }
++  $selected = array_merge([], ...array_column($scene['receipts'], 'recipients'));
++  foreach ($scene['positive_roles'] as $role) {
++    se27_require(in_array($scene['users'][$role]['uid'], $selected, TRUE), 'real selection did not select ' . $role);
++  }
++  se27_require(!in_array($scene['users']['nonmember']['uid'], $selected, TRUE), 'selector included outsider');
++  $group = $manager->getStorage('group')->load($scene['group']);
++  foreach (['member', 'removed'] as $role) {
++    se27_require((bool) $group->getMember($manager->getStorage('user')->load($scene['users'][$role]['uid'])), 'positive group membership missing');
++  }
++  $scene['prepared'] = TRUE;
++}
++
++function se30_language(bool $restore = FALSE): void {
++  if ($restore) {
++    $original = \Drupal::state()->get('site_email_checks.wide_original_language');
++    se27_require(is_string($original) && $original !== '', 'original language not recorded');
++    \Drupal::configFactory()->getEditable('system.site')->set('default_langcode', $original)->save();
++    return;
++  }
++  se27_require(\Drupal::moduleHandler()->moduleExists('language'), 'language module absent');
++  se27_require(\Drupal::languageManager()->getDefaultLanguage()->getId() === 'en', 'start from an English site');
++  \Drupal::state()->set('site_email_checks.wide_original_language', 'en');
++  if (!ConfigurableLanguage::load('fr')) {
++    ConfigurableLanguage::createFromLangcode('fr')->save();
++  }
++  $po = DRUPAL_ROOT . '/profiles/contrib/social/translations/fr.po';
++  se27_require(is_readable($po), 'shipped French PO absent');
++  $reader = new PoStreamReader();
++  $reader->setURI($po);
++  $reader->setLangcode('fr');
++  $reader->open();
++  $translations = [];
++  while ($item = $reader->readItem()) {
++    if ($item->getContext() === '' && is_string($item->getSource()) && is_string($item->getTranslation())) {
++      $translations[$item->getSource()] = $item->getTranslation();
++    }
++  }
++  $reader->close();
++  $path = DRUPAL_ROOT . '/profiles/contrib/social/modules/social_features/social_activity/config/install/message.template.create_comment_reply.yml';
++  $upstream = Yaml::parseFile($path);
++  $text = [];
++  foreach ($upstream['text'] as $delta => $paragraph) {
++    $value = $translations[$paragraph['value']] ?? '';
++    se27_require($value !== '', 'French translation missing at delta ' . $delta);
++    $text[$delta] = ['value' => $value, 'format' => $paragraph['format']];
++  }
++  // Import the exact shipped paragraphs through the normal collection-save event.
++  // Never call NoticeMailTemplates::configure(): doing so would repair the build under test.
++  $override = \Drupal::languageManager()->getLanguageConfigOverride('fr', 'message.template.create_comment_reply');
++  $override->setData(['text' => $text])->save();
++  \Drupal::state()->set('site_email_checks.wide_fr', ['before' => $text, 'po_sha256' => hash_file('sha256', $po)]);
++  \Drupal::configFactory()->getEditable('system.site')->set('default_langcode', 'fr')->save();
++}
++
++function se30_witness(string $kind): void {
++  se30_idle();
++  se27_require(\Drupal::languageManager()->getDefaultLanguage()->getId() === 'en', 'restore English before witnesses');
++  $manager = \Drupal::entityTypeManager();
++  $stem = 'witness' . bin2hex(random_bytes(5));
++  $run = 'SE30W' . strtoupper(bin2hex(random_bytes(7)));
++  $owner = se30_account($stem, 'organizer', 'en');
++  $reporter = se30_account($stem, 'reporter', 'en');
++  $scene = ['kind' => $kind, 'wide' => TRUE, 'run' => $run, 'frequency' => 'witness', 'lang' => 'en',
++    'revoke' => FALSE, 'users' => [], 'recipients' => [], 'delivered' => FALSE];
++  foreach (['organizer' => $owner, 'reporter' => $reporter] as $role => $user) {
++    $scene['users'][$role] = ['uid' => (int) $user->id(), 'name' => $user->getDisplayName(), 'mail' => $user->getEmail()];
++  }
++  $switcher = \Drupal::service('account_switcher');
++  $switcher->switchTo($owner);
++  try {
++    $group = se30_group($owner, $kind === 'invitation' ? $run . '_GROUP_NAME' : 'Laurel House ' . $stem);
++    $group->addMember($reporter);
++    $group->set('field_group_description', ['value' => $run . '_GROUP_DESCRIPTION', 'format' => 'basic_html']);
++    $group->save();
++    $scene['group'] = (int) $group->id();
++    $scene['group_name'] = $group->label();
++    if ($kind === 'report') {
++      $topic = se30_node($owner, 'topic', $run . '_PRIVATE_DOCUMENT', $group);
++      se30_account($stem, 'sitemanager', 'en', ['verified', 'sitemanager']);
++      $outsider = se30_account($stem, 'outsider', 'en');
++      $import = $manager->getStorage('localnodes_import_run')->create([
++        'gid' => $group->id(), 'uid' => $owner->id(), 'kind' => ImportRun::KIND_FILES,
++        'status' => ImportRun::STATUS_FINISHED, 'visibility' => 'group',
++        'rights_confirmed_by' => $owner->id(), 'rights_confirmed_at' => time(),
++      ]);
++      $import->save();
++      $manager->getStorage('localnodes_import_item')->create([
++        'run' => $import->id(), 'gid' => $group->id(), 'source_name' => 'synthetic.txt',
++        'outcome' => ImportItem::OUTCOME_IMPORTED, 'nid' => $topic->id(),
++      ])->save();
++      $audience = \Drupal::service('localnodes_import.report_audience');
++      foreach ($audience->siteManagers() + $audience->groupManagers($topic) as $user) {
++        se30_synthetic($user->getEmail());
++        $scene['recipients'][strtolower($user->getEmail())] = ['uid' => (int) $user->id(),
++          'can_view' => $topic->access('view', $user), 'source_recipient' => TRUE,
++          'role' => in_array('sitemanager', $user->getRoles(), TRUE) ? 'site manager' : 'group manager'];
++      }
++      $host = (string) Settings::get('localnodes_host_report_email', '');
++      se30_synthetic($host);
++      $host_user = user_load_by_mail($host);
++      if (!$host_user) {
++        $host_user = se30_account($stem, 'host', 'en');
++        $host_user->setEmail($host)->save();
++      }
++      $scene['recipients'][strtolower($host)] = ['uid' => (int) $host_user->id(),
++        'can_view' => $topic->access('view', $host_user), 'source_recipient' => TRUE, 'role' => 'configured host'];
++      foreach (['reporter, not manager' => $reporter, 'outsider, not manager' => $outsider] as $role => $user) {
++        $scene['recipients'][strtolower($user->getEmail())] = ['uid' => (int) $user->id(),
++          'can_view' => $topic->access('view', $user), 'source_recipient' => FALSE, 'role' => $role];
++      }
++      $scene['markers'] = ['title' => $topic->label(), 'document_text' => $run . '_PRIVATE_DOCUMENT_BODY',
++        'report_text' => $run . '_REPORT_DETAILS'];
++      $switcher->switchTo($reporter);
++      try {
++        se27_require($topic->access('view', $reporter), 'reporter cannot view document');
++        $state = (new FormState())->setValues(['reason' => 'personal_info',
++          'details' => $scene['markers']['report_text'], 'contact_email' => $reporter->getEmail(), 'website' => '']);
++        \Drupal::formBuilder()->submitForm(ReportProblemForm::class, $state, $topic);
++        se27_require(!$state->hasAnyErrors() && !$state->isRebuilding(), 'report form did not submit');
++      }
++      finally {
++        $switcher->switchBack();
++      }
++    }
++    elseif ($kind === 'invitation') {
++      se27_require(\Drupal::moduleHandler()->moduleExists('social_group_invite'), 'invitation module absent');
++      $type_id = $manager->getStorage('group_content_type')->getRelationshipTypeId('flexible_group', 'group_invitation');
++      $type = $manager->getStorage('group_content_type')->load($type_id);
++      se27_require((bool) $type, 'invitation relationship type absent');
++      $config = $type->get('plugin_config');
++      se27_require(!empty($config['send_email_not_existing_users']) ||
++        !empty($type->getPlugin()->getConfiguration()['send_email_not_existing_users']), 'initial invitation mail disabled');
++      $scene['markers'] = ['group_name' => $group->label(), 'description' => $run . '_GROUP_DESCRIPTION',
++        'configured_message' => $run . '_CONFIGURED_MESSAGE'];
++      foreach (['stock', 'configured'] as $variant) {
++        $address = $variant . '.' . $stem . '@example.invalid';
++        se27_require(!user_load_by_mail($address), 'invite address already has an account');
++        $scene['recipients'][$address] = ['uid' => NULL,
++          'can_view' => $group->access('view', new \Drupal\Core\Session\AnonymousUserSession()),
++          'role' => $variant . ' initial invite, no account'];
++        if ($variant === 'configured') {
++          $type->set('plugin_config', array_replace($config, [
++            'invitation_body' => $config['invitation_body'] . '<p>' . $scene['markers']['configured_message'] . '</p>',
++          ]))->save();
++          $manager->getStorage('group_content_type')->resetCache([$type_id]);
++        }
++        try {
++          $invite = \Drupal::service('ginvite.group_invitation_manager')->createInvitation($group, $address);
++          $invite->save(); // The real entity-insert hook sends the invitation.
++          se27_require($invite->get('invitee_mail')->value === $address, 'invitation not recorded');
++        }
++        finally {
++          if ($variant === 'configured') {
++            $type->set('plugin_config', $config)->save();
++            $manager->getStorage('group_content_type')->resetCache([$type_id]);
++          }
++        }
++      }
++    }
++    else {
++      throw new RuntimeException('Unknown witness');
++    }
++    se27_save($scene);
++  }
++  finally {
++    $switcher->switchBack();
++  }
++}
++
++se27_guard();
++$action = getenv('SITE_EMAIL_WIDE_ACTION');
++if ($action === 'build') {
++  $frequency = getenv('SITE_EMAIL_FREQUENCY');
++  se27_require(in_array($frequency, ['immediately', 'daily', 'weekly'], TRUE), 'bad frequency');
++  se30_build((string) getenv('SITE_EMAIL_TEMPLATE'), $frequency, getenv('SITE_EMAIL_REVOKE') === '1',
++    getenv('SITE_EMAIL_LANGUAGE') ?: 'en');
++}
++elseif ($action === 'language' || $action === 'language_restore') {
++  se30_language($action === 'language_restore');
++}
++elseif ($action === 'report' || $action === 'invitation') {
++  se30_witness($action);
++}
++else {
++  $scene = se27_load();
++  se27_require(!empty($scene['wide']), 'not a wide scene');
++  $manager = \Drupal::entityTypeManager();
++  if ($action === 'seal') {
++    se30_seal($scene);
++  }
++  elseif ($action === 'access') {
++    se27_require($scene['prepared'], 'selection missing before access check');
++    $stage = !empty($scene['removed']) ? 'after_removal' : 'before_delivery';
++    foreach ($scene['pages'] as $object) {
++      $page = $manager->getStorage($object['type'])->load($object['id']);
++      se27_require((bool) $page, 'fixture page missing');
++      foreach (['member', 'removed', 'nonmember'] as $role) {
++        $user = $manager->getStorage('user')->load($scene['users'][$role]['uid']);
++        $allowed = $page->access('view', $user);
++        $scene['access'][$stage][] = ['page' => $object, 'role' => $role, 'allowed' => $allowed];
++        // Owners can have separate grants after leaving. Record their access;
++        // the group-departure mail rule still requires silence for the group.
++        if ($role !== 'removed' || empty($scene['removed'])) {
++          $expected = !empty($scene['ungrouped']) || $role !== 'nonmember';
++          se27_require($allowed === $expected, 'fixture page audience is wrong for ' . $role);
++        }
++      }
++    }
++  }
++  elseif ($action === 'remove' || $action === 'due') {
++    se27_require($scene['prepared'] && !empty($scene['access']['before_delivery']), 'selection/access receipt missing');
++    $ids = array_column($scene['receipts'], 'activity');
++    if ($scene['frequency'] !== 'immediately') {
++      $rows = \Drupal::database()->select('user_activity_digest', 'd')->fields('d')
++        ->condition('activity', $ids, 'IN')->execute()->fetchAll();
++      $scene[$action . '_rows'] = array_map(fn($row) => (array) $row, $rows);
++      // Prove pre-removal storage, or baseline storage; after removal, absence is judged by captured mail.
++      if ($action === 'remove' || !$scene['revoke']) {
++        foreach ($scene['positive_roles'] as $role) {
++          se27_require((bool) array_filter($rows, fn($row) => (int) $row->uid === $scene['users'][$role]['uid']),
++            'no stored digest before ' . $action . ' for ' . $role);
++        }
++      }
++    }
++    if ($action === 'remove') {
++      se27_require($scene['revoke'] && empty($scene['ungrouped']), 'invalid removal');
++      $group = $manager->getStorage('group')->load($scene['group']);
++      $group->removeMember($manager->getStorage('user')->load($scene['users']['removed']['uid']));
++      $scene['removed'] = TRUE;
++    }
++    else {
++      se27_require($scene['frequency'] !== 'immediately', 'immediate scene has no digest');
++      se27_require(!$scene['revoke'] || !empty($scene['removed']), 'removal missing');
++      \Drupal::state()->set('digest.' . $scene['frequency'] . '.last_run', 0);
++      \Drupal::moduleHandler()->loadInclude('activity_send_email', 'module');
++      \Drupal::moduleHandler()->invoke('activity_send_email', 'cron');
++    }
++  }
++  elseif ($action === 'finish') {
++    se30_idle();
++    if ($scene['kind'] === 'notice') {
++      se27_require($scene['prepared'] && !empty($scene['access']['before_delivery']) &&
++        (!$scene['revoke'] || (!empty($scene['removed']) && !empty($scene['access']['after_removal']))), 'unfinished notice scene');
++      $group = $manager->getStorage('group')->load($scene['group']);
++      foreach (['member', 'removed'] as $role) {
++        se27_require((bool) $group->getMember($manager->getStorage('user')->load($scene['users'][$role]['uid'])) ===
++          ($role === 'member' || !$scene['revoke']), 'fresh membership does not match scene');
++      }
++      $addresses = array_column($scene['users'], 'mail');
++    }
++    else {
++      $addresses = array_keys($scene['recipients']);
++    }
++    // Public controls have no member words, including on the French site.
++    foreach ($addresses as $address) {
++      se30_synthetic($address);
++      $sent = \Drupal::service('plugin.manager.mail')->mail('social_swiftmail', 'test', $address, 'en',
++        ['site_name' => 'wide capture control']);
++      se27_require(!empty($sent['result']), 'capture control rejected');
++    }
++    $scene['delivered'] = TRUE;
++  }
++  else {
++    throw new RuntimeException('Unknown SITE_EMAIL_WIDE_ACTION');
++  }
++  se27_save($scene);
++}
++print 'WIDE ' . $action . "\n";
+--- /dev/null
++++ b/site-email-wide-check.py
+@@ -0,0 +1,213 @@
++#!/usr/bin/env python3
++"""Job 30, unrun: 0=acceptance passed, 1=acceptance failed, 2=incomplete evidence.
++
++Report/invitation lines are WITNESS, never privacy PASS or FAIL.
++"""
++import argparse
++import html
++import importlib.util
++import json
++import re
++import sys
++from pathlib import Path
++from urllib.parse import urlparse
++from urllib.request import urlopen
++
++
++TEMPLATES = (
++    "create_comment_reply", "create_comment_following_node",
++    "activity_on_events_im_organizing", "user_was_enrolled_to_event",
++    "member_added_by_event_organiser", "request_event_enrollment", "event_request_approved",
++    "request_to_join_a_group", "approve_request_join_group",
++    "create_node_following_tag", "update_node_following_tag",
++)
++
++
++def expected_scenes():
++    result = {}
++    for template in TEMPLATES:
++        for frequency in ("immediately", "daily", "weekly"):
++            for revoke in (0, 1):
++                if template == "create_node_following_tag" and revoke:
++                    continue
++                result[f"{template}-{frequency}-{revoke}"] = ("notice", template, frequency, bool(revoke), "en")
++    result["translated-fr"] = ("notice", "create_comment_reply", "immediately", False, "fr")
++    result["report"] = ("report", None, "witness", False, "en")
++    result["invitation"] = ("invitation", None, "witness", False, "en")
++    return result
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--mailpit", required=True)
++    parser.add_argument("--results", type=Path)
++    parser.add_argument("--snapshot", type=Path, help="write an ID boundary; does not read message bodies")
++    args = parser.parse_args()
++
++    def get(path):
++        with urlopen(args.mailpit.rstrip("/") + path, timeout=15) as response:
++            return json.load(response)
++
++    first = get("/api/v1/messages?start=0&limit=100")
++    summaries, total = list(first["messages"]), first["total"]
++    while len(summaries) < total:
++        page = get(f"/api/v1/messages?start={len(summaries)}&limit=100")
++        if page["total"] != total or not page["messages"]:
++            raise ValueError("mailbox changed during pagination")
++        summaries.extend(page["messages"])
++    all_ids = {item["ID"] for item in summaries}
++    if len(all_ids) != total:
++        raise ValueError("incomplete Mailpit ID listing")
++    if args.snapshot:
++        args.snapshot.write_text(json.dumps({"ids": sorted(all_ids)}, indent=2))
++        return 0
++    if args.results is None:
++        raise ValueError("--results required outside snapshot mode")
++
++    base_spec = importlib.util.spec_from_file_location("site_email_base", Path(__file__).with_name("site-email-check.py"))
++    base = importlib.util.module_from_spec(base_spec)
++    base_spec.loader.exec_module(base)
++    if not hasattr(base, "NoticeBlocks"):
++        raise ValueError("apply acceptance-mode.patch before acceptance-wide.patch")
++    scenes, windows, assigned = {}, {}, set()
++    for name, expected in expected_scenes().items():
++        scene = json.loads((args.results / f"manifest-{name}.json").read_text())
++        actual = (scene["kind"], scene.get("template"), scene["frequency"], scene["revoke"], scene["lang"])
++        if actual != expected or not scene.get("wide") or not scene.get("delivered"):
++            raise ValueError(f"{name}: mismatched/incomplete manifest")
++        if scene["kind"] == "notice" and not (scene.get("prepared") and scene.get("receipts") and
++                scene.get("access", {}).get("before_delivery") and
++                (not scene["revoke"] or scene.get("access", {}).get("after_removal"))):
++            raise ValueError(f"{name}: authentic selection receipts missing")
++        before = set(json.loads((args.results / f"before-{name}.json").read_text())["ids"])
++        after = set(json.loads((args.results / f"after-{name}.json").read_text())["ids"])
++        ids = after - before
++        if not before.issubset(after) or not after.issubset(all_ids) or ids.intersection(assigned):
++            raise ValueError(f"{name}: catcher was cleared, evidence missing, or overlapping windows")
++        scenes[name], windows[name] = scene, ids
++        assigned.update(ids)
++    if len({scene["run"] for scene in scenes.values()}) != len(scenes):
++        raise ValueError("reused scene IDs")
++
++    messages = {}
++    for mid in sorted(assigned):
++        msg = get("/api/v1/message/" + mid)
++        if not {"ID", "Subject", "Text", "HTML", "To"}.issubset(msg):
++            raise ValueError("Mailpit message schema changed")
++        visible = " ".join(base.VisibleText(msg["HTML"]).parts)
++        msg["scan"] = html.unescape("\n".join([msg["Subject"], msg["Text"], msg["HTML"], visible]))
++        msg["recipients"] = sorted({address["Address"].lower()
++            for header in ("To", "Cc", "Bcc") for address in (msg.get(header) or [])})
++        if not msg["recipients"] or any(not x.endswith("@example.invalid") for x in msg["recipients"]):
++            raise ValueError("missing/non-synthetic catcher recipient inside a scene window")
++        messages[mid] = msg
++    (args.results / "caught-wide.json").write_text(json.dumps(list(messages.values()), indent=2))
++    narrow = [json.loads((args.results / "narrow" / f"{frequency}-{revoke}.json").read_text())
++              for frequency in ("immediately", "daily", "weekly") for revoke in (0, 1)]
++    prefixes = [scene["run"] for scene in [*scenes.values(), *narrow]]
++    groups = {scene["group_name"] for scene in scenes.values() if scene["kind"] == "notice"}
++    groups.update(scene[key] for scene in narrow for key in ("group_name", "other_group_name"))
++    failed = False
++
++    def result(ok, label, detail):
++        nonlocal failed
++        failed |= not ok
++        print(f"{'PASS' if ok else 'FAIL'} {label}: {detail}")
++
++    def control(msg):
++        return msg["Subject"] == "Social Mailer has been successfully configured!" and "wide capture control" in msg["scan"]
++
++    def blocks(msg, scene):
++        return [(text, links) for text, links in base.NoticeBlocks(msg["HTML"]).blocks
++                if any(urlparse(link).path.rstrip("/") == scene["notification_path"].rstrip("/") for link in links)]
++
++    notice_prefixes = [scene["run"] for scene in [*scenes.values(), *narrow] if scene.get("kind", "notice") == "notice"]
++    delayed_leaks = [msg["ID"] for msg in messages.values()
++                     if any(prefix in msg["scan"] for prefix in notice_prefixes)]
++    result(not delayed_leaks, "wide all activity-markers",
++           "also scans later witness windows; mail=" + (",".join(delayed_leaks) or "none"))
++
++    for name, scene in scenes.items():
++        mine = [messages[mid] for mid in sorted(windows[name])]
++        addresses = ([user["mail"].lower() for user in scene["users"].values()]
++                     if scene["kind"] == "notice" else list(scene["recipients"]))
++        for address in addresses:
++            if not any(control(msg) and address in msg["recipients"] for msg in mine):
++                raise ValueError(f"{name}: no delivered capture control for {address}")
++        if scene["kind"] != "notice":
++            actual_mail = [msg for msg in mine if not control(msg)]
++            # These are witnesses of delivered mail, not privacy acceptance predicates.
++            if not any(set(addresses).intersection(msg["recipients"]) for msg in actual_mail):
++                raise ValueError(f"{name}: no delivered witness mail")
++            for address, info in sorted(scene["recipients"].items()):
++                delivered = [msg for msg in actual_mail if address in msg["recipients"]]
++                flags = {key: any(marker in msg["scan"] for msg in delivered)
++                         for key, marker in scene["markers"].items()}
++                print("WITNESS " + name + " " + json.dumps({"recipient": address, **info,
++                      "mail_ids": [msg["ID"] for msg in delivered], "carries": flags}, ensure_ascii=False))
++            known = set(scene["recipients"])
++            for msg in actual_mail:
++                print("WITNESS " + name + " delivered " + json.dumps({"id": msg["ID"],
++                      "recipients": msg["recipients"], "subject": msg["Subject"],
++                      "unexpected_recipients": sorted(set(msg["recipients"]) - known),
++                      "carries": {key: marker in msg["scan"] for key, marker in scene["markers"].items()}}, ensure_ascii=False))
++            continue
++
++        leaks = [msg["ID"] for msg in mine if any(prefix in msg["scan"] for prefix in prefixes)]
++        result(not leaks, name + " all-markers", "all scene prefixes, including other groups; mail=" + (",".join(leaks) or "none"))
++        cohort = {user["mail"].lower() for user in scene["users"].values()}
++        wrong = []
++        for msg in mine:
++            if not cohort.intersection(msg["recipients"]) or control(msg):
++                continue
++            paragraphs = blocks(msg, scene)
++            if not paragraphs or any(text != scene["expected"] or len(links) != 1 or
++                    urlparse(links[0]).scheme not in ("http", "https") for text, links in paragraphs):
++                wrong.append(msg["ID"])
++            if not scene["group_resolves"] and any(group in msg["scan"] for group in groups):
++                wrong.append(msg["ID"])
++        result(not wrong, name + " all-paragraphs", "every notice to this fixture cohort has the approved full paragraph; mail=" +
++               (",".join(wrong) or "none"))
++        for role in scene["positive_roles"]:
++            if role == "removed" and scene["revoke"]:
++                continue
++            address = scene["users"][role]["mail"].lower()
++            candidates = [(msg, text, links) for msg in mine if address in msg["recipients"]
++                          for text, links in blocks(msg, scene) if text.startswith(scene["expected"].split(" Open your notifications.")[0])]
++            ok = bool(candidates)
++            for msg, text, links in candidates:
++                ok &= text == scene["expected"] and len(links) == 1
++                ok &= bool(links) and urlparse(links[0]).scheme in ("http", "https")
++                if scene["group_resolves"]:
++                    ok &= scene["group_name"] in text
++                else:
++                    ok &= not any(group in text or group in msg["Subject"] for group in groups)
++            result(ok, name + " " + role, "approved complete paragraph + one notification link; mail=" +
++                   (",".join(sorted({msg["ID"] for msg, _, _ in candidates})) or "none"))
++        outsider = scene["users"]["nonmember"]["mail"].lower()
++        # Include all later windows, so a subsequent digest cannot conceal delayed mail.
++        denied = {outsider}
++        if scene["revoke"]:
++            denied.add(scene["users"]["removed"]["mail"].lower())
++        bad = [msg["ID"] for msg in messages.values() if denied.intersection(msg["recipients"]) and not control(msg)]
++        result(not bad, name + " delivery", "no mail to outsider/departed member, including later windows; mail=" +
++               (",".join(bad) or "none"))
++        if "translation" in scene:
++            evidence = scene["translation"]
++            before, after = evidence["before"], evidence.get("after", [])
++            rendered = " ".join(html.unescape(" ".join(base.VisibleText(value).parts))
++                                for paragraph in evidence.get("rendered", []) for value in paragraph)
++            literals = [" ".join(x.split()) for x in re.split(r"\[[^\]]+\]",
++                        html.unescape(" ".join(base.VisibleText(before[0]["value"]).parts))) if len(x.strip()) >= 8]
++            translated = bool(literals) and bool(rendered) and all(value in rendered for value in literals)
++            translated &= len(after) >= 2 and before[0] == after[0] and before[1] == after[1]
++            result(translated, name + " bell", "shipped French bell/stream retained; actual Message::getText(fr,0) has French words")
++    return int(failed)
++
++
++if __name__ == "__main__":
++    try:
++        sys.exit(main())
++    except Exception as error:
++        print("INCOMPLETE: " + str(error), file=sys.stderr)
++        sys.exit(2)
+--- a/site-email-settings.inc
++++ b/site-email-settings.inc
+@@ -5,3 +5,5 @@
+ $config['system.site']['mail'] = 'site@example.invalid';
+ $config['automated_cron.settings']['interval'] = 0;
+ $config['activity_send.settings']['activity_send_offline_window'] = 0;
++// Job 30 report witness: synthetic host, captured locally like every recipient.
++$settings['localnodes_host_report_email'] = 'host@example.invalid';

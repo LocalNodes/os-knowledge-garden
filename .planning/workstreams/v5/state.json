@@ -1,0 +1,63 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v5.0 — Prototype: one meetup journey",
+  "phases": [
+    {
+      "number": "60",
+      "name": "Meetup site set-up",
+      "status": "complete"
+    },
+    {
+      "number": "61",
+      "name": "Join and welcome",
+      "status": "in_progress"
+    },
+    {
+      "number": "62",
+      "name": "Discuss",
+      "status": "pending"
+    },
+    {
+      "number": "63",
+      "name": "Attend",
+      "status": "pending"
+    },
+    {
+      "number": "64",
+      "name": "Decide",
+      "status": "pending"
+    },
+    {
+      "number": "65",
+      "name": "Practice sense check in new groups",
+      "status": "pending"
+    },
+    {
+      "number": "66",
+      "name": "Act and follow through",
+      "status": "pending"
+    },
+    {
+      "number": "67",
+      "name": "Find the record",
+      "status": "pending"
+    },
+    {
+      "number": "68",
+      "name": "Duties",
+      "status": "pending"
+    },
+    {
+      "number": "69",
+      "name": "Notifications and the waiting-on-you page",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 2 of 10 · 10% · executing"
+  },
+  "updated_at": "2026-11-29T18:15:57.562Z"
+}

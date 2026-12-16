@@ -1,0 +1,23 @@
+# The prompt to read and accept a group's current rules, in the content region
+# right under the stock messages block (weight -17). Optional config: it
+# installs once socialblue is installed. The plugin finds the group and the
+# member itself, so there are no visibility conditions to keep in step with it.
+langcode: en
+status: true
+dependencies:
+  module:
+    - group_agreements
+  theme:
+    - socialblue
+id: socialblue_group_agreements_prompt
+theme: socialblue
+region: content
+weight: -16
+provider: null
+plugin: group_agreements_prompt
+settings:
+  id: group_agreements_prompt
+  label: 'Group rules prompt'
+  label_display: '0'
+  provider: group_agreements
+visibility: {  }

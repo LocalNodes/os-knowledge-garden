@@ -1,0 +1,30 @@
+# 22-30 server-side AI deny (Codex merge review R1 item 5): RED, GREEN and proof, 2026-11-07, lane fresh3-a11y (no Gemini key)
+
+## RED: before localnodes_a11y_ai_guard existed
+  ✘  1 [member] › tests/a11y/server-ai.spec.ts:46:1 › server side: rendering a Topic (Related Topics) and indexing make no provider call (8.5s)
+    Error: the lane has localnodes_a11y_ai_guard enabled
+    Expected: true
+    Received: false
+  1 failed
+
+## GREEN: the guard enabled, the deny on
+  ✓  1 [member] › tests/a11y/server-ai.spec.ts:46:1 › server side: rendering a Topic (Related Topics) and indexing make no provider call (4.7s)
+server-side AI calls during the run: {"attempted":9,"denied":9}
+  1 passed (15.0s)
+Topic render: attempted 1, denied 1, reached 0. After cron and search-api:index (5 items): attempted 9, denied 9, reached 0.
+
+## Proof 1: deny off, before the fail-closed stop in reach() was added
+  ✘  1 [member] › tests/a11y/server-ai.spec.ts:46:1 › server side: rendering a Topic (Related Topics) and indexing make no provider call (4.8s)
+server-side AI calls during the run: {"attempted":2,"reached":2,"calls":[{"provider":"gemini","operation":"embeddings","path":"/node/9"},{"provider":"gemini","operation":"embeddings","path":"/"}]}
+Error: 2 AI provider call(s) reached a provider on the server during the a11y run; every one must be denied (tests/a11y/README.md).
+  21 |   console.log(`server-side AI calls during the run: ${JSON.stringify(counts)}`);
+The 2 calls reached the Gemini provider, which stopped them itself: the lane has no key (watchdog 881 and 886: 'Could not load the Gemini API key'). No request left the site.
+
+## Proof 2: deny off, with the final code (reach() counts and stops the call)
+  ✘  1 [member] › tests/a11y/server-ai.spec.ts:46:1 › server side: rendering a Topic (Related Topics) and indexing make no provider call (4.7s)
+server-side AI calls during the run: {"attempted":2,"reached":2,"calls":[{"provider":"gemini","operation":"embeddings","path":"/node/9"},{"provider":"gemini","operation":"embeddings","path":"/"}]}
+Error: 2 AI provider call(s) reached a provider on the server during the a11y run; every one must be denied (tests/a11y/README.md).
+  21 |   console.log(`server-side AI calls during the run: ${JSON.stringify(counts)}`);
+Both calls were stopped by the guard: 'An AI provider call got past the a11y lane deny (localnodes_a11y_ai_guard); it was stopped.' (search_api and social_ai_indexing log lines). The provider was never invoked.
+
+For both proofs, the lane's global-setup.ts check was switched off and $settings['localnodes_a11y_ai_deny'] = FALSE was appended to its settings.php, only in the lane. Both were restored afterwards, and nothing from the proofs was committed.

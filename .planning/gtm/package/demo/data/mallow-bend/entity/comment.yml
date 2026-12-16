@@ -1,0 +1,30 @@
+d5c70816-7999-40c4-b63b-5d5360b25c49:
+  uuid: d5c70816-7999-40c4-b63b-5d5360b25c49
+  uid: 16bca151-dc25-4a10-aa6a-5d6861246701
+  type: post_comment
+  langcode: en
+  body: <p>I'll have copies at the office. The map is public too, so visitors can read it before joining.</p>
+  entity_id: c39f7252-07cd-46d7-8f77-c66218a57ed4
+  entity_type: post
+  field_name: field_post_comments
+  created: +0 day|10:00
+546d75ab-d9a7-4f0b-9896-888b482a409f:
+  uuid: 546d75ab-d9a7-4f0b-9896-888b482a409f
+  uid: ba54427e-cd41-456a-8c27-9d4b4b99c574
+  type: post_comment
+  langcode: en
+  body: <p>I have the first date. I'll bring the display crates as well.</p>
+  entity_id: ba58b1ce-79fd-4b56-a736-ef433c696b23
+  entity_type: post
+  field_name: field_post_comments
+  created: -2 day|10:00
+ac02f007-b187-434b-b284-c9b0197dea0e:
+  uuid: ac02f007-b187-434b-b284-c9b0197dea0e
+  uid: 7fb12460-e60b-45ae-b425-0025b7404e21
+  type: post_comment
+  langcode: en
+  body: <p>I'll be there to check the second date's setup rota.</p>
+  entity_id: 9a3316a1-f3b3-4e7a-aad6-74bd76f55d28
+  entity_type: post
+  field_name: field_post_comments
+  created: -6 day|10:00

@@ -1,0 +1,248 @@
+build.sh: [23:23:52] fresh3-e2e: code
+site.sh: wrote the lane-only settings.local.php
+site.sh: fresh3-e2e at fresh3 6e42acd, safe_smart_accounts 4a3ee3f, group_treasury 3d4fa12, siwe_login e929122
+build.sh: [23:23:52] fresh3-e2e: .ddev/config.local.yaml
+build.sh: [23:23:52] fresh3-e2e: ddev start
+Starting fresh3-e2e...
+Port 80 is not available, using 33000 instead, see https://ddev.com/s/port-conflict
+[33mCustom configuration detected in project 'fresh3-e2e':
+  • Config: /home/dev/Code/localnodes/fresh3-e2e/.ddev/config.local.yaml
+  • Docker Compose: /home/dev/Code/localnodes/fresh3-e2e/.ddev/docker-compose.qdrant.yaml
+
+Custom configuration is updated on restart. Run 'ddev restart' if changes don't take effect.
+Add '#ddev-silent-no-warn' comment to files if you don't want to see these warnings.[0m
+[33mNot trying to add hostnames to hosts file because DDEV_NONINTERACTIVE=true[0m
+Building project images....Image ddev/ddev-dbserver-mariadb-10.11:v1.25.4-fresh3-e2e-built Built 
+Image solr:9-fresh3-e2e-built Built 
+Image ddev/ddev-webserver:v1.25.4-fresh3-e2e-built Built 
+
+[32mProject images built in 2s.[0m
+Container ddev-fresh3-e2e-qdrant Running 
+Container ddev-fresh3-e2e-solr Running 
+Container ddev-fresh3-e2e-web Running 
+Container ddev-fresh3-e2e-db Running 
+[33mmkcert CA files are not readable from `mkcert -CAROOT` at "/home/dev/.local/share/mkcert"; run `mkcert -install` to trust HTTPS; use `ddev utility tls-diagnose` for troubleshooting[0m
+Waiting for containers to become ready: [web db]... ready in 0.5s
+ddev-router already running, pushing new config...
+Waiting for additional project containers [solr qdrant] to become ready... ready in 0.5s
+[32mSuccessfully started fresh3-e2e[0m
+[32mYour project can be reached at http://fresh3-e2e.ddev.site:33000
+See 'ddev describe' for alternate URLs.[0m
+build.sh: [23:23:57] fresh3-e2e: composer install
+  - Removing drupal/redirect (1.13.0)
+  - Removing drupal/search_api (dev-1.x 8f74569)
+Installing dependencies from lock file (including require-dev)
+Verifying lock file contents can be installed on current platform.
+Package operations: 29 installs, 27 updates, 0 removals
+  - Syncing drupal/search_api (dev-1.x ac55c0b) into cache
+    0 [>---------------------------]    0 [->--------------------------]
+  - Upgrading drupal/core-composer-scaffold (10.6.20 => 10.6.21): Extracting archive
+  - Installing bigbluebutton/bigbluebutton-api-php (2.3.1): Extracting archive
+  - Upgrading drupal/core (10.6.20 => 10.6.21): Extracting archive
+  - Upgrading drupal/key (1.22.0 => 1.23.0): Extracting archive
+  - Installing drupal/search_api (dev-1.x ac55c0b): Cloning ac55c0b10a from cache
+  - Installing drupal/datetime_range_timezone (1.0.0-alpha5): Extracting archive
+  - Installing drupal/safe_smart_accounts (1.0.0-alpha1): Extracting archive
+  - Upgrading drupal/entity (1.6.0 => 1.8.0): Extracting archive
+  - Upgrading drupal/group (2.3.1 => 2.3.2): Extracting archive
+  - Installing drupal/group_treasury (1.0.0-alpha1): Extracting archive
+  - Upgrading drupal/jquery_ui (1.7.0 => 1.8.0): Extracting archive
+  - Upgrading consolidation/output-formatters (4.7.1 => 4.7.2): Extracting archive
+  - Upgrading consolidation/annotated-command (4.10.5 => 4.10.6): Extracting archive
+  - Upgrading embed/embed (v4.6.0 => v4.6.2): Extracting archive
+  - Installing firebase/php-jwt (v7.2.1): Extracting archive
+  - Installing npm-asset/fullcalendar--daygrid (6.1.22): Extracting archive
+  - Installing npm-asset/fullcalendar--timegrid (6.1.22): Extracting archive
+  - Installing npm-asset/fullcalendar--multimonth (6.1.22): Extracting archive
+  - Installing npm-asset/fullcalendar--list (6.1.22): Extracting archive
+  - Installing npm-asset/fullcalendar--interaction (6.1.22): Extracting archive
+  - Installing npm-asset/preact (10.12.1): Extracting archive
+  - Installing npm-asset/fullcalendar--core (6.1.22): Extracting archive
+  - Installing npm-asset/fullcalendar (6.1.22): Extracting archive
+  - Installing spomky-labs/pki-framework (1.6.3): Extracting archive
+  - Installing web-token/jwt-library (4.2.5): Extracting archive
+  - Installing spomky-labs/base64url (v2.0.4): Extracting archive
+  - Installing minishlink/web-push (v10.1.0): Extracting archive
+  - Installing mustangostang/spyc (0.6.3): Extracting archive
+  - Installing matomo/device-detector (3.13.1): Extracting archive
+  - Upgrading goalgorilla/open_social (13.0.2 => 13.1.0): Extracting archive
+  - Installing drupal/weight (3.6.0): Extracting archive
+  - Upgrading drupal/views_bulk_operations (4.3.4 => 4.4.4): Extracting archive
+  - Installing drupal/video_embed_field (2.5.0): Extracting archive
+  - Upgrading drupal/token (1.15.0 => 1.16.0): Extracting archive
+  - Installing drupal/smart_trim (2.2.0): Extracting archive
+  - Upgrading drupal/responsive_table_filter (2.1.1 => 2.2.0): Extracting archive
+  - Installing drupal/redirect (1.13.0): Extracting archive
+  - Upgrading drupal/pathauto (1.13.0 => 1.14.0): Extracting archive
+  - Upgrading drupal/entity_reference_revisions (1.12.0 => 1.14.0): Extracting archive
+  - Upgrading drupal/paragraphs (1.19.0 => 1.21.0): Extracting archive
+  - Upgrading drupal/metatag (2.1.1 => 2.2.0): Extracting archive
+  - Installing league/period (5.4.0): Extracting archive
+  - Installing drupal/meeting_api (1.0.0-alpha3): Extracting archive
+  - Installing drupal/meeting_api_bbb (1.0.0-alpha7): Extracting archive
+  - Installing drupal/login_tracker (2.0.0): Extracting archive
+  - Installing drupal/inline_entity_form (1.0.0): Extracting archive
+  - Upgrading drupal/image_effects (3.6.0 => 4.0.0): Extracting archive
+  - Upgrading drupal/hux (1.6.0 => 1.6.1): Extracting archive
+  - Upgrading webonyx/graphql-php (v14.11.10 => v15.39.0): Extracting archive
+  - Upgrading drupal/graphql (4.9.0 => 5.1.0): Extracting archive
+  - Upgrading drupal/graphql_oauth (1.0.0-alpha3 => 1.0.0-alpha4): Extracting archive
+  - Upgrading drupal/editor_advanced_link (2.3.1 => 2.3.3): Extracting archive
+  - Upgrading drupal/data_policy (2.0.8 => 2.0.9): Extracting archive
+  - Upgrading drupal/color (1.0.3 => 2.0.0-alpha1): Extracting archive
+  - Upgrading drupal/admin_toolbar (3.6.2 => 3.6.3): Extracting archive
+  - Upgrading drupal/address (2.0.5 => 2.0.6): Extracting archive
+  0/54 [>---------------------------]   0%
+ 15/54 [=======>--------------------]  27%
+ 26/54 [=============>--------------]  48%
+ 34/54 [=================>----------]  62%
+ 42/54 [=====================>------]  77%
+ 50/54 [=========================>--]  92%
+ 54/54 [============================] 100%
+Package goalgorilla/open_social_upgrade_patches is abandoned, you should avoid using it. No replacement was suggested.
+Package oomphinc/composer-installers-extender is abandoned, you should avoid using it. No replacement was suggested.
+Generating autoload files
+118 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+Gathering patches for root package.
+Removing package drupal/redirect so that it can be re-installed and re-patched.
+Removing package drupal/search_api so that it can be re-installed and re-patched.
+Deleting /var/www/html/html/modules/contrib/redirect - deleted
+Deleting /var/www/html/html/modules/contrib/search_api - deleted
+Gathering patches for root package.
+Gathering patches for dependencies. This might take a minute.
+  - Applying patches for drupal/core
+    https://www.drupal.org/files/issues/2018-12-28/2580551-72.patch (Optimize getCommentedEntity())
+    https://www.drupal.org/files/issues/2022-06-01/drupal-termstorage-loadTree-lang-3123561-13_0.patch (Can't specify the language in TermStorage::loadTree)
+    https://www.drupal.org/files/issues/2018-05-24/2974925-default-rid-config-causes-illegal-error.patch (Default role id causes issues with validation on VBO)
+    https://www.drupal.org/files/issues/2019-05-10/2528214-54.patch (Restrict images to this site blocks image style derivatives)
+    https://www.drupal.org/files/issues/2022-02-07/2998390-8.patch (Issue #2998390: Cache is not invalidated when comment deleted)
+    https://www.drupal.org/files/issues/2020-12-29/2921093-18.patch (Providing default route value for entity forms is not possible)
+    https://www.drupal.org/files/issues/2023-12-18/1091852-186.patch (10.x Display Bug when using #states (Forms API) with Ajax Request)
+    https://www.drupal.org/files/issues/2020-12-18/drupal-3188258-aggregation-across-entity-reference-fail-2.patch (Issue #3188258: Aggregation queries fail across entity references)
+    https://www.drupal.org/files/issues/2024-08-19/3468860-2-form-field-states.patch (Issue #3468860: JS #states behavior does not have a detach method)
+    https://www.drupal.org/files/issues/2020-07-06/2842409-15.patch (Selecting the same day in a date between filter returns no results)
+    https://www.drupal.org/files/issues/2023-04-07/2910000-mr-1451-d95--floodmemorybackend-time-local_0.diff (Flood MemoryBackend::events[] key of micro time cannot guarantee uniqueness)
+    https://www.drupal.org/files/issues/2020-06-17/views-exposed-form-block-args-2821962-39-8.9-notest.patch (Ensure views exposed form in a form block keeps contextual arguments (Updated))
+    https://www.drupal.org/files/issues/2024-08-14/3416251-4-revert-core-entity-delete-modal-changes.patch (Issue #3416251: Drupal 10.1.x revert of modal windows for entity delete operation)
+    https://www.drupal.org/files/issues/2021-04-18/2924783-18.patch (2924783 - Fatal error on entity autocomplete widget if entity label contains parentheses)
+    https://www.drupal.org/files/issues/2020-12-22/pagination-does-not-work-with-lazy-builder-3189538-2.patch (Pagination does not work correctly for comment fields that are rendered using #lazy_builder)
+    https://www.drupal.org/files/issues/2023-10-19/drupal-redirect-disable-validation-on-delete-entity-3395358-2.patch (Issue #3395358 - Redirecting a request during delete an entity when the redirect are disabled)
+    https://multiverse.getopensocial.com/download/patches/179/2fb446caf2b6da558d740c11c761669c7aef07a992e41c34013a7ad58f0e68eb/issue-2107455-image-field-default-value-not-shown-when-upload-destination-set-to-private-file-storage.patch (Issue #2107455: Image field default value not shown when upload destination set to private file storage)
+    https://multiverse.getopensocial.com/download/patches/203/fc4455af3a2bc826c432719fa503bcb704b7dced2fe3cd7e206e5bba1330d3e2/prod-33394-issue-2708411-pp-1-editor-module-s-editor-file-reference-filter-not-tracking-file-usage-correctly-for-translations.patch (Issue #2708411: [PP-1] editor.module's editor_file_reference filter not tracking file usage correctly for translations)
+    https://www.drupal.org/files/issues/2024-07-11/ThemeRegistry_0.patch (Issue #3460773 array_diff(): Argument #2 must be of type array, null given in array_diff() (line 702 [...] core/lib/Drupal/Core/Theme/Registry.php))
+
+  - Applying patches for drupal/search_api
+    https://www.drupal.org/files/issues/2025-11-25/search_api-views_filter_options_callback-2949022-21.patch (Issue #2949022: Ensure field definition allowed values callbacks are used for field filter callbacks)
+    https://www.drupal.org/files/issues/2024-06-17/3454939-search-api-solr-core-10.patch (Issue #3454939: Declaration of Drupal\search_api_solr\Plugin\search_api\backend\SearchApiSolrBackend::__sleep() must be compatible)
+
+  - Applying patches for drupal/group
+    https://www.drupal.org/files/issues/2023-02-17/group-2774827-93.patch (Ability to use group tokens in node context)
+    https://www.drupal.org/files/issues/2024-06-12/106.diff (Issue #3454117 base field override not updated)
+    https://www.drupal.org/files/issues/2018-12-14/group-group_type_condition_plugin_config_schema-3020554-2.patch (Missing config schema for condition.plugin.group_type)
+    https://www.drupal.org/files/issues/2025-04-01/group_route_ajax_route-2942657-38.patch (Issue #2942657: 403 error for views.ajax route on Group related views)
+
+  - Applying patches for embed/embed
+    https://www.drupal.org/files/issues/2020-01-31/3110341-vendor-fix-vimeo-adapter.patch (Issue #3110341: Embedded Vimeo videos are sometimes blocked when hosted on cloud hosting)
+
+  - Applying patches for goalgorilla/open_social
+    patches/group-core-comments-missing-comment-preprocess-keys.patch (CommentGroupContentFormatter: preserve #comment_type and #comment_display_mode keys)
+
+  - Applying patches for drupal/views_bulk_operations
+    https://www.drupal.org/files/issues/2023-09-15/issue-3347030-4-add-submit-attribute.patch (Issue #3347030: Add #submit attribute to ConfigureAction form)
+
+  - Applying patches for drupal/redirect
+    https://www.drupal.org/files/issues/2025-09-03/redirect-interface_language_different_from_content_language_2991423-23.patch (Issue #2991423: Redirection issue when interface language is different from content language)
+
+  - Applying patches for drupal/metatag
+    https://www.drupal.org/files/issues/2024-09-26/metatag-fix-batc-execution-3476944-1.patch (Issue #3476944: Batch can't be processed after entity deletion since version 2.0)
+
+  - Applying patches for drupal/inline_entity_form
+    https://www.drupal.org/files/issues/2020-01-23/enable-translatable-references-2903964-23.patch (Issue #2903964: Nesting Paragraph into a IEF then translating makes Paragraph field disappear)
+
+  - Applying patches for drupal/graphql
+    https://www.drupal.org/files/issues/2022-11-01/3191622-Implement-cache-metadata-for-ConnectionQueryHelperInterface-3.patch (Issue #3191622: Remove leaked cache metadata check until Open Social properly avoids leaking cache metadata in entity query connections)
+
+  - Applying patches for drupal/color
+    https://www.drupal.org/files/issues/2023-10-30/undefined-index-in-_color_rewrite_stylesheet-1236098-59.patch (Issue #1236098: Notice: Undefined index: 'base' in _color_rewrite_stylesheet())
+
+phpstan/extension-installer: Extensions installed
+build.sh: [23:24:06] fresh3-e2e: link the module clones
+build.sh: [23:24:07] fresh3-e2e: site:install social
+ You are about to:
+ * DROP all tables in your 'db' database.
+
+ // Do you want to continue?: yes.                                              
+
+ [notice] Starting Drupal installation. This takes a while.
+ [notice] Performed install task: install_select_language
+ [notice] Performed install task: install_select_profile
+ [notice] Performed install task: install_load_profile
+ [notice] Performed install task: install_verify_requirements
+ [notice] Performed install task: install_verify_database_ready
+ [notice] Performed install task: install_base_system
+ [notice] Performed install task: social_module_configure_form
+ [notice] Performed install task: install_bootstrap_full
+ [notice] Performed install task: install_profile_modules
+ [notice] Performed install task: install_profile_themes
+ [notice] Performed install task: install_install_profile
+ [notice] Performed install task: install_configure_form
+{
+  "command":"buildAll"}
+ [notice] Performed install task: install_finished
+ [success] Installation complete. (Admin)
+ [success] User name: admin  User password: <redacted>
+build.sh: [23:25:05] fresh3-e2e: enable localnodes_platform
+The following module(s) will be installed: localnodes_platform, dblog, ai, key, ai_agents, modeler_api, ai_chatbot, ai_assistant_api, ai_search, ai_file_to_text, ai_vdb_provider_qdrant, ai_usage_limits, gemini_provider, social_ai_indexing, localnodes_import
+
+ // Do you want to continue?: yes.                                              
+
+ [success] Module localnodes_platform has been installed.
+ [success] Module dblog has been installed. (Configure)
+ [success] Module ai has been installed. (Permissions - Configure)
+ [success] Module key has been installed. (Permissions - Configure)
+ [success] Module ai_agents has been installed. (Permissions)
+ [success] Module modeler_api has been installed. (Permissions - Configure)
+ [success] Module ai_chatbot has been installed. (Permissions)
+ [success] Module ai_assistant_api has been installed. (Permissions - Configure)
+ [success] Module ai_search has been installed.
+ [success] Module ai_file_to_text has been installed.
+ [success] Module ai_vdb_provider_qdrant has been installed. (Configure)
+ [success] Module ai_usage_limits has been installed. (Configure)
+ [success] Module gemini_provider has been installed. (Configure)
+ [success] Module social_ai_indexing has been installed. (Permissions)
+ [success] Module localnodes_import has been installed.
+build.sh: [23:25:19] fresh3-e2e: enable localnodes_web3
+The following module(s) will be installed: localnodes_web3, siwe_login, safe_smart_accounts, group_treasury, social_group_treasury
+
+ // Do you want to continue?: yes.                                              
+
+ [success] Module localnodes_web3 has been installed.
+ [success] Module siwe_login has been installed. (Permissions - Configure)
+ [success] Module safe_smart_accounts has been installed. (Permissions)
+ [success] Module group_treasury has been installed. (Permissions)
+ [success] Module social_group_treasury has been installed.
+ [success] Cache rebuild complete.
+build.sh: [23:25:27] fresh3-e2e: SIWE domain list
+
+ // Do you want to update expected_domain key in siwe_login.settings config?:   
+ // yes.                                                                        
+
+ [success] Cache rebuild complete.
+build.sh: [23:25:31] fresh3-e2e: attach running local chains
+build.sh: done in 99 s
+build.sh: https://fresh3-e2e.ddev.site
+build.sh: https://fresh3.test (map it: curl --resolve fresh3.test:443:127.0.0.1, Chromium --host-resolver-rules='MAP fresh3.test 127.0.0.1')
+{
+  "project": "fresh3-e2e",
+  "dir": "/home/dev/Code/localnodes/fresh3-e2e",
+  "fresh3": "6e42acd4b604c63220be32f6752f517c50efc39f",
+  "safe_smart_accounts": "4a3ee3f7b78e993d5d162873be82df450c57e555",
+  "group_treasury": "3d4fa12392e4f6bb2d799cd6744c61696ca5db3c",
+  "siwe_login": "e92912217b0a40ba6c9fafdeeedbd5fdb4aac986",
+  "siwe_login_source": "git clone --shared",
+  "discarded": [],
+  "syncedAt": "2026-11-07T23:23:52Z",
+  "installedAt": "2026-11-07T23:25:27Z"
+}
+BUILD_EXIT 0

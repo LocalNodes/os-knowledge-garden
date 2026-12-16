@@ -1,0 +1,35 @@
+# 22-F4 GREEN: FileContentExtractorTest after the F-4 fix
+# Command: bash scripts/run-phpunit.sh --filter FileContentExtractorTest html/modules/custom/social_ai_indexing
+# Run started (UTC): 2026-11-04T21:21:19Z   Exit status: 1 (see note)
+# Code under test: working tree on HEAD b65b118 plus the fix: FileContentExtractor reads social_ai_indexing.file_text_store first, then extracts with ai_file_to_text.extractor_manager (isSupported($ext), extract(file_system->realpath($uri), $ext, 'text')), catches \Throwable, stores the result.
+# Note: scripts/run-phpunit.sh exits 1 whenever deprecation notices remain, even when every test passes (22-09 finding).
+#   Judge by the 'OK (' line and the absence of 'FAILURES!' / 'ERRORS!'. Here: OK (8 tests), no failures, no errors.
+# Cases: 6 attachment data sets (pdf, docx, doc, odt with their phrase; xlsx and truncated pdf empty, nothing escapes),
+#   plus testSecondPassReusesStoredText (store hit, no second parse; sha256 mismatch re-extracts) and testDeletingFileRemovesStoredText.
+# PDF extractor: smalot/pdfparser (no pdftotext/pdftohtml in the test image).
+# Mutation check: with the store lookup disabled ($stored = NULL), testSecondPassReusesStoredText fails ('The second pass used the stored text...').
+# Siblings without ai_file_to_text enabled: RenderedItemMembersOnlyTest + StubBackendTest -> OK (2 tests, 95 assertions).
+
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/social_ai_indexing
+........                                                            8 / 8 (100%)
+
+Time: 00:41.400, Memory: 12.96 MB
+
+OK (8 tests, 291 assertions)
+
+Remaining self deprecation notices (16)
+
+  16x: Using a translatable string as a category for field type is deprecated in drupal:10.2.0 and is removed from drupal:11.0.0. See https://www.drupal.org/node/3375748
+    12x in FileContentExtractorTest::testAttachedFileTextReachesFileContent from Drupal\Tests\social_ai_indexing\Kernel
+    2x in FileContentExtractorTest::testSecondPassReusesStoredText from Drupal\Tests\social_ai_indexing\Kernel
+    2x in FileContentExtractorTest::testDeletingFileRemovesStoredText from Drupal\Tests\social_ai_indexing\Kernel
+
+Remaining indirect deprecation notices (8)
+
+  8x: The "group.membership_loader" service relies on the deprecated "Drupal\group\GroupMembershipLoader" class. It should either be deprecated or its implementation upgraded.
+    6x in FileContentExtractorTest::testAttachedFileTextReachesFileContent from Drupal\Tests\social_ai_indexing\Kernel
+    1x in FileContentExtractorTest::testSecondPassReusesStoredText from Drupal\Tests\social_ai_indexing\Kernel
+    1x in FileContentExtractorTest::testDeletingFileRemovesStoredText from Drupal\Tests\social_ai_indexing\Kernel
+

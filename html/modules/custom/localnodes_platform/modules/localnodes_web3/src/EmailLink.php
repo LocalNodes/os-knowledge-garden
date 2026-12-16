@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Drupal\localnodes_web3;
 
 use Drupal\Component\Utility\Crypt;
+use Drupal\Core\Http\Exception\CacheableNotFoundHttpException;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The emailed sign-in link: for when the sign-in button is missing or down.
@@ -36,7 +36,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * (\Drupal\localnodes_platform\SignInMethod): it can read and post, but
  * it proves only the inbox, not the wallet.
  *
- * It is switched off as installed (localnodes_web3.settings:email_link).
+ * It is switched on as installed (localnodes_web3.settings:email_link).
  * Off, its pages answer "not found" and the sign-in page does not offer it;
  * nothing else about signing in changes.
  */
@@ -61,10 +61,13 @@ final class EmailLink {
 
   /**
    * Answers "not found" while the emailed link is switched off.
+   *
+   * The answer carries the setting's cache tag, so a page cache drops it as
+   * soon as the link is switched on.
    */
   public static function requireSwitchedOn(): void {
     if (!self::switchedOn()) {
-      throw new NotFoundHttpException();
+      throw new CacheableNotFoundHttpException(\Drupal::config(self::SETTINGS));
     }
   }
 

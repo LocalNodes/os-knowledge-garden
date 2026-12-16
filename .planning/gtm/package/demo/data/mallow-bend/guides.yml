@@ -1,0 +1,88 @@
+292d221a-a2fe-4491-a3c0-8bfd02996dd1:
+  uuid: 292d221a-a2fe-4491-a3c0-8bfd02996dd1
+  title: Join a group
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 512
+    - 512
+423b615f-c948-4955-9590-b7d4260fbd2d:
+  uuid: 423b615f-c948-4955-9590-b7d4260fbd2d
+  title: Write a post
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 512
+    - 512
+63271c57-7983-4fa8-aec0-f36177a131c4:
+  uuid: 63271c57-7983-4fa8-aec0-f36177a131c4
+  title: Add a page or file to the library
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 512
+    - 512
+d9653a4d-4b52-470b-9d53-d498a8052644:
+  uuid: d9653a4d-4b52-470b-9d53-d498a8052644
+  title: Ask the assistant and check sources
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 512
+    - 512
+a79e8327-5921-42e8-a3e7-a8727b62e678:
+  uuid: a79e8327-5921-42e8-a3e7-a8727b62e678
+  title: Find an event and respond
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 512
+    - 512
+9ead2661-7a98-4947-bfc8-95fb007f6d9c:
+  uuid: 9ead2661-7a98-4947-bfc8-95fb007f6d9c
+  title: Answer a quick poll
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 512
+    - 512
+95644900-1d5a-4b52-bd94-101bacd1169a:
+  uuid: 95644900-1d5a-4b52-bd94-101bacd1169a
+  title: Change which emails you get
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 512
+    - 512
+267cc00a-6937-44a8-b450-81f388b8bcde:
+  uuid: 267cc00a-6937-44a8-b450-81f388b8bcde
+  title: Get help
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 512
+    - 512

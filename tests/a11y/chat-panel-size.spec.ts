@@ -123,8 +123,8 @@ async function expectNameShows(page: Page, label: string, multiline: boolean, fu
   }
 }
 
-// Under 600 the closed launcher is the round 48px button that reads "AI".
-// The visible name is hidden (it is aria-hidden
+// Under 600 the closed launcher is the round 48px button that reads "AI"
+// (events canvas, screen 15). The visible name is hidden (it is aria-hidden
 // anyway); a screen reader still gets the spoken name, then "AI".
 async function expectRoundButton(page: Page, label: string, fullName = 'LocalNodes Liaison'): Promise<void> {
   const shape = await page.locator(`${CONTAINER} .ln-chat-bar`).evaluate((e) => {
@@ -207,8 +207,8 @@ for (const width of [320, 390, 768, 769, 1024, 1280]) {
       expect(ratio, 'the line under the input meets AA (4.5:1)').toBeGreaterThanOrEqual(4.5);
     });
 
-    // Under 600 the closed bar is the round 48px "AI" button: no visible
-    // name; the spoken name and "AI" stay.
+    // Under 600 the closed bar is the round 48px "AI" button (events canvas,
+    // screen 15): no visible name; the spoken name and "AI" stay.
     test(`the closed bar is the round "AI" button under 600, the name on one line from 600 (${width} px)`, async ({ page }) => {
       if (width < 600) {
         await expectRoundButton(page, `${width}`);
@@ -318,7 +318,7 @@ for (const view of [{ width: 1280, height: 900 }, { width: 320, height: 640 }]) 
       await expect(page.locator(HEADER)).toHaveAttribute('aria-expanded', 'false');
       await setName(page, name);
       if (view.width < 600) {
-        // The round "AI" button resting at the foot of the page.
+        // The round "AI" button resting at the foot of the page (screen 15).
         await expectRoundButton(page, `${view.width} sources ${name.slice(0, 12)}`, name);
       } else {
         await expectNameShows(page, `${view.width} sources ${name.slice(0, 12)}`, false);

@@ -1,0 +1,90 @@
+# Pages the join and welcome cut adds or changes, on a fresh-kind site: the
+# group's rules page, the prompt a member sees when the rules have changed,
+# the organiser's publish form and acceptance list, and the members-only
+# group's rules pages, which only its own members may find.
+#
+# Run with WALK_SEED_AFTER=tests/walk/seed-rules.php. The seed publishes
+# "Walk rules: first" in the walked group and has the member accept it, then
+# publishes "Walk rules: changed", so the member has accepted an earlier
+# revision and not the current one. It also publishes rules in the lowest-id
+# members-only group and puts the walk's member and organiser in it.
+#
+# The "expect field" lines on a heading check each page's own heading in the
+# page's main column, at both widths.
+#
+# A page line: <walkers> <path> [<neighbour path>]. {group} is the walked
+# group's id and {members_only_group} is the lowest-id members-only group,
+# read back from the site. The approved screens are the owner's drawing, one
+# section per frame.
+
+# The topics page carries the prompt while the member is behind on the rules.
+member /group/{group}/topics
+  expect open
+  canvas questions/phase-61-group-rules-drawing.html#choice-a
+  word The group rules have changed. Please read and accept Walk rules: changed.
+  word You can keep posting while you read the new rules.
+  control Read the rules -> /group/{group}/rules
+
+# The rules the prompt leads to: the earlier acceptance stays visible and the
+# new rules still wait for the member's tick.
+member /group/{group}/rules
+  expect open
+  expect field .region--content h1:text-is("Group Rules"):visible
+  canvas questions/phase-61-group-rules-drawing.html#changed
+  word You accepted Walk rules: first. Please read and accept Walk rules: changed.
+  word What changed
+  word I agree to the group rules
+  word Your acceptance
+  control Accept rules
+
+# The organiser's rules page offers both buttons.
+organizer /group/{group}/rules
+  expect open
+  expect field .region--content h1:text-is("Group Rules"):visible
+  control Publish rules
+  control Rules acceptance
+
+# The form an organiser publishes new rules with.
+organizer /group/{group}/rules/publish
+  expect open
+  expect field .region--content h1:text-is("Publish Group Rules"):visible
+  canvas questions/phase-61-group-rules-drawing.html#publish
+  word Rules name
+  word What changed
+  word Give these rules a new name so earlier acceptances stay clear.
+  control Publish rules
+  named Decision agreeing to this change -- Until a group can record a decision, the line saying how the group agreed stands in for the decision choice.
+
+# The list an organiser reads.
+organizer /group/{group}/rules/acceptances
+  expect open
+  expect field .region--content h1:text-is("Rules Acceptance"):visible
+  canvas questions/phase-61-group-rules-drawing.html#list
+  word Organisers can read this list. Members can read their own acceptance on the rules page.
+  word Member
+  word Accepted on
+  control Back to rules -> /group/{group}/rules
+
+# A member who opens the list or the publish form is refused on that address,
+# with the site's own refusal page.
+member /group/{group}/rules/acceptances
+  expect refused
+member /group/{group}/rules/publish
+  expect refused
+
+# A member of the members-only group reads its rules.
+member /group/{members_only_group}/rules
+  expect open
+
+# Anyone outside the members-only group finds nothing there, whatever their
+# role, the site's first account included.
+first-account /group/{members_only_group}/rules
+  expect not found
+sitemanager /group/{members_only_group}/rules
+  expect not found
+sitemanager /group/{members_only_group}/rules/acceptances
+  expect not found
+admin-none /group/{members_only_group}/rules
+  expect not found
+admin-none /group/{members_only_group}/rules/publish
+  expect not found

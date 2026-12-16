@@ -1,0 +1,15 @@
+b36e96a0-783e-4809-b1d8-74204e4ee458:
+  uuid: b36e96a0-783e-4809-b1d8-74204e4ee458
+  title: Neighborhood association
+  langcode: en
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  url: https://en.wikipedia.org/wiki/Neighborhood_association
+  licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+  credit: Wikipedia contributors, “Neighborhood association”, English Wikipedia
+  question: What is a neighborhood association?
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 515
+    - 522

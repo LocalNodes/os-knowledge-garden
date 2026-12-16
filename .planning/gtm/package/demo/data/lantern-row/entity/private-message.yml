@@ -1,0 +1,24 @@
+ed9b960d-22f0-4e86-a5ae-553163387eb7:
+  uuid: ed9b960d-22f0-4e86-a5ae-553163387eb7
+  members:
+  - 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+  - 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+  messages:
+  - uuid: eb44b923-ba16-47e8-8e79-fa66540fb684
+    uid: 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+    created: -1 day|09:10
+    message: <p>Can I borrow your long ladder on Friday? I want the ivy off the shed roof before the work
+      day.</p>
+  - uuid: 73feb40f-aa37-4d33-a6c6-58206cfa91e8
+    uid: 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+    created: -1 day|09:11
+    message: <p>Yes, it's behind the bikes in the shed. Leave it lying flat after, the hook on the wall
+      is bent.</p>
+  - uuid: ee1c7dea-575b-4836-bb74-8b5f174422ae
+    uid: 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+    created: -1 day|09:12
+    message: <p>Will do. Want any green tomatoes? There's a crate by the back door.</p>
+  - uuid: bf7bf91a-dbef-46f3-af25-96033b30c27b
+    uid: 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+    created: -1 day|09:13
+    message: <p>Two please. I'm going to try the chutney again. It can't be worse than last year.</p>

@@ -1,0 +1,198 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v4.0 — Safe Group OS → Standard DAO",
+  "phases": [
+    {
+      "number": "1",
+      "name": "AI Infrastructure",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "Content Indexing",
+      "status": "complete"
+    },
+    {
+      "number": "3",
+      "name": "Permission-Aware Retrieval",
+      "status": "complete"
+    },
+    {
+      "number": "4",
+      "name": "Q&A & Search",
+      "status": "complete"
+    },
+    {
+      "number": "5",
+      "name": "User Interface",
+      "status": "complete"
+    },
+    {
+      "number": "5.1",
+      "name": "Split Related Content",
+      "status": "complete"
+    },
+    {
+      "number": "6",
+      "name": "Demo Content",
+      "status": "complete"
+    },
+    {
+      "number": "7",
+      "name": "Fix Integration Bugs",
+      "status": "pending"
+    },
+    {
+      "number": "8",
+      "name": "Re-verify & Track",
+      "status": "pending"
+    },
+    {
+      "number": "9",
+      "name": "Deploy to Coolify",
+      "status": "complete"
+    },
+    {
+      "number": "10",
+      "name": "Config Management",
+      "status": "complete"
+    },
+    {
+      "number": "12",
+      "name": "Landing Page & Project Foundation",
+      "status": "complete"
+    },
+    {
+      "number": "13",
+      "name": "Onboarding Form & Validation",
+      "status": "complete"
+    },
+    {
+      "number": "14",
+      "name": "Payment Integration",
+      "status": "complete"
+    },
+    {
+      "number": "15",
+      "name": "Provisioning Pipeline",
+      "status": "complete"
+    },
+    {
+      "number": "16",
+      "name": "Status & Notification",
+      "status": "pending"
+    },
+    {
+      "number": "17",
+      "name": "Error Handling & Hardening",
+      "status": "pending"
+    },
+    {
+      "number": "18",
+      "name": "Dependency Hygiene & Consolidation",
+      "status": "complete"
+    },
+    {
+      "number": "19",
+      "name": "SIWE Hardening, WaaP Login & Threat Model",
+      "status": "complete"
+    },
+    {
+      "number": "20",
+      "name": "Production Baseline",
+      "status": "complete"
+    },
+    {
+      "number": "21",
+      "name": "Real Safe Reads & Balances",
+      "status": "complete"
+    },
+    {
+      "number": "22",
+      "name": "Document Importer & Cited Group Answers",
+      "status": "pending"
+    },
+    {
+      "number": "23",
+      "name": "Self-Serve Onboarding",
+      "status": "in_progress"
+    },
+    {
+      "number": "23.1",
+      "name": "Pilot readiness (INSERTED)",
+      "status": "pending"
+    },
+    {
+      "number": "24",
+      "name": "Rung 1 Gate",
+      "status": "pending"
+    },
+    {
+      "number": "25",
+      "name": "Group Governance (Snapshot + Zodiac + Hats)",
+      "status": "in_progress"
+    },
+    {
+      "number": "26",
+      "name": "Settings Under Proposal Control",
+      "status": "pending"
+    },
+    {
+      "number": "27",
+      "name": "EAS Contribution Attestations",
+      "status": "pending"
+    },
+    {
+      "number": "28",
+      "name": "Community Governance Layer",
+      "status": "pending"
+    },
+    {
+      "number": "29",
+      "name": "Graduated Sanctions",
+      "status": "pending"
+    },
+    {
+      "number": "30",
+      "name": "Conflict Resolution",
+      "status": "pending"
+    },
+    {
+      "number": "31",
+      "name": "Connect an Existing DAO",
+      "status": "pending"
+    },
+    {
+      "number": "32",
+      "name": "Host Independence & Exit",
+      "status": "pending"
+    },
+    {
+      "number": "33",
+      "name": "ERC-4824 daoURI Publication",
+      "status": "pending"
+    },
+    {
+      "number": "34",
+      "name": "DAOstar Registration & Indexer",
+      "status": "pending"
+    },
+    {
+      "number": "35",
+      "name": "Rung 2 Gate",
+      "status": "pending"
+    },
+    {
+      "number": "36",
+      "name": "Two-Node Federation Spec",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 3 of 36 · 5% · executing"
+  },
+  "updated_at": "2026-11-24T21:25:48.383Z"
+}

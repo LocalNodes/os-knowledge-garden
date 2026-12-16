@@ -1,0 +1,4 @@
+remove items outside members-only groups:
+  title: 'Remove items outside members-only groups'
+  description: 'Remove any topic, event, post or reply that is not inside a members-only group.'
+  restrict access: true

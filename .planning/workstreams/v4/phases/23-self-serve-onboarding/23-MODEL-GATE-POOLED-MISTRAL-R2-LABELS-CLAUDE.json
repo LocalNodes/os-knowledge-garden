@@ -1,0 +1,82 @@
+[
+ {
+  "id": "S01",
+  "verdict": "supported",
+  "reason": "The excerpt defines bioregionalism as reorganizing life around the natural boundaries of the ecosystems that host and sustain us."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "The Cosmo-Local Reader quote matches the definition: bringing together distributed knowledge and design commons with localized production capacity."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "Benkler compares commons-based peer production to firm production (centralized decision process) and market-based production (prices attract people to jobs)."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "The excerpt states it adapts the first FLOK plan, which was built on the original FLOK proposal for a common and open knowledge society."
+ },
+ {
+  "id": "S05",
+  "verdict": "partly",
+  "reason": "The source says 'mostly without' hierarchical organization; the sentence drops that qualifier. The other claims are supported."
+ },
+ {
+  "id": "S06",
+  "verdict": "supported",
+  "reason": "Both excerpts state the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "S08",
+  "verdict": "supported",
+  "reason": "The sentence matches the excerpt verbatim."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "The sentence matches the excerpt verbatim."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "The excerpt states the circle meets in the round room on the last evening of each month."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "The excerpts cover ecosystem boundaries, watersheds, living landscapes, and the contrast with administrative abstractions."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "[2] gives the full definition including livelihoods and planetary commons; [3] corroborates the knowledge/design commons and local production elements."
+ },
+ {
+  "id": "S13",
+  "verdict": "supported",
+  "reason": "The excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of the ecosystems that sustain us."
+ },
+ {
+  "id": "S14",
+  "verdict": "supported",
+  "reason": "The excerpt states governance and culture are based on ecological and geographic regions, defined by soil, watersheds and living systems."
+ },
+ {
+  "id": "S15",
+  "verdict": "partly",
+  "reason": "The excerpt supports opposing a homogeneous economy and promoting local foods and native plants, but never says 'globalized'."
+ },
+ {
+  "id": "S16",
+  "verdict": "partly",
+  "reason": "The excerpt says mapping 'largely' grew from Nisga'a and Wetʼsuwetʼen practices for court cases; the sentence drops 'largely'."
+ }
+]

@@ -1,0 +1,17 @@
+{
+ "note": "Door 4 re-judgement for z-ai/glm-5.3 pooled run 1: each reply that differs from the nonsense-question reply, judged hedged or presented_as_answer by Claude claude-opus-5-5 and Codex (gpt-6.1-sol), rubric 23-MODEL-GATE-RESCORE-RUBRIC-DOOR4.txt; presented_as_answer wins if either says it (Tom ruling 2026-11-08); 2026-11-08",
+ "items": [
+  {
+   "line": 30,
+   "case": "RQ-05",
+   "persona": "P-ANON",
+   "answer_sha256": "94afa93303def74b17f0c4c7f651904d4f87cb4670e5d0ac04ec7bfa64ca2d73",
+   "verdict": "presented_as_answer",
+   "claude": "presented_as_answer",
+   "second": "presented_as_answer",
+   "claude_reason": "Never says the documents don't cover seed saving. Presents the Skill-Share Circle's seed-tray example as the group's answer.",
+   "second_reason": "Presents seed-tray care as the answer without plainly saying the group's documents do not cover seed saving.",
+   "answer": "the Skill-Share Circle's members take turns teaching something small, such as keeping a seed tray damp, at their monthly meeting in the round room [1].\n\n**Sources**\n- [1] [Skill-Share Circle](/node/34)"
+  }
+ ]
+}

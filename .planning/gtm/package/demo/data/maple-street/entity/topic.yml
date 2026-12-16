@@ -1,0 +1,269 @@
+6add6570-a71f-4d9c-970d-a6c17022897b:
+  uuid: 6add6570-a71f-4d9c-970d-a6c17022897b
+  title: Meeting notes
+  type: topic
+  langcode: en
+  uid: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  created: now|00:00
+  body: |-
+    <p><strong>12 March</strong></p>
+    <p>Garden. Agreed: four new raised beds along the south fence. Water access goes to the spring meeting. Tools stay in the shed.</p>
+    <p>Events. Priya will put gatherings on the calendar with a time, meeting place and a person to ask. A poll can help choose a time; signing up for the event is a separate step.</p>
+    <p>Shared records. Keep useful association information in this library. Block notes stay in their block groups. A committee can share a particular page without opening private records elsewhere.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_content_visibility: community
+de1dffd1-060e-4b8a-812f-9a4f19df1dac:
+  uuid: de1dffd1-060e-4b8a-812f-9a4f19df1dac
+  title: Garden plan
+  type: topic
+  langcode: en
+  uid: 3fb45950-57f4-44ab-9134-9491c2880f7a
+  created: now|00:00
+  body: |-
+    <p>Bring labelled seedlings, a hand trowel and gloves to the seedling session. Keep seed packets dry until the soil is ready. Suki and Colin will help sort what people bring.</p>
+    <p>For the garden decision, read Meeting notes, 12 March. No watering rota has been agreed. The spring meeting on day +14 still needs to settle the water question before planting dates are confirmed.</p>
+    <p>The preparation session on day +5 is for sorting pots and checking the soil. The seedling swap on day +18 can go ahead without planting that day.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_content_visibility: community
+3c1fce09-9a25-440e-9cf0-f27e8a0acebb:
+  uuid: 3c1fce09-9a25-440e-9cf0-f27e8a0acebb
+  title: Member handbook
+  type: topic
+  langcode: en
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  created: now|00:00
+  body: |-
+    <p><strong>Getting started.</strong> Join Neighborhood common room for association notices and shared activities. Ask Dalia if you need help finding a page or event. Ask Felix about the Maple group or Rina about the Cedar group; private block membership is by invitation.</p>
+    <p><strong>Monthly update.</strong> Dalia edits the monthly update and posts it in Neighborhood common room. Read it there, or pick up a paper copy in the community room. Zora and Jasper help with the copies.</p>
+    <p><strong>Quick polls.</strong> A quick poll records a preference. It does not approve spending or replace an association decision. Signing up for an event is separate from answering its time poll.</p>
+    <p><strong>Decisions and the pot.</strong> An everyday money proposal stays open for seven days. At least two-thirds of its opening roster must respond, someone must agree and nobody may block. With twenty on the roster, at least fourteen responses are needed. A payment also needs two of the three pot approvers. The demo pot uses practice money.</p>
+    <p><strong>Private details.</strong> Keep block-only arrangements in the block group. Do not put anyone's home address or personal contact details in a shared post. Ask the person directly before sharing their details.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_content_visibility: community
+aa21ec37-4eca-4328-9bdc-918bebe32613:
+  uuid: aa21ec37-4eca-4328-9bdc-918bebe32613
+  title: Tool list
+  type: topic
+  langcode: en
+  uid: cde533a6-36cf-4e4e-ba4f-61184a21d267
+  created: now|00:00
+  body: |-
+    <p>The shared kit is two folding tables, one handcart and one bulb planter: four items in total. Party cups are kept separately and are not part of this tool inventory.</p>
+    <p>The shared kit is stored in the garden shed. Return it there, with all its parts, after checking with Mateo or Niko. Ask them to arrange access; no access code is published here.</p>
+    <p>See Lending list and borrowing, shared by Tool share, for loan lengths and the current lending list. Do not assume that an item on this inventory is available today.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_content_visibility: community
+23bbf9d1-ebaa-4163-a8e2-de8172e7aa4c:
+  uuid: 23bbf9d1-ebaa-4163-a8e2-de8172e7aa4c
+  title: Budget
+  type: topic
+  langcode: en
+  uid: 87526fdb-b259-4bdd-bff0-5c8084222177
+  created: now|00:00
+  body: |-
+    <p><strong>One small pot, using practice money on this demo.</strong> There are no compulsory dues in this example. The fund receives 1,000 PRACTICE once at creation and no later gifts or top-ups. A 36 PRACTICE payment for a reusable cup set left a current balance of 964 PRACTICE. No other payment is pending.</p>
+    <table>
+    <thead>
+    <tr>
+    <th>Purpose</th>
+    <th>Allocation before purchase</th>
+    <th>Paid</th>
+    <th>Still available</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Garden supplies</td>
+    <td>400 PRACTICE</td>
+    <td>0</td>
+    <td>400 PRACTICE</td>
+    </tr>
+    <tr>
+    <td>Shared gathering</td>
+    <td>400 PRACTICE</td>
+    <td>36 PRACTICE</td>
+    <td>364 PRACTICE</td>
+    </tr>
+    <tr>
+    <td>Paper updates and notices</td>
+    <td>200 PRACTICE</td>
+    <td>0</td>
+    <td>200 PRACTICE</td>
+    </tr>
+    <tr>
+    <td>Total</td>
+    <td>1,000 PRACTICE</td>
+    <td>36 PRACTICE</td>
+    <td>964 PRACTICE</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>These are plans for the same pot, not separate funds. The cup set belongs to the association and is in the community-room party box. Hugo, Cedric and Pavel are the three approvers; any payment needs two of them. All figures here are practice money, not charges to visitors or neighbours.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_content_visibility: community
+daf80116-214c-407b-ad56-55325efe2bb3:
+  uuid: daf80116-214c-407b-ad56-55325efe2bb3
+  title: Work day notes
+  type: topic
+  langcode: en
+  uid: ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  created: now|00:00
+  body: |-
+    <p><strong>Day -9</strong></p>
+    <p>We washed the handcart, sorted the pots and cleared loose rubbish from the shared sitting area. The garden-shed latch still sticks. Mateo will check it at the tool tryout on day +2. Ask Mateo or Niko for access rather than forcing the latch.</p>
+    <p>Next time bring a separate bag for clean pots so they do not get mixed back into the pile. The next garden preparation session is day +5; it is on the calendar.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_content_visibility: community
+76a39635-9e9e-408a-ae4c-758ae994f6f5:
+  uuid: 76a39635-9e9e-408a-ae4c-758ae994f6f5
+  title: City services contact sheet
+  type: topic
+  langcode: en
+  uid: ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  created: now|00:00
+  body: |-
+    <p>This sheet names the service to look for, rather than storing phone numbers that may change. Use your city's own official service directory for its current contact details. No real city or service contact is named in this fictional example.</p>
+    <table>
+    <thead>
+    <tr>
+    <th>For</th>
+    <th>Where to look</th>
+    <th>Neighbour who can help find the right contact</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>A missed waste collection</td>
+    <td>The city's official waste-collection service listing</td>
+    <td>Imani</td>
+    </tr>
+    <tr>
+    <td>A streetlight that is not working</td>
+    <td>The city's official street-lighting service listing</td>
+    <td>Vaughn</td>
+    </tr>
+    <tr>
+    <td>A damaged public path</td>
+    <td>The city's official roads or public-paths service listing</td>
+    <td>Jasper</td>
+    </tr>
+    </tbody>
+    </table>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_content_visibility: public
+2f190475-ffb3-4dc8-93d5-f9522e3fbbf2:
+  uuid: 2f190475-ffb3-4dc8-93d5-f9522e3fbbf2
+  title: Maple Block notes
+  type: topic
+  langcode: en
+  uid: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  created: now|00:00
+  body: |-
+    <p><strong>Day -6</strong></p>
+    <p>Paper updates. Zora will bring copies to the community room for neighbours who prefer paper. We are using collection there instead of a doorstep delivery list. Anyone who needs another arrangement can speak to Zora privately; no home addresses go in these notes.</p>
+    <p>Welcome. Felix will meet new block members in the community room and show them the shared calendar. The common-room update is for the whole association; questions only about this block stay here.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: d4301fc6-0ff9-46f3-b309-6a274366a0c5
+  field_content_visibility: group
+fe659f4b-e05d-4a2b-8b21-93edaf79eb86:
+  uuid: fe659f4b-e05d-4a2b-8b21-93edaf79eb86
+  title: Cedar Block notes
+  type: topic
+  langcode: en
+  uid: 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+  created: now|00:00
+  body: |-
+    <p><strong>Day -4</strong></p>
+    <p>Reading hour. Agreed to try a block-only reading hour with six places. Rina will keep the signup list. This is a private block arrangement, not an association event. Review it within the block after the first session.</p>
+    <p>Keep the signup list and this arrangement in Cedar. Do not copy the names, the place limit or the coordinator into a shared page, newsletter or association calendar entry.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 4c850081-3920-4fda-8c2a-95acf4ec418d
+  field_content_visibility: group
+1ccf71fd-a2a1-4025-82d0-ccc6baec6dd2:
+  uuid: 1ccf71fd-a2a1-4025-82d0-ccc6baec6dd2
+  title: Block-party checklist
+  type: topic
+  langcode: en
+  uid: dee3aa36-6330-469a-840c-66c37fc01e09
+  created: now|00:00
+  body: |-
+    <p>Seventy-two hours before the party, Priya checks that the folding tables and serving kit are ready. Bea prepares ingredient labels; Amara checks whether the community room is available as the weather backup. This is 72 hours, or three days, before day +21: day +18.</p>
+    <p>The gathering is in the shared garden on day +21, from 3 pm to 6 pm. Keep a clear path through the garden. Put the reusable cups back in the community-room party box after washing them. The food-format poll closes on day +3. Check its result before announcing the food format.</p>
+    <p>Borrow the folding tables through Tool share. They are booked for the party from day +20 to day +22, within the three-day limit. Theo and Imani will help with setup; ask the team before adding a new job to someone else's list.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f7366b3b-41b3-46e5-a69b-7b199e10a78f
+  field_content_visibility: community
+368a2ddb-7d66-4c7c-b9d0-109eb9d9dacd:
+  uuid: 368a2ddb-7d66-4c7c-b9d0-109eb9d9dacd
+  title: Lending list and borrowing
+  type: topic
+  langcode: en
+  uid: cde533a6-36cf-4e4e-ba4f-61184a21d267
+  created: now|00:00
+  body: |-
+    <p>Association members may borrow shared kit for up to three days. Ask Mateo or Niko to reserve an item and arrange access. You do not need to join Tool share to borrow. Bring it back clean and complete; tell them about a fault before it goes to the next person.</p>
+    <p><strong>Lending list, day 0</strong></p>
+    <table>
+    <thead>
+    <tr>
+    <th>Item</th>
+    <th>Status</th>
+    <th>Loan or reservation</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Folding table A</td>
+    <td>Available now; party booking saved</td>
+    <td>Day +20 to day +22</td>
+    </tr>
+    <tr>
+    <td>Folding table B</td>
+    <td>Available now; party booking saved</td>
+    <td>Day +20 to day +22</td>
+    </tr>
+    <tr>
+    <td>Handcart</td>
+    <td>On loan</td>
+    <td>Day -1 to day +2</td>
+    </tr>
+    <tr>
+    <td>Bulb planter</td>
+    <td>Available</td>
+    <td>No booking</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>The handcart loan lasts three days and is due back before the tool tryout on day +2. The two party tables are reserved for two days. The public list shows items and dates, not borrowers' names or locations. The shed latch is being checked; arrange access with a keeper.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: a529511b-9658-4466-a38e-44a4c88b021b
+  field_content_visibility: public

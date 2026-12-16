@@ -1,0 +1,99 @@
+764e91b8-d09d-44fe-894f-175b32471462:
+  uuid: 764e91b8-d09d-44fe-894f-175b32471462
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  everyone_flag: true
+  rule_pages:
+  - cf305ec7-d349-47f5-abd4-9a6c56d9fe1d
+  rules_text:
+  - page: cf305ec7-d349-47f5-abd4-9a6c56d9fe1d
+    title: Code of conduct
+    body_html: |-
+      <p>Give people room to speak and to step out. Ask before photographing, recording or quoting someone. Do not post another person's private contact details. A disagreement about an idea is not permission to insult the person offering it.</p>
+      <p>If something makes you uncomfortable, speak to Mara or Oren; you can ask for a quiet conversation. If someone asks you to stop a behaviour, stop and listen. The organizers can pause a session while they work out what to do. This is the conduct page for a fictional gathering, not a claim about automatic moderation or a real event's policy.</p>
+  joining: direct
+  sample_decisions:
+  - 7a77fa66-9a67-4b1c-92c5-531eb909e5a0
+  - 80c9cd70-c94f-457d-a5f9-79fddd4e69eb
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 38
+    - 49
+f75ddb1e-af91-4743-a216-52cc9d1f76f3:
+  uuid: f75ddb1e-af91-4743-a216-52cc9d1f76f3
+  group: 4d27b32a-dd8d-4a44-962a-5da96a67f8a9
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: direct
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 39
+    - 53
+d7218146-2a60-461e-abab-b04673f197a3:
+  uuid: d7218146-2a60-461e-abab-b04673f197a3
+  group: 934219ed-7781-406c-851a-bd2fcd7e2149
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: request
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 40
+    - 57
+34f19d8f-e4c4-4298-8648-5354d8a58bca:
+  uuid: 34f19d8f-e4c4-4298-8648-5354d8a58bca
+  group: b41e84db-f0bc-4a7e-abf6-8cda5aa4dcb9
+  everyone_flag: null
+  rule_pages:
+  - 44051208-7b77-4a86-a737-1ff3baac1bca
+  rules_text:
+  - page: 44051208-7b77-4a86-a737-1ff3baac1bca
+    title: Borrowing a bench
+    body_html: |-
+      <p>Taster notes, day -14.</p>
+      <p>Ask the session host before moving a shared bench. Check that the person using it has finished, agree where it will go and return it clear at the end. Keep the Workshop doorway free.</p>
+      <p>Neri keeps a paper note of the arrangement during the session. That note is not an online reservation or a promise that equipment is available. Ask again if the time or place changes. Leave enough room for someone to pass without stepping over bags.</p>
+  joining: direct
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 41
+    - 61
+da84cdfc-2220-4dba-bb7c-51c60b80f37c:
+  uuid: da84cdfc-2220-4dba-bb7c-51c60b80f37c
+  group: 12750f5b-3787-463f-ab06-74e80136720b
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 42
+    - 65
+845a243b-12f2-429a-9860-c829ad115da4:
+  uuid: 845a243b-12f2-429a-9860-c829ad115da4
+  group: 901e2ae6-2fdf-43b0-9146-874814ffd052
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 43
+    - 69

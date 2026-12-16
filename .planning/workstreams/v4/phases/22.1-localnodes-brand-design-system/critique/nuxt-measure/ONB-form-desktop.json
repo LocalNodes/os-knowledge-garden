@@ -1,0 +1,329 @@
+{
+ "headings": [
+  {
+   "tag": "H1",
+   "text": "Name Your Community",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  },
+  {
+   "tag": "H2",
+   "text": "Page types for your library",
+   "size": "20px",
+   "weight": "600",
+   "lh": "28px",
+   "color": "rgb(24, 24, 27)"
+  }
+ ],
+ "controls": [
+  {
+   "tag": "A",
+   "text": "Skip to main content",
+   "w": 1,
+   "h": 1,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "LocalNodes",
+   "w": 164,
+   "h": 32,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "20px",
+   "weight": "700",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Who it's for",
+   "w": 104,
+   "h": 32,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Demos",
+   "w": 72,
+   "h": 32,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Open source",
+   "w": 114,
+   "h": 32,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get early access",
+   "w": 138,
+   "h": 32,
+   "color": "rgb(255, 255, 255)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgb(23, 108, 147)",
+   "inline": false
+  },
+  {
+   "tag": "INPUT",
+   "text": "communityName",
+   "w": 608,
+   "h": 40,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "INPUT",
+   "text": "email",
+   "w": 608,
+   "h": 40,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "TEXTAREA",
+   "text": "description",
+   "w": 608,
+   "h": 72,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Suggest page types",
+   "w": 163,
+   "h": 32,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "INPUT",
+   "text": "newType",
+   "w": 504,
+   "h": 32,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Add a type",
+   "w": 96,
+   "h": 32,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "The LocalNodes default",
+   "w": 16,
+   "h": 16,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Your own Gemini key",
+   "w": 16,
+   "h": 16,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Your own OpenRouter key",
+   "w": 16,
+   "h": 16,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "INPUT",
+   "text": "code",
+   "w": 499,
+   "h": 32,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Apply code",
+   "w": 101,
+   "h": 32,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgb(255, 255, 255)",
+   "inline": false
+  },
+  {
+   "tag": "BUTTON",
+   "text": "Continue to card details",
+   "w": 219,
+   "h": 40,
+   "color": "rgb(255, 255, 255)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "500",
+   "bg": "rgb(23, 108, 147)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "LocalNodes",
+   "w": 132,
+   "h": 29,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Cascadia demo (opens in a new tab)",
+   "w": 107,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Open source (opens in a new tab)",
+   "w": 90,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Privacy",
+   "w": 51,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get help",
+   "w": 60,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get early access",
+   "w": 114,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  }
+ ],
+ "lowContrast": [],
+ "fonts": [
+  "Montserrat"
+ ],
+ "sizes": {
+  "16px": 7,
+  "20px": 4,
+  "14px": 34,
+  "28px": 1
+ },
+ "weights": {
+  "400": 22,
+  "500": 16,
+  "600": 8
+ },
+ "overflowX": false,
+ "scrollW": 1280,
+ "innerW": 1280,
+ "title": "Name Your Community - LocalNodes"
+}

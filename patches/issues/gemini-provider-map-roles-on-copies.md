@@ -1,4 +1,4 @@
-Status: draft, not posted (D-09); posted after review
+Status: draft, not posted. Nothing is posted upstream without approval; this one is posted after review.
 
 Before posting, search the Gemini AI Provider issue queue for an existing report ("setRole chat history", "role mapping mutates", "tool role user") and add to that one if it exists. The patch is `patches/gemini-provider-map-roles-on-copies.patch` in our repository; attach it by that file name. It applies on top of 1.x at d77b529 after our other four gemini patches, and only touches `src/Plugin/AiProvider/GeminiProvider.php`.
 

@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Events: who may open an event's attendee list.
+ * Events: who may open an event's attendee list; the event's calendar file.
  */
 
 declare(strict_types=1);
@@ -15,6 +15,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\localnodes_events\Plugin\Action\AttendeeListDeleteAction;
 use Drupal\localnodes_events\Plugin\views\field\AttendeeListBulkForm;
 use Drupal\localnodes_events\Plugin\Action\AttendeeListSendEmail;
+use Drupal\localnodes_events\Plugin\SocialAddToCalendar\EventICal;
 use Drupal\node\NodeInterface;
 use Drupal\views\ViewExecutable;
 
@@ -66,6 +67,17 @@ function localnodes_events_action_info_alter(array &$definitions): void {
   }
   if (isset($definitions['social_event_managers_send_email_action'])) {
     $definitions['social_event_managers_send_email_action']['class'] = AttendeeListSendEmail::class;
+  }
+}
+
+/**
+ * Implements hook_social_add_to_calendar_info_alter().
+ *
+ * The "iCalendar" link downloads the event's own calendar file.
+ */
+function localnodes_events_social_add_to_calendar_info_alter(array &$definitions): void {
+  if (isset($definitions['ical'])) {
+    $definitions['ical']['class'] = EventICal::class;
   }
 }
 

@@ -1,0 +1,14 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    environment:
+      MP_MAX_MESSAGES: "5000"
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      default:
+        aliases: [mailpit]
+networks:
+  default:
+    external: true
+    name: "${SITE_EMAIL_NETWORK:?Set this to the site container network}"

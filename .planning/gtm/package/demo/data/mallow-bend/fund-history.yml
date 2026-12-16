@@ -1,0 +1,54 @@
+f6010726-9216-41d7-9866-fa0e82b2749f:
+  uuid: f6010726-9216-41d7-9866-fa0e82b2749f
+  title: Office operating pot — practice money
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  asset_name: Practice Money
+  symbol: PRACTICE
+  has_real_value: false
+  approvers:
+  - 2bf95024-bc89-41d0-958d-20ab96204342
+  - 232c2c84-38c0-4c07-9704-913c458132f6
+  - 33e7a53e-259f-4691-8168-58e35a9e8dd8
+  required_approvals: 2
+  history:
+  - uuid: b25d2053-1099-4bcb-a747-531490aee2fa
+    day: -20
+    what_for: One-time creation grant
+    amount: 1000
+    decision: null
+    decision_title: null
+    status: opening
+    balance: 1000
+    approvals: []
+    decision_exception: null
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 526
+      - 526
+  - uuid: ae17f40d-5896-4be5-a64a-9c66a8139b6a
+    day: -3
+    what_for: Shared signs
+    amount: -24
+    decision: 89bc5307-70c0-44f5-bcd1-4d8ba74d617c
+    decision_title: shared signs for $24
+    status: paid
+    balance: 976
+    approvals:
+    - 2bf95024-bc89-41d0-958d-20ab96204342
+    - 33e7a53e-259f-4691-8168-58e35a9e8dd8
+    decision_exception: null
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 528
+      - 528
+  ending_balance: 976
+  pending_if_paid_balance: null
+  feature_required: practice_fund
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 520
+    - 530

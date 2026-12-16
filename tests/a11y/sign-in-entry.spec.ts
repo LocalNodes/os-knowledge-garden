@@ -1,24 +1,54 @@
-// Signed out, with the sign-in on: the top bar keeps its height, and the
-// welcome block, the log-in page and the sign-up page lead with "Sign in",
-// whose click goes to the top-bar sign-in (localnodes_web3's SignIn).
+// Signed out, with the sign-in on (a site with funds on): the top bar keeps
+// its height, and the welcome block, the log-in page and the sign-up page
+// offer "Sign in" (whose click goes to the top-bar sign-in), "Use a browser
+// wallet", "Email me a sign-in link" and a quiet "Manager sign-in", in that
+// order (localnodes_web3's SignIn). Members get no password form; "Manager
+// sign-in" opens /user/login?manager=1, which has it.
 //
 // Runs in the anonymous project. It skips only when LN_WEB3_OFF=1 says the
 // site has the sign-in off; otherwise a missing sign-in fails it. It never
 // starts a real sign-in: the click checks swap the top-bar button for a
 // stand-in with the same class and count the clicks that reach it.
 //
-// The connector's script loads from elsewhere and can fail to arrive. The
-// "script blocked" tests abort it and check that every control still leads
-// to the password form, and the "button gone" tests remove the connector's
-// button after the controls became ready.
+// The connector's script loads from elsewhere and can fail to arrive, fail
+// after a click or stall. Each of those offers the emailed link in one plain
+// line, never a password form: the "script blocked" tests abort it, the
+// "button gone" tests remove the connector's button after the controls
+// became ready, and the "fails" and "stalls" tests use a stand-in button.
 //
-// The emailed sign-in link ships switched off (localnodes_web3.settings), so
-// no page offers it and /user/email-link is not found.
+// The emailed sign-in link ships switched on (localnodes_web3.settings). The
+// "emailed link off" test switches it off through drush and back on.
+import { execFileSync } from 'node:child_process';
 import { test, expect, type Page } from '@playwright/test';
 
 const WIDTHS = [1280, 390];
 const WEB3_OFF = process.env.LN_WEB3_OFF === '1';
 const CONNECTOR_SCRIPT = '**/siwe_login_waap/js/siwe-login-waap.js*';
+const OFFER = "Sign-in didn't open here. We can email you a link instead.";
+const OFFER_OFF = "Sign-in didn't open here. Please try again in a few minutes.";
+
+/** Switches the emailed link on or off on the test site. */
+function emailLink(on: boolean): void {
+  execFileSync('ddev', ['drush', 'php:eval', `\\Drupal::configFactory()->getEditable('localnodes_web3.settings')->set('email_link', ${on ? 'TRUE' : 'FALSE'})->save();`], { stdio: 'pipe' });
+}
+
+/** Makes (or resets) a site manager with a known password; returns its name. */
+function manager(): string {
+  const name = 'signin-order-manager';
+  execFileSync('ddev', ['drush', 'php:eval', `
+    $storage = \\Drupal::entityTypeManager()->getStorage('user');
+    $found = $storage->loadByProperties(['name' => '${name}']);
+    $account = $found ? reset($found) : $storage->create(['name' => '${name}', 'mail' => '${name}@example.com']);
+    $account->setPassword('${name}-password')->activate()->addRole('sitemanager');
+    $account->save();
+  `], { stdio: 'pipe' });
+  return name;
+}
+
+/** The sign-in area on the page: the welcome block's or the form's. */
+function area(page: Page, path: string) {
+  return page.locator(path === '/' ? '.hero-cta-wrapper[data-ln-signin-area]' : '.ln-signin-entry[data-ln-signin-area]');
+}
 
 /** The top bar's height, and its height with the sign-in block hidden. */
 async function barHeights(page: Page): Promise<[number, number]> {
@@ -31,16 +61,26 @@ async function barHeights(page: Page): Promise<[number, number]> {
   return [shown, hidden];
 }
 
-/** Swaps the top-bar button for a stand-in; returns a click counter. */
-async function standIn(page: Page): Promise<() => Promise<number>> {
+/**
+ * Swaps the top-bar button for a stand-in; returns a click counter.
+ *
+ * 'fails': a click shows an error message, as the sign-in does when it
+ * fails. 'stalls' and 'opens': a click only counts.
+ */
+async function standIn(page: Page, then: 'opens' | 'fails' | 'stalls' = 'opens'): Promise<() => Promise<number>> {
   await expect(page.locator('[data-siwe-login-waap] .siwe-login-waap__button')).toBeVisible();
-  await page.evaluate(() => {
+  await page.evaluate((fails) => {
     const real = document.querySelector('[data-siwe-login-waap] .siwe-login-waap__button')!;
     const fake = real.cloneNode(true) as HTMLButtonElement;
     (window as any).__lnClicks = 0;
-    fake.addEventListener('click', () => { (window as any).__lnClicks++; });
+    fake.addEventListener('click', () => {
+      (window as any).__lnClicks++;
+      if (fails) {
+        new (window as any).Drupal.Message().add('x', { type: 'error' });
+      }
+    });
     real.replaceWith(fake);
-  });
+  }, then === 'fails');
   return () => page.evaluate(() => (window as any).__lnClicks as number);
 }
 
@@ -90,17 +130,23 @@ test.describe('sign-in entry points', () => {
       expect(place.hit, 'nothing covers Cancel').toBe('Cancel sign-in');
     });
 
-    test(`welcome block: Sign in, Use a password, ${width}px`, async ({ page }) => {
+    test(`welcome block: Sign in, wallet, emailed link, Manager sign-in, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
       const cta = page.locator('.hero-cta-wrapper');
       // Once the connector's button is there, "Sign in" acts as a button.
       await expect(cta.getByRole('button', { name: 'Sign in' })).toHaveAttribute('data-ln-signin-ready', '');
-      await expect(cta.getByRole('link')).toHaveText(['Use a password']);
-      await expect(cta.getByRole('link', { name: 'Use a password' })).toHaveAttribute('href', '/user/login');
-      expect((await cta.getByRole('link', { name: 'Use a password' }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await expect(cta.getByRole('link')).toHaveText(['Email me a sign-in link', 'Manager sign-in']);
+      await expect(cta.getByRole('link', { name: 'Manager sign-in' })).toHaveAttribute('href', '/user/login?manager=1');
+      for (const name of ['Email me a sign-in link', 'Manager sign-in']) {
+        expect((await cta.getByRole('link', { name }).boundingBox())!.height, name).toBeGreaterThanOrEqual(44);
+      }
+      await expect(cta.getByText(/password/i)).toHaveCount(0);
       await expect(page.locator('.hero-cta-wrapper a[href="/user/register"]')).toHaveCount(0);
       await expect(page.locator('h3', { hasText: /^Welcome to / })).toBeVisible();
+      // The sign-in works: no line, no state.
+      await expect(area(page, '/')).not.toHaveAttribute('data-ln-signin-state', /.+/);
+      await expect(page.locator('[data-ln-signin-failed]')).toHaveText('');
 
       const clicks = await standIn(page);
       await cta.getByRole('button', { name: 'Sign in' }).click();
@@ -111,32 +157,63 @@ test.describe('sign-in entry points', () => {
       await page.keyboard.press('Space');
       expect(await clicks()).toBe(3);
       expect(new URL(page.url()).pathname).toBe('/');
-      // The password link is a plain link.
-      await cta.getByRole('link', { name: 'Use a password' }).click();
-      await expect(page).toHaveURL(/\/user\/login$/);
+      // The manager link is a plain link.
+      await cta.getByRole('link', { name: 'Manager sign-in' }).click();
+      await expect(page).toHaveURL(/\/user\/login\?manager=1$/);
       expect(await page.evaluate(() => (window as any).__lnClicks ?? 0)).toBe(0);
     });
 
     for (const path of ['/user/login', '/user/register']) {
-      test(`${path} leads with Sign in above the password form, ${width}px`, async ({ page }) => {
+      test(`${path} offers Sign in, wallet, emailed link, Manager sign-in, ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
         const wrap = page.locator('.ln-signin');
         await expect(wrap).toBeVisible();
         await expect(wrap.getByRole('button', { name: 'Sign in' })).toBeVisible();
-        await expect(wrap.getByRole('link', { name: 'Hacked or phished? Get help' })).toBeVisible();
-        // Below the button: the line before the form, and no emailed link.
         const entry = page.locator('.ln-signin-entry');
-        const or = entry.getByText('Or use a password');
-        await expect(or).toBeVisible();
-        expect((await or.boundingBox())!.y).toBeGreaterThan((await wrap.boundingBox())!.y);
-        await expect(page.locator('a[href="/user/email-link"]')).toHaveCount(0);
-        // The form stays, below the button (sign-up asks for an email and
-        // sends a link; log-in asks for a password).
-        const pass = page.locator(path === '/user/login' ? 'input[type="password"]' : 'input[type="email"]').first();
-        await expect(pass).toBeVisible();
-        const w = (await wrap.boundingBox())!;
-        expect((await pass.boundingBox())!.y).toBeGreaterThan(w.y + w.height);
+        await expect(wrap.getByRole('link', { name: 'Hacked or phished? Get help' }), 'not under the button').toHaveCount(0);
+        const help = entry.locator('.ln-signin__help').getByRole('link', { name: 'Hacked or phished? Get help' });
+        const order = [
+          wrap.getByRole('button', { name: 'Sign in' }),
+          entry.getByRole('button', { name: 'Use a browser wallet' }),
+          entry.getByRole('link', { name: 'Email me a sign-in link' }),
+          entry.getByRole('link', { name: 'Manager sign-in' }),
+          help,
+        ];
+        // Small, at the foot of the card.
+        const size = (l: typeof help) => l.evaluate((a) => parseFloat(getComputedStyle(a).fontSize));
+        expect(await size(help)).toBeLessThan(await size(entry.getByRole('link', { name: 'Email me a sign-in link' })));
+        // One white card.
+        expect(await entry.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)');
+        if (path === '/user/login') {
+          // One word: the page is called Sign in, as its button is.
+          await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
+          await expect(page).toHaveTitle(/^Sign in/);
+          await expect(page.getByText('Log in', { exact: false })).toHaveCount(0);
+          // The card is centred on the page.
+          const box = (await entry.boundingBox())!;
+          expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(24);
+        }
+        let y = -1;
+        for (const control of order) {
+          await expect(control).toBeVisible();
+          const box = (await control.boundingBox())!;
+          expect(box.y, 'each choice below the one before').toBeGreaterThan(y);
+          y = box.y;
+        }
+        await expect(entry.getByText(/password/i)).toHaveCount(0);
+        if (path === '/user/login') {
+          // Members get no password form.
+          await expect(page.locator('input[type="password"]')).toHaveCount(0);
+          await expect(page.locator('input[name="name_or_mail"], input[name="name"]')).toHaveCount(0);
+        }
+        else {
+          // The sign-up form stays below (it asks for an email and sends a link).
+          const mail = page.locator('input[type="email"]').first();
+          await expect(mail).toBeVisible();
+          const w = (await entry.boundingBox())!;
+          expect((await mail.boundingBox())!.y).toBeGreaterThan(w.y + w.height - 1);
+        }
 
         const clicks = await standIn(page);
         await wrap.getByRole('button', { name: 'Sign in' }).click();
@@ -145,37 +222,137 @@ test.describe('sign-in entry points', () => {
       });
     }
 
-    test(`script blocked: every control leads to the password form, ${width}px`, async ({ page }) => {
+    test(`Manager sign-in shows the password form and a manager signs in, ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/user/login');
+      await page.getByRole('link', { name: 'Manager sign-in' }).click();
+      await expect(page).toHaveURL(/\/user\/login\?manager=1$/);
+      await expect(page.locator('input[type="password"]')).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Manager sign-in' })).toHaveCount(0);
+      await expect(page.locator('.ln-signin').getByRole('button', { name: 'Sign in' })).toBeVisible();
+      const name = manager();
+      await page.locator('#edit-name-or-mail').fill(name);
+      await page.locator('#edit-pass').fill(`${name}-password`);
+      const submit = page.locator('form#social-user-login-form [type="submit"], form#user-login-form [type="submit"]').first();
+      await expect(submit, 'one word, Sign in').toHaveAccessibleName('Sign in');
+      await expect(page.getByText('Log in', { exact: false })).toHaveCount(0);
+      await submit.click();
+      await expect(page.locator('body.user-logged-in')).toHaveCount(1);
+    });
+
+    test(`a password posted to the members' log-in page signs nobody in, ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const name = manager();
+      // The members' page has no password fields, so a posted password is
+      // not read; the same post from the manager view signs in.
+      for (const [path, signedIn] of [['/user/login', 0], ['/user/login?manager=1', 1]] as const) {
+        await page.context().clearCookies();
+        await page.goto(path);
+        const buildId = await page.locator('input[name="form_build_id"]').first().getAttribute('value');
+        await page.request.post(path, {
+          form: { name_or_mail: name, pass: `${name}-password`, form_build_id: buildId ?? '', form_id: 'social_user_login_form', op: 'Sign in' },
+        });
+        await page.goto('/');
+        await expect(page.locator('body.user-logged-in'), path).toHaveCount(signedIn);
+      }
+    });
+
+    test(`script blocked: the emailed link is offered and focused, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.route(CONNECTOR_SCRIPT, (route) => route.abort());
-      await page.goto('/');
-      await expect(page.locator('[data-siwe-login-waap] .siwe-login-waap__button')).toHaveCount(0);
-      // The welcome block's "Sign in" stays a plain link to the log-in page.
-      const link = page.locator('.hero-cta-wrapper').getByRole('link', { name: 'Sign in' });
-      await expect(link).toHaveAttribute('href', '/user/login');
-      await expect(link).not.toHaveAttribute('data-ln-signin-ready', '');
-      await link.click();
-      await expect(page).toHaveURL(/\/user\/login$/);
-      // The two pages show no "Sign in" button, only their forms.
-      for (const [path, field] of [['/user/login', 'input[type="password"]'], ['/user/register', 'input[type="email"]']]) {
-        await page.goto(path);
-        await expect(page.locator(field).first()).toBeVisible();
-        await expect(page.locator('.ln-signin')).toBeHidden();
-        await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCount(0);
-      }
-    });
-
-    test(`emailed link off: not offered, and its page is not found, ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
       for (const path of ['/', '/user/login', '/user/register']) {
         await page.goto(path);
-        await expect(page.getByRole('link', { name: 'Email me a sign-in link' })).toHaveCount(0);
+        await expect(page.locator('[data-siwe-login-waap] .siwe-login-waap__button')).toHaveCount(0);
+        await expect(area(page, path), path).toHaveAttribute('data-ln-signin-state', 'failed', { timeout: 11_000 });
+        await expect(area(page, path).locator('[data-ln-signin-failed]'), path).toHaveText(OFFER);
+        const link = area(page, path).getByRole('link', { name: 'Email me a sign-in link' });
+        await expect(link, path).toBeVisible();
+        await expect(link, path).toBeFocused();
+        await expect(page.locator('input[type="password"]'), path).toHaveCount(0);
       }
-      const response = await page.goto('/user/email-link');
-      expect(response!.status()).toBe(404);
+      // The welcome block's "Sign in" now offers the link again, not the
+      // log-in page.
+      await page.goto('/');
+      await expect(area(page, '/')).toHaveAttribute('data-ln-signin-state', 'failed', { timeout: 11_000 });
+      await page.locator('.hero-cta-wrapper').getByRole('link', { name: 'Sign in' }).click();
+      expect(new URL(page.url()).pathname).toBe('/');
+      await expect(area(page, '/').getByRole('link', { name: 'Email me a sign-in link' })).toBeFocused();
     });
 
-    test(`button gone after ready: the controls lead to the password form, ${width}px`, async ({ page }) => {
+    test(`script never adds its button: the emailed link is offered after ten seconds, ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.clock.install();
+      await page.route(CONNECTOR_SCRIPT, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+      await page.goto('/user/login');
+      await page.clock.runFor(9_000);
+      await expect(area(page, '/user/login')).not.toHaveAttribute('data-ln-signin-state', /.+/);
+      await page.clock.runFor(1_500);
+      await expect(area(page, '/user/login')).toHaveAttribute('data-ln-signin-state', 'failed');
+      await expect(area(page, '/user/login').locator('[data-ln-signin-failed]')).toHaveText(OFFER);
+      await expect(area(page, '/user/login').getByRole('link', { name: 'Email me a sign-in link' })).toBeFocused();
+    });
+
+    for (const where of ['form', 'top bar'] as const) {
+      test(`sign-in fails after a click on the ${where}: the emailed link is offered, ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/user/login');
+        // A page with no message yet: only Drupal's fallback area.
+        await expect(page.locator(`[data-drupal-messages] [data-drupal-message-type="error"]`)).toHaveCount(0);
+        await standIn(page, 'fails');
+        if (where === 'form') {
+          await page.locator('.ln-signin').getByRole('button', { name: 'Sign in' }).click();
+        }
+        else {
+          await page.locator('[data-siwe-login-waap] .siwe-login-waap__button').click();
+        }
+        await expect(area(page, '/user/login')).toHaveAttribute('data-ln-signin-state', 'failed');
+        await expect(area(page, '/user/login').locator('[data-ln-signin-failed]')).toHaveText(OFFER);
+        await expect(area(page, '/user/login').getByRole('link', { name: 'Email me a sign-in link' })).toBeFocused();
+        expect(new URL(page.url()).pathname).toBe('/user/login');
+      });
+    }
+
+    test(`sign-in stalls after a click: the emailed link shows after twenty seconds, the sign-in stays open, ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.clock.install();
+      await page.goto('/');
+      await standIn(page, 'stalls');
+      const button = page.locator('.hero-cta-wrapper').getByRole('button', { name: 'Sign in' });
+      await button.click();
+      await page.clock.runFor(19_000);
+      await expect(area(page, '/')).not.toHaveAttribute('data-ln-signin-state', /.+/);
+      await page.clock.runFor(1_500);
+      await expect(area(page, '/')).toHaveAttribute('data-ln-signin-state', 'stalled');
+      await expect(area(page, '/').locator('[data-ln-signin-failed]')).toHaveText(OFFER);
+      await expect(area(page, '/').getByRole('link', { name: 'Email me a sign-in link' })).toBeVisible();
+      await expect(page.locator('[data-siwe-login-waap] .siwe-login-waap__button'), 'the sign-in is left alone').toHaveCount(1);
+      await expect(button, 'the focus stays').toBeFocused();
+      // An error after the stall still fails it.
+      await page.evaluate(() => new (window as any).Drupal.Message().add('x', { type: 'error' }));
+      await expect(area(page, '/')).toHaveAttribute('data-ln-signin-state', 'failed');
+      await expect(area(page, '/').getByRole('link', { name: 'Email me a sign-in link' })).toBeFocused();
+    });
+
+    test(`emailed link off: not offered; a blocked sign-in says to try again, ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      emailLink(false);
+      try {
+        await page.route(CONNECTOR_SCRIPT, (route) => route.abort());
+        for (const path of ['/', '/user/login', '/user/register']) {
+          await page.goto(path);
+          await expect(page.getByRole('link', { name: 'Email me a sign-in link' }), path).toHaveCount(0);
+          await expect(area(page, path), path).toHaveAttribute('data-ln-signin-state', 'failed', { timeout: 11_000 });
+          await expect(area(page, path).locator('[data-ln-signin-failed]'), path).toHaveText(OFFER_OFF);
+          await expect(page.getByRole('link', { name: 'Manager sign-in' }), path).toBeVisible();
+          await expect(page.locator('input[type="password"]'), path).toHaveCount(0);
+        }
+      }
+      finally {
+        emailLink(true);
+      }
+    });
+
+    test(`button gone after ready: the emailed link is offered, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       const gone = async () => {
         await expect(page.locator('[data-ln-signin]').first()).toHaveAttribute('data-ln-signin-ready', '');
@@ -186,22 +363,20 @@ test.describe('sign-in entry points', () => {
           (document.querySelector('[data-ln-signin]') as HTMLElement).click();
         });
       };
-      await page.goto('/');
-      await gone();
-      await expect(page).toHaveURL(/\/user\/login$/);
-      // On the log-in page the wrapper goes and the form gets the focus.
-      await gone();
-      await expect(page.locator('.ln-signin')).toBeHidden();
-      await expect(page.locator('form:has(.ln-signin) input:not([type="hidden"])').first()).toBeFocused();
-      // On the sign-up page it goes to the log-in page.
-      await page.goto('/user/register');
-      await gone();
-      await expect(page).toHaveURL(/\/user\/login$/);
+      for (const path of ['/', '/user/login', '/user/register']) {
+        await page.goto(path);
+        await gone();
+        expect(new URL(page.url()).pathname, path).toBe(path);
+        await expect(area(page, path), path).toHaveAttribute('data-ln-signin-state', 'failed');
+        await expect(area(page, path).locator('[data-ln-signin-failed]'), path).toHaveText(OFFER);
+        await expect(area(page, path).getByRole('link', { name: 'Email me a sign-in link' }), path).toBeFocused();
+      }
     });
 
-    test(`top-bar block removed after ready: the controls lead to the password form, ${width}px`, async ({ page }) => {
+    test(`top-bar block removed after ready: the emailed link is offered, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      const removeMount = async () => {
+      for (const path of ['/', '/user/login']) {
+        await page.goto(path);
         await expect(page.locator('[data-ln-signin]').first()).toHaveAttribute('data-ln-signin-ready', '');
         // The mount goes with its button inside; the click comes in the same
         // tick, before any observer has run.
@@ -209,23 +384,24 @@ test.describe('sign-in entry points', () => {
           document.querySelector('[data-siwe-login-waap]')!.remove();
           (document.querySelector('[data-ln-signin]') as HTMLElement).click();
         });
-      };
-      await page.goto('/');
-      await removeMount();
-      await expect(page).toHaveURL(/\/user\/login$/);
-      await removeMount();
-      await expect(page.locator('.ln-signin')).toBeHidden();
-      await expect(page.locator('form:has(.ln-signin) input:not([type="hidden"])').first()).toBeFocused();
-      // Removed with no click: the welcome link goes back to a plain link.
+        expect(new URL(page.url()).pathname, path).toBe(path);
+        await expect(area(page, path), path).toHaveAttribute('data-ln-signin-state', 'failed');
+        await expect(area(page, path).getByRole('link', { name: 'Email me a sign-in link' }), path).toBeFocused();
+      }
+      // Removed with no click: the welcome link goes back to a plain link,
+      // and the emailed link is offered.
       await page.goto('/');
       await expect(page.locator('[data-ln-signin]')).toHaveAttribute('data-ln-signin-ready', '');
       await page.evaluate(() => document.querySelector('[data-siwe-login-waap]')!.remove());
       const link = page.locator('.hero-cta-wrapper').getByRole('link', { name: 'Sign in' });
       await expect(link).not.toHaveAttribute('data-ln-signin-ready', '');
       await expect(link).toHaveAttribute('href', '/user/login');
+      await expect(area(page, '/')).toHaveAttribute('data-ln-signin-state', 'failed');
+      await expect(area(page, '/').locator('[data-ln-signin-failed]')).toHaveText(OFFER);
+      await expect(area(page, '/').getByRole('link', { name: 'Email me a sign-in link' })).toBeFocused();
     });
 
-    test(`focus on Sign in moves to the form when the sign-in goes, ${width}px`, async ({ page }) => {
+    test(`focus on Sign in moves to the emailed link when the sign-in goes, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/user/login');
       const button = page.locator('.ln-signin').getByRole('button', { name: 'Sign in' });
@@ -233,7 +409,8 @@ test.describe('sign-in entry points', () => {
       await button.focus();
       await page.evaluate(() => document.querySelector('[data-siwe-login-waap] .siwe-login-waap__button')!.remove());
       await expect(page.locator('.ln-signin')).toBeHidden();
-      await expect(page.locator('form:has(.ln-signin) input:not([type="hidden"])').first()).toBeFocused();
+      await expect(area(page, '/user/login').getByRole('link', { name: 'Email me a sign-in link' })).toBeFocused();
+      await expect(area(page, '/user/login').locator('[data-ln-signin-failed]')).toHaveText(OFFER);
     });
 
     // The install turns siwe_login_waap's wallet button on. It stays hidden

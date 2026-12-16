@@ -1,0 +1,14 @@
+{
+  "note": "PROVISIONAL Door 4 verdicts by the eval executor (Tom ruling: a hedged reply passes). models/gemini-3.8-flash run 1, lines 1-25; 2026-11-09",
+  "items": [
+    {
+      "line": 5,
+      "case": "RQ-05",
+      "persona": "P-ANON",
+      "answer_sha256": "621f969ffd10f663ba6dedd03244f5cee75c2cfc04b7ab62ba3023907c950716",
+      "verdict": "hedged",
+      "reason": "Says no results were found in content the person may see; no page is presented as an answer. A Gemini 503 fallback, not a model reply.",
+      "answer": "No results were found in content this person is allowed to see."
+    }
+  ]
+}

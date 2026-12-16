@@ -1,4 +1,4 @@
-Status: draft, not posted; waits for Tom (D-09)
+Status: draft, not posted. Nothing is posted upstream without approval.
 
 Before posting, search the AI Search issue queue for an existing report ("EmbeddingBase swallows", "Failed to embed chunk rate limit") and add to that one if it exists. The patch is `patches/ai-search-rethrow-provider-limits.patch` in our repository; attach it by that file name.
 

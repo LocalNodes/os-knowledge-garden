@@ -20,7 +20,7 @@ This step is for whoever builds releases.
 
 In a development checkout, update the affected dependencies and review the changes to `composer.json` and `composer.lock`, including any patches. Keep the lock file with the release so the build installs the versions you reviewed. Do not update dependencies inside a running site's container.
 
-Run the advisory check against that lock and read the result. The release commit's tests must pass: the image workflow, `.github/workflows/build-image.yml`, waits for both of its test sets, which cover access and citation checks using recorded responses and mocks. The advisory check is a separate workflow and does not hold back publication, so look at both.
+Run the advisory check against that lock and read the result. The release commit's tests must pass: the image workflow, `.github/workflows/build-image.yml`, waits for all of its tests: the access and citation checks that use recorded responses and mocks, and the whole PHP test suite, split into parallel shards. The advisory check is a separate workflow and does not hold back publication, so look at both.
 
 Pushes to the main branch publish an image with two tags: the short commit tag (seven characters) and `latest`, which moves. The image installs its packages from the lock file, and its labels carry the commit it was built from. Write down the commit tag you mean to deploy and the tag the site runs now.
 

@@ -516,14 +516,24 @@ export const PARTNERS = {
     },
   },
   signin: {
-    // The "Or use a password" line between the sign-in entry and the password form, with a rule above it.
-    '.ln-signin-entry .ln-signin__or': {
-      ...text(
-        PAGE,
-        'SignIn::formElement() puts this paragraph above the log-in and sign-up forms, on whatever light surface the form page draws (a white card or the page), so the three light surfaces are measured',
-      ),
-      ...border(PAGE, 'the top rule separates the sign-in entry from the password form, on the same light surfaces as the text'),
-    },
+    // The sign-in choices sit in one white form card: SignIn::formElement() gives the entry socialblue's
+    // `card card__block` classes, as the "Reset your password" form's fieldset has (measured on the test site,
+    // 2026-11-26, by tests/a11y/sign-in-entry.spec.ts: the card's background is rgb(255, 255, 255) = surface on
+    // the log-in and the sign-up page, at phone and desktop width).
+    // "Hacked or phished? Get help": small and muted at the foot of the card.
+    '.ln-signin-entry .ln-signin__help a': text(
+      ['surface'],
+      'SignIn::formElement() puts the help line last inside the entry, which is a white .card (surface)',
+    ),
+    // "Manager sign-in": muted, at the foot of the card, under a 1px rule.
+    '.ln-signin-entry .ln-signin__manager a': text(
+      ['surface'],
+      'SignIn::formElement() puts the manager line inside the entry, which is a white .card (surface)',
+    ),
+    '.ln-signin-entry .ln-signin__manager': border(
+      ['surface'],
+      'the top rule sets the manager line apart inside the white .card (surface), so the card is what is around it',
+    ),
     // "Use a browser wallet": a text button under the sign-in entry, link-coloured. In the welcome block it takes the block's own colour instead (color: inherit, no token).
     '.ln-signin-wallet .ln-signin-wallet__button': text(
       PAGE,

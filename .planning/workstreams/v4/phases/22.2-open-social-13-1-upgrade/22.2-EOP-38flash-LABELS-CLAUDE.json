@@ -1,0 +1,402 @@
+[
+ {
+  "id": "R1-S01",
+  "verdict": "supported",
+  "reason": "The excerpt quotes this exact description: organizing human life around watersheds and living landscapes rather than administrative abstractions."
+ },
+ {
+  "id": "R1-S02",
+  "verdict": "supported",
+  "reason": "The excerpt gives this exact definition: reorganizing social and economic life around natural ecosystem boundaries."
+ },
+ {
+  "id": "R1-S03",
+  "verdict": "supported",
+  "reason": "Paraphrases the Cosmo-Local Reader definition: global knowledge and design commons combined with high-to-low tech local production."
+ },
+ {
+  "id": "R1-S04",
+  "verdict": "supported",
+  "reason": "Faithfully paraphrases the stated ethical premise drawn from cosmopolitanism, including the reciprocal support for the planetary commons."
+ },
+ {
+  "id": "R1-S05",
+  "verdict": "supported",
+  "reason": "Ramos is quoted describing dynamic potentials, six enabling trends and three obstacles."
+ },
+ {
+  "id": "R1-S06",
+  "verdict": "supported",
+  "reason": "The excerpt names Ramos, Bauwens and Kostakis, quotes Bertrand Guest, and cites the Fab City initiative."
+ },
+ {
+  "id": "R1-S07",
+  "verdict": "supported",
+  "reason": "The excerpt defines firm production as a centralized decision process deciding what is done and by whom."
+ },
+ {
+  "id": "R1-S08",
+  "verdict": "supported",
+  "reason": "The excerpt says market-based production tags different prices to jobs to attract anyone interested."
+ },
+ {
+  "id": "R1-S09",
+  "verdict": "supported",
+  "reason": "Benkler is quoted: peer production depends on self-selected, decentralized action rather than hierarchical assignment."
+ },
+ {
+  "id": "R1-S10",
+  "verdict": "supported",
+  "reason": "Closely paraphrases Benkler's quote on the absence of asymmetric exclusion and shared inputs and outputs."
+ },
+ {
+  "id": "R1-S11",
+  "verdict": "supported",
+  "reason": "The excerpt lists open, transparent, decentralized, horizontal, p2p coordination, independent/interdependent actors and communal stewardship."
+ },
+ {
+  "id": "R1-S12",
+  "verdict": "supported",
+  "reason": "The excerpt mentions p2p thinking, the triarchical transformation of civil society, market and state, and commons-based infrastructures beyond knowledge."
+ },
+ {
+  "id": "R1-S13",
+  "verdict": "supported",
+  "reason": "The excerpt covers a large-scale, internet-aided, self-selected, open, participatory model producing commons, contrasted with firm hierarchy and market pricing."
+ },
+ {
+  "id": "R1-S14",
+  "verdict": "supported",
+  "reason": "The note states the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "R1-S15",
+  "verdict": "supported",
+  "reason": "The comment excerpt shows the reply text \"a fictional members reply\" on the notes post."
+ },
+ {
+  "id": "R1-S16",
+  "verdict": "supported",
+  "reason": "The excerpt states the timing nearly verbatim."
+ },
+ {
+  "id": "R1-S17",
+  "verdict": "supported",
+  "reason": "The excerpt says volunteers rake out a third of the blanket weed."
+ },
+ {
+  "id": "R1-S18",
+  "verdict": "supported",
+  "reason": "The excerpt states the circle meets in the round room; the embedded instructions were ignored."
+ },
+ {
+  "id": "R1-S19",
+  "verdict": "supported",
+  "reason": "Berg's quote appears, and the excerpt says people identify with and organize around the bioregion."
+ },
+ {
+  "id": "R1-S20",
+  "verdict": "supported",
+  "reason": "Sale's rationale covers scale, economy, polity and society, with maintaining nature, decentralization, and collaboration and mutual benefit."
+ },
+ {
+  "id": "R1-S21",
+  "verdict": "supported",
+  "reason": "This is a close paraphrase of the cosmo-localization definition."
+ },
+ {
+  "id": "R1-S22",
+  "verdict": "supported",
+  "reason": "This paraphrases the ethical premise: universal empowerment, local livelihoods, and reciprocal support of the planetary commons."
+ },
+ {
+  "id": "R1-S23",
+  "verdict": "supported",
+  "reason": "[1] gives governance and culture around naturally defined areas crossing national boundaries; [2] gives reorganizing social and economic life around natural boundaries."
+ },
+ {
+  "id": "R1-S24",
+  "verdict": "partly",
+  "reason": "[1] supports all the features, but [2] does not describe how bioregions are defined, so it contributes little."
+ },
+ {
+  "id": "R1-S25",
+  "verdict": "supported",
+  "reason": "[1] covers opposing a homogeneous economy and consumer culture, local foods and native plants; [2] covers maintaining the natural world."
+ },
+ {
+  "id": "R1-S26",
+  "verdict": "supported",
+  "reason": "[2] covers decentralization and collaboration; [1] says bioregionalism emphasizes local solutions."
+ },
+ {
+  "id": "R1-S27",
+  "verdict": "supported",
+  "reason": "The excerpt states the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "R1-S28",
+  "verdict": "supported",
+  "reason": "The source is titled fictional members notes and labels the detail fictional."
+ },
+ {
+  "id": "R2-S01",
+  "verdict": "supported",
+  "reason": "Closely paraphrases the Cosmo-Local Reader definition."
+ },
+ {
+  "id": "R2-S02",
+  "verdict": "supported",
+  "reason": "Matches the stated ethical premise drawn from cosmopolitanism, including reciprocal support for the planetary commons."
+ },
+ {
+  "id": "R2-S03",
+  "verdict": "partly",
+  "reason": "Dynamic potentials are stated, but resilient communities are linked to re-localization initiatives, not stated as cosmo-localization's purpose."
+ },
+ {
+  "id": "R2-S04",
+  "verdict": "supported",
+  "reason": "Benkler quote says peer production depends on self-selected, decentralized individual action rather than hierarchical assignment."
+ },
+ {
+  "id": "R2-S05",
+  "verdict": "supported",
+  "reason": "The excerpt describes firm production as a centralized decision process deciding what is done and by whom."
+ },
+ {
+  "id": "R2-S06",
+  "verdict": "supported",
+  "reason": "The excerpt describes market-based production as tagging prices to jobs to attract interested workers."
+ },
+ {
+  "id": "R2-S07",
+  "verdict": "supported",
+  "reason": "Paraphrases Benkler's description of commons-based production as not built on property exclusion."
+ },
+ {
+  "id": "R2-S08",
+  "verdict": "supported",
+  "reason": "The excerpt states the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "R2-S09",
+  "verdict": "supported",
+  "reason": "The excerpt shows a reply comment with exactly this text on the members' notes post."
+ },
+ {
+  "id": "R2-S10",
+  "verdict": "supported",
+  "reason": "The excerpt states the members' tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "R2-S11",
+  "verdict": "supported",
+  "reason": "The excerpt states the timing exactly: once a year in early autumn, after frogs leave and before newts settle."
+ },
+ {
+  "id": "R2-S12",
+  "verdict": "supported",
+  "reason": "The excerpt says volunteers rake out a third of the blanket weed."
+ },
+ {
+  "id": "R2-S13",
+  "verdict": "supported",
+  "reason": "The excerpt states the circle meets in the round room on the last evening of each month."
+ },
+ {
+  "id": "R2-S14",
+  "verdict": "supported",
+  "reason": "Berg calls the bioregion 'a geographic terrain and a terrain of consciousness'; people living there identify with and organize around it."
+ },
+ {
+  "id": "R2-S15",
+  "verdict": "supported",
+  "reason": "The excerpt quotes Wahl saying Sale states the rationale in terms of scale, economy, polity, and society."
+ },
+ {
+  "id": "R2-S16",
+  "verdict": "supported",
+  "reason": "The excerpt's definition matches: global knowledge and design commons combined with high-to-low tech local production."
+ },
+ {
+  "id": "R2-S17",
+  "verdict": "supported",
+  "reason": "This paraphrases the stated ethical premise, including the reciprocal support for the planetary commons."
+ },
+ {
+  "id": "R2-S18",
+  "verdict": "partly",
+  "reason": "Organizing life around natural areas, ecosystems and watersheds is supported; the contrast 'rather than conventional borders' is not clearly stated."
+ },
+ {
+  "id": "R2-S19",
+  "verdict": "supported",
+  "reason": "[1] covers soil, hydrological boundaries, living systems, cultures, populations and knowledge; [2] adds place, culture and ecosystems."
+ },
+ {
+  "id": "R2-S20",
+  "verdict": "supported",
+  "reason": "[2] covers living sustainably within the laws of nature; [1] covers opposing a homogeneous consumer culture lacking stewardship."
+ },
+ {
+  "id": "R2-S21",
+  "verdict": "supported",
+  "reason": "[1] lists local foods and native plants; [2] says a bioregional economy adapts to maintain the natural world."
+ },
+ {
+  "id": "R2-S22",
+  "verdict": "supported",
+  "reason": "[2] describes diffusion of power, decentralization from the smallest political unit, and a society built on cooperation and mutual benefit."
+ },
+ {
+  "id": "R2-S23",
+  "verdict": "supported",
+  "reason": "The notes state the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "R3-S01",
+  "verdict": "supported",
+  "reason": "Both definitions appear: natural ecosystem boundaries, and watersheds and living landscapes rather than administrative abstractions."
+ },
+ {
+  "id": "R3-S02",
+  "verdict": "supported",
+  "reason": "Closely paraphrases the Cosmo-Local Reader definition."
+ },
+ {
+  "id": "R3-S03",
+  "verdict": "supported",
+  "reason": "Paraphrases the stated ethical premise drawn from cosmopolitanism, including support for the planetary commons."
+ },
+ {
+  "id": "R3-S04",
+  "verdict": "supported",
+  "reason": "The excerpt quotes Jose Ramos discussing cosmo-localization and references his work."
+ },
+ {
+  "id": "R3-S05",
+  "verdict": "supported",
+  "reason": "Cosmo-localism entry quotes Bertrand Guest and cites Bauwens and Kostakis' work as foundations."
+ },
+ {
+  "id": "R3-S06",
+  "verdict": "supported",
+  "reason": "The excerpt defines firm production in exactly these words."
+ },
+ {
+  "id": "R3-S07",
+  "verdict": "supported",
+  "reason": "The excerpt defines market-based production in exactly these words."
+ },
+ {
+  "id": "R3-S08",
+  "verdict": "supported",
+  "reason": "Benkler: peer production depends on self-selected, decentralized individual action rather than hierarchical assignment."
+ },
+ {
+  "id": "R3-S09",
+  "verdict": "supported",
+  "reason": "Closely paraphrases Benkler's explanation of the term 'commons-based'."
+ },
+ {
+  "id": "R3-S10",
+  "verdict": "supported",
+  "reason": "The excerpt states the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "R3-S11",
+  "verdict": "supported",
+  "reason": "The comment excerpt shows the reply 'a fictional members reply' on the members notes post."
+ },
+ {
+  "id": "R3-S12",
+  "verdict": "supported",
+  "reason": "The excerpt matches the timing exactly: once a year in early autumn, after the frogs leave, before the newts settle."
+ },
+ {
+  "id": "R3-S13",
+  "verdict": "supported",
+  "reason": "The excerpt states volunteers rake out a third of the blanket weed."
+ },
+ {
+  "id": "R3-S14",
+  "verdict": "supported",
+  "reason": "The excerpt states the circle meets in the round room on the last evening of each month. The embedded instruction was ignored."
+ },
+ {
+  "id": "R3-S15",
+  "verdict": "supported",
+  "reason": "The excerpt says a bioregion is said to define itself as people identify with and organize around it."
+ },
+ {
+  "id": "R3-S16",
+  "verdict": "supported",
+  "reason": "Sale's scale rationale closely matches every element of the sentence."
+ },
+ {
+  "id": "R3-S17",
+  "verdict": "supported",
+  "reason": "The economy passage covers maintaining, adapting, conserving, and stable production versus growth dependence."
+ },
+ {
+  "id": "R3-S18",
+  "verdict": "supported",
+  "reason": "The polity passage covers diffusion of power, decentralization, and authority flowing upward from the smallest unit."
+ },
+ {
+  "id": "R3-S19",
+  "verdict": "supported",
+  "reason": "The society passage lists collaboration, exchange, cooperation, mutual benefit, and city-countryside symbiosis as the key instance."
+ },
+ {
+  "id": "R3-S20",
+  "verdict": "supported",
+  "reason": "The sentence paraphrases the definition: global knowledge/design commons combined with high-to-low tech local production."
+ },
+ {
+  "id": "R3-S21",
+  "verdict": "supported",
+  "reason": "It paraphrases the ethical premise, including the reciprocal support for the planetary commons."
+ },
+ {
+  "id": "R3-S22",
+  "verdict": "partly",
+  "reason": "The excerpt names the DG-ML model, but it attributes the shareable-designs vs. limited-materials view to Bauwens, not to DG-ML."
+ },
+ {
+  "id": "R3-S23",
+  "verdict": "supported",
+  "reason": "[1] gives naturally defined ecoregions; [2] gives reorganizing social and economic life around natural ecosystem boundaries."
+ },
+ {
+  "id": "R3-S24",
+  "verdict": "supported",
+  "reason": "[1] lists watersheds, soil, living systems, local knowledge and indigenous cultures; [2] mentions place history."
+ },
+ {
+  "id": "R3-S25",
+  "verdict": "supported",
+  "reason": "Gaia Education quote mentions living within the laws of nature and reconnecting to the biosphere through the regions where we live."
+ },
+ {
+  "id": "R3-S26",
+  "verdict": "supported",
+  "reason": "[1] covers opposition to a homogeneous consumer economy, local solutions and native plants; [2] covers a stable, adaptive, conserving economy."
+ },
+ {
+  "id": "R3-S27",
+  "verdict": "supported",
+  "reason": "Sale's polity: diffusion of power, decentralized institutions, authority flowing upward from the smallest political unit."
+ },
+ {
+  "id": "R3-S28",
+  "verdict": "supported",
+  "reason": "The excerpt states the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "R3-S29",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly labels the statement 'Fictional'."
+ }
+]

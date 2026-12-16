@@ -1,0 +1,380 @@
+621ebce7-8dd5-4066-ad5f-5d524cfff931:
+  uuid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  created: now|00:00
+  name: maple_street_dalia_reed
+  mail: maple-street-dalia-reed@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Dalia
+  last_name: Reed
+  organization: Maple Street Neighbors
+  function: Organizes the association group; edits the monthly update
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Organizes the association group; edits the monthly update
+0a100b4b-6507-4c6b-996d-ec97e87a5e98:
+  uuid: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  created: now|00:00
+  name: maple_street_felix_navarro
+  mail: maple-street-felix-navarro@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Felix
+  last_name: Navarro
+  organization: Maple Street Neighbors
+  function: Takes association notes; organizes the Maple group
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Takes association notes; organizes the Maple group
+a77010da-231c-4d78-8d48-ae667f0e3e51:
+  uuid: a77010da-231c-4d78-8d48-ae667f0e3e51
+  created: now|00:00
+  name: maple_street_priya_das
+  mail: maple-street-priya-das@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Priya
+  last_name: Das
+  organization: Maple Street Neighbors
+  function: Keeps the calendar; organizes the party team
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Keeps the calendar; organizes the party team
+87526fdb-b259-4bdd-bff0-5c8084222177:
+  uuid: 87526fdb-b259-4bdd-bff0-5c8084222177
+  created: now|00:00
+  name: maple_street_hugo_stein
+  mail: maple-street-hugo-stein@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Hugo
+  last_name: Stein
+  organization: Maple Street Neighbors
+  function: Keeps the small-pot records; fund approver
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Keeps the small-pot records; fund approver
+3fb45950-57f4-44ab-9134-9491c2880f7a:
+  uuid: 3fb45950-57f4-44ab-9134-9491c2880f7a
+  created: now|00:00
+  name: maple_street_suki_watanabe
+  mail: maple-street-suki-watanabe@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Suki
+  last_name: Watanabe
+  organization: Maple Street Neighbors
+  function: Keeps the Garden plan
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Keeps the Garden plan
+cde533a6-36cf-4e4e-ba4f-61184a21d267:
+  uuid: cde533a6-36cf-4e4e-ba4f-61184a21d267
+  created: now|00:00
+  name: maple_street_mateo_voss
+  mail: maple-street-mateo-voss@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Mateo
+  last_name: Voss
+  organization: Maple Street Neighbors
+  function: Keeps the Tool list; organizes Tool share
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Keeps the Tool list; organizes Tool share
+daca3322-d5a9-4800-9cb9-7dd00466ee04:
+  uuid: daca3322-d5a9-4800-9cb9-7dd00466ee04
+  created: now|00:00
+  name: maple_street_zora_bennett
+  mail: maple-street-zora-bennett@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Zora
+  last_name: Bennett
+  organization: Maple Street Neighbors
+  function: Helps with paper copies of the update
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Helps with paper copies of the update
+caf63e99-d50d-4c1c-9b2f-53db934b416d:
+  uuid: caf63e99-d50d-4c1c-9b2f-53db934b416d
+  created: now|00:00
+  name: maple_street_cedric_lau
+  mail: maple-street-cedric-lau@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Cedric
+  last_name: Lau
+  organization: Maple Street Neighbors
+  function: Chairs association meetings; fund approver
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Chairs association meetings; fund approver
+ba3fb244-12d9-4af6-8654-dcb0044a3b4a:
+  uuid: ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  created: now|00:00
+  name: maple_street_imani_brooks
+  mail: maple-street-imani-brooks@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Imani
+  last_name: Brooks
+  organization: Maple Street Neighbors
+  function: Coordinates work days and the services contact sheet
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Coordinates work days and the services contact sheet
+fe5b592e-8437-4f51-a170-992666c22d8b:
+  uuid: fe5b592e-8437-4f51-a170-992666c22d8b
+  created: now|00:00
+  name: maple_street_vaughn_serrano
+  mail: maple-street-vaughn-serrano@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Vaughn
+  last_name: Serrano
+  organization: Maple Street Neighbors
+  function: Helps check and label shared kit
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Helps check and label shared kit
+4e18213f-71f5-466a-b1b8-b4cbdc74b88a:
+  uuid: 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+  created: now|00:00
+  name: maple_street_rina_qureshi
+  mail: maple-street-rina-qureshi@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Rina
+  last_name: Qureshi
+  organization: Maple Street Neighbors
+  function: Organizes the Cedar group and takes its notes
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Organizes the Cedar group and takes its notes
+1f332163-4043-49b3-ad4c-04f17914e749:
+  uuid: 1f332163-4043-49b3-ad4c-04f17914e749
+  created: now|00:00
+  name: maple_street_theo_frost
+  mail: maple-street-theo-frost@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Theo
+  last_name: Frost
+  organization: Maple Street Neighbors
+  function: Helps set up shared events
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Helps set up shared events
+dee3aa36-6330-469a-840c-66c37fc01e09:
+  uuid: dee3aa36-6330-469a-840c-66c37fc01e09
+  created: now|00:00
+  name: maple_street_bea_santos
+  mail: maple-street-bea-santos@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Bea
+  last_name: Santos
+  organization: Maple Street Neighbors
+  function: Keeps the party checklist
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Keeps the party checklist
+1d8ac3a9-f109-4f1b-b392-e24ceab81e66:
+  uuid: 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+  created: now|00:00
+  name: maple_street_niko_hassan
+  mail: maple-street-niko-hassan@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Niko
+  last_name: Hassan
+  organization: Maple Street Neighbors
+  function: Arranges tool loans with Mateo
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Arranges tool loans with Mateo
+d666fb1c-775b-4400-8151-70d7cebda343:
+  uuid: d666fb1c-775b-4400-8151-70d7cebda343
+  created: now|00:00
+  name: maple_street_esme_laurent
+  mail: maple-street-esme-laurent@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Esme
+  last_name: Laurent
+  organization: Maple Street Neighbors
+  function: Welcomes new Cedar neighbours
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Welcomes new Cedar neighbours
+9e636b07-0049-4c30-abae-f3d859911448:
+  uuid: 9e636b07-0049-4c30-abae-f3d859911448
+  created: now|00:00
+  name: maple_street_jasper_dunn
+  mail: maple-street-jasper-dunn@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Jasper
+  last_name: Dunn
+  organization: Maple Street Neighbors
+  function: Helps with paper copies of the update
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Helps with paper copies of the update
+0bb257fb-5bad-4d6b-9630-0484bd4cbf88:
+  uuid: 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+  created: now|00:00
+  name: maple_street_amara_finch
+  mail: maple-street-amara-finch@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Amara
+  last_name: Finch
+  organization: Maple Street Neighbors
+  function: Checks the party's weather backup
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Checks the party's weather backup
+91a87845-43ea-47c2-81ef-13c050a3a6ee:
+  uuid: 91a87845-43ea-47c2-81ef-13c050a3a6ee
+  created: now|00:00
+  name: maple_street_colin_vega
+  mail: maple-street-colin-vega@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Colin
+  last_name: Vega
+  organization: Maple Street Neighbors
+  function: Helps with garden work
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Helps with garden work
+5ecaa67a-5cb2-4390-9581-d74b111aa01d:
+  uuid: 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+  created: now|00:00
+  name: maple_street_yara_holt
+  mail: maple-street-yara-holt@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Yara
+  last_name: Holt
+  organization: Maple Street Neighbors
+  function: Checks shared kit on return
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Checks shared kit on return
+025b74f0-629b-41a6-936f-3199eb8c5a50:
+  uuid: 025b74f0-629b-41a6-936f-3199eb8c5a50
+  created: now|00:00
+  name: maple_street_pavel_kim
+  mail: maple-street-pavel-kim@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Pavel
+  last_name: Kim
+  organization: Maple Street Neighbors
+  function: Keeps spare labels; fund approver
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Keeps spare labels; fund approver

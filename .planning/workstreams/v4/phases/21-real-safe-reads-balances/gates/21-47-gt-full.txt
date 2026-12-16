@@ -1,0 +1,14 @@
+# 21-47: fresh3-p21 on fresh3-work's lock at 6e42acd (Open Social 13.1.0, core 10.6.21); html/modules/contrib/group_treasury = Composer's dist install of 1.0.0-alpha1 (zip sha1 1cbd303…, tag -> 3d4fa12; not a link, no .git); started 2026-11-07T23:32:11Z
+run-phpunit: sidecar mode, excluding @group phase22_functional (run those with PHPUNIT_MODE=web)
+PHPUnit 9.6.38 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/contrib/group_treasury/tests
+...............................................................  63 / 217 ( 29%)
+............................................................... 126 / 217 ( 58%)
+............................................................... 189 / 217 ( 87%)
+............................                                    217 / 217 (100%)
+
+Time: 05:16.048, Memory: 16.30 MB
+
+OK (217 tests, 7897 assertions)
+GT_EXIT 0

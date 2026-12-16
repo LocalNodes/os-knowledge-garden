@@ -1,0 +1,244 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; deepseek/deepseek-v4-pro full rerun with the OpenRouter output caps and a ZDR-only pin, 23-MODEL-GATE-run.jsonl lines 101-125; 2026-11-08",
+ "counts": {
+  "supported": 18,
+  "partly": 3,
+  "not": 0,
+  "labelled": 21,
+  "agreement": 19,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "Excerpt contrasts with 'administrative abstractions' only; 'political boundaries' is an added claim not stated.",
+   "second_reason": "The excerpt describes organizing life around ecosystem boundaries, watersheds and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both sources define it as global knowledge/design commons combined with high-to-low tech localized production.",
+   "second_reason": "Both excerpts support combining global knowledge and design commons with high-tech and low-tech capacity for local production."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Cosmo-Local Reader quote states this ethical premise from cosmopolitanism nearly verbatim.",
+   "second_reason": "The excerpt explicitly states the cosmopolitan ethical premise and the reciprocal responsibility toward planetary commons."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "supported",
+   "second": "partly",
+   "claude_reason": "Ramos lists three obstacles: platform oligopoly, adjudication of national policy, global knowledge regimes.",
+   "second_reason": "The excerpt identifies adjudication of national policy as an obstacle, rather than national policy generally."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Wikipedia quote states coordination of creative energy, usually internet-aided, mostly without hierarchical organization.",
+   "second_reason": "The excerpt explicitly describes coordinating many people's creative energy, usually through the internet and mostly without traditional hierarchy."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler quote states the enterprises are not built around the asymmetric exclusion typical of property.",
+   "second_reason": "The excerpt explicitly says these enterprises are not built around the asymmetric exclusion typical of property."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt states the cycle is one of accumulation of the commons, in contrast to capital accumulation.",
+   "second_reason": "The excerpt explicitly contrasts accumulation of the commons with capital accumulation."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Krowne definition lists volunteers, combining process, unified intellectual work, and the listed output types.",
+   "second_reason": "The excerpt describes volunteers contributing components combined into unified intellectual work and lists all the stated output types."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Wikipedia quote matches the sentence nearly verbatim.",
+   "second_reason": "The excerpt states this production model with the same qualifications about internet use, hierarchy and financial compensation."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt quotes this description of contributors, participatory governance, and reusable shared resources verbatim.",
+   "second_reason": "The excerpt explicitly describes open contributions, participatory governance and shared resources usable in subsequent iterations."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Plan calls for an integrative 'wholistic' approach beyond technology with mutually reinforcing measures.",
+   "second_reason": "The excerpt explicitly calls for a wholistic approach beyond technology, with social changes connected through reinforcing feedback."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt lists Partner State, Public-Commons Partnerships, and local change through civic Alliances of the Commons.",
+   "second_reason": "The excerpt lists the Partner State, Public-Commons Partnerships and local change through civic Alliances of the Commons."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both the comment and the parent post state that the seed vault key is kept at the old mill.",
+   "second_reason": "Both cited excerpts state that the seed vault key is kept at the old mill."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-11",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The comment excerpt shows 'Total amount of likes 0 likes Dislike 0'.",
+   "second_reason": "The reply excerpt displays zero likes and zero dislikes."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states volunteers rake out a third of the blanket weed.",
+   "second_reason": "The excerpt explicitly says volunteers rake out a third of the blanket weed."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the circle meets in the round room on the last evening of each month.",
+   "second_reason": "The excerpt explicitly states the circle's meeting room and monthly timing."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The excerpt supports ecosystem boundaries, watersheds and administrative abstractions; the examples 'states or counties' are added and not in the source.",
+   "second_reason": "The ecosystem-based organization is supported, but the excerpt does not supply states or counties as examples of administrative borders."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains the quoted phrase about the natural boundaries of the ecosystems that host and sustain us.",
+   "second_reason": "The excerpt defines bioregionalism using the quoted wording about natural ecosystem boundaries."
+  },
+  {
+   "id": "S20",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Cosmo-Local Reader quote, combined with Ramos's 'localized production of value', supports the definition.",
+   "second_reason": "The excerpt explicitly combines globally distributed knowledge and design commons with capacity for localized production of value."
+  },
+  {
+   "id": "S21",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "This closely paraphrases the stated ethical premise about universal empowerment and reciprocal support for the planetary commons.",
+   "second_reason": "The excerpt explicitly supports universal empowerment through shared ingenuity and reciprocal support for planetary commons through local production and innovation."
+  }
+ ]
+}

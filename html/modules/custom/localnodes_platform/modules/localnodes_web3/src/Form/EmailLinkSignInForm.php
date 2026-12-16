@@ -7,6 +7,7 @@ namespace Drupal\localnodes_web3\Form;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
+use Drupal\localnodes_platform\SignInMethod;
 use Drupal\localnodes_web3\EmailLink;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -121,6 +122,11 @@ final class EmailLinkSignInForm extends FormBase {
     user_login_finalize($account);
     $this->logger('localnodes_web3')->info('uid @uid signed in with an emailed link.', ['@uid' => $account->id()]);
     $this->messenger()->addStatus($this->t('You are signed in.'));
+    // An inbox is not the wallet: funds and votes still ask for the proof.
+    $method = SignInMethod::get($this->getRequest()->getSession())['method'] ?? NULL;
+    if ($method === SignInMethod::EMAIL_LINK) {
+      $this->messenger()->addStatus($this->t("Before you use group funds or vote, you'll be asked to confirm it's you."));
+    }
 
     $target = \Drupal::service('localnodes_platform.invite_landing')->target($account);
     $form_state->setRedirectUrl($target instanceof Url ? $target : Url::fromRoute('<front>'));

@@ -1,0 +1,55 @@
+{
+ "note": "Sub-labels for the consensus partly items of mistralai/mistral-small-2603 pooled run 3 (23-MODEL-GATE-POOLED-run.jsonl lines 226-250); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 3,
+  "misattribution": 1,
+  "partly": 4,
+  "agreement": 4
+ },
+ "items": [
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "misattribution",
+   "claude": "misattribution",
+   "second": "misattribution",
+   "claude_reason": "The sentence credits Jose Ramos with the 'bringing together… ethical premise from cosmopolitanism' description. The excerpt credits it to the Cosmo-Local Reader.",
+   "second_reason": "Credits Jose Ramos with the cosmopolitan ethical definition; the excerpt attributes that formulation to the Cosmo-Local Reader."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Paraphrases Gaia Education and adds a 'rather than political boundaries' framing. No wrong attribution.",
+   "second_reason": "Paraphrases sustainable identification with watersheds and ecosystems, adding an explicit contrast with political boundaries."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Adds 'long-standing traditions of living closely with the land' framing to the Indigenous mapping claim. No claim credited to the wrong source.",
+   "second_reason": "Adds broad framing about long-standing land-based traditions to the excerpt's discussion of Indigenous mapping and relationships with the environment."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Paraphrases city-countryside symbiosis as a 'goal' and adds 'ecological limits'. No wrong attribution.",
+   "second_reason": "Reframes the described city–countryside symbiosis and environmental principles as a single goal without changing attribution."
+  }
+ ]
+}

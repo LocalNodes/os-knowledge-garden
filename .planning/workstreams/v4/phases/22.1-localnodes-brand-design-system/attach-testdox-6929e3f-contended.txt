@@ -1,0 +1,504 @@
+Connector Attachment (Drupal\Tests\siwe_login_waap\Functional\ConnectorAttachment)
+ [x] Cold render
+ [x] Warm render
+ [x] Session render
+ [x] Wallet button off drops legacy assets
+ [x] Config change without cache clear
+ [x] Ready timeout reaches the connector
+ [x] Wallet method follows project id and button
+
+Logout Cookie (Drupal\Tests\siwe_login_waap\Functional\LogoutCookie)
+ [x] Logout sets cookie
+ [x] Login page after logout attaches logout path
+
+Connector Behaviour (Drupal\Tests\siwe_login_waap\FunctionalJavascript\ConnectorBehaviour)
+ [ ] Every successive logout request ends the session
+ [x] Failed logout is retried
+ [ ] Signs the wallet chain when allowed
+ [x] Signs the first allowed chain otherwise
+ [x] Refuses when no chain fits
+ [x] Hung window can be cancelled
+ [x] Cold window can open after the hint
+ [x] Window shown in time is not interrupted
+ [x] Hung logout can be cancelled
+ [x] Late logout of an abandoned attempt starts no login
+ [x] Late successful login of an abandoned attempt signs nothing
+ [x] Cancellation works wherever the sdk hangs with data set "init: every SDK call waits forever"
+ [x] Cancellation works wherever the sdk hangs with data set "init with a pending logout"
+ [x] Cancellation works wherever the sdk hangs with data set "subscribe throws, login hangs"
+ [x] Debug log names the phase reached
+ [x] Public wallet opens in place and checks the recorded account
+ [ ] Public wallet cancel can retry
+
+Real Sdk Hang (Drupal\Tests\siwe_login_waap\FunctionalJavascript\RealSdkHang)
+ [ ] Unreachable waap can be cancelled
+
+Connector Library (Drupal\Tests\siwe_login_waap\Kernel\ConnectorLibrary)
+ [x] Connector library
+ [x] Timeout message names shields and extensions
+ [x] Endpoints use drupal url
+ [x] Error keeps other messages
+
+Waap Signature Fixture (Drupal\Tests\siwe_login_waap\Kernel\WaapSignatureFixture)
+ [x] Captured waap signature logs in with data set "google"
+ [x] Captured waap signature logs in with data set "email"
+ [x] Email verification applies to waap like any signer with data set "google"
+ [x] Email verification applies to waap like any signer with data set "email"
+ [x] Tampered statement is rejected with data set "google"
+ [x] Tampered statement is rejected with data set "email"
+
+Import Map (Drupal\Tests\siwe_login_waap\Unit\ImportMap)
+ [x] Build keys imports by specifier and integrity by url
+ [x] Build refuses an import without a hash
+ [x] Build refuses a malformed hash
+ [x] Build refuses a non http url with data set "relative"
+ [x] Build refuses a non http url with data set "root-relative"
+ [x] Build refuses a non http url with data set "javascript"
+ [x] Build refuses a non http url with data set "data"
+ [x] Build refuses a non http url with data set "protocol-relative"
+ [x] To script json is hex escaped
+ [x] Local modules resolve against the request base
+ [x] Local entries refuse unsafe paths with data set "traversal"
+ [x] Local entries refuse unsafe paths with data set "inner traversal"
+ [x] Local entries refuse unsafe paths with data set "absolute"
+ [x] Local entries refuse unsafe paths with data set "url"
+ [x] Local entries refuse unsafe paths with data set "not js"
+ [x] Local entries refuse unsafe paths with data set "empty"
+ [x] Shipped config hashes every import
+ [x] Shipped config hashes the resolved graph
+ [x] Graph check catches mutation with data set "used chunk URL swapped for an unused one"
+ [x] Graph check catches mutation with data set "used chunk entry dropped"
+ [x] Graph check catches mutation with data set "chunk hash swapped for another module's"
+ [x] Graph check catches mutation with data set "local stub hash wrong"
+ [x] Graph check catches mutation with data set "Reown specifier unmapped"
+ [x] Graph check catches mutation with data set "ethers pinned to another version"
+ [x] Recorded graph matches shipped hashes
+ [x] Shipped config maps reown specifiers to the local stub
+
+Bare Address Login (Drupal\Tests\siwe_login\Functional\BareAddressLogin)
+ [x] Bare address post is rejected
+ [x] Unsigned message is rejected
+ [x] Signed body as text plain is rejected
+ [x] Signed login logs in over http
+
+Connect Wallet Page (Drupal\Tests\siwe_login\Functional\ConnectWalletPage)
+ [x] Wallet tab access
+ [x] Connect route requirements
+ [x] Connect end to end
+ [x] Wallet field is hidden on user forms
+ [x] Open session cannot attach
+ [x] Email confirmation needs original session post
+
+Email Clash Link (Drupal\Tests\siwe_login\Functional\EmailClashLink)
+ [x] Same session link attaches and logs in
+ [x] Other session attaches nothing
+ [x] Account with address is not relinked
+ [x] Response is identical for unused and clashing email
+ [x] Competing pending links bind once
+ [x] Address registered elsewhere before confirmation
+ [x] Email claimed elsewhere before confirmation
+ [x] Target logged in elsewhere still links
+ [x] Tampered hash attaches nothing
+
+Ens Handoff (Drupal\Tests\siwe_login\Functional\EnsHandoff)
+ [x] Email branch does not use claimed name
+ [x] Username branch does not use claimed name
+
+Onboarding Stage (Drupal\Tests\siwe_login\Functional\OnboardingStage)
+ [x] Username form refuses before inbox proof for new address
+ [x] Forged username post before inbox proof creates nothing
+ [x] Username form refuses before inbox proof for placeholder account
+ [x] Placeholder account ends with verified email
+ [x] Username form works without email requirement
+ [x] Username form works after inbox proof
+
+Recovery Path (Drupal\Tests\siwe_login\Functional\RecoveryPath)
+ [x] Default config account has no recovery path
+ [x] Verified email account receives password reset
+
+Error Message Visibility (Drupal\Tests\siwe_login\FunctionalJavascript\ErrorMessageVisibility)
+ [x] Connect error is focused
+ [x] Sign in error is focused
+
+Account Link (Drupal\Tests\siwe_login\Kernel\AccountLink)
+ [x] Links normalized address
+ [x] Target with address is refused
+ [x] Address held elsewhere is refused
+ [x] Blocked target is refused
+ [x] Address lock unavailable fails closed
+ [x] Stale entity is refused
+ [x] Account lock order and reload after it
+ [x] Account lock unavailable releases address lock
+ [x] Address lock outlives the account lock wait
+
+Binding Writer Lock (Drupal\Tests\siwe_login\Kernel\BindingWriterLock)
+ [x] Attachment notice follows both lock releases
+ [x] Every writer takes the address lock
+ [x] Create vs create find or create user
+ [x] Create vs create find or create user with email
+ [x] Create vs create create user with username
+ [x] Create after concurrent link returns linked account
+ [x] Link after concurrent create is refused
+ [x] Lock unavailable find or create user
+ [x] Lock unavailable find or create user with email
+ [x] Lock unavailable create user with username
+
+Chain List (Drupal\Tests\siwe_login\Kernel\ChainList)
+ [x] Reader precedence
+ [x] Parse list
+ [x] Validator checks the list
+ [x] Login on second chain
+ [x] Nonce response carries the list
+ [x] Settings form round trip
+ [x] Settings form rejects bad input
+ [x] Detector urls per chain
+ [x] Validator passes the signed chain to the detector
+
+Connect Wallet (Drupal\Tests\siwe_login\Kernel\ConnectWallet)
+ [x] Connect binds the wallet
+ [x] Connect statement
+ [x] Login nonce is refused at connect
+ [x] Connect nonce is refused at verify
+ [ ] Nonce issued to another account is refused
+ [x] Nonce record binds purpose and account
+ [x] Anonymous is refused
+ [x] Unknown purpose is bad request
+ [x] Non json is refused
+ [x] Address held by another account
+ [x] Account already has wallet
+ [x] Lock unavailable
+ [x] Replay is refused
+ [x] Failures count in the verify flood buckets
+ [x] Open session has no attachment authority
+ [x] Fresh password confirmation records one notice
+ [x] Changed email burns grant before attachment
+ [x] Failed signature keeps confirmation grant
+
+Contract Wallet (Drupal\Tests\siwe_login\Kernel\ContractWallet)
+ [x] Eoa login makes no rpc request
+ [x] Argent address with code is rejected as contract
+ [x] Loopring address with code is rejected as contract
+ [x] Loopring sixty six byte signature with code is rejected as contract
+ [x] Sixty six byte signature for eoa address is generic failure
+ [x] Sixty six byte signature with rpc down is unconfirmed
+ [x] Empty code is generic failure
+ [x] Zero code is generic failure
+ [x] Connect exception is unconfirmed
+ [x] Null result is unconfirmed
+ [x] Json rpc error is unconfirmed
+ [x] Other chain without rpc url makes no request
+ [x] Mainnet fallback tries at most two urls
+ [x] Detector sends eth get code
+ [x] Validator throws typed contract wallet exception
+
+Email Claim Lock (Drupal\Tests\siwe_login\Kernel\EmailClaimLock)
+ [x] Free email is saved
+ [x] Email lock is taken inside the address lock
+ [x] Lock name is normalised
+ [x] Concurrent claim is rejected
+ [x] Concurrent claim in other case is rejected
+ [x] Existing holder cant take claimed email
+ [x] Existing holder keeps its own email
+ [x] Email lock unavailable rejects
+ [x] Address lock outlives the email lock wait
+ [x] Recheck escapes like wildcards
+ [x] Username creator refuses an email another account holds
+ [x] Username creator saves free email under the lock
+ [x] Busy email lock is distinct from email in use
+
+Endpoint Contract (Drupal\Tests\siwe_login\Kernel\EndpointContract)
+ [x] Nonce without address is bad request
+ [x] Nonce with non checksummed address is bad request
+ [x] Nonce response carries the message fields
+ [x] Nonce statement uses the site name
+ [x] Nonce statement falls back for unsignable site name
+ [x] Verify with text plain is rejected
+ [x] Verify without signature is rejected
+ [x] Verify ignores client keys besides message and signature
+ [x] Pending handoff stores verified data only
+ [x] Unverified ens claim is not used for the username
+ [x] Unverified ens claim does not skip username creation
+ [x] Handoff redirects use the base path
+
+Error Response (Drupal\Tests\siwe_login\Kernel\ErrorResponse)
+ [x] Malformed message gets fixed body
+ [x] Policy failure gets fixed body
+ [x] Nonce failure gets fixed body
+ [x] Invalid request data gets fixed body
+ [x] Unexpected exception gets fixed body
+ [x] Non json gets 415 with fixed body
+
+Flood Control (Drupal\Tests\siwe_login\Kernel\FloodControl)
+ [x] Nonce limit per ip
+ [x] Bad nonce requests count
+ [x] Missing config falls back to defaults
+ [x] Invalid config falls back to defaults
+ [x] Install config defaults
+ [x] Verify failures per ip
+ [x] Verify failures per address
+ [x] Per address identifier ignores case
+ [x] Success clears the address count
+ [x] Successful handoff clears the address count
+ [x] Success does not clear the ip count
+ [x] Under the limits behaviour is unchanged
+ [x] Unsupported media type is not counted
+ [x] Failure after proof does not count against the address
+
+Flood Settings Form (Drupal\Tests\siwe_login\Kernel\FloodSettingsForm)
+ [x] Form shows defaults for missing keys
+ [x] Submit saves flood settings
+ [x] Non positive values are refused
+
+Handoff Store (Drupal\Tests\siwe_login\Kernel\HandoffStore)
+ [x] Set then get in one session
+ [x] Second anonymous session gets nothing
+ [x] Two authenticated sessions of one user are separate
+ [x] Required stage must match
+ [x] No binding token writes and reads nothing
+ [x] Record with foreign binding is ignored
+ [x] Real length names fit the store anonymously
+ [x] Delete removes only this sessions entry
+
+Login Happy Path (Drupal\Tests\siwe_login\Kernel\LoginHappyPath)
+ [x] Signed login logs user in
+ [x] Login with upstream ens defaults
+
+Message Policy (Drupal\Tests\siwe_login\Kernel\MessagePolicy)
+ [x] Valid message is accepted
+ [x] Wrong domain is rejected
+ [x] Wrong uri is rejected
+ [x] Wrong chain id is rejected
+ [x] Expired message is rejected
+ [x] Missing expiration time is rejected
+ [x] Ttl too long is rejected
+ [x] Ttl equal to message ttl is accepted
+ [x] Now equal to expiration is rejected
+ [x] Not before in future is rejected
+ [x] Issued at more than thirty seconds ahead is rejected
+ [x] Issued at thirty seconds ahead is accepted
+ [x] Fractional expiry before is accepted
+ [x] Fractional expiry after is rejected
+ [x] Nine digit fraction is compared after truncation
+ [x] Empty expected domain rejects everything
+ [x] Empty expected uri derives from domain
+ [x] Host comparison is case insensitive
+ [x] Port mismatch is rejected
+ [x] Nonce failure skips signature recovery
+ [x] Signature by another key is rejected
+ [x] Seeded nonce is consumed once
+ [x] Ens claim resolving to signer is kept
+ [x] Ens claim resolving elsewhere is rejected
+ [x] Ens lookup returning null discards claim
+ [x] Ens resolver unavailable discards claim
+ [x] Ens validation off discards claim
+ [x] Non ens resource is accepted
+ [x] Settings without new keys behave like defaults
+
+Nonce Store (Drupal\Tests\siwe_login\Kernel\NonceStore)
+ [x] Issue then consume succeeds
+ [x] Second consume is rejected
+ [x] Consume from another session is rejected
+ [x] Two authenticated sessions of one user are separate
+ [x] Consume without binding token is rejected
+ [x] Consume with different address is rejected
+ [x] Consume at ttl is accepted
+ [x] Consume one second after ttl is rejected
+ [x] Lock failure rejects
+ [x] Reissue overwrites first nonce
+ [x] Issue and consume lock the session slot
+ [x] Current binding
+
+Replay (Drupal\Tests\siwe_login\Kernel\Replay)
+ [x] Replay of same message and signature is rejected
+ [x] Client supplied fields cannot override signed message
+
+Verification Link Expiry (Drupal\Tests\siwe_login\Kernel\VerificationLinkExpiry)
+ [x] Fresh link works
+ [x] Expired link is refused
+ [x] Tampered timestamp is refused
+ [x] Busy email lock asks to retry
+
+Verification Mail (Drupal\Tests\siwe_login\Kernel\VerificationMail)
+ [x] Tokens replaced
+ [x] Account link mail has its own text
+ [x] Subject is not html escaped
+ [x] Siwe tokens replaced in subject
+
+Wallet Field Lock (Drupal\Tests\siwe_login\Kernel\WalletFieldLock)
+ [x] Edit is forbidden to everyone
+ [x] Programmatic writes still work
+
+Attachment Confirmation (Drupal\Tests\siwe_login\Unit\AttachmentConfirmation)
+ [x] Open session and empty password do not grant
+ [x] Fresh password grants only the chosen candidate
+ [x] Limits prevent password and mail work
+ [x] Mail goes only to stored inbox and does not grant
+ [x] Failed mail leaves no grant
+
+Attachment Email Form (Drupal\Tests\siwe_login\Unit\AttachmentEmailForm)
+ [x] Mail get only shows confirmation and post grants
+
+Attachment Grant Store (Drupal\Tests\siwe_login\Unit\AttachmentGrantStore)
+ [x] Open session has no grant
+ [x] Password confirmation grant is single use
+ [x] Confirmed address only exposes live grant candidate
+ [x] Email get only shows candidate until post
+ [x] Email post cannot be replayed
+ [x] Email ticket from another session is refused
+ [x] Wrong session cannot use grant
+ [x] Session id migration invalidates grant
+ [x] Changed candidate needs new grant
+ [x] Wrong purpose burns grant
+ [x] Grant expires after five minutes
+ [x] Email ticket expires and confirmation starts fresh grant clock
+ [x] Account email password and status are bound
+ [x] Email ticket also binds current account state
+ [x] Site uuid and origin are bound
+ [x] New email request replaces previous ticket and grant
+ [x] Malformed or wrong ticket fails closed
+ [x] Busy lock refuses without consuming
+ [x] Grant without session is refused
+ [x] Invalid candidate cannot be granted
+ [x] Blocked account cannot be granted
+ [x] Busy lock cannot write grant
+ [x] Malformed stored grants fail closed
+
+Attachment History (Drupal\Tests\siwe_login\Unit\AttachmentHistory)
+ [x] Record persists across service instances and matches address
+ [x] Notice contains no sign in link and failure does not undo record
+
+Attachment Notice Lock (Drupal\Tests\siwe_login\Unit\AttachmentNoticeLock)
+ [x] Notice runs after both locks release
+ [x] Refusal sends no notice
+ [x] Notice failure cannot change completed result
+
+Attachment Wiring (Drupal\Tests\siwe_login\Unit\AttachmentWiring)
+ [x] Service constructor arguments and connect dependencies
+
+Connect Grant Gate (Drupal\Tests\siwe_login\Unit\ConnectGrantGate)
+ [x] Open session cannot attach without fresh confirmation
+ [x] Failed signature does not consume confirmation grant
+
+Ens Resolver (Drupal\Tests\siwe_login\Unit\EnsResolver)
+ [x] Dependency absent constructs and resolves to null
+ [x] Failover rebuilds web 3 for the next provider
+ [x] Resolution after failover starts at first provider
+ [x] All providers failing returns null and resets index
+ [ ] Real web 3 present constructs lazily
+ [x] Dependency absent never touches the cache
+
+Signer Attachments (Drupal\Tests\siwe_login\Unit\SignerAttachments)
+ [x] Signed out page does not get signer assets
+ [x] Authenticated injected page needs no login block
+ [x] Authenticated waap page gets map and settings without block
+ [x] Incomplete integrity fails closed when logger unavailable
+ [x] Connector without version uses the same core cache query
+ [x] Caught fault is logged and returns false
+ [x] Signer alone resolves the connectors core dependencies
+
+Siwe Edge Case (Drupal\Tests\siwe_login\Unit\SiweEdgeCase)
+ [x] Base message parses
+ [x] Leap second in issued at is rejected
+ [x] Leap second in expiration time is rejected
+ [x] Leap second in not before is rejected
+ [x] Hour 24 is rejected
+ [x] Nine digit fraction is truncated to microseconds
+ [x] Nine digit fraction round trips
+ [x] Zero r is malformed signature
+ [x] S equal to curve order is malformed signature
+ [x] Recovery byte zero one matches twenty seven twenty eight
+ [x] Malformed signature is rejected before recovery with data set "no 0x prefix"
+ [x] Malformed signature is rejected before recovery with data set "64 bytes"
+ [x] Malformed signature is rejected before recovery with data set "66 bytes"
+ [x] Malformed signature is rejected before recovery with data set "non-hex character"
+ [x] Malformed signature is rejected before recovery with data set "empty"
+ [x] Malformed signature is rejected before recovery with data set "v = 2"
+ [x] Malformed signature is rejected before recovery with data set "v = 29"
+
+Spruceid Parsing (Drupal\Tests\siwe_login\Unit\SpruceidParsing)
+ [x] Positive vector parses with data set "couple of optional fields"
+ [x] Positive vector parses with data set "no optional field"
+ [x] Positive vector parses with data set "timestamp without microseconds"
+ [x] Positive vector parses with data set "timezone not utc"
+ [x] Positive vector parses with data set "domain is RFC 3986 authority with IP"
+ [x] Positive vector parses with data set "domain is RFC 3986 authority with userinfo"
+ [x] Positive vector parses with data set "domain is RFC 3986 authority with port"
+ [x] Positive vector parses with data set "domain is localhost authority with port"
+ [x] Positive vector parses with data set "domain is RFC 3986 authority with userinfo and port"
+ [x] Positive vector parses with data set "no statement"
+ [x] Positive vector parses with data set "domain ipv6"
+ [x] Positive vector parses with data set "uri ipv6"
+ [x] Positive vector parses with data set "uri ipv4"
+ [x] Positive vector parses with data set "uri with port"
+ [x] Positive vector parses with data set "uri ipv4 query params and fragment"
+ [x] Positive vector parses with data set "chainId not 1"
+ [x] Positive vector parses with data set "recovery byte starting at 0"
+ [x] Positive vector parses with data set "domain contains optional scheme"
+ [x] Positive vector parses with data set "scheme is not parsed from elsehwere in message"
+ [x] Negative vector is rejected with data set "missing domain"
+ [x] Negative vector is rejected with data set "missing address"
+ [x] Negative vector is rejected with data set "missing uri"
+ [x] Negative vector is rejected with data set "missing version"
+ [x] Negative vector is rejected with data set "missing chainId"
+ [x] Negative vector is rejected with data set "missing nonce"
+ [x] Negative vector is rejected with data set "missing issuedAt"
+ [x] Negative vector is rejected with data set "out of order uri"
+ [x] Negative vector is rejected with data set "out of order version"
+ [x] Negative vector is rejected with data set "out of order chainId"
+ [x] Negative vector is rejected with data set "out of order nonce"
+ [x] Negative vector is rejected with data set "out of order issuedAt"
+ [x] Negative vector is rejected with data set "out of order expirationTime"
+ [x] Negative vector is rejected with data set "out of order notBefore"
+ [x] Negative vector is rejected with data set "out of order requestId"
+ [x] Negative vector is rejected with data set "out of order resources"
+ [x] Negative vector is rejected with data set "domain not RFC4501 authority"
+ [x] Negative vector is rejected with data set "address not EIP-55"
+ [x] Negative vector is rejected with data set "statement has line break"
+ [x] Negative vector is rejected with data set "uri is non-RFC 3986"
+ [x] Negative vector is rejected with data set "version not 1"
+ [x] Negative vector is rejected with data set "not a valid chainId"
+ [x] Negative vector is rejected with data set "nonce with less then 8 chars"
+ [x] Negative vector is rejected with data set "non-ISO 8601 issuedAt"
+ [x] Negative vector is rejected with data set "non-ISO 8601 expirationTime"
+ [x] Negative vector is rejected with data set "non-ISO 8601 notBefore"
+ [x] Negative vector is rejected with data set "resources not separated by line break"
+ [x] Negative vector is rejected with data set "first resource not-RFC 3986"
+ [x] Negative vector is rejected with data set "second resource is not-RFC3986"
+
+Spruceid Verification (Drupal\Tests\siwe_login\Unit\SpruceidVerification)
+ [x] Serializer parity with data set "couple of optional fields"
+ [x] Serializer parity with data set "no optional field"
+ [x] Serializer parity with data set "timestamp without microseconds"
+ [x] Serializer parity with data set "timezone not utc"
+ [x] Serializer parity with data set "domain is RFC 3986 authority with IP"
+ [x] Serializer parity with data set "domain is RFC 3986 authority with userinfo"
+ [x] Serializer parity with data set "domain is RFC 3986 authority with port"
+ [x] Serializer parity with data set "domain is localhost authority with port"
+ [x] Serializer parity with data set "domain is RFC 3986 authority with userinfo and port"
+ [x] Serializer parity with data set "no statement"
+ [x] Serializer parity with data set "domain ipv6"
+ [x] Serializer parity with data set "uri ipv6"
+ [x] Serializer parity with data set "uri ipv4"
+ [x] Serializer parity with data set "uri with port"
+ [x] Serializer parity with data set "uri ipv4 query params and fragment"
+ [x] Serializer parity with data set "chainId not 1"
+ [x] Serializer parity with data set "recovery byte starting at 0"
+ [x] Serializer parity with data set "domain contains optional scheme"
+ [x] Serializer parity with data set "scheme is not parsed from elsehwere in message"
+ [x] Positive vector verifies with data set "example message"
+ [x] Positive vector verifies with data set "not yet valid"
+ [x] Positive vector verifies with data set "expired message"
+ [x] Positive vector verifies with data set "recovery byte starting at 0"
+ [x] Negative vector is rejected with data set "expired message"
+ [x] Negative vector is rejected with data set "domain binding"
+ [x] Negative vector is rejected with data set "custom time"
+ [x] Negative vector is rejected with data set "custom nonce"
+ [x] Negative vector is rejected with data set "malformed signature"
+ [x] Negative vector is rejected with data set "wrong signature"
+ [x] Negative vector is rejected with data set "not yet valid"
+ [x] Negative vector is rejected with data set "invalid issuedAt"
+ [x] Negative vector is rejected with data set "invalid notBefore"
+ [x] Negative vector is rejected with data set "invalid expirationTime"
+ [x] Eip 1271 fixture fails eoa verification with data set "argent"
+ [x] Eip 1271 fixture fails eoa verification with data set "loopring"
+

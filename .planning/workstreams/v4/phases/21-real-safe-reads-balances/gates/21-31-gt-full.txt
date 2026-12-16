@@ -1,0 +1,13 @@
+run-phpunit: sidecar mode, excluding @group phase22_functional (run those with PHPUNIT_MODE=web)
+PHPUnit 9.6.38 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/repos/group_treasury/tests
+...............................................................  63 / 217 ( 29%)
+............................................................... 126 / 217 ( 58%)
+............................................................... 189 / 217 ( 87%)
+............................                                    217 / 217 (100%)
+
+Time: 05:09.723, Memory: 14.22 MB
+
+OK (217 tests, 7897 assertions)
+GT_EXIT 0

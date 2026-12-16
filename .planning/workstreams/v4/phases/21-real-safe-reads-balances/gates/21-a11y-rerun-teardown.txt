@@ -1,0 +1,38 @@
+== 2026-11-07T21:42:35Z teardown fresh3-p21-a11y
+df before: 35526952 KB available
+-- fixture before:
+  safe_smart_accounts_rpc_fixture: 0
+grep exit 0
+scenario: ok
+ [success] Successfully uninstalled: safe_smart_accounts_rpc_fixture
+-- fixture after:
+grep exit 1 (count 0)
+module.safe_smart_accounts_rpc_fixture: 'core.extension:module.safe_smart_accounts_rpc_fixture': null  
+-- containers on ddev-fresh3-p21-a11y_default:
+ddev-fresh3-p21-a11y-db ddev-fresh3-p21-a11y-qdrant ddev-fresh3-p21-a11y-web ddev-fresh3-p21-a11y-solr 
+-- anvil containers running:
+none
+-- site.sh dir: /home/dev/Code/localnodes/fresh3-p21-a11y
+ddev describe: fresh3-p21-a11y /home/dev/Code/localnodes/fresh3-p21-a11y
+/home/dev/Code/localnodes/fresh3-p21-a11y   098d4b3 (detached HEAD)
+/home/dev/Code/localnodes/fresh3-p21-a11y/repos/safe_smart_accounts  689c397 (detached HEAD)
+/home/dev/Code/localnodes/fresh3-p21-a11y/repos/group_treasury  271427e (detached HEAD)
+-- delete
+unlinked node_modules symlink
+[32mImage solr:9-fresh3-p21-a11y-built for project fresh3-p21-a11y was deleted[0m
+[32mProject fresh3-p21-a11y was deleted. Your code and configuration are unchanged.[0m
+[32mOptionally, run `docker builder prune` to clean unused builder cache.[0m
+SSA worktree removed
+GT worktree removed
+siwe_login shared clone removed
+error: failed to delete '/home/dev/Code/localnodes/fresh3-p21-a11y': Permission denied
+drwxrwxr-x 13 dev dev 4096 Nov  7 14:42 /home/dev/Code/localnodes/fresh3-p21-a11y
+1.6M	/home/dev/Code/localnodes/fresh3-p21-a11y/.ddev/qdrant/storage
+root container removed .ddev/qdrant/storage
+rm -rf site dir done
+ls: cannot access '/home/dev/Code/localnodes/fresh3-p21-a11y': No such file or directory
+0
+0
+0
+stale identity file removed
+df after: 36610032 KB available (35G)

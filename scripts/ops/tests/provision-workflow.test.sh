@@ -207,11 +207,12 @@ check "status callbacks are conditioned on provision_id, not the Stripe session"
   '[ "$(jq -r "[.jobs.provision.steps[] | select(.name | startswith(\"Notify status\")) | .if] | map(contains(\"inputs.provision_id\")) | all" "$WORK/wf.json")" = true ]'
 
 echo "# Validate inputs (P2)"
-for W3 in off practice ""; do
+for W3 in auto off practice ""; do
   reset_state; run_step "Validate inputs" ok SUBDOMAIN_INPUT=demo IMAGE_TAG_INPUT= WEB3_INPUT="$W3"
   check "web3='$W3' is accepted" '[ $RC -eq 0 ] && [ "$(genv SUBDOMAIN)" = demo ]'
 done
-for W3 in on true Practice "practice
+for W3 in on true Practice Auto "practice
+x" "auto
 x" "$INJECT"; do
   reset_state; run_step "Validate inputs" ok SUBDOMAIN_INPUT=demo IMAGE_TAG_INPUT= WEB3_INPUT="$W3"
   check "web3='${W3:0:12}' is refused before any request" '[ $RC -ne 0 ] && grep -q "Invalid web3" <<<"$OUT" && [ "$(genv FAIL_REASON)" = invalid_request ] && [ ! -s "$WORK/state/requests.log" ] && ! ls "$WORK"/PWNED* >/dev/null 2>&1'
@@ -603,8 +604,11 @@ echo "# Configure environment variables: group funds and decisions"
 # The practice RPC is read from the step's env, as GitHub would pass it
 WF_RPC="$(jq -r '[.jobs.provision.steps[] | select(.name == "Configure environment variables")][0].env.PRACTICE_RPC_URL // ""' "$WORK/wf.json")"
 check "the practice RPC is a public keyless https URL (no key in it)" '[[ "$WF_RPC" =~ ^https://[A-Za-z0-9.-]+$ ]]'
-check "both steps receive the input through env:" '[ "$(jq -r "[.jobs.provision.steps[] | select(.env.WEB3_INPUT == \"\${{ inputs.web3 }}\") | .name] | join(\",\")" "$WORK/wf.json")" = "Validate inputs,Configure environment variables" ]'
-check "the input is a choice of off or practice, default off" '[ "$(jq -c ".true.workflow_dispatch.inputs.web3 | [.type, .options, .default]" "$WORK/wf.json")" = "[\"choice\",[\"off\",\"practice\"],\"off\"]" ]'
+check "Validate inputs takes the raw input through env:, and no other step does" '[ "$(jq -r "[.jobs.provision.steps[] | select(.env.WEB3_INPUT == \"\${{ inputs.web3 }}\") | .name] | join(\",\")" "$WORK/wf.json")" = "Validate inputs" ]'
+check "Configure environment variables takes the resolved value, and it is the only other step with WEB3_INPUT" '[ "$(jq -r "[.jobs.provision.steps[] | select(.env.WEB3_INPUT == \"\${{ steps.validate.outputs.web3 }}\") | .name] | join(\",\")" "$WORK/wf.json")" = "Configure environment variables" ] && [ "$(jq -r "[.jobs.provision.steps[] | select(.env.WEB3_INPUT != null) | .name] | join(\",\")" "$WORK/wf.json")" = "Validate inputs,Configure environment variables" ]'
+check "the raw input is read in one place only (no run: or env: line outside Validate inputs names inputs.web3)" '[ "$(grep -vE "^\s*#" "$WF" | grep -c "inputs\.web3")" -eq 1 ]'
+check "Validate inputs has the id validate" '[ "$(jq -r "[.jobs.provision.steps[] | select(.name == \"Validate inputs\") | .id] | join(\",\")" "$WORK/wf.json")" = validate ]'
+check "the input is a choice of auto, off or practice, default auto" '[ "$(jq -c ".true.workflow_dispatch.inputs.web3 | [.type, .options, .default]" "$WORK/wf.json")" = "[\"choice\",[\"auto\",\"off\",\"practice\"],\"auto\"]" ]'
 WEB3_KEYS='WEB3_ENABLED SIWE_CHAIN_ID SIWE_CHAIN_RPC_URL WAAP_ENVIRONMENT SPONSOR_RELAYER_PRIVATE_KEY SPONSOR_RELAYER_TOKEN FEE_WALLET_SCALE'
 w3_written() {  # the web3 names this run wrote (a PATCH or POST line in requests.log), in WEB3_KEYS order, space separated
   for k in $WEB3_KEYS; do grep -qE "^(PATCH|POST) .*/envs $k$" "$WORK/state/requests.log" && printf '%s ' "$k"; done
@@ -828,6 +832,52 @@ check "  ...and writes neither AI_BACKUP_PROVIDER nor AI_BACKUP_MODEL (23-40)" \
   '! written AI_BACKUP_PROVIDER && ! written AI_BACKUP_MODEL'
 check "  ...and keeps today's platform GEMINI_API_KEY" '[ "$(stored GEMINI_API_KEY)" = g ]'
 check "  ...and writes no COMMUNITY_TEMPLATE" '! written COMMUNITY_TEMPLATE'
+
+echo "# The web3 input is resolved once, by run kind: auto, off or practice"
+# A manual demo run has no provision_id; a sign-up run has one. Validate inputs resolves the input to practice or off and
+# writes it as its output web3; the Configure step is then run with that value, as GitHub passes it.
+resolved_web3() { sed -n 's/^web3=//p' "$WORK/github_output"; }
+validate_web3() {  # validate_web3 KIND WEB3 -> Validate inputs as a manual demo run (KIND=demo) or a sign-up run (KIND=signup)
+  if [ "$1" = signup ]; then
+    run_step "Validate inputs" ok SUBDOMAIN_INPUT=demo IMAGE_TAG_INPUT= PROVISION_ID_INPUT="$PID" ATTEMPT_INPUT=1 CALLBACK_URL_INPUT=https://cb.test WEB3_INPUT="$2"
+  else
+    run_step "Validate inputs" ok SUBDOMAIN_INPUT=demo IMAGE_TAG_INPUT= WEB3_INPUT="$2"
+  fi
+}
+configure_resolved() {  # configure_resolved KIND -> the Configure step with the value the Validate run just wrote
+  local w="$(resolved_web3)"
+  if [ "$1" = signup ]; then
+    run_step "Configure environment variables" ok "${SIGNUP[@]}" WEB3_INPUT="$w" PRACTICE_RPC_URL="$WF_RPC"
+  else
+    run_step "Configure environment variables" ok "${CONFIG_DEFAULTS[@]}" WEB3_INPUT="$w" PRACTICE_RPC_URL="$WF_RPC"
+  fi
+}
+PRACTICE_NAMES="WEB3_ENABLED SIWE_CHAIN_ID SIWE_CHAIN_RPC_URL WAAP_ENVIRONMENT SPONSOR_RELAYER_PRIVATE_KEY SPONSOR_RELAYER_TOKEN FEE_WALLET_SCALE "
+OFF_NAMES="WEB3_ENABLED FEE_WALLET_SCALE "
+# KIND  INPUT  RESOLVED  (an empty input is the input left out)
+for CASE in "demo||practice" "demo|auto|practice" "demo|off|off" "demo|practice|practice" \
+            "signup||off" "signup|auto|off" "signup|off|off" "signup|practice|practice"; do
+  IFS='|' read -r KIND W3 WANT <<<"$CASE"
+  reset_state; validate_web3 "$KIND" "$W3"
+  check "$KIND run, web3='$W3': Validate inputs succeeds and resolves to $WANT (one web3 output line, one plain line naming it)" \
+    '[ $RC -eq 0 ] && [ "$(resolved_web3)" = "$WANT" ] && [ "$(grep -c "^web3=" "$WORK/github_output")" -eq 1 ] && grep -qx "Group funds and decisions: $WANT" <<<"$OUT" && [ ! -s "$WORK/state/requests.log" ]'
+  configure_resolved "$KIND"
+  if [ "$WANT" = practice ]; then
+    check "  ...and the Configure step then writes the practice names, the relayer key, the token and FEE_WALLET_SCALE=1" \
+      '[ $RC -eq 0 ] && [ "$(w3_written)" = "$PRACTICE_NAMES" ] && [ "$(stored WEB3_ENABLED)" = true ] && [ "$(stored FEE_WALLET_SCALE)" = 1 ] && [[ "$(stored SPONSOR_RELAYER_PRIVATE_KEY)" =~ ^0x[0-9a-f]{64}$ ]] && [ -n "$(stored SPONSOR_RELAYER_TOKEN)" ]'
+  else
+    check "  ...and the Configure step then writes WEB3_ENABLED=false and FEE_WALLET_SCALE=0 only, no relayer key and no token" \
+      '[ $RC -eq 0 ] && [ "$(w3_written)" = "$OFF_NAMES" ] && [ "$(stored WEB3_ENABLED)" = false ] && [ "$(stored FEE_WALLET_SCALE)" = 0 ] && ! grep -qE "^(PATCH|POST) .*/envs (SPONSOR_RELAYER_PRIVATE_KEY|SPONSOR_RELAYER_TOKEN)$" "$WORK/state/requests.log"'
+  fi
+done
+for KIND in demo signup; do
+  for W3 in on Auto "auto
+x" "$INJECT"; do
+    reset_state; validate_web3 "$KIND" "$W3"
+    check "$KIND run, web3='${W3:0:8}': refused before any host request, no resolved value written, FAIL_REASON=invalid_request" \
+      '[ $RC -ne 0 ] && grep -qx "::error::Invalid web3. Use auto, off or practice." <<<"$OUT" && [ -z "$(resolved_web3)" ] && [ "$(genv FAIL_REASON)" = invalid_request ] && [ ! -s "$WORK/state/requests.log" ] && ! ls "$WORK"/PWNED* >/dev/null 2>&1'
+  done
+done
 
 echo "# Configure environment variables: the community template"
 reset_state; run_step "Configure environment variables" ok "${SIGNUP[@]}" COMMUNITY_TEMPLATE=housing_coop

@@ -45,6 +45,20 @@ final class AdministratorAllowListInstallTest extends BrowserTestBase {
 
   protected $strictConfigSchema = FALSE;
 
+  /**
+   * What the meetup modules add that the administrator role must not hold.
+   *
+   * The administrator runs the report settings and the list of report reasons,
+   * like every other term list, and reads and closes reports through the site
+   * manager's list. Nobody takes a report back.
+   */
+  private const MEETUP_WITHHELD = [
+    'manage all enrollments',
+    'unflag report_comment',
+    'unflag report_node',
+    'unflag report_post',
+  ];
+
   protected function setUp(): void {
     // The install's final cron run can reach search_api_solr_cron(), whose
     // request to Solr prints its response.
@@ -127,6 +141,28 @@ final class AdministratorAllowListInstallTest extends BrowserTestBase {
     $this->assertSession()->elementExists('css', 'input[name="pass[pass1]"]');
     $this->assertSession()->elementExists('css', 'input[name="mail"]');
     $this->assertSession()->fieldExists('roles[administrator]');
+
+    // The meetup recipe's modules, as the entrypoint turns them on (the normal
+    // installer; the recipe itself brings no config entities).
+    $this->container->get('module_installer')->install([
+      'social_event_an_enroll',
+      'social_event_max_enroll',
+      'social_content_report',
+      'localnodes_group_seeds',
+      'group_agreements',
+    ]);
+    $this->rebuildAll();
+    $this->assertEveryPermissionClassified('meetup on');
+    $role = Role::load('administrator');
+    foreach (self::MEETUP_WITHHELD as $permission) {
+      $this->assertNotNull(AdministratorPermissions::withheldReason($permission), "meetup on: $permission is on the withheld list.");
+      $this->assertFalse($role->hasPermission($permission), "meetup on: the administrator role does not hold $permission.");
+    }
+    // Members choose a reason when they report something, so the Verified
+    // role holds the reason list's select and view permissions. They stay
+    // grantable, so the administrator can still hand out Verified.
+    $verified = Role::load('verified');
+    $this->assertSame([], array_values(array_diff($verified->getPermissions(), AdministratorPermissions::grantable($verified->getPermissions(), AdministratorPermissions::added()))), 'meetup on: every Verified permission is grantable, so the administrator can hand out Verified.');
 
     // The optional web3 modules, as the entrypoint turns them on.
     $this->container->get('module_installer')->install(['localnodes_web3']);
@@ -307,6 +343,33 @@ final class AdministratorAllowListInstallTest extends BrowserTestBase {
     foreach ($inside as $where => $reply) {
       $this->assertNotNull(Comment::load($reply->id()), "The reply on $where is still there.");
     }
+  }
+
+  /**
+   * A site cannot give the administrator the list builder.
+   *
+   * With Views UI on and "administer views" named in the site's own
+   * additions, the administrator is still refused the builder and a list's
+   * preview, so building a list stays with account 1.
+   */
+  public function testSiteCannotAddTheListBuilder(): void {
+    // The setting is saved first: the role is set again only when a module is
+    // installed, and that run reads the setting.
+    $this->config('localnodes_platform.settings')->set('administrator_permissions_added', ['administer views'])->save();
+    $this->container->get('module_installer')->install(['views_ui']);
+    $this->rebuildAll();
+
+    $admin = $this->person('builder_admin', ['verified', 'administrator']);
+    $this->drupalLogin($admin);
+    $answers = [];
+    foreach (['/admin/structure/views', '/admin/structure/views/view/report_overview/preview/default'] as $path) {
+      $this->drupalGet($path);
+      $answers[$path] = $this->getSession()->getStatusCode();
+    }
+    $this->assertSame([
+      '/admin/structure/views' => 403,
+      '/admin/structure/views/view/report_overview/preview/default' => 403,
+    ], $answers, 'The administrator is refused the list builder and a list\'s preview, even when the site names it.');
   }
 
   /** Every permission is classified; the role holds exactly the allowed ones. */

@@ -1,4 +1,4 @@
-Status: draft, not posted; waits for Tom (D-09)
+Status: draft, not posted. Nothing is posted upstream without approval.
 
 Before posting, search the ai_vdb_provider_qdrant and AI issue queues for an existing report ("indexItems delete before embed", "rate limit indexing deletes vectors") and add to that one if it exists.
 
@@ -57,7 +57,7 @@ Two things outside this module are needed for it to work end to end, and are cov
 
 ### Note on the earlier draft
 
-Our earlier draft (Phase 22) named drupal/ai. The order that bites is in this provider's own `indexItems()` override. drupal/ai's `AiVdbProviderClientBase::indexItems()` has the same order (delete first, embed second), so a sibling issue against drupal/ai may follow.
+Our earlier draft named drupal/ai. The order that bites is in this provider's own `indexItems()` override. drupal/ai's `AiVdbProviderClientBase::indexItems()` has the same order (delete first, embed second), so a sibling issue against drupal/ai may follow.
 
 ### Remaining tasks
 

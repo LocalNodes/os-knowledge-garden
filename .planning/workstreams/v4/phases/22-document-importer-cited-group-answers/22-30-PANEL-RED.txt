@@ -1,0 +1,52 @@
+22-30 collapsed AI assistant panel: RED then GREEN (2026-11-07)
+
+Lane: fresh3-a11y (DDEV), Playwright member project, canned AI only (the
+22-28 page.route guard; no Gemini key in the lane). Page: /group/1/stream.
+The lane has no Phase 21 treasury data, so only our page was used.
+
+Test: tests/a11y/chat.spec.ts, "S7 collapsed panel", at 1280x900 and 320x640.
+It checks the collapsed panel's body has no box, isn't painted and takes no
+clicks. It also checks the panel is no taller than its launcher bar and the bar
+sits wholly inside the window. Then it scrolls the stream's last "Read more"
+link to the bottom of the window and checks elementFromPoint at the link's
+four corners returns the link. Last, it clicks the link and checks the page
+opens.
+
+RED on the CSS at HEAD (deepchat.css as committed before the fix):
+
+  S7 collapsed panel (1280 px):
+    Error: the collapsed body is not painted
+    Expected: "hidden"   Received: "visible"
+    Error: the collapsed body takes no clicks
+    Expected: "none"     Received: "auto"
+    Error: the collapsed panel is no taller than its launcher bar
+    Expected: <= 55      Received: 406
+    Error: the launcher bar ends inside the window
+    Expected: <= 900     Received: 904
+  S7 collapsed panel (320 px):
+    the same, with: Expected: <= 51   Received: 512
+  (The corner hits and the click passed even at HEAD. In a live browser the
+  hidden body already sat below the window. The overlay Phase 21 saw comes
+  from full-page captures, which draw the part below the window.)
+
+GREEN after the fix (deepchat.css):
+  - The collapsed body has height 0, overflow hidden, visibility hidden and
+    pointer-events none.
+  - The collapsed panel has height auto (this beats ai_chatbot's 80% height
+    below 768px), margin-bottom 0 and transform none. It docks at the bottom
+    edge, so the whole launcher bar shows.
+  Result: S7 collapsed panel passes at 1280 and 320.
+
+Second RED, found while rerunning (same file):
+
+  S7 chat, answered: the answer's first line is in view
+    ({"list":349,"answer":239.875,"overflow":true})
+    Expected: >= 348   Received: 239.875
+  It first showed once under a parallel run. The cause: DeepChat scrolls to
+  the bottom again 60ms after content loads (waitToLoadThenScroll), which can
+  land after our one correction at 50ms. The test now does the same late
+  scroll on purpose about 100ms after the answer shows. That fails every time
+  on the old deepchat-links.js (the line above).
+GREEN: showAnswerStart re-checks at 50, 200, 600 and 1000ms and stops as soon
+as the member scrolls, touches or types in the list. chat.spec.ts passes 7/7
+three times in a row.

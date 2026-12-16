@@ -37,7 +37,11 @@ vendor/
 /.gitattributes
 
 private/
-.claude/
+# Claude Code: local settings and tool state stay local; the project skills are tracked
+/.claude/*
+!/.claude/skills/
+# The impeccable skill downloads its engine binary (checksum-checked) on first run
+/.claude/skills/impeccable/scripts/bin/
 
 # DDEV environment (contains API keys)
 .ddev/.env

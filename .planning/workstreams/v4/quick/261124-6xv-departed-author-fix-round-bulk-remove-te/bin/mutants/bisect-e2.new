@@ -1,0 +1,2 @@
+    $root = $policy->root($entity);
+    return [];

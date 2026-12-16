@@ -1,0 +1,380 @@
+a9cced36-9d93-45ed-b50e-29a40ca1d6f4:
+  uuid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  created: now|00:00
+  name: mallow_bend_maren_pike
+  mail: mallow-bend-maren-pike@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Maren
+  last_name: Pike
+  organization: Mallow Bend Farmers' Market
+  function: Market coordinator; organizes Market office
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Market coordinator; organizes Market office
+16bca151-dc25-4a10-aa6a-5d6861246701:
+  uuid: 16bca151-dc25-4a10-aa6a-5d6861246701
+  created: now|00:00
+  name: mallow_bend_nadia_penn
+  mail: mallow-bend-nadia-penn@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Nadia
+  last_name: Penn
+  organization: Mallow Bend Farmers' Market
+  function: Welcomes shoppers; helps with the paper exercise
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Welcomes shoppers; helps with the paper exercise
+8c4a10e0-2a3b-4909-888e-4cc582f94b50:
+  uuid: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  created: now|00:00
+  name: mallow_bend_quentin_shaw
+  mail: mallow-bend-quentin-shaw@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Quentin
+  last_name: Shaw
+  organization: Mallow Bend Farmers' Market
+  function: Keeps the stall map and rota
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Keeps the stall map and rota
+2bf95024-bc89-41d0-958d-20ab96204342:
+  uuid: 2bf95024-bc89-41d0-958d-20ab96204342
+  created: now|00:00
+  name: mallow_bend_elodie_marsh
+  mail: mallow-bend-elodie-marsh@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Elodie
+  last_name: Marsh
+  organization: Mallow Bend Farmers' Market
+  function: Keeps operating-pot records; fund approver
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Keeps operating-pot records; fund approver
+c71a6247-a937-477f-87de-a07ea81c6df5:
+  uuid: c71a6247-a937-477f-87de-a07ea81c6df5
+  created: now|00:00
+  name: mallow_bend_asha_dorr
+  mail: mallow-bend-asha-dorr@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Asha
+  last_name: Dorr
+  organization: Mallow Bend Farmers' Market
+  function: Grower; organizes the vendor group
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Grower; organizes the vendor group
+ba54427e-cd41-456a-8c27-9d4b4b99c574:
+  uuid: ba54427e-cd41-456a-8c27-9d4b4b99c574
+  created: now|00:00
+  name: mallow_bend_bruno_keane
+  mail: mallow-bend-bruno-keane@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Bruno
+  last_name: Keane
+  organization: Mallow Bend Farmers' Market
+  function: Deliveries and setup
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Deliveries and setup
+1a9527a5-a6f8-4262-8670-068047e57c10:
+  uuid: 1a9527a5-a6f8-4262-8670-068047e57c10
+  created: now|00:00
+  name: mallow_bend_carys_bellamy
+  mail: mallow-bend-carys-bellamy@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Carys
+  last_name: Bellamy
+  organization: Mallow Bend Farmers' Market
+  function: Helps at the stall
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Helps at the stall
+232c2c84-38c0-4c07-9704-913c458132f6:
+  uuid: 232c2c84-38c0-4c07-9704-913c458132f6
+  created: now|00:00
+  name: mallow_bend_diego_north
+  mail: mallow-bend-diego-north@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Diego
+  last_name: North
+  organization: Mallow Bend Farmers' Market
+  function: Stock notes; fund approver
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Stock notes; fund approver
+9b950b0f-a4fc-448b-ba45-df8041514ebd:
+  uuid: 9b950b0f-a4fc-448b-ba45-df8041514ebd
+  created: now|00:00
+  name: mallow_bend_ewan_cho
+  mail: mallow-bend-ewan-cho@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Ewan
+  last_name: Cho
+  organization: Mallow Bend Farmers' Market
+  function: Baker; organizes the vendor group
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Baker; organizes the vendor group
+7fb12460-e60b-45ae-b425-0025b7404e21:
+  uuid: 7fb12460-e60b-45ae-b425-0025b7404e21
+  created: now|00:00
+  name: mallow_bend_freya_sethi
+  mail: mallow-bend-freya-sethi@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Freya
+  last_name: Sethi
+  organization: Mallow Bend Farmers' Market
+  function: Market rota
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Market rota
+9a064bda-2ba2-413b-8425-582d81e16517:
+  uuid: 9a064bda-2ba2-413b-8425-582d81e16517
+  created: now|00:00
+  name: mallow_bend_idris_ward
+  mail: mallow-bend-idris-ward@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Idris
+  last_name: Ward
+  organization: Mallow Bend Farmers' Market
+  function: Packing
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Packing
+b39f6fba-9fe1-49cc-af9e-ae3cbd6dd0cd:
+  uuid: b39f6fba-9fe1-49cc-af9e-ae3cbd6dd0cd
+  created: now|00:00
+  name: mallow_bend_keiko_lin
+  mail: mallow-bend-keiko-lin@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Keiko
+  last_name: Lin
+  organization: Mallow Bend Farmers' Market
+  function: Helps with baking
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Helps with baking
+67a7e734-91ae-47c9-bb80-5af3920a2db5:
+  uuid: 67a7e734-91ae-47c9-bb80-5af3920a2db5
+  created: now|00:00
+  name: mallow_bend_lucio_grant
+  mail: mallow-bend-lucio-grant@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Lucio
+  last_name: Grant
+  organization: Mallow Bend Farmers' Market
+  function: Beekeeper; organizes the vendor group
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Beekeeper; organizes the vendor group
+909707d6-a179-4716-9d71-c3b7c07f29a0:
+  uuid: 909707d6-a179-4716-9d71-c3b7c07f29a0
+  created: now|00:00
+  name: mallow_bend_mina_hart
+  mail: mallow-bend-mina-hart@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Mina
+  last_name: Hart
+  organization: Mallow Bend Farmers' Market
+  function: Welcomes shoppers at the stall
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Welcomes shoppers at the stall
+0f8a01e8-9366-49a5-8c59-4757949630f2:
+  uuid: 0f8a01e8-9366-49a5-8c59-4757949630f2
+  created: now|00:00
+  name: mallow_bend_noelle_tate
+  mail: mallow-bend-noelle-tate@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Noelle
+  last_name: Tate
+  organization: Mallow Bend Farmers' Market
+  function: Jar labels
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Jar labels
+34e8fb55-e7ff-4dd3-aece-35ad0a5fbf01:
+  uuid: 34e8fb55-e7ff-4dd3-aece-35ad0a5fbf01
+  created: now|00:00
+  name: mallow_bend_orla_wells
+  mail: mallow-bend-orla-wells@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Orla
+  last_name: Wells
+  organization: Mallow Bend Farmers' Market
+  function: Setup and pack-down
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Setup and pack-down
+04acd06d-676b-4257-9d09-cffb5a774f24:
+  uuid: 04acd06d-676b-4257-9d09-cffb5a774f24
+  created: now|00:00
+  name: mallow_bend_piers_leduc
+  mail: mallow-bend-piers-leduc@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Piers
+  last_name: Leduc
+  organization: Mallow Bend Farmers' Market
+  function: Preserves maker; organizes the vendor group
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Preserves maker; organizes the vendor group
+ae895913-99f9-41a8-88aa-f93b5edd6384:
+  uuid: ae895913-99f9-41a8-88aa-f93b5edd6384
+  created: now|00:00
+  name: mallow_bend_soraya_miles
+  mail: mallow-bend-soraya-miles@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Soraya
+  last_name: Miles
+  organization: Mallow Bend Farmers' Market
+  function: Product cards and labels
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Product cards and labels
+5df785dd-6aeb-4c8b-910e-ef82fdbe093a:
+  uuid: 5df785dd-6aeb-4c8b-910e-ef82fdbe093a
+  created: now|00:00
+  name: mallow_bend_ulric_kent
+  mail: mallow-bend-ulric-kent@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Ulric
+  last_name: Kent
+  organization: Mallow Bend Farmers' Market
+  function: Stock notes
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Stock notes
+33e7a53e-259f-4691-8168-58e35a9e8dd8:
+  uuid: 33e7a53e-259f-4691-8168-58e35a9e8dd8
+  created: now|00:00
+  name: mallow_bend_willa_rook
+  mail: mallow-bend-willa-rook@example.invalid
+  timezone: America/Denver
+  status: 1
+  roles: []
+  image: null
+  image_alt: ''
+  first_name: Willa
+  last_name: Rook
+  organization: Mallow Bend Farmers' Market
+  function: Market stall; fund approver
+  phone_number: ''
+  expertise: []
+  interests: []
+  address: {}
+  self_introduction: Market stall; fund approver

@@ -1,0 +1,49 @@
+Job 81 verification 2026-11-14T00:16:22.444565+00:00
+Base 64415aee; source head 5c876c42580764c205c0e64e5ef51901240ad09e
+PASS bash -n .planning/gtm/package/checks/backup-drill/drill-host.sh
+PASS bash -n .planning/gtm/package/checks/backup-drill/drill-refusal.sh
+PASS bash -n scripts/backup/backup-lib.sh
+PASS bash -n scripts/backup/restore-site.sh
+PASS shellcheck .planning/gtm/package/checks/backup-drill/drill-host.sh .planning/gtm/package/checks/backup-drill/drill-refusal.sh scripts/backup/backup-lib.sh
+PASS shellcheck -x -P scripts/backup -e SC2015,SC2016 scripts/backup/restore-site.sh
+PASS h1
+PASS h2
+PASS h3
+PASS h4
+PASS mediums
+PASS keyring TERM then SIGHUP
+PASS keyring TERM then SIGINT
+PASS keyring TERM then SIGTERM
+PASS restore TERM then SIGHUP
+PASS restore TERM then SIGINT
+PASS restore TERM then SIGTERM
+PASS host TERM then SIGHUP
+PASS host TERM then SIGINT
+PASS host TERM then SIGTERM
+PASS refusal TERM then SIGHUP
+PASS refusal TERM then SIGINT
+PASS refusal TERM then SIGTERM
+PASS cleanup_signals
+PASS mail-transient: 2 reads, module off
+PASS mail-unavailable: 15 reads, module off
+PASS mail_retry
+PASS 101 shell checks (stand-ins, disposable user namespace)
+PASS mutation H1: regression rejects removed protection
+PASS mutation H2: regression rejects removed protection
+PASS mutation H3: regression rejects removed protection
+PASS mutation H4: regression rejects removed protection
+PASS git diff --check 64415aee (owned source paths)
+PASS nightly-backup.sh and STATE.md unchanged
+SHA256 e9b523032142b8093d4f65be718997035cc24651bf9f654d99b61ee5c4f3a610 .planning/gtm/package/checks/backup-drill/drill-host.sh
+SHA256 f4414a8e8f3923231f79d0059ce3837fc0c724690c0229b39a50413c2ea6d2da .planning/gtm/package/checks/backup-drill/drill-refusal.sh
+SHA256 8a62a45f22ff0d6ea0e3f70c91fce621e4db12bbfe6c908de9ed013764b7c3f8 .planning/gtm/package/checks/backup-drill/test-drill.py
+SHA256 373e09d335baafad1b84f18709ca7232a3ea8487456057fe61b17468db19e64c scripts/backup/backup-lib.sh
+SHA256 fe97c217a776ff64084429fb96b9cf6412d062c5151c26935f287bcc8fe95069 scripts/backup/restore-site.sh
+BASELINE SIGNALS: 11/12 semantic failures on unpatched source; every one of four paths fails, host SIGINT is an existing passing control.
+GREEN SIGNALS: 12/12 pass with patch; entire proof retains original 87 checks.
+BASELINE MAIL: transient and persistent failed-read cases both fail before the assignment change.
+GREEN MAIL: transient read succeeds on read 2; persistent errors fail after 15 reads; module off in both cases.
+UNRUN real GPG roundtrip: unchanged sandbox gpg-agent limitation recorded in Job 80; no new attempt claimed.
+UNRUN running container/site drill: lane prohibits Docker/DDEV; no container runtime used.
+UNVERIFIED real host isolation, installed revisions, systemd, provider TLS, SSH host keys and successful application restore.
+M10 remains deferred by instruction. Orchestrator collects the branch; no push requested for Job 81.

@@ -1,0 +1,88 @@
+27be29f1-d19e-46b5-b8b6-853d0800ec68:
+  uuid: 27be29f1-d19e-46b5-b8b6-853d0800ec68
+  title: Join a group
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 432
+    - 432
+424f7fdf-853f-4562-a52d-171ed001833b:
+  uuid: 424f7fdf-853f-4562-a52d-171ed001833b
+  title: Write a post
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 432
+    - 432
+0bda06c7-b396-49cd-b050-d9b2e40a1059:
+  uuid: 0bda06c7-b396-49cd-b050-d9b2e40a1059
+  title: Add a page or file to the library
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 432
+    - 432
+5628233c-bb3b-4956-a8f2-d9cd8f2c70eb:
+  uuid: 5628233c-bb3b-4956-a8f2-d9cd8f2c70eb
+  title: Ask the assistant and check sources
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 432
+    - 432
+fdcc0b97-7717-4a1f-800c-2ee9bc0eef9c:
+  uuid: fdcc0b97-7717-4a1f-800c-2ee9bc0eef9c
+  title: Find an event and respond
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 432
+    - 432
+d9036449-c3c7-421d-b4fb-af8c56eb891b:
+  uuid: d9036449-c3c7-421d-b4fb-af8c56eb891b
+  title: Answer a quick poll
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 432
+    - 432
+bf18f97d-3a02-405a-b007-d18a655b8993:
+  uuid: bf18f97d-3a02-405a-b007-d18a655b8993
+  title: Change which emails you get
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 432
+    - 432
+9cba8547-aaef-4f56-89dc-d6edc9f9d3b6:
+  uuid: 9cba8547-aaef-4f56-89dc-d6edc9f9d3b6
+  title: Get help
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 432
+    - 432

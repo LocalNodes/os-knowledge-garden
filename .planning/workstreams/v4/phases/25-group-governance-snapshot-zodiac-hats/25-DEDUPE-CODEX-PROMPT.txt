@@ -1,0 +1,16 @@
+You are the review gate for the "dedupe round" of a Node relayer that pays Ethereum gas for community Safes under a spend cap. Review ONLY `git diff 3f075c8..HEAD` in this repository (branch `dedupe`, HEAD 8e962c7). 3f075c8 is the frozen, already-reviewed base: do not re-review code outside the diff. Read-only: do not edit files, do not install anything, do not use the network. You may run `npm test` (330 unit tests, no network). Do not run `npm run mutate` (it edits files) or `npm run test:fork`.
+
+Prior findings that this round was meant to close (Codex round-5 re-check of 3f075c8):
+- MEDIUM src/queue.js confirm(): an own-hash inclusion that contradicts a finalized consumer of the same nonce (OTHER at block 103, own at 108) settled. Now confirm() re-reads consumer() before settle and holds; such a row is listed by GET /ops/recheck and logs one ALERT line.
+- LOW test/helpers/node.js finalBlocks() derived inclusions from receipts; now explicit.
+
+Other items in the diff: every relayer 502 says `broadcast:false`; GET/POST /ops/recheck (an operator triggers a chain check, never declares an outcome); the nonce is the max of the proof endpoint and fallback pending counts; the watcher marks a challenge in flight before other bookkeeping; the walk cache is pruned below the lowest unresolved height instead of cleared; a duplicate send request (keys: safe-exec chain+Safe+Safe nonce(); Reality add/answer question; execute question+txIndex; checked in the queue's per-chain serialization before buildTx; rows pending/stuck/confirming/mined count, replaced does not) answers 202 with the existing hash and `duplicate:true`, releases its reservation and sends nothing. New mutations M93-M123, 123/123 caught.
+
+Known gaps the builder declared (tag them too): (1) a retry arriving after the first send mined reads Safe nonce N+1, so it is not deduped and fails simulation with 409; (2) a duplicate when the cap is full gets 429, since the reservation comes before the enqueue check; (3) a duplicate Reality answer skips insertQuestion, so if the first request's insert failed the question stays untracked for bond reclaim.
+
+The bar (from the project owner): this ships first to an invited pilot of a handful of groups. Tag EVERY finding:
+- PILOT: it can occur in such a pilot AND it costs real money (a sponsored send paid twice, spend escaping the cap, a payment executed twice or against the vote), leaks one group's content to another, or shows a member internal text. Only these hold the merge.
+- LAUNCH: everything else (needs two independent failures at once, a node returning contradictory history, load a pilot will not produce, hardening, style).
+Look hardest at: any path where the duplicate check can let two broadcasts out for one intended send, or release a reservation of a live send; whether ops/recheck can be made to settle or release without chain proof; whether the walk-cache prune can drop a block a live walk needs.
+
+Output: findings, each `[PILOT|LAUNCH] [HIGH|MEDIUM|LOW] file:line: problem. fix.` (say INTRODUCED or INHERITED), then one final line `VERDICT: MERGE` (no PILOT finding) or `VERDICT: HOLD`.

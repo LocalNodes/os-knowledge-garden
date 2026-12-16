@@ -1,52 +1,32 @@
 {
   "mcpServers": {
     "gsd-workflow": {
-      "command": "/home/localnodes/.hermes/node/bin/node",
+      "command": "sh",
       "args": [
-        "/home/localnodes/.local/lib/node_modules/@opengsd/gsd-pi/packages/mcp-server/dist/cli.js"
+        "-c",
+        "R=$(git rev-parse --show-toplevel 2>/dev/null || pwd); P=$(npm root -g)/@opengsd/gsd-pi; V=$(node -p 'require(process.argv[1]).version' \"$P/package.json\" 2>/dev/null) || { echo 'gsd-workflow: run npm i -g @opengsd/gsd-pi@1.19.0' >&2; exit 1; }; [ \"$V\" = 1.19.0 ] || echo \"gsd-workflow: global @opengsd/gsd-pi is $V, this file pins 1.19.0\" >&2; export GSD_WORKFLOW_PROJECT_ROOT=\"$R\" GSD_CLI_PATH=\"$P/dist/bootstrap.js\"; exec node \"$P/packages/mcp-server/dist/cli.js\""
       ],
-      "cwd": "/home/localnodes/projects/os-knowledge-garden",
       "env": {
-        "GSD_CLI_PATH": "/home/localnodes/.local/bin/gsd",
-        "GSD_BIN_PATH": "/home/localnodes/.local/bin/gsd",
-        "GSD_WORKFLOW_EXECUTORS_MODULE": "/home/localnodes/.gsd/agent/extensions/gsd/tools/workflow-tool-executors.js",
-        "GSD_WORKFLOW_WRITE_GATE_MODULE": "/home/localnodes/.gsd/agent/extensions/gsd/bootstrap/write-gate.js",
-        "GSD_PERSIST_WRITE_GATE_STATE": "1",
-        "GSD_WORKFLOW_PROJECT_ROOT": "/home/localnodes/projects/os-knowledge-garden"
+        "GSD_PERSIST_WRITE_GATE_STATE": "1"
       }
     },
     "gsd-browser": {
-      "command": "/home/localnodes/.hermes/node/bin/node",
+      "command": "sh",
       "args": [
-        "/home/localnodes/.local/lib/node_modules/@opengsd/gsd-pi/node_modules/@opengsd/gsd-browser/bin/gsd-browser",
-        "mcp",
-        "--session",
-        "gsd-os-knowledge-garden-af173311",
-        "--identity-scope",
-        "project",
-        "--identity-key",
-        "gsd-os-knowledge-garden-af173311",
-        "--identity-project",
-        "gsd-os-knowledge-garden-af173311"
-      ],
-      "cwd": "/home/localnodes/projects/os-knowledge-garden"
+        "-c",
+        "R=$(git rev-parse --show-toplevel 2>/dev/null || pwd); B=$(npm root -g)/@opengsd/gsd-pi/node_modules/@opengsd/gsd-browser/bin/gsd-browser; [ -f \"$B\" ] || { echo 'gsd-browser: run npm i -g @opengsd/gsd-pi@1.19.0 (it bundles @opengsd/gsd-browser 0.2.2)' >&2; exit 1; }; S=$(node -e 'const p=require(\"path\"),r=p.resolve(process.argv[1]),b=p.basename(r).replace(/[^a-zA-Z0-9._-]+/g,\"-\").replace(/^-+|-+$/g,\"\").slice(0,40)||\"project\";console.log(\"gsd-\"+b+\"-\"+require(\"crypto\").createHash(\"sha1\").update(r).digest(\"hex\").slice(0,8))' \"$R\"); exec node \"$B\" mcp --session \"$S\" --identity-scope project --identity-key \"$S\" --identity-project \"$S\""
+      ]
     },
     "context7": {
-      "command": "/home/localnodes/.hermes/node/bin/npx",
+      "command": "npx",
       "args": [
         "-y",
-        "@upstash/context7-mcp"
+        "@upstash/context7-mcp@4.9.11"
       ]
     },
     "firecrawl": {
-      "command": "/home/localnodes/.hermes/node/bin/npx",
-      "args": [
-        "-y",
-        "firecrawl-mcp"
-      ],
-      "env": {
-        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
-      }
+      "type": "http",
+      "url": "https://mcp.firecrawl.dev/v2/mcp-oauth"
     }
   }
 }

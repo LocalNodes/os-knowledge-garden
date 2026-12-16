@@ -1,0 +1,10 @@
+clone commit: a28c9791819fb5371b3b59870cfe55121a7e87bb (siwe_login 1.0.x)
+repos/run-phpunit.sh repos/siwe_login/tests/src/Kernel/ReplayTest.php  (= docker run --rm --network ddev-fresh3_default --user 501:20 -e HOME=/tmp -e SIMPLETEST_DB=mysql://db:db@db:3306/db -e SIMPLETEST_BASE_URL=http://web -v /Users/proofoftom/Code/os-decoupled/fresh3:/var/www/html -w /var/www/html --entrypoint "" ddev/ddev-webserver:v1.24.6-fresh3-built php8.3 vendor/bin/phpunit -c /var/www/html/html/core/phpunit.xml repos/siwe_login/tests/src/Kernel/ReplayTest.php)
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing Drupal\Tests\siwe_login\Kernel\ReplayTest
+..                                                                  2 / 2 (100%)
+
+Time: 00:03.493, Memory: 4.00 MB
+
+OK (2 tests, 15 assertions)

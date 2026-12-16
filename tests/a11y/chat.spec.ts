@@ -281,7 +281,7 @@ test.describe('S7 collapsed panel', () => {
       // The hidden body: no box, not painted, no pointer events; the panel
       // is no taller than its launcher bar.
       // Under 600 the closed launcher is the round button resting at the foot
-      // of the page, so it is measured once it is
+      // of the page (events canvas, screen 15), so it is measured once it is
       // scrolled into view; above 600 it floats and is measured as loaded.
       if (view.width < 600) {
         await header(page).scrollIntoViewIfNeeded();

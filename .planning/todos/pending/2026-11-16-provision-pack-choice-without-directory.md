@@ -1,0 +1,7 @@
+# Provision workflow: a pack choice whose directory is not shipped leaves a half-made app
+
+Found by the outside read of `266b6283..54e786cd` (`~/orch/ppn-codex.md`), 2026-11-16. Pilot grade: fix before the three packs are offered to anyone but us.
+
+1. MEDIUM. `provision-instance.yml` offers `pack:maplestreet`, `pack:mallowbend`, `pack:thawfest`, but only `lanternrow` ships. A run that picks one creates the app, deploys, and fails late in `docker/entrypoint.sh` (missing pack directory). No step removes the app, and the subdomain is then refused. Fix: reject a pack with no shipped directory before the app is created (the workflow can list `html/modules/custom/localnodes_demo_packs/packs/` from the checkout), and restore a test that every offered pack exists or is refused early. Until then: do not run those three choices.
+   **Done 2026-11-16** on branch `22.1-provision-pack-early`: the workflow checks out the deployed branch's packs directory and refuses an unshipped pack right after Validate inputs, before any Coolify mutation ("That demo pack is not shipped yet. ...", `invalid_request`). `provision-workflow.test.sh` runs every offered pack through that check; mutation sweep 11 of 11 caught. Item 2 stays open.
+2. LOW. A site name with an apostrophe (the Mallow Bend name) is tested through the API JSON only. The deploy server may write it into the env file with a backslash. Check the name inside the container on the first Mallow Bend install.

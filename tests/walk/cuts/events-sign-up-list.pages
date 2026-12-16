@@ -1,0 +1,12 @@
+# Pages this cut changes for a site moved from the cut before. The events module is
+# newly required by localnodes_platform, so the module check is the main proof; run
+# with WALK_EXPECT_PERMISSIONS="sitemanager:manage enrollments outside members-only groups"
+# so the site manager's new permission is read back after the move.
+#
+# No page a permitted person sees changes: no canvas line ("no approved screen"),
+# each page compared with its neighbour only.
+
+# The group's events tab, as before.
+both /group/{group}/events /group/{group}/decisions
+# The sign-up list of an event the organizer made, opened as its maker.
+organizer /node/{event}/all-enrollments /node/{event}

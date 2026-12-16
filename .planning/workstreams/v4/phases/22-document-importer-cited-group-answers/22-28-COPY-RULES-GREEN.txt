@@ -1,0 +1,54 @@
+# 22-28 GREEN — copy rules and token parity after scripts/check_copy_rules.mjs
+# Run started (UTC): 2026-11-06T22:22:30Z
+# Code under test: HEAD 9f08032 + working tree (check_copy_rules.mjs, ImportItem.php copy-allow comment)
+
+TAP version 13
+1..12
+ok 1 - planted template: exit 1
+ok 2 - planted template: "near you" flagged at bad.html.twig:1
+ok 3 - planted template: lone "Submit" button flagged at bad.html.twig:2
+ok 4 - PHP t() literal "your town" flagged
+ok 5 - PHP const prose "neighbours" flagged, machine-id const not
+ok 6 - JS textContent "Indexing" flagged
+ok 7 - JS Drupal.t() "queue" flagged
+ok 8 - YAML lone "OK" label flagged
+ok 9 - YAML message "Solr" flagged, machine id not
+ok 10 - identifiers, comments and copy-allow lines are not flagged (exit 0)
+ok 11 - lone "Try again" flagged, sentence with "Try again later." not
+ok 12 - real Phase 22 sources: exit 0, no FLAG lines
+# pass 12, fail 0
+test exit=0
+
+$ node scripts/check_copy_rules.mjs
+copy rules: 61 files, 270 strings, 0 findings
+exit=0
+
+$ node scripts/check_token_parity.mjs --nuxt ../localnodes-onboarding/app/assets/css/main.css
+OK primary #0f766e
+OK primary-strong #134e4a
+OK link #115e59
+OK highlight #fbbf24
+OK on-highlight #343434
+OK tint #f0fdfa
+OK text #343434
+OK text-muted #555555
+OK border-control #8a8a8a
+OK divider #e6e6e6
+OK surface #ffffff
+OK canvas #f3f3f3
+OK danger #b42318
+OK success #1e6b2e
+OK warning-text #8a5a00
+OK warning-bg #fffbeb
+OK focus #0f766e
+OK focus-on-dark #fbbf24
+OK palette 15 distinct scheme values
+OK nuxt --ui-primary var(--ui-color-primary-700)
+RESULT: PASS (20 OK)
+exit=0
+
+$ t=$(mktemp -d); printf ... > "$t/bad.html.twig"; ! node scripts/check_copy_rules.mjs --extra "$t"
+FLAG <tmp>/bad.html.twig:1 place "near you": For residents near you
+FLAG <tmp>/bad.html.twig:2 button "Submit": Submit
+copy rules: 63 files, 272 strings, 2 findings
+check exit=1 (1 = guard fired, so the plan's "!" verify exits 0)

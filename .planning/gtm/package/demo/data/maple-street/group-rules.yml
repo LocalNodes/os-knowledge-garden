@@ -1,0 +1,126 @@
+185d0ffe-e6d2-4bd4-809a-93b720ca33b2:
+  uuid: 185d0ffe-e6d2-4bd4-809a-93b720ca33b2
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  everyone_flag: null
+  rule_pages:
+  - 3c1fce09-9a25-440e-9cf0-f27e8a0acebb
+  rules_text:
+  - page: 3c1fce09-9a25-440e-9cf0-f27e8a0acebb
+    title: Member handbook
+    body_html: |-
+      <p><strong>Getting started.</strong> Join Neighborhood common room for association notices and shared activities. Ask Dalia if you need help finding a page or event. Ask Felix about the Maple group or Rina about the Cedar group; private block membership is by invitation.</p>
+      <p><strong>Monthly update.</strong> Dalia edits the monthly update and posts it in Neighborhood common room. Read it there, or pick up a paper copy in the community room. Zora and Jasper help with the copies.</p>
+      <p><strong>Quick polls.</strong> A quick poll records a preference. It does not approve spending or replace an association decision. Signing up for an event is separate from answering its time poll.</p>
+      <p><strong>Decisions and the pot.</strong> An everyday money proposal stays open for seven days. At least two-thirds of its opening roster must respond, someone must agree and nobody may block. With twenty on the roster, at least fourteen responses are needed. A payment also needs two of the three pot approvers. The demo pot uses practice money.</p>
+      <p><strong>Private details.</strong> Keep block-only arrangements in the block group. Do not put anyone's home address or personal contact details in a shared post. Ask the person directly before sharing their details.</p>
+  joining: direct
+  sample_decisions:
+  - f7635bea-117b-4c59-8330-783586aa1719
+  - ad228b8b-6ab7-4b7d-a76a-19a1f996e00e
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 50
+    - 60
+7900e149-bb1e-4797-9cf5-910c6cb12959:
+  uuid: 7900e149-bb1e-4797-9cf5-910c6cb12959
+  group: d4301fc6-0ff9-46f3-b309-6a274366a0c5
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 51
+    - 64
+34816e18-f3df-47e2-af25-536dfb8e403b:
+  uuid: 34816e18-f3df-47e2-af25-536dfb8e403b
+  group: 4c850081-3920-4fda-8c2a-95acf4ec418d
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 52
+    - 68
+771ffdaf-9d4f-4739-a623-7b5d414a8685:
+  uuid: 771ffdaf-9d4f-4739-a623-7b5d414a8685
+  group: f7366b3b-41b3-46e5-a69b-7b199e10a78f
+  everyone_flag: null
+  rule_pages:
+  - 1ccf71fd-a2a1-4025-82d0-ccc6baec6dd2
+  rules_text:
+  - page: 1ccf71fd-a2a1-4025-82d0-ccc6baec6dd2
+    title: Block-party checklist
+    body_html: |-
+      <p>Seventy-two hours before the party, Priya checks that the folding tables and serving kit are ready. Bea prepares ingredient labels; Amara checks whether the community room is available as the weather backup. This is 72 hours, or three days, before day +21: day +18.</p>
+      <p>The gathering is in the shared garden on day +21, from 3 pm to 6 pm. Keep a clear path through the garden. Put the reusable cups back in the community-room party box after washing them. The food-format poll closes on day +3. Check its result before announcing the food format.</p>
+      <p>Borrow the folding tables through Tool share. They are booked for the party from day +20 to day +22, within the three-day limit. Theo and Imani will help with setup; ask the team before adding a new job to someone else's list.</p>
+  joining: direct
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 53
+    - 72
+491a84d6-a675-4cc5-92cf-aa9f56f20f7f:
+  uuid: 491a84d6-a675-4cc5-92cf-aa9f56f20f7f
+  group: a529511b-9658-4466-a38e-44a4c88b021b
+  everyone_flag: null
+  rule_pages:
+  - 368a2ddb-7d66-4c7c-b9d0-109eb9d9dacd
+  rules_text:
+  - page: 368a2ddb-7d66-4c7c-b9d0-109eb9d9dacd
+    title: Lending list and borrowing
+    body_html: |-
+      <p>Association members may borrow shared kit for up to three days. Ask Mateo or Niko to reserve an item and arrange access. You do not need to join Tool share to borrow. Bring it back clean and complete; tell them about a fault before it goes to the next person.</p>
+      <p><strong>Lending list, day 0</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>Item</th>
+      <th>Status</th>
+      <th>Loan or reservation</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>Folding table A</td>
+      <td>Available now; party booking saved</td>
+      <td>Day +20 to day +22</td>
+      </tr>
+      <tr>
+      <td>Folding table B</td>
+      <td>Available now; party booking saved</td>
+      <td>Day +20 to day +22</td>
+      </tr>
+      <tr>
+      <td>Handcart</td>
+      <td>On loan</td>
+      <td>Day -1 to day +2</td>
+      </tr>
+      <tr>
+      <td>Bulb planter</td>
+      <td>Available</td>
+      <td>No booking</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>The handcart loan lasts three days and is due back before the tool tryout on day +2. The two party tables are reserved for two days. The public list shows items and dates, not borrowers' names or locations. The shed latch is being checked; arrange access with a keeper.</p>
+  joining: direct
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 54
+    - 76

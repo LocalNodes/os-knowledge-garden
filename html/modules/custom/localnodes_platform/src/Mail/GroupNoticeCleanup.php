@@ -10,6 +10,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreInterface;
 use Drupal\group\Entity\GroupRelationshipInterface;
+use Drupal\localnodes_platform\Access\MembersOnlyScope;
 use Drupal\message\MessageInterface;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
@@ -208,6 +209,9 @@ final class GroupNoticeCleanup {
         || !$account->isActive() || !$account->isAuthenticated()) {
         return FALSE;
       }
+      if ($this->isReportForOthers($activity, $account)) {
+        return FALSE;
+      }
       $groups = $this->activityGroups($activity);
       if ($groups) {
         $this->entityTypeManager->getStorage('group')->resetCache($groups);
@@ -245,6 +249,9 @@ final class GroupNoticeCleanup {
       $account = $users->load($uid);
       if (!$account instanceof UserInterface || (int) $account->id() !== $uid
         || !$account->isActive() || !$account->isAuthenticated()) {
+        return self::DROP;
+      }
+      if ($this->isReportForOthers($activity, $account)) {
         return self::DROP;
       }
       $groups = $this->activityGroups($activity);
@@ -440,6 +447,63 @@ final class GroupNoticeCleanup {
   }
 
   /**
+   * Whether a notice is about a report that is not this person's to read.
+   *
+   * A report on an item inside a members-only group is for the organizers
+   * that group has now. Someone who was told while the group was open to
+   * read, or who has stopped being an organizer since, is told nothing more
+   * and opens nothing, also when they may still read the item as a member.
+   */
+  private function isReportForOthers(FieldableEntityInterface $activity, UserInterface $account): bool {
+    $report = $activity->getRelatedEntity();
+    if (!$report instanceof EntityInterface || $report->getEntityTypeId() !== 'flagging' || $report->id() === NULL) {
+      return FALSE;
+    }
+    $storage = $this->entityTypeManager->getStorage('flagging');
+    $storage->resetCache([$report->id()]);
+    $report = $storage->load($report->id());
+    if (!$report instanceof EntityInterface || !in_array($report->getFlagId(), ['report_node', 'report_post', 'report_comment'], TRUE)) {
+      return FALSE;
+    }
+    $item = $report->getFlaggable();
+    if (!$item instanceof EntityInterface) {
+      return FALSE;
+    }
+    $types = [$item->getEntityTypeId() => TRUE];
+    $place = $item;
+    if ($item->getEntityTypeId() === 'comment') {
+      $place = $item->getCommentedEntity();
+      if (!$place instanceof EntityInterface) {
+        return TRUE;
+      }
+      $types[$place->getEntityTypeId()] = TRUE;
+    }
+    foreach (array_keys($types) as $type) {
+      $this->entityTypeManager->getStorage($type)->resetCache();
+    }
+    $this->entityTypeManager->getStorage('group')->resetCache();
+    if ($this->entityTypeManager->hasDefinition('group_content')) {
+      $this->entityTypeManager->getStorage('group_content')->resetCache();
+    }
+    if (!MembersOnlyScope::isMembersOnly($item)) {
+      return FALSE;
+    }
+    foreach (MembersOnlyScope::groupsOf($place) as $group) {
+      $membership = $group->getMember($account);
+      if (!$membership) {
+        continue;
+      }
+      // The membership's own roles: a role a site role brings does not count.
+      foreach ($membership->getRoles(FALSE) as $role) {
+        if ($role->hasPermission('see and close reports in this group')) {
+          return FALSE;
+        }
+      }
+    }
+    return TRUE;
+  }
+
+  /**
    * Identifies a generic report recipient, never a full-content exemption.
    */
   private function isEligibleReport(FieldableEntityInterface $activity, int $uid): bool {
@@ -448,6 +512,21 @@ final class GroupNoticeCleanup {
     }
     $message = $activity->get('field_activity_message')->entity;
     if (!$message instanceof MessageInterface || $message->bundle() !== 'content_reported') {
+      return FALSE;
+    }
+    // A report on an item inside a members-only group, or on an item that
+    // is gone, is for that group's organizers only: nobody gets the generic
+    // alert for it. The notice points at the report, or at the item itself.
+    $item = $activity->getRelatedEntity();
+    if ($item instanceof EntityInterface && $item->id() !== NULL) {
+      $storage = $this->entityTypeManager->getStorage($item->getEntityTypeId());
+      $storage->resetCache([$item->id()]);
+      $item = $storage->load($item->id());
+    }
+    if ($item instanceof EntityInterface && $item->getEntityTypeId() === 'flagging') {
+      $item = $item->getFlaggable();
+    }
+    if (!$item instanceof EntityInterface || MembersOnlyScope::isMembersOnly($item)) {
       return FALSE;
     }
     $account = $this->entityTypeManager->getStorage('user')->load($uid);

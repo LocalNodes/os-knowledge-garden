@@ -1,0 +1,31 @@
+# Fixture-off check (corrected 2026-11-07, 21-28 open decision 2). 2026-11-07T12:35:14Z
+# fresh3-p21-a11y has safe_smart_accounts_rpc_fixture ON; fresh3-e2e has it OFF.
+
+## fresh3-p21-a11y
+- old check: drush pml --status=enabled --format=list | grep -x safe_smart_accounts_rpc_fixture
+  exit 1 (1 = not listed)
+- drush config:get core.extension module.safe_smart_accounts_rpc_fixture
+  'core.extension:module.safe_smart_accounts_rpc_fixture': 0
+  
+  exit 0
+- new check: drush config:get core.extension module | grep -E '^[[:space:]]+safe_smart_accounts_rpc_fixture:'
+    safe_smart_accounts_rpc_fixture: 0
+  exit 0 (0 = enabled)
+- tests/e2e/helpers/site.ts rpcFixtureEnabled() (used by global-setup.ts):
+  fresh3-p21-a11y: rpcFixtureEnabled() = true
+
+## fresh3-e2e
+- old check: drush pml --status=enabled --format=list | grep -x safe_smart_accounts_rpc_fixture
+  exit 1 (1 = not listed)
+- drush config:get core.extension module.safe_smart_accounts_rpc_fixture
+  'core.extension:module.safe_smart_accounts_rpc_fixture': null
+  
+  exit 0
+- new check: drush config:get core.extension module | grep -E '^[[:space:]]+safe_smart_accounts_rpc_fixture:'
+  exit 1 (0 = enabled)
+- tests/e2e/helpers/site.ts rpcFixtureEnabled() (used by global-setup.ts):
+  fresh3-e2e: rpcFixtureEnabled() = false
+
+## run.sh's guard fires: LN_SITE_PROJECT=fresh3-p21-a11y bash tests/e2e/run.sh ethereum_sepolia
+run.sh: refused: safe_smart_accounts_rpc_fixture is enabled on fresh3-e2e; the suite never runs against canned reads
+exit 2 (2 = refused before the lock and the chains)

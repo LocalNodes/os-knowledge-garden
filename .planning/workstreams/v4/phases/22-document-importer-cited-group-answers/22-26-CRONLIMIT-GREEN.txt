@@ -1,0 +1,14 @@
+# 22-26 cron_limit GREEN: AiIndexCronLimitTest after the YAML cap
+# Command: bash scripts/run-phpunit.sh --filter AiIndexCronLimitTest html/modules/custom/localnodes_platform
+# Code under test: HEAD 9d2143f plus social_posts and social_comments at options.cron_limit: 8
+# Planted-violation probes (each run alone, files removed after, git status clean): module config/optional index at 9 -> FAIL naming that file; profile config/optional AI server + index at 50 -> FAIL naming that file; index with no cron_limit -> FAIL (NULL)
+
+run-phpunit: sidecar mode, excluding @group phase22_functional (run those with PHPUNIT_MODE=web)
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/localnodes_platform
+.                                                                   1 / 1 (100%)
+
+Time: 00:00.087, Memory: 4.00 MB
+
+OK (1 test, 4 assertions)

@@ -1,0 +1,72 @@
+[
+ {
+  "id": "S01",
+  "verdict": "supported",
+  "reason": "The excerpt defines bioregionalism as organizing life around the natural boundaries of sustaining ecosystems."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly describes organizing human life around watersheds and living landscapes rather than administrative abstractions."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly states the cosmopolitan ethical premise, universal empowerment, local livelihoods and problem solving, and support for planetary commons."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "The definition is attributed to Ramos, who explicitly lists six enabling trends and three obstacles."
+ },
+ {
+  "id": "S05",
+  "verdict": "partly",
+  "reason": "The excerpt states the quoted characteristics and centralized decision process, but does not explicitly identify that process with firm production."
+ },
+ {
+  "id": "S06",
+  "verdict": "partly",
+  "reason": "The market pricing mechanism is explicit, but volunteers and intrinsic motivations do not establish that peer production never relies on price signals."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly states both the rejection of asymmetric exclusion and the shared availability of inputs and outputs."
+ },
+ {
+  "id": "S08",
+  "verdict": "partly",
+  "reason": "The commons accumulation contrast is explicit, but the excerpt does not attribute capital accumulation specifically to market or firm production."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "The Commons Transition Plan explicitly appears under the heading Related P2P Transition Proposals."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly states that the plan extends commons infrastructures beyond knowledge to other social and productive activities."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "The quoted description appears directly in the excerpt, which also describes contributors creating shared resources."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "Both excerpts explicitly place the seed vault key at the old mill in the fictional notes."
+ },
+ {
+  "id": "S13",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+ },
+ {
+  "id": "S14",
+  "verdict": "supported",
+  "reason": "The excerpt explicitly defines bioregionalism as reorganizing social and economic life around the natural boundaries of sustaining ecosystems."
+ }
+]

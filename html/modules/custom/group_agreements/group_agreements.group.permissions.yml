@@ -1,0 +1,7 @@
+publish group rules:
+  title: 'Publish group rules'
+  description: 'Publish a new named version of the group rules.'
+
+view group rules acceptances:
+  title: 'Read who accepted the group rules'
+  description: "Read the group's list of rules acceptances."

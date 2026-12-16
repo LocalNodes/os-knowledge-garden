@@ -40,7 +40,7 @@ final class GetHelpPageTest extends KernelTestBase {
    */
   private const LINES = [
     "Ask your group's organizers first. They can see your group's settings and documents.",
-    "Something wrong in an imported document, such as private information or a mistake? Open the document and choose Report a problem with this page. That link is only on imported documents; for anything else, ask your group's organizers.",
+    "Something wrong in an imported document, such as private information or a mistake? Open the document and choose Report a problem with this page. That link is only on imported documents. For a post, reply, topic or event, open its menu and choose Report. For anything else, ask your group's organizers.",
     "Can't sign in, or the site isn't working? Email LocalNodes at hello@localnodes.xyz.",
     'If someone else got into your account: Hacked or phished?',
   ];
@@ -125,6 +125,8 @@ final class GetHelpPageTest extends KernelTestBase {
    */
   public function testPromisesNoHoursOrResponseTime(): void {
     $text = strtolower($this->fold(strip_tags($this->renderPage())));
+    // A reply is also a kind of item; that one sentence promises no answer.
+    $text = str_replace('for a post, reply, topic or event, open its menu and choose report.', '', $text);
     foreach (['hour', 'within', 'business day', 'respond', 'reply', '24/7', 'minutes'] as $word) {
       $this->assertStringNotContainsString($word, $text);
     }

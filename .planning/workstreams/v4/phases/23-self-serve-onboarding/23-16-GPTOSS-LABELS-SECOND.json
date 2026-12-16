@@ -1,0 +1,37 @@
+[
+  {
+    "id": "S01",
+    "verdict": "partly",
+    "reason": "The excerpt says production occurs mostly without financial compensation; the sentence makes this categorical and adds shared motivations as the coordination mechanism."
+  },
+  {
+    "id": "S02",
+    "verdict": "supported",
+    "reason": "Both excerpts explicitly locate the seed vault key at the old mill."
+  },
+  {
+    "id": "S03",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly places the members’ tool ledger in the green tin under the potting bench."
+  },
+  {
+    "id": "S04",
+    "verdict": "supported",
+    "reason": "The excerpt states the annual timing, its relation to frogs and newts, and removal of one third of the blanket weed."
+  },
+  {
+    "id": "S05",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly states the meeting room and monthly timing."
+  },
+  {
+    "id": "S06",
+    "verdict": "supported",
+    "reason": "The excerpt describes organizing social and economic life around ecosystems, watersheds, and living landscapes rather than administrative abstractions."
+  },
+  {
+    "id": "S07",
+    "verdict": "partly",
+    "reason": "The definition and empowerment premise are supported, but the excerpt says local production should support planetary wellbeing, rather than asserting it does."
+  }
+]

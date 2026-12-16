@@ -32,6 +32,10 @@ function localnodes_platform_action_info_alter(array &$definitions): void {
   foreach ([
     'user_block_user_action' => \Drupal\localnodes_platform\Plugin\Action\BlockMember::class,
     'user_unblock_user_action' => \Drupal\localnodes_platform\Plugin\Action\UnblockMember::class,
+    // The people list's Send email, as the organizers' newsletter (22.2-27).
+    // Set whatever class the definition holds, so it wins over
+    // social_advanced_queue's swap in either hook order.
+    'social_user_send_email' => \Drupal\localnodes_platform\Plugin\Action\NewsletterSendEmail::class,
     // The people list's Add members to group, for the groups a person runs.
     'social_group_add_members_to_group_action' => \Drupal\localnodes_platform\Plugin\Action\AddMembersToRunGroup::class,
   ] as $id => $class) {
@@ -39,12 +43,91 @@ function localnodes_platform_action_info_alter(array &$definitions): void {
   }
 }
 
-/** Implements hook_form_FORM_ID_alter() for the existing People bulk form. */
+/**
+ * Implements hook_social_email_broadcast_notifications_alter().
+ *
+ * Adds "Newsletters from the site organizers" to the member's email
+ * settings (newsletter D8). It names no entity type, so no group or event
+ * send reads it; with no row saved it reads Always.
+ */
+function localnodes_platform_social_email_broadcast_notifications_alter(array &$items): void {
+  $items['community_updates']['bulk_mailing'][] = [
+    'name' => \Drupal\localnodes_platform\Newsletter\NewsletterMailer::SETTING,
+    'label' => t('Newsletters from the site organizers'),
+  ];
+}
+
+/**
+ * Implements hook_batch_alter().
+ *
+ * The people list's Send email reports how many members were left out
+ * (newsletter step 1, P7). The newsletter's processing batch gets our
+ * finished callback, which prints VBO's own messages and then the skipped
+ * count; the select-all prepopulate batch keeps VBO's saveList, so the
+ * multi-page list is saved exactly as VBO wrote it. The three VBO routes are
+ * where a people-list send starts its batch: execute_configurable when the
+ * configure form is sent, execute_batch after a select-all list was saved,
+ * and confirm.
+ */
+function localnodes_platform_batch_alter(array &$batch): void {
+  $url = $batch['source_url'] ?? NULL;
+  if (!$url instanceof \Drupal\Core\Url || !$url->isRouted() || !in_array($url->getRouteName(), [
+    'views_bulk_operations.execute_configurable',
+    'views_bulk_operations.execute_batch',
+    'views_bulk_operations.confirm',
+  ], TRUE)) {
+    return;
+  }
+  if (_localnodes_platform_batch_action_id($batch) !== 'social_user_send_email') {
+    return;
+  }
+  foreach ($batch['sets'] as &$set) {
+    $finished = $set['finished'] ?? NULL;
+    if (is_array($finished) && ($finished[1] ?? NULL) === 'saveList') {
+      continue;
+    }
+    $operation = $set['operations'][0][0] ?? NULL;
+    if (is_array($operation) && ($operation[1] ?? NULL) === 'operation' && is_a($operation[0], \Drupal\views_bulk_operations\ViewsBulkOperationsBatch::class, TRUE)) {
+      $set['finished'] = [\Drupal\localnodes_platform\Plugin\Action\NewsletterSendEmail::class, 'batchFinished'];
+    }
+  }
+  unset($set);
+}
+
+/**
+ * The VBO action id a batch runs, or ''.
+ *
+ * Both of VBO's batch sets carry the view data as their first operation's
+ * first argument (ViewsBulkOperationsBatch::getBatch()); a batch started
+ * from the configure form also has it in the form state.
+ */
+function _localnodes_platform_batch_action_id(array $batch): string {
+  foreach ($batch['sets'] ?? [] as $set) {
+    $action_id = $set['operations'][0][1][0]['action_id'] ?? NULL;
+    if (is_string($action_id) && $action_id !== '') {
+      return $action_id;
+    }
+  }
+  $form_state = $batch['form_state'] ?? NULL;
+  if ($form_state instanceof FormStateInterface) {
+    $action_id = $form_state->get('views_bulk_operations')['action_id'] ?? NULL;
+    if (is_string($action_id)) {
+      return $action_id;
+    }
+  }
+  return '';
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the people list's bulk form.
+ *
+ * A member who may block but not administer users (the site manager role)
+ * keeps only Send email, Block and Unblock. The filter runs as an after-build
+ * so it acts on the select VBO finally built, whatever other alters did.
+ */
 function localnodes_platform_form_views_form_user_admin_people_page_1_alter(array &$form, FormStateInterface $form_state, $form_id): void {
   $actor = \Drupal::currentUser();
   if ($actor->hasPermission('block users') && !$actor->hasPermission('administer users')) {
-    // The profile filters these controls in its last form alter. Finish after
-    // all alters so both scoped actions survive without any account-edit grant.
     $form['#after_build'][] = '_localnodes_platform_member_status_actions_after_build';
   }
   // Setting roles from the people list stays with account 1; the
@@ -61,16 +144,22 @@ function _localnodes_platform_role_actions_after_build(array $form, FormStateInt
   return _localnodes_platform_filter_people_actions($form, $form_state, fn (?string $action_id): bool => !in_array($action_id, ['user_add_role_action', 'user_remove_role_action'], TRUE));
 }
 
-/** Keeps native People controls and their configured labels. */
+/**
+ * Keeps the people list's Send email, Block and Unblock actions only.
+ *
+ * VBO builds its select under the bulk form field's id in the header and
+ * keys each option by its index into the field's selected_actions, not by
+ * action id. /admin/people is an admin route, and the admin theme Claro's
+ * form alter moves that container to $form['bulk_actions_container'] before
+ * any after-build runs, so the select is looked for in both places. The view
+ * comes from the form's build info, each index is mapped to its action id
+ * through the field, and only '' and the allowed indexes stay. Keys and
+ * labels are left as VBO made them, so its submit still resolves the chosen
+ * index.
+ */
 function _localnodes_platform_member_status_actions_after_build(array $form, FormStateInterface $form_state): array {
-  if (!isset($form['header']['user_bulk_form']['action']['#options'])) return $form;
-  $select = &$form['header']['user_bulk_form']['action'];
-  $options = array_intersect_key($select['#options'], ['' => TRUE]);
-  foreach (\Drupal::entityTypeManager()->getStorage('action')->loadMultiple(['user_block_user_action', 'user_unblock_user_action']) as $id => $action) {
-    $options[$id] = $action->label();
-  }
-  $select['#options'] = $options;
-  return $form;
+  $allowed = ['social_user_send_email', 'user_block_user_action', 'user_unblock_user_action'];
+  return _localnodes_platform_filter_people_actions($form, $form_state, fn (?string $action_id): bool => in_array($action_id, $allowed, TRUE));
 }
 
 /**
@@ -201,7 +290,16 @@ function localnodes_platform_comment_access(EntityInterface $comment, $operation
   return _localnodes_platform_private_house_access($comment, (string) $operation, $account);
 }
 
-/** Prevents site roles and former authors from substituting for membership. */
+/**
+ * Prevents site roles and former authors from substituting for membership.
+ *
+ * Inside a members-only scope (MembersOnlyScope) someone who is not a member
+ * is refused every operation. A member is left to the ordinary rules, with
+ * one exception: an account holding a site-wide permission that would reach
+ * someone else's item may edit or remove it there only through a role of
+ * its own membership (an organizer), never through the site role. A reply's
+ * place is its parent's; its owner and its rules are its own.
+ */
 function _localnodes_platform_private_house_access(EntityInterface $entity, string $operation, AccountInterface $account): \Drupal\Core\Access\AccessResultInterface {
   $result = \Drupal\Core\Access\AccessResult::neutral()->addCacheContexts(['user', 'user.roles', 'user.permissions'])
     ->addCacheTags(['group_content_list', 'group_list'])
@@ -211,48 +309,77 @@ function _localnodes_platform_private_house_access(EntityInterface $entity, stri
   foreach ($entities->getStorage('user_role')->loadMultiple($account->getRoles()) as $role) {
     if ($role->isAdmin()) return $result;
   }
-  if ($entity instanceof \Drupal\comment\CommentInterface) {
-    $parent = $entity->getCommentedEntity();
-    return $parent ? _localnodes_platform_private_house_access($parent, $operation, $account)->addCacheableDependency($entity) : $result;
-  }
-  if (!$entity instanceof \Drupal\Core\Entity\FieldableEntityInterface) return $result;
-  $groups = [];
-  $private = FALSE;
-  if ($entity->getEntityTypeId() === 'post') {
-    $private = $entity->hasField('field_visibility') && (string) $entity->get('field_visibility')->value === '3';
-    $gid = $entity->hasField('field_recipient_group') ? $entity->get('field_recipient_group')->target_id : NULL;
-    if ($gid && $entities->hasDefinition('group_content')) {
-      $group = $entities->getStorage('group')->load($gid);
-      if ($group) $groups[] = $group;
-    }
-  }
-  elseif ($entity->getEntityTypeId() === 'node') {
-    $private = $entity->hasField('field_content_visibility') && $entity->get('field_content_visibility')->value === 'group';
-    if ($entities->hasDefinition('group_content')) {
-      foreach ($entities->getStorage('group_content')->loadByEntity($entity) as $relationship) {
-        if ($group = $relationship->getGroup()) $groups[] = $group;
-      }
-    }
-  }
-  else return $result;
+  $place = $entity instanceof \Drupal\comment\CommentInterface ? $entity->getCommentedEntity() : $entity;
+  if (!$place instanceof \Drupal\Core\Entity\FieldableEntityInterface || !in_array($place->getEntityTypeId(), ['post', 'node'], TRUE)) return $result;
+  $result->addCacheableDependency($place);
+  $groups = \Drupal\localnodes_platform\Access\MembersOnlyScope::groupsOf($place);
   foreach ($groups as $group) {
     $result->addCacheableDependency($group);
-    $private = $private || in_array($group->bundle(), ['closed_group', 'secret_group'], TRUE)
-      || ($group->hasField('field_flexible_group_visibility') && $group->get('field_flexible_group_visibility')->value === 'members');
   }
-  if (!$private) return $result;
+  if (!\Drupal\localnodes_platform\Access\MembersOnlyScope::isMembersOnly($place)) return $result;
+  $memberships = [];
   foreach ($groups as $group) {
     // A page explicitly shared with several houses follows their ordinary
     // grants: current membership in any related house can qualify.
-    if ($group->getMember($account)) return $result;
+    if ($membership = $group->getMember($account)) $memberships[] = $membership;
+  }
+  if ($memberships !== []) {
+    if (in_array($operation, ['update', 'delete'], TRUE) && !_localnodes_platform_member_may_change($entity, $operation, $account, $memberships)) {
+      return \Drupal\Core\Access\AccessResult::forbidden('Inside a members-only group only the owner and the organizers change an item.')
+        ->addCacheableDependency($result);
+    }
+    return $result;
   }
   if ($operation === 'view' && \Drupal::hasService('localnodes_platform.departed_author_access')) {
     $policy = \Drupal::service('localnodes_platform.departed_author_access');
-    $result->addCacheableDependency($policy->accessMetadata($entity, $account));
-    if ($policy->canRetainView($entity, $account)) return $result;
+    $result->addCacheableDependency($policy->accessMetadata($place, $account));
+    if ($policy->canRetainView($place, $account)) return $result;
   }
   return \Drupal\Core\Access\AccessResult::forbidden('Private house content requires current house access.')
     ->addCacheableDependency($result);
+}
+
+/**
+ * Whether a member's site role is kept out of someone else's item.
+ *
+ * FALSE only for an account that is not the item's owner, holds a site-wide
+ * permission reaching items of this kind, and holds no role of its own
+ * membership (synchronized site-role group roles do not count) that lets it
+ * change the item. Everyone else is left to the ordinary rules.
+ *
+ * @param \Drupal\group\GroupMembership[] $memberships
+ *   The account's memberships in the item's groups.
+ */
+function _localnodes_platform_member_may_change(EntityInterface $entity, string $operation, AccountInterface $account, array $memberships): bool {
+  if ($entity instanceof \Drupal\user\EntityOwnerInterface && (int) $entity->getOwnerId() === (int) $account->id()) return TRUE;
+  $type = $entity->getEntityTypeId();
+  $bundle = $entity->bundle();
+  [$site, $in_group] = match ($type) {
+    'node' => [
+      ["edit any $bundle content", "delete any $bundle content", 'bypass node access', 'administer nodes', 'remove items outside members-only groups'],
+      ($operation === 'update' ? 'update' : 'delete') . " any group_node:$bundle entity",
+    ],
+    'post' => [
+      ['edit any post entities', 'delete any post entities', 'administer post entities'],
+      ($operation === 'update' ? 'edit' : 'delete') . ' any post entities in group',
+    ],
+    'comment' => [
+      ['administer comments', 'delete all comments', 'remove items outside members-only groups'],
+      'administer comments',
+    ],
+    default => [[], ''],
+  };
+  $reaches = FALSE;
+  foreach ($site as $permission) {
+    $reaches = $reaches || $account->hasPermission($permission);
+  }
+  if (!$reaches) return TRUE;
+  foreach ($memberships as $membership) {
+    foreach ($membership->getRoles(FALSE) as $role) {
+      if ($role->isAdmin() || $role->hasPermission($in_group)) return TRUE;
+    }
+  }
+  return FALSE;
 }
 
 /**
@@ -377,6 +504,10 @@ function localnodes_platform_mailer_user__status_activated_build(EmailInterface 
  * - localnodes_safety_help: the "Hacked or Phished?" help page (22.1-15),
  *   built by SafetyHelpController.
  * - localnodes_get_help: the "Get help" page, built by GetHelpController.
+ * - localnodes_newsletter_stop: the newsletter's stop page (22.2-27), built
+ *   by NewsletterStopController.
+ * - localnodes_newsletter_guide: the newsletter help page at
+ *   /guide/newsletter (22.2-27), built by NewsletterGuideController.
  * - profile__profile__teaser__localnodes and its __sky variant: the member
  *   teaser without keyboard stops inside aria-hidden (22.1 quick task), see
  *   localnodes_platform_theme_suggestions_profile_alter().
@@ -438,6 +569,23 @@ function localnodes_platform_theme($existing, $type, $theme, $path): array {
         'sign_in_button' => FALSE,
       ],
       'template' => 'localnodes-guide',
+      'path' => $path . '/templates',
+    ],
+    // The newsletter's stop page (NewsletterStopController, 22.2-27).
+    'localnodes_newsletter_stop' => [
+      'variables' => [
+        'site_name' => '',
+        'action_url' => '',
+        'done' => FALSE,
+      ],
+      'template' => 'localnodes-newsletter-stop',
+      'path' => $path . '/templates',
+    ],
+    'localnodes_newsletter_guide' => [
+      'variables' => [
+        'people_link' => '',
+      ],
+      'template' => 'localnodes-newsletter-guide',
       'path' => $path . '/templates',
     ],
     // The site terms at /terms (SiteTermsController).
@@ -645,6 +793,29 @@ function localnodes_platform_preprocess_email(array &$variables): void {
   $variables['ln_radius_control'] = $tokens['radius']['control'] ?? '6px';
   $variables['ln_font'] = preg_replace('/[^A-Za-z0-9 ,_-]/', '', (string) ($tokens['font']['sans'] ?? '')) ?: 'sans-serif';
   $variables['ln_site_name'] = (string) \Drupal::config('system.site')->get('name');
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for email__localnodes.
+ *
+ * The greeting, "Hi <name>,", without the <strong> social_swiftmail puts
+ * round the name. The plain-text part is made from the wrapped HTML by
+ * html2text, which writes the text of a <strong> or <b> in capitals, so the
+ * text part read "Hi ROBIN EXAMPLE,". The name is set in a span the wrapper
+ * styles bold instead. Only the two tags change in the greeting as
+ * social_swiftmail made it, so its translation and the mail's language are
+ * kept, and the name stays escaped (an escaped name cannot hold a tag).
+ *
+ * Here and not in localnodes_platform_preprocess_email():
+ * social_swiftmail_preprocess_email() sets the heading and runs after that
+ * one (module order is alphabetical). A suggestion's own preprocess
+ * functions run after its base hook's, so this one sees the heading.
+ */
+function localnodes_platform_preprocess_email__localnodes(array &$variables): void {
+  $heading = $variables['heading'] ?? NULL;
+  if ($heading instanceof \Drupal\Core\StringTranslation\TranslatableMarkup && $heading->getUntranslatedString() === 'Hi <strong>@display_name</strong>') {
+    $variables['heading'] = \Drupal\Core\Render\Markup::create(str_replace(['<strong>', '</strong>'], ['<span class="greeting-name">', '</span>'], (string) $heading));
+  }
 }
 
 /**

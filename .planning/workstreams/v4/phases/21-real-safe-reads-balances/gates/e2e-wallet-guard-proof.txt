@@ -1,0 +1,19 @@
+# 21-41 Task 2: planted mutations in tests/e2e/wallet/test-wallet.ts, one guard each.
+# Each run: npx --no-install playwright test -c tests/e2e/playwright.config.ts wallet-guard.e2e.ts,
+# chain ethereum_sepolia up (local anvil). Mutant applied with an exactly-once anchor check, restored from a saved copy;
+# chain reset after m6 and m7. m1a and m1b are extra: they split m1 into the frame check and the page check.
+# Logged 2026-11-07T04:24:44Z on test-wallet.ts sha256 13181f6cfc0f530d7f7f7dc83398328c85337b7554d96372191abf6ad38440cb,
+# wallet-guard.e2e.ts sha256 0b0b9bebf1d3cf3b9eceb5e8d2ae2a3dc5478b961ad18b65b4599c2f17a15b82.
+# pristine: rc=0 passed=11/11
+# caught 10 of 10; anchor errors: 0
+m1 skip the bridge's host checks (page and frame) | red: (1) host-page: no wallet and a 4100 host refusal on a non-.test page; (2) host-frame: a data: iframe and a cross-host iframe get no wallet and a 4100 host refusal | reverted
+m1a skip only the bridge's frame check (page check kept) | red: (2) host-frame: a data: iframe and a cross-host iframe get no wallet and a 4100 host refusal | reverted
+m1b skip only the bridge's page check (frame check kept) | red: (1) host-page: no wallet and a 4100 host refusal on a non-.test page | reverted
+m2 skip the instanceId comparison | red: (5) wrong-instance: an anvil chain this suite didn't start is refused; (7) swapped-mid-session: a signature is refused once the chain isn't the one installed | reverted
+m3 define window.ethereum on every host (init script host check off) | red: (1) host-page: no wallet and a 4100 host refusal on a non-.test page; (2) host-frame: a data: iframe and a cross-host iframe get no wallet and a 4100 host refusal | reverted
+m4 skip the chainId comparison | red: (6) wrong-chain: the running chain with a different recorded chain id is refused | reverted
+m5 skip the loopback and remote check | red: (3) non-loopback: a non-loopback or remote chain is refused before any network call | reverted
+m6 let anvil_* methods through the allowlist | red: (8) no-chain-control: chain-control and raw-signing methods are refused with 4200 | reverted
+m7 skip the selected-account check | red: (9) wrong-account: a send from another account is refused with 4100 | reverted
+m8 skip the clientVersion check | red: (4) not-anvil: a node that isn't anvil is refused | reverted
+clean: 11 passed

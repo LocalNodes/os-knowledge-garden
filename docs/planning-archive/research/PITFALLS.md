@@ -83,7 +83,7 @@ Mistakes that cause security breaches, financial loss, or require architectural 
 
 **What goes wrong:** The self-service frontend must trigger infrastructure provisioning (Coolify API calls, GitHub Actions). If the middleware/backend that bridges frontend to provisioning is not properly secured, attackers can: (a) trigger unlimited provisioning to exhaust server resources, (b) manipulate subdomain inputs to create infrastructure under attacker-controlled names, (c) probe the Coolify API through the backend as a proxy, (d) trigger GitHub Actions workflows at will.
 
-**Why it happens:** The existing provisioning pipeline (`provision-instance.yml`) was designed for manual triggering by trusted operators. It contains hardcoded secrets (`DRUPAL_ADMIN_PASS: localnodes2026`), uses `workflow_dispatch` which requires repo write access, and has no per-request authentication beyond the GitHub token. Converting this from "trusted operator tool" to "public-facing API" without re-architecting the trust model is the core mistake.
+**Why it happens:** The existing provisioning pipeline (`provision-instance.yml`) was designed for manual triggering by trusted operators. It contains hardcoded secrets (`DRUPAL_ADMIN_PASS: <old-default-admin-password>`), uses `workflow_dispatch` which requires repo write access, and has no per-request authentication beyond the GitHub token. Converting this from "trusted operator tool" to "public-facing API" without re-architecting the trust model is the core mistake.
 
 **Consequences:**
 - **Resource exhaustion:** Each provisioned instance consumes ~1-2GB RAM (MariaDB + Solr + Qdrant + Drupal). 10 malicious provisions = server down. Coolify's concurrent build limit has known bugs where it is not enforced.
@@ -96,7 +96,7 @@ Mistakes that cause security breaches, financial loss, or require architectural 
 - **Payment as the gate:** Require successful Stripe payment BEFORE any provisioning call. Payment is the identity verification AND the rate limiter. Credit card requirement stops most abuse (GitLab adopted this exact approach).
 - **Backend-level rate limiting:** Maximum 1 provisioning request per email per hour. Maximum 3 active instances per Stripe customer. Global maximum of N concurrent provisions (match to server capacity).
 - **Input sanitization is not optional:** The existing workflow validates subdomains with `grep -qE '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'` and checks a small reserved list. The backend must add: length limits (3-30 chars), profanity filtering, trademark checks (basic blocklist), and check against ALL existing Coolify apps (not just compose domains -- the current check can miss apps without `docker_compose_domains` set).
-- **Unique admin passwords per instance:** The current workflow hardcodes `localnodes2026`. Generate per-instance random passwords and deliver via email.
+- **Unique admin passwords per instance:** The current workflow hardcodes `<old-default-admin-password>`. Generate per-instance random passwords and deliver via email.
 - **Do not pass user input directly to shell commands.** The workflow interpolates `${{ inputs.subdomain }}` into curl JSON and shell variables. A backend must sanitize before constructing API calls. Command injection via subdomain names is a real risk.
 
 **Detection:** Monitor Coolify server resource usage. Alert when total container memory exceeds 80% of server RAM. Count active Coolify apps and compare against paying subscribers weekly.
@@ -328,7 +328,7 @@ Mistakes that cause friction or tech debt but are not immediately dangerous.
 
 ### Pitfall 13: Hardcoded Secrets in the Provisioning Pipeline
 
-**What goes wrong:** The current `provision-instance.yml` contains `DRUPAL_ADMIN_PASS: "localnodes2026"` as a hardcoded value. Every instance provisioned has the same admin password. If this password leaks (or is guessed -- it is easily guessable), all instances are compromised.
+**What goes wrong:** The current `provision-instance.yml` contains `DRUPAL_ADMIN_PASS: "<old-default-admin-password>"` as a hardcoded value. Every instance provisioned has the same admin password. If this password leaks (or is guessed -- it is easily guessable), all instances are compromised.
 
 **Prevention:**
 - Generate a unique admin password per instance: `openssl rand -base64 16` (already done for DB passwords in the workflow, but not for admin).

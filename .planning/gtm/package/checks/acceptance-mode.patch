@@ -1,0 +1,384 @@
+--- a/site-email-check.py
++++ b/site-email-check.py
+@@ -7,6 +7,7 @@
+ from pathlib import Path
+ import sys
+ from urllib.request import urlopen
++from urllib.parse import urlparse
+ 
+ 
+ class VisibleText(HTMLParser):
+@@ -19,8 +20,101 @@
+         self.parts.append(data)
+ 
+ 
++
++class NoticeBlocks(HTMLParser):
++    """The approved replacements each occupy one paragraph with one link."""
++    def __init__(self, value):
++        super().__init__(convert_charrefs=True)
++        self.blocks, self.text, self.links, self.inside = [], [], [], False
++        self.feed(value)
++
++    def handle_starttag(self, tag, attrs):
++        if tag == "p":
++            self.text, self.links, self.inside = [], [], True
++        elif tag == "a" and self.inside:
++            self.links.append(dict(attrs).get("href", ""))
++
++    def handle_data(self, data):
++        if self.inside:
++            self.text.append(data)
++
++    def handle_endtag(self, tag):
++        if tag == "p" and self.inside:
++            self.blocks.append((" ".join(" ".join(self.text).split()), self.links))
++            self.inside = False
++
++
++def acceptance_check(scenes, messages):
++    if not all(scene.get("acceptance") for scene in scenes):
++        raise ValueError("acceptance mode needs NEW acceptance scenes, not old quote witnesses")
++    groups = {scene[key] for scene in scenes for key in ("group_name", "other_group_name")}
++    failed = False
++
++    def result(ok, label, detail):
++        nonlocal failed
++        failed |= not ok
++        print(f"{'PASS' if ok else 'FAIL'} {label}: {detail}")
++
++    def notices(message):
++        return [(text, links) for text, links in NoticeBlocks(message["HTML"]).blocks
++                if any(urlparse(link).path.rstrip("/").endswith("/notifications") for link in links)]
++
++    def control(message, scene):
++        return (message["Subject"] == "Social Mailer has been successfully configured!"
++                and scene["control"] in message["scan"])
++
++    for scene in scenes:
++        label = scene["frequency"] + ("/revoked" if scene["revoke"] else "/baseline")
++        mine = [msg for msg in messages if any(user["mail"].lower() in msg["recipients"]
++                for user in scene["users"].values())]
++        for role in ("member", "nonmember", "removed"):
++            address = scene["users"][role]["mail"].lower()
++            if not any(control(msg, scene) and address in msg["recipients"] for msg in mine):
++                raise ValueError(f"{label}: no capture control for {role}")
++        leaks = [msg["ID"] for msg in messages if scene["run"] in msg["scan"]]
++        result(not leaks, label + " all-markers", f"subject/text/HTML mail={','.join(leaks) or 'none'}")
++        member = scene["users"]["member"]["mail"].lower()
++        for case in ("post", "comment", "like", "mention", "document_title"):
++            spec = scene["cases"][case]
++            witnesses = [(msg, text, links) for msg in mine if member in msg["recipients"]
++                         for text, links in notices(msg) if text.startswith(spec["sentence"] + " ")]
++            ok = bool(witnesses)
++            for msg, text, links in witnesses:
++                ok &= len(links) == 1 and urlparse(links[0]).scheme in ("http", "https")
++                if spec["group_resolves"]:
++                    ok &= scene["group_name"] in text
++                else:
++                    ok &= not any(group in text or group in msg["Subject"] for group in groups)
++            result(ok, label + " " + case, "current member; actor/action=" + spec["sentence"] +
++                   "; group=" + ("required" if spec["group_resolves"] else "forbidden") +
++                   "; mail=" + (','.join(sorted({msg['ID'] for msg, _, _ in witnesses})) or 'none'))
++        other = scene["cases"]["other_group"]
++        removed = scene["users"]["removed"]["mail"].lower()
++        kept = [msg["ID"] for msg in mine if removed in msg["recipients"]
++                and any(text.startswith(other["sentence"] + " ") for text, _ in notices(msg))]
++        result(bool(kept), label + " other-group", "removed person still receives " +
++               scene["other_group_name"] + "; mail=" + (','.join(kept) or 'none'))
++        bad = []
++        for msg in mine:
++            is_control = control(msg, scene)
++            if is_control:
++                continue
++            if scene["users"]["nonmember"]["mail"].lower() in msg["recipients"]:
++                bad.append(msg["ID"])
++            if scene["revoke"] and removed in msg["recipients"]:
++                blocks = notices(msg)
++                only_other = bool(blocks) and all(text.startswith(other["sentence"] + " ")
++                                                for text, _ in blocks)
++                if not only_other or scene["group_name"] in msg["scan"]:
++                    bad.append(msg["ID"])
++        result(not bad, label + " delivery", "never-member gets only public control; removed gets "
++               "only public control/other group after removal; bad mail=" + (','.join(sorted(set(bad))) or 'none'))
++    return int(failed)
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--acceptance", action="store_true", help="check title-free notices and departure cleanup")
+     parser.add_argument("--mailpit", required=True)
+     parser.add_argument("--results", type=Path, required=True)
+     args = parser.parse_args()
+@@ -52,6 +146,7 @@
+         summaries.extend(page["messages"])
+     if len({item["ID"] for item in summaries}) != total:
+         raise ValueError("mailbox pagination is incomplete")
++    fixture_addresses = {user["mail"].lower() for scene in scenes for user in scene["users"].values()}
+     messages = []
+     for summary in summaries:
+         message = get("/api/v1/message/" + summary["ID"])
+@@ -63,11 +158,15 @@
+             message["Subject"], message["Text"], message["HTML"], visible]))
+         message["recipients"] = sorted({address["Address"].lower()
+             for header in ("To", "Cc", "Bcc") for address in (message.get(header) or [])})
+-        if any(scene["run"] in message["scan"] for scene in scenes):
++        marked = any(scene["run"] in message["scan"] for scene in scenes)
++        if marked or (args.acceptance and fixture_addresses.intersection(message["recipients"])):
+             if not message["recipients"]:
+                 raise ValueError("marked mail has no recipient data")
+             messages.append(message)
+     (args.results / "caught.json").write_text(json.dumps(messages, indent=2))
++
++    if args.acceptance:
++        return acceptance_check(scenes, messages)
+ 
+     # A delivered transport control for EACH role prevents a reserved-filter false PASS.
+     for scene in scenes:
+--- a/site-email-scene.php
++++ b/site-email-scene.php
+@@ -7,6 +7,13 @@
+ $frequency = getenv('SITE_EMAIL_FREQUENCY');
+ se27_require(in_array($frequency, ['immediately', 'daily', 'weekly'], TRUE), 'bad frequency');
+ $revoke = getenv('SITE_EMAIL_REVOKE') === '1';
++$acceptance = getenv('SITE_EMAIL_ACCEPTANCE') === '1';
++$index = array_search($frequency, ['immediately', 'daily', 'weekly'], TRUE) * 2 + (int) $revoke;
++$surnames = ['Alder', 'Bennett', 'Clarke', 'Dawson', 'Ellis', 'Foster'];
++$houses = ['Willow House', 'Birch House', 'Maple House', 'Oak House', 'Pine House', 'Cedar House'];
++$other_houses = ['Juniper House', 'Elm House', 'Ash House', 'Hazel House', 'Chestnut House', 'Spruce House'];
++$people = ['actor' => 'Maya', 'commenter' => 'Noor', 'liker' => 'Sam', 'mentioner' => 'Iris',
++  'documenter' => 'Tariq', 'member' => 'Robin', 'nonmember' => 'Jordan', 'removed' => 'Alex'];
+ $manager = \Drupal::entityTypeManager();
+ foreach (['social_post', 'social_comment', 'social_like', 'social_mentions',
+   'social_group_flexible_group', 'activity_send_email'] as $module) {
+@@ -22,14 +29,16 @@
+ }
+ $run = 'SE27' . strtoupper(bin2hex(random_bytes(5)));
+ $scene = ['run' => $run, 'frequency' => $frequency, 'revoke' => $revoke,
+-  'cases' => [], 'users' => [], 'prepared' => FALSE, 'delivered' => FALSE];
++  'cases' => [], 'users' => [], 'prepared' => FALSE, 'delivered' => FALSE, 'acceptance' => $acceptance];
+ $templates = ['create_content_in_joined_group', 'create_comment_author_node_post',
+   'create_like_node_or_post', 'create_mention_post'];
+ $accounts = [];
+-foreach (['actor', 'member', 'nonmember', 'removed'] as $role) {
++$roles = $acceptance ? array_keys($people) : ['actor', 'member', 'nonmember', 'removed'];
++foreach ($roles as $role) {
+   $account = $manager->getStorage('user')->create([
+-    'name' => strtolower($run) . '_' . $role,
+-    'mail' => strtolower($run) . '.' . $role . '@example.invalid',
++    'name' => $acceptance ? $people[$role] . ' ' . $surnames[$index] : strtolower($run) . '_' . $role,
++    'mail' => ($acceptance ? strtolower($people[$role] . '.' . $surnames[$index])
++      : strtolower($run) . '.' . $role) . '@example.invalid',
+     'status' => 1, 'roles' => ['verified'], 'preferred_langcode' => 'en',
+     'access' => time(), 'login' => time(),
+   ]);
+@@ -40,27 +49,29 @@
+     se27_require(($saved[$template] ?? NULL) === $frequency, 'preference not saved');
+   }
+   $accounts[$role] = $account;
+-  $scene['users'][$role] = ['uid' => (int) $account->id(), 'mail' => $account->getEmail()];
++  $scene['users'][$role] = ['uid' => (int) $account->id(), 'mail' => $account->getEmail(),
++    'name' => $account->getDisplayName()];
+ }
+ $switcher = \Drupal::service('account_switcher');
+ $switcher->switchTo($accounts['actor']);
+ try {
+   $group = $manager->getStorage('group')->create([
+-    'type' => 'flexible_group', 'label' => $run . ' private house',
++    'type' => 'flexible_group', 'label' => $acceptance ? $houses[$index] : $run . ' private house',
+     'uid' => $accounts['actor']->id(), 'field_flexible_group_visibility' => 'members',
+     'field_group_allowed_visibility' => ['group'], 'field_group_allowed_join_method' => 'added',
+   ]);
+   $group->save();
+-  foreach (['actor', 'member', 'removed'] as $role) {
++  foreach (array_diff($roles, ['nonmember']) as $role) {
+     $group->addMember($accounts[$role]);
+   }
+   $scene['group'] = (int) $group->id();
++  $scene['group_name'] = $group->label();
+   $pages = [];
+-  $post = function ($owner, $text) use ($manager, $group, &$pages) {
++  $post = function ($owner, $text, $in_group = NULL) use ($manager, $group, &$pages) {
+     $entity = $manager->getStorage('post')->create([
+       'type' => 'post', 'user_id' => $owner->id(), 'status' => 1,
+       'field_post' => ['value' => $text, 'format' => 'basic_html'],
+-      'field_recipient_group' => $group->id(), 'field_visibility' => '3',
++      'field_recipient_group' => ($in_group ?? $group)->id(), 'field_visibility' => '3',
+     ]);
+     $entity->save();
+     $pages[] = $entity;
+@@ -79,8 +90,8 @@
+     $parent = $post($accounts[$role], $run . ' comment parent ' . $role);
+     $comment = $manager->getStorage('comment')->create([
+       'comment_type' => 'post_comment', 'entity_type' => 'post', 'entity_id' => $parent->id(),
+-      'field_name' => 'field_post_comments', 'uid' => $accounts['actor']->id(),
+-      'subject' => 'Synthetic reply', 'status' => 1,
++      'field_name' => 'field_post_comments', 'uid' => $accounts[$acceptance ? 'commenter' : 'actor']->id(),
++      'subject' => $acceptance ? $run . '_COMMENT_SUBJECT' : 'Synthetic reply', 'status' => 1,
+       'field_comment_body' => ['value' => $cases['comment']['marker'], 'format' => 'basic_html'],
+     ]);
+     $comment->save();
+@@ -89,7 +100,7 @@
+     $liked = $post($accounts[$role], $cases['like']['marker']);
+     $vote = $manager->getStorage('vote')->create([
+       'type' => 'like', 'entity_type' => 'post', 'entity_id' => $liked->id(),
+-      'user_id' => $accounts['actor']->id(), 'value' => 1, 'value_type' => 'points',
++      'user_id' => $accounts[$acceptance ? 'liker' : 'actor']->id(), 'value' => 1, 'value_type' => 'points',
+     ]);
+     $vote->save();
+     $likes[] = $vote;
+@@ -98,13 +109,13 @@
+   $cases['comment']['objects'] = se27_objects($comments);
+   $cases['like'] += ['template' => 'create_like_node_or_post'];
+   $cases['like']['objects'] = se27_objects($likes);
+-  $mentioned = $post($accounts['actor'], $cases['mention']['marker']);
++  $mentioned = $post($accounts[$acceptance ? 'member' : 'actor'], $cases['mention']['marker']);
+   // CLI skips editor mention parsing: use the same fields as mentions_crud_update().
+   $mentions = [];
+   foreach (['member', 'removed', 'nonmember'] as $role) {
+     $mention = $manager->getStorage('mentions')->create([
+       'entity_type' => 'post', 'entity_id' => $mentioned->id(),
+-      'uid' => $accounts[$role]->id(), 'auid' => $accounts['actor']->id(),
++      'uid' => $accounts[$role]->id(), 'auid' => $accounts[$acceptance ? 'mentioner' : 'actor']->id(),
+     ]);
+     $mention->save();
+     $mentions[] = $mention;
+@@ -113,7 +124,7 @@
+   $cases['mention']['objects'] = se27_objects($mentions);
+   $topic = $manager->getStorage('node')->create([
+     'type' => 'topic', 'title' => $cases['document_title']['marker'],
+-    'uid' => $accounts['actor']->id(), 'status' => 1, 'created' => time() - 60,
++    'uid' => $accounts[$acceptance ? 'documenter' : 'actor']->id(), 'status' => 1, 'created' => time() - 60,
+     'field_content_visibility' => 'group',
+     'body' => ['value' => $cases['document_body']['marker'], 'format' => 'basic_html'],
+   ]);
+@@ -121,7 +132,35 @@
+   $relationship = $group->addRelationship($topic, 'group_node:topic');
+   $cases['document_title']['objects'] = $cases['document_body']['objects'] = se27_objects([$relationship]);
+   $cases['document_title']['template'] = 'create_content_in_joined_group';
+-  $scene['control'] = $run . '_CONTROL';
++  $scene['control'] = $acceptance ? 'the test community' : $run . '_CONTROL';
++  if ($acceptance) {
++    $actor_for = ['post' => 'actor', 'comment' => 'commenter', 'like' => 'liker',
++      'mention' => 'mentioner', 'document_title' => 'documenter'];
++    $actions = ['post' => ' shared something in ' . $group->label() . '.',
++      'comment' => ' commented on something you shared.', 'like' => ' liked something you shared.',
++      'mention' => ' mentioned you in a post.', 'document_title' => ' shared something in ' . $group->label() . '.'];
++    foreach ($actor_for as $case => $role) {
++      $cases[$case]['sentence'] = $accounts[$role]->getDisplayName() . $actions[$case];
++      $cases[$case]['group_resolves'] = in_array($case, ['post', 'document_title'], TRUE);
++    }
++    // The removed person remains a member here: blanket per-user deletion must fail.
++    $other = $manager->getStorage('group')->create([
++      'type' => 'flexible_group', 'label' => $other_houses[$index], 'uid' => $accounts['actor']->id(),
++      'field_flexible_group_visibility' => 'members', 'field_group_allowed_visibility' => ['group'],
++      'field_group_allowed_join_method' => 'added',
++    ]);
++    $other->save();
++    foreach (['actor', 'member', 'removed'] as $role) {
++      $other->addMember($accounts[$role]);
++    }
++    $other_post = $post($accounts['actor'], $run . '_OTHER_GROUP', $other);
++    $scene['other_group'] = (int) $other->id();
++    $scene['other_group_name'] = $other->label();
++    $cases['other_group'] = ['marker' => $run . '_OTHER_GROUP',
++      'objects' => se27_objects([$other_post]), 'template' => 'create_content_in_joined_group',
++      'sentence' => $accounts['actor']->getDisplayName() . ' shared something in ' . $other->label() . '.',
++      'group_resolves' => TRUE];
++  }
+   $pages[] = $topic;
+   $scene['pages'] = se27_objects($pages);
+   se27_save($scene);
+--- a/site-email-phase.php
++++ b/site-email-phase.php
+@@ -48,6 +48,22 @@
+ elseif ($action === 'remove') {
+   se27_require($scene['prepared'] && $scene['revoke'], 'invalid removal stage');
+   $group = $manager->getStorage('group')->load($scene['group']);
++  if (!empty($scene['acceptance']) && $scene['frequency'] !== 'immediately') {
++    $rows = \Drupal::database()->select('user_activity_digest', 'd')->fields('d')
++      ->condition('uid', array_column($scene['users'], 'uid'), 'IN')->execute()->fetchAll();
++    foreach ($scene['cases'] as $name => $case) {
++      if (!isset($case['template'])) {
++        continue;
++      }
++      $ids = array_column($case['receipts'], 'activity');
++      foreach (['member', 'removed'] as $role) {
++        $found = array_filter($rows, fn($row) => (int) $row->uid === $scene['users'][$role]['uid']
++          && in_array((int) $row->activity, $ids, TRUE));
++        se27_require((bool) $found, $name . ' was not stored before removal for ' . $role);
++      }
++    }
++    $scene['stored_before_removal'] = TRUE;
++  }
+   $group->removeMember($users['removed']);
+   $scene['removed'] = TRUE;
+ }
+@@ -62,7 +78,9 @@
+     se27_require((bool) $page, 'page disappeared');
+     foreach (['member', 'nonmember', 'removed'] as $role) {
+       $allowed = $page->access('view', $users[$role]);
+-      $expected = $role === 'member' || ($role === 'removed' && !$scene['revoke']);
++      $other_page = !empty($scene['acceptance']) && $object['type'] === 'post'
++        && (int) $page->get('field_recipient_group')->target_id === $scene['other_group'];
++      $expected = $role === 'member' || ($role === 'removed' && (!$scene['revoke'] || $other_page));
+       se27_require($allowed === $expected, 'page access does not match scene: ' . $role);
+     }
+   }
+@@ -75,16 +93,26 @@
+   $rows = \Drupal::database()->select('user_activity_digest', 'd')->fields('d')
+     ->condition('uid', $uids, 'IN')->execute()->fetchAll();
+   $scene['digest_rows_before_delivery'] = count($rows);
+-  se27_require(count($rows) > 0, 'no digest storage; do not treat an empty capture as PASS');
++  $stored_before = !empty($scene['acceptance']) && $scene['revoke']
++    && !empty($scene['stored_before_removal']);
++  if (!$stored_before) {
++    se27_require(count($rows) > 0, 'no digest storage; do not treat an empty capture as PASS');
++  }
+   foreach ($scene['cases'] as $name => $case) {
+     if (!isset($case['template'])) {
+       continue;
+     }
+     $activity_ids = array_column($case['receipts'], 'activity');
+-    foreach (['member', 'removed'] as $role) {
++    $roles = !empty($scene['acceptance']) && $scene['revoke'] && $name !== 'other_group'
++      ? ['member'] : ['member', 'removed'];
++    foreach ($roles as $role) {
+       $found = array_filter($rows, fn($row) => (int) $row->uid === $scene['users'][$role]['uid']
+         && in_array((int) $row->activity, $activity_ids, TRUE));
+-      se27_require((bool) $found, $name . ' lacks stored digest for ' . $role);
++      // In acceptance removal scenes, before-removal proof was already recorded.
++      // Missing surviving mail is then a checker FAIL, not a setup INCOMPLETE.
++      if (!$stored_before) {
++        se27_require((bool) $found, $name . ' lacks stored digest for ' . $role);
++      }
+     }
+   }
+   \Drupal::state()->set('digest.' . $scene['frequency'] . '.last_run', 0);
+--- a/site-email-run.sh
++++ b/site-email-run.sh
+@@ -8,6 +8,7 @@
+ kit=/tmp/site-email-checks
+ result_dir="${1:-site-email-results}"
+ mailpit_url="${SITE_EMAIL_MAILPIT_URL:-http://127.0.0.1:8025}"
++acceptance="${SITE_EMAIL_ACCEPTANCE:-0}"
+ mkdir -p -- "$result_dir"
+ docker cp . "$site_container:$kit"
+ drush() { docker exec --user www-data --workdir /var/www/html "$site_container" "$drush_path" --root=/var/www/html/html "$@"; }
+@@ -31,6 +32,7 @@
+     echo "RUN $name"
+     docker exec --user www-data --workdir /var/www/html \
+       --env "SITE_EMAIL_FREQUENCY=$frequency" --env "SITE_EMAIL_REVOKE=$revoke" \
++      --env "SITE_EMAIL_ACCEPTANCE=$acceptance" \
+       "$site_container" "$drush_path" --root=/var/www/html/html php:script "$kit/site-email-scene.php" > "$result_dir/$name.log"
+     # Freeze SMTP until real recipient selection has completed.
+     for queue in activity_logger_message activity_creator_logger activity_creator_activities; do
+@@ -54,5 +56,7 @@
+   done
+ done
+ check_status=0
+-python3 site-email-check.py --mailpit "$mailpit_url" --results "$result_dir" || check_status=$?
++checker_args=()
++if [[ "$acceptance" == 1 ]]; then checker_args+=(--acceptance); fi
++python3 site-email-check.py --mailpit "$mailpit_url" --results "$result_dir" "${checker_args[@]}" || check_status=$?
+ exit "$check_status"

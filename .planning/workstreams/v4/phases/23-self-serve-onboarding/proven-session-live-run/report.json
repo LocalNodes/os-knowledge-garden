@@ -1,0 +1,160 @@
+{
+  "config": {
+    "argv": [
+      "/home/dev/.nvm/versions/node/v24.21.0/bin/node",
+      "/home/dev/Code/localnodes/fresh3-p23/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "/tmp/claude-1001/-home-dev-Code-localnodes-fresh3-work/b516f927-01ae-4a0e-a1bf-9e799b9c4922/scratchpad/liverun/playwright.config.mjs",
+      "--reporter=json"
+    ],
+    "configFile": "/tmp/claude-1001/-home-dev-Code-localnodes-fresh3-work/b516f927-01ae-4a0e-a1bf-9e799b9c4922/scratchpad/liverun/playwright.config.mjs",
+    "rootDir": "/tmp/claude-1001/-home-dev-Code-localnodes-fresh3-work/b516f927-01ae-4a0e-a1bf-9e799b9c4922/scratchpad/liverun",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/claude-1001/-home-dev-Code-localnodes-fresh3-work/b516f927-01ae-4a0e-a1bf-9e799b9c4922/scratchpad/liverun/out",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/claude-1001/-home-dev-Code-localnodes-fresh3-work/b516f927-01ae-4a0e-a1bf-9e799b9c4922/scratchpad/liverun",
+        "testIgnore": [],
+        "testMatch": [
+          "*.live.mjs"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "proven-session.live.mjs",
+      "file": "proven-session.live.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "password sign-in, held action, sign, action goes through",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "user",
+                  "description": "proof_live_7e51c68d uid 9 address 0x1deBeB8a6B8147C6e62E586E47ff04883Ed30ac2"
+                },
+                {
+                  "type": "signed message",
+                  "description": "fresh3-p23.ddev.site wants you to sign in with your Ethereum account:\n0x1deBeB8a6B8147C6e62E586E47ff04883Ed30ac2\n\nConfirm it is you on Drush Site-Install. This lets this browser change group funds and votes until you sign out. It moves no money and casts no vote.\n\nURI: https://fresh3-p23.ddev.site\nVersion: 1\nChain ID: 1\nNonce: 1c134ec377c01b6780606b34721b5def\nIssued At: 2026-11-12T12:28:21Z\nExpiration Time: 2026-11-12T12:33:21Z\nRequest ID: session-proof-9"
+                },
+                {
+                  "type": "posts",
+                  "description": "303 /user/login | 200 /user/signature-proof/challenge | 200 /user/signature-proof | 303 /admin/config/safe-accounts/settings"
+                },
+                {
+                  "type": "after",
+                  "description": "Status message The configuration options have been saved. Hide"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14898,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T12:28:08.396Z",
+                  "annotations": [
+                    {
+                      "type": "user",
+                      "description": "proof_live_7e51c68d uid 9 address 0x1deBeB8a6B8147C6e62E586E47ff04883Ed30ac2"
+                    },
+                    {
+                      "type": "signed message",
+                      "description": "fresh3-p23.ddev.site wants you to sign in with your Ethereum account:\n0x1deBeB8a6B8147C6e62E586E47ff04883Ed30ac2\n\nConfirm it is you on Drush Site-Install. This lets this browser change group funds and votes until you sign out. It moves no money and casts no vote.\n\nURI: https://fresh3-p23.ddev.site\nVersion: 1\nChain ID: 1\nNonce: 1c134ec377c01b6780606b34721b5def\nIssued At: 2026-11-12T12:28:21Z\nExpiration Time: 2026-11-12T12:33:21Z\nRequest ID: session-proof-9"
+                    },
+                    {
+                      "type": "posts",
+                      "description": "303 /user/login | 200 /user/signature-proof/challenge | 200 /user/signature-proof | 303 /admin/config/safe-accounts/settings"
+                    },
+                    {
+                      "type": "after",
+                      "description": "Status message The configuration options have been saved. Hide"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/claude-1001/-home-dev-Code-localnodes-fresh3-work/b516f927-01ae-4a0e-a1bf-9e799b9c4922/scratchpad/liverun/out/proven-session.live.mjs-pa-5ead5-on-sign-action-goes-through/test-finished-1.png"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/claude-1001/-home-dev-Code-localnodes-fresh3-work/b516f927-01ae-4a0e-a1bf-9e799b9c4922/scratchpad/liverun/out/proven-session.live.mjs-pa-5ead5-on-sign-action-goes-through/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "97d86df709c91ec5bbe0-ee48ae711291a32e31d2",
+          "file": "proven-session.live.mjs",
+          "line": 14,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-12T12:28:07.801Z",
+    "duration": 15770.713000000002,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

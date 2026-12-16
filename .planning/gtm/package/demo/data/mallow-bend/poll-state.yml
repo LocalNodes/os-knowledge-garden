@@ -1,0 +1,27 @@
+4647463e-d994-4d29-bcef-8297bacc7b6d:
+  uuid: 4647463e-d994-4d29-bcef-8297bacc7b6d
+  poll: d9304eee-5f8e-4755-9455-ccafa64b7273
+  state: closed
+  closes_day: -7
+  unanswered: []
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 301
+    - 311
+59e8b1c4-148b-4f1e-94fa-aa6de22e5ff9:
+  uuid: 59e8b1c4-148b-4f1e-94fa-aa6de22e5ff9
+  poll: d5c6d0cd-6365-4db7-b157-1ade18805550
+  state: open
+  closes_day: 3
+  unanswered:
+  - 2bf95024-bc89-41d0-958d-20ab96204342
+  - 232c2c84-38c0-4c07-9704-913c458132f6
+  - b39f6fba-9fe1-49cc-af9e-ae3cbd6dd0cd
+  - 34e8fb55-e7ff-4dd3-aece-35ad0a5fbf01
+  - 5df785dd-6aeb-4c8b-910e-ef82fdbe093a
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 313
+    - 324

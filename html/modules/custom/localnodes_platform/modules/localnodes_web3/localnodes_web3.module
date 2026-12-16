@@ -22,6 +22,7 @@ use Drupal\localnodes_web3\EmailLink;
 use Drupal\localnodes_web3\SignIn;
 use Drupal\localnodes_web3\SignInEmail;
 use Drupal\localnodes_web3\Sponsor\FeeStatusRefresh;
+use Drupal\localnodes_web3\Sponsor\SiteEnrolment;
 use Drupal\localnodes_web3\SiweHelpLink;
 use Drupal\localnodes_web3\Votes\MembersOnlyRefusedException;
 use Drupal\localnodes_web3\Votes\MembersOnlyWait;
@@ -156,10 +157,11 @@ function localnodes_web3_block_view_siwe_login_block_alter(array &$build, BlockP
 /**
  * Implements hook_form_alter().
  *
- * The log-in and sign-up pages lead with the sign-in button; the password
- * form stays underneath it (see SignIn). Open Social serves the log-in page
- * with its own social_user_login_form in place of core's user_login_form.
- * The sign-up form gets it only for a signed-out visitor: an administrator
+ * The log-in and sign-up pages lead with the sign-in choices (see SignIn).
+ * On the log-in page members get no password form; "Manager sign-in"
+ * (?manager=1) shows it. Open Social serves the log-in page with its own
+ * social_user_login_form in place of core's user_login_form. The sign-up
+ * form gets the choices only for a signed-out visitor: an administrator
  * adding an account at /admin/people/create gets no button.
  */
 function localnodes_web3_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
@@ -170,7 +172,17 @@ function localnodes_web3_form_alter(array &$form, FormStateInterface $form_state
   if ($form_id === 'user_register_form' && !\Drupal::currentUser()->isAnonymous()) {
     return;
   }
-  $form['ln_signin'] = SignIn::formElement();
+  if (!in_array($form_id, SignIn::LOGIN_FORM_IDS, TRUE)) {
+    $form['ln_signin'] = SignIn::formElement();
+    return;
+  }
+  $form['#cache']['contexts'][] = 'url.query_args:' . SignIn::MANAGER_QUERY;
+  SignIn::signInWords($form);
+  $manager = SignIn::managerView();
+  if (!$manager) {
+    SignIn::hidePasswordForMembers($form);
+  }
+  $form['ln_signin'] = SignIn::formElement(!$manager);
 }
 
 /**
@@ -303,8 +315,8 @@ function localnodes_web3_user_update(UserInterface $account): void {
  * Implements hook_ENTITY_TYPE_view_alter() for block_content.
  *
  * The front-page welcome block (Open Social's hero_call_to_action_block)
- * shows "Sign in" and a quiet "Use a password" link in place of its stored
- * button. The stored link is left alone (localnodes_platform sets it to one
+ * shows "Sign in" and the quiet sign-in choices (see SignIn) in place of its
+ * stored button. The stored link is left alone (localnodes_platform sets it to one
  * "Sign in" to the log-in page), so the block shows it again when this module
  * is off.
  */
@@ -343,15 +355,25 @@ function localnodes_web3_module_implements_alter(array &$implementations, string
  * Stores the network fee account's status, so a group payment page on a
  * fresh site can tell who pays the fee without a site manager first opening
  * the Network Fee Account page (FeeStatusRefresh).
+ *
+ * It also enrols the site with its fee service (SiteEnrolment) until that has
+ * worked: no more than every ten minutes after a soft failure, and never
+ * again once the site is enrolled or the fee service is set up for another
+ * site. It never throws, so a fee service that is down cannot fail cron.
  */
 function localnodes_web3_cron(): void {
   FeeStatusRefresh::fromContainer(\Drupal::getContainer())->run();
+  SiteEnrolment::fromContainer(\Drupal::getContainer())->run();
   // Approvals held while a group was members-only are sent for approval
   // once no group of the fund is. The service is there whenever the module
   // is on; a container without it (a test that loads this file alone) has
   // nothing held.
   if (\Drupal::hasService('localnodes_web3.members_only_wait')) {
     \Drupal::service('localnodes_web3.members_only_wait')->releaseApprovals();
+  }
+  // Whether sign-in mail can go out, for the emailed-link page's notice.
+  if (\Drupal::hasService('localnodes_web3.mail_probe')) {
+    \Drupal::service('localnodes_web3.mail_probe')->checkFromCron();
   }
 }
 

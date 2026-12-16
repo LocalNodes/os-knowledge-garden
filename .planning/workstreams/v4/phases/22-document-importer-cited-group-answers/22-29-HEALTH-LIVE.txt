@@ -1,0 +1,37 @@
+# 22-29 health report on live data (fresh3-desk, fresh install at 223a01d, after reruns 5/5b/5c; 2026-11-07 09:11Z)
+# dblog enabled on the fresh install: yes
+AI health report, window 1d (since 2026-11-06 09:11 UTC, now 2026-11-07 09:11 UTC)
+FOLLOW-UP log coverage: oldest kept log row 2026-11-07 08:17 UTC, after the window start (row limit 1000); counts below cover less than the window [threshold: covers the window]
+
+-- Permissions and guards (same-day investigation) --
+OK        permission aborts: 0 [threshold: 0 (any abort means a missing index field or a broken filter)]
+OK        G4 guard fallbacks: 0 [threshold: 0 (an exit path the tests missed: add a test)]
+
+-- Answers (assistant path) --
+OK        answers: 41 (no_answer 24, cited 9, fallback 8) [threshold: none (context for the rates)]
+OK        fallback rate: 19.5% (8 of 41), reasons: no_valid_citations 8 [threshold: 20% with at least 20 answers]
+OK        dropped-label rate: 0 of 41 answers dropped a label; 0 of 12 labels dropped (0.0%) [threshold: no alert; any answer above 0 is a sampling signal]
+OK        assistant latency p50 / p95: 4.6 s / 9.0 s over 41 answers [threshold: p95 15 s]
+OK        slowest single answer: 12.2 s [threshold: 60 s (proxy timeout risk)]
+
+-- Overviews --
+OK        overviews generated: 8 (no_answer 6, cited 2) [threshold: none (context; cache hits log nothing)]
+OK        overview latency p50: 1.6 s over 8 overviews (generation only) [threshold: p50 5 s]
+
+-- Cost --
+OK        tokens per answer (assistant): mean input 1988, output 158 (reasoning 2) over 41 answers [threshold: mean input 17000, output 2800 (2x the 4b typical)]
+OK        tokens per answer (overview): mean input 1381, output 40 (reasoning 0) over 8 answers [threshold: none (context; 4b typical input ~900, output ~600)]
+OK        monthly cost estimate: $2.85 per node (window spend $0.0950 scaled to 30 days; chat only, at $0.75 in / $3.75 out per 1M) [threshold: $20 per node]
+   context: ai_usage_limits gemini since 2026-11-07: input 94909, output 7648, total 102557 tokens (all calls, not per answer)
+
+-- Index and import health --
+OK        index social_posts: 1 pending, oldest 23.8m [threshold: oldest pending item 1 h]
+OK        index social_comments: no pending items [threshold: oldest pending item 1 h]
+OK        imports: 3 runs (finished 3): 28 imported, 1 not searchable, 3 failed, 1 duplicate, 0 refreshed, 1 refused, 0 not uploaded [threshold: none (context)]
+FOLLOW-UP import not-searchable share: 3.4% (1 of 29 imported pages); 3 failed rows [threshold: no alert; any not-searchable or failed row is a sampling signal]
+OK        oldest pending import item: none waiting [threshold: 1 h (follow-up)]
+
+-- Not instrumented --
+N/A       Gemini error rate: no event records provider exceptions or status codes [threshold: 5% of calls in a day; any 400 naming thought signatures]
+
+Result: no breach

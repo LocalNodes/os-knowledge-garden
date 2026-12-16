@@ -1,0 +1,162 @@
+<?php
+
+/**
+ * @file
+ * Install functions for LocalNodes Moderation.
+ */
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_install().
+ *
+ * The site manager may remove topics, events, posts and replies outside
+ * members-only groups and edit any site page. The platform's site-role list
+ * (_localnodes_platform_house_role_allowed_permissions()) names these
+ * permissions, so its prune keeps them. A permission whose page type does
+ * not exist on this site is left out. The site manager reads and closes
+ * reports; a group's organizers read and close the reports in their group;
+ * the site's list of reports uses our words.
+ */
+function localnodes_moderation_install(): void {
+  _localnodes_moderation_grant_site_manager();
+  _localnodes_moderation_grant_organizers();
+  _localnodes_moderation_reword_report_list();
+  _localnodes_moderation_show_group_blocks();
+}
+
+/** The site manager's removal and site-page permissions. */
+function _localnodes_moderation_site_manager_permissions(): array {
+  return [
+    'delete any topic content',
+    'delete any event content',
+    'delete any post entities',
+    'edit any page content',
+    'edit any landing_page content',
+    'remove items outside members-only groups',
+    'view inappropriate reports',
+    'close inappropriate reports',
+  ];
+}
+
+/** Grants the site manager what exists of its list. */
+function _localnodes_moderation_grant_site_manager(): void {
+  $role = Role::load('sitemanager');
+  if ($role === NULL) {
+    return;
+  }
+  $existing = \Drupal::service('user.permissions')->getPermissions();
+  foreach (_localnodes_moderation_site_manager_permissions() as $permission) {
+    if (isset($existing[$permission])) {
+      $role->grantPermission($permission);
+    }
+  }
+  $role->save();
+}
+
+/** A group's organizers read and close the reports in their group. */
+function _localnodes_moderation_grant_organizers(): void {
+  $entities = \Drupal::entityTypeManager();
+  if (!$entities->hasDefinition('group_role')) {
+    return;
+  }
+  foreach ($entities->getStorage('group_role')->loadMultiple() as $role) {
+    // The organizer role of each group type; never a role a site role brings.
+    if (str_ends_with((string) $role->id(), '-group_manager') && !$role->getGlobalRoleId() && $role->getScope() === 'individual' && !$role->hasPermission('see and close reports in this group')) {
+      $role->grantPermission('see and close reports in this group')->save();
+    }
+  }
+}
+
+/**
+ * The site's list of reports in our words.
+ *
+ * The list is Open Social's installed view, so its words are changed here
+ * and not by a file in config/install. A site without the view is left alone.
+ */
+function _localnodes_moderation_reword_report_list(): void {
+  $view = \Drupal::configFactory()->getEditable('views.view.report_overview');
+  if ($view->isNew()) {
+    return;
+  }
+  $words = [
+    'Content Type' => 'Kind',
+    'Operations' => 'Actions',
+    'Report Status' => 'Status',
+    'View Comment' => 'View reply',
+    'View Post' => 'View post',
+    'View Content' => 'View page',
+    'Edit Comment' => 'Edit reply',
+    'Edit Post' => 'Edit post',
+    'Edit Content' => 'Edit page',
+    'Delete Comment' => 'Delete reply',
+    'Delete Post' => 'Delete post',
+    'Delete Content' => 'Delete page',
+    'Close Report' => 'Close report',
+    'No reports available.' => 'No reports match these filters.',
+  ];
+  $display = $view->get('display');
+  if (!is_array($display)) {
+    return;
+  }
+  array_walk_recursive($display, static function (&$value, $key) use ($words): void {
+    if (!is_string($value)) {
+      return;
+    }
+    if (isset($words[$value])) {
+      $value = $words[$value];
+    }
+    elseif ($key === 'filter_rewrite_values') {
+      // The choices of the "Kind" filter.
+      $value = str_replace(['|Comment', '|Nodes'], ['|Reply', '|Pages'], $value);
+    }
+  });
+  // The sentence for a list with nothing to show stands in the admin theme's
+  // card, as the rows do. The list's own text part would strip the card's
+  // wrapper (its text format has no such tag), so the unfiltered text part
+  // holds the sentence.
+  foreach ($display as $id => $one) {
+    $area = $one['display_options']['empty']['area'] ?? NULL;
+    if (is_array($area) && ($area['plugin_id'] ?? '') === 'text' && isset($area['content']['value'])) {
+      unset($display[$id]['display_options']['empty']['area']);
+      $display[$id]['display_options']['empty']['area_text_custom'] = [
+        'id' => 'area_text_custom',
+        'table' => 'views',
+        'field' => 'area_text_custom',
+        'relationship' => 'none',
+        'group_type' => 'group',
+        'admin_label' => '',
+        'plugin_id' => 'text_custom',
+        'empty' => TRUE,
+        'content' => '<div class="gin-layer-wrapper">' . $area['content']['value'] . '</div>',
+        'tokenize' => FALSE,
+      ];
+    }
+  }
+  $view->set('display', $display)->save();
+}
+
+/**
+ * Shows the group header and side card on a group's Reports page.
+ *
+ * Open Social lists the group pages these theme blocks appear on by path.
+ * Blocks a site does not have are skipped, and a path already listed is not
+ * added twice.
+ */
+function _localnodes_moderation_show_group_blocks(): void {
+  $path = '/group/*/reports';
+  $storage = \Drupal::entityTypeManager()->getStorage('block');
+  foreach ($storage->loadMultiple(['socialblue_groupheroblock', 'socialblue_group_statistic_block']) as $block) {
+    $visibility = $block->getVisibility();
+    if (!isset($visibility['request_path']['pages'])) {
+      continue;
+    }
+    $pages = $visibility['request_path']['pages'];
+    if (in_array($path, array_map('trim', preg_split('/\R/', $pages)), TRUE)) {
+      continue;
+    }
+    $visibility['request_path']['pages'] = rtrim($pages) . "\n" . $path;
+    $block->setVisibilityConfig('request_path', $visibility['request_path']);
+    $block->save();
+  }
+}

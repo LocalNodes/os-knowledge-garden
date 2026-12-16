@@ -1,0 +1,12 @@
+{
+ "command": "bash scripts/tests/worker-loop.test.sh",
+ "exitCode": 1,
+ "output": "TAP version 13\n1..11\nnot ok 1 - loop exits 0 after WORKER_MAX_ITERATIONS=3 despite a failing drush call\n  ---\n  message: 'FAIL'\n  expected: '0'\n  actual: '127'\n  ...\nnot ok 2 - exactly one cron:unlock --all call\n  ---\n  message: 'FAIL'\n  expected: '1'\n  actual: '0'\n  ...\nnot ok 3 - cron:unlock --all is the first drush call\n  ---\n  message: 'FAIL'\n  expected: '-r /x --uri=http://y cron:unlock --all'\n  actual: ''\n  ...\nnot ok 4 - three cron:run search_api_cron --force calls\n  ---\n  message: 'FAIL'\n  expected: '3'\n  actual: '0'\n  ...\nnot ok 5 - three cron calls\n  ---\n  message: 'FAIL'\n  expected: '3'\n  actual: '0'\n  ...\nnot ok 6 - seven drush calls in total (1 unlock + 3 x 2)\n  ---\n  message: 'FAIL'\n  expected: '7'\n  actual: '0'\n  ...\nok 7 - drush output bodies never reach the worker log (T-22-12)\nnot ok 8 - failing call is logged with a UTC timestamp and its exit code\n  ---\n  message: 'FAIL'\n  expected: '[worker] <UTC ts> ... cron:run search_api_cron --force exit=1'\n  actual: 'bash: /Users/proofoftom/Code/os-decoupled/fresh3/docker/worker-loop.sh: No such file or directory|'\n  ...\nnot ok 9 - default run-as goes through su -s /bin/bash www-data -c with HOME=/tmp\n  ---\n  message: 'FAIL'\n  expected: '-s|/bin/bash|www-data|-c|HOME=/tmp /var/folders/0_/1jkq70w54_s1gbs8m78_f0nc0000gn/T/tmp.Fdhtma3Nid/drush -r /x --uri=http://y cron:unlock --all|'\n  actual: ''\n  ...\nnot ok 10 - su mode runs unlock + one iteration (3 su calls) and exits 0\n  ---\n  message: 'FAIL'\n  expected: '3 0'\n  actual: '0 127'\n  ...\nnot ok 11 - empty DRUSH exits 2\n  ---\n  message: 'FAIL'\n  expected: '2'\n  actual: '127'\n  ...\n# pass 1\n# fail 10\n",
+ "targetTest": "exactly one cron:unlock --all call",
+ "targetFile": "scripts/tests/worker-loop.test.sh",
+ "expected": "1 cron:unlock --all call recorded by the stub drush",
+ "actual": "0 calls (docker/worker-loop.sh does not exist yet)",
+ "format": "tap",
+ "classifierVerdict": "RED_EVIDENCE_OK (target_test_failed)",
+ "semanticAssessment": "Target test 'exactly one cron:unlock --all call' executed and failed on its planned assertion (expected 1 unlock call, actual 0) for the intended reason: docker/worker-loop.sh does not exist yet, so the stub drush is never invoked. 10 of 11 checks fail on assertions; check 7 (no drush output bodies in the log) passes vacuously in RED because nothing runs."
+}

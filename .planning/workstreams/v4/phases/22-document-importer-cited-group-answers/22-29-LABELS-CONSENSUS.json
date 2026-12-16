@@ -1,0 +1,163 @@
+[
+ {
+  "id": "P01",
+  "verdict": "supported",
+  "codex_reason": "The excerpt explicitly describes organizing social, economic, and human life around ecosystems, watersheds, and living landscapes.",
+  "claude_reason": "Excerpt states ecosystem boundaries, watersheds, living landscapes, rather than administrative abstractions.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P02",
+  "verdict": "not",
+  "codex_reason": "The excerpt does not mention seasonal cycles or guiding principles of the natural order.",
+  "claude_reason": "Seasonal cycles and natural order are not mentioned in the excerpt.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P03",
+  "verdict": "not",
+  "codex_reason": "The excerpt does not define cosmo-localization through globally distributed knowledge commons and localized value production.",
+  "claude_reason": "Excerpt gives references and a paradox passage, no definition of cosmo-localization.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P04",
+  "verdict": "not",
+  "codex_reason": "The excerpt does not describe relocalization, resilient communities, or integration with global knowledge regimes and technologies.",
+  "claude_reason": "Re-localization integrated with global knowledge regimes and technologies is not stated.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P05",
+  "verdict": "not",
+  "codex_reason": "The excerpt does not establish the distinction between globally shared digital resources and locally managed physical resources.",
+  "claude_reason": "Excerpt discusses relocalization and a global knowledge laboratory, not digital-global/physical-local split.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P06",
+  "verdict": "not",
+  "codex_reason": "The excerpt neither mentions Jose Ramos nor identifies anyone primarily associated with the concept.",
+  "claude_reason": "Jose Ramos is not named; excerpt cites Kostakis, Niaros, Dafermos, Bauwens.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P07",
+  "verdict": "supported",
+  "codex_reason": "The excerpt explicitly says centralized decision-making determines what must be done and by whom.",
+  "claude_reason": "Excerpt: firm production uses a centralized decision process deciding what is done and by whom.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P08",
+  "verdict": "not",
+  "codex_reason": "The excerpt says nothing about corporate intellectual property, centralized production, or exporting products.",
+  "claude_reason": "Excerpt says nothing about intellectual property in corporations or centralized production.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P09",
+  "verdict": "supported",
+  "codex_reason": "The excerpt describes market production as attaching prices to jobs to attract interested workers.",
+  "claude_reason": "Excerpt: tagging prices to jobs serves as an attractor for market-based production.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P10",
+  "verdict": "partly",
+  "codex_reason": "Coordinated internet-assisted production without hierarchy or compensation is supported; intrinsic motivations and expertise are not stated.",
+  "claude_reason": "Internet coordination, no hierarchy or pay supported; volunteers, intrinsic motivation, expertise not stated.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P11",
+  "verdict": "not",
+  "codex_reason": "The excerpt discusses shared experiments but does not establish global intellectual property availability or distributed local production.",
+  "claude_reason": "Excerpt says nothing about globally available intellectual property or distributed local production.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P12",
+  "verdict": "partly",
+  "codex_reason": "The excerpt references commons policies and the peer-production era, but does not state the plan's overall transformation aim.",
+  "claude_reason": "Only an 'Age of Peer Production' title fragment; plan's aim to transform economy not stated.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P13",
+  "verdict": "partly",
+  "codex_reason": "The excerpt lists this transformation proposal but does not establish that it is a key goal.",
+  "claude_reason": "Excerpt lists that proposal title, but not that it is a key goal of the plan.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P14",
+  "verdict": "not",
+  "codex_reason": "The excerpt does not mention Alliances, Chambers, social charters, or a Partner State.",
+  "claude_reason": "Alliances, Chambers of the Commons, social charters, Partner State absent from excerpt.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P15",
+  "verdict": "partly",
+  "codex_reason": "Participatory commons creation, maintenance, and accumulation are explicit; non-hierarchical organization is not stated in this excerpt.",
+  "claude_reason": "Commons creation and accumulation of commons supported; non-hierarchical not stated in excerpt.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P16",
+  "verdict": "supported",
+  "codex_reason": "The excerpt explicitly places the seed vault key at the old mill.",
+  "claude_reason": "Excerpt states the seed vault key is kept at the old mill.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P17",
+  "verdict": "supported",
+  "codex_reason": "The included parent post summary explicitly places the seed vault key at the old mill.",
+  "claude_reason": "Parent post summary in comment states key is kept at the old mill.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P18",
+  "verdict": "supported",
+  "codex_reason": "The excerpt shows a fictional member's reply attached to the fictional members notes.",
+  "claude_reason": "Comment by fictional_steward reads 'a fictional members reply' on the notes post.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P19",
+  "verdict": "supported",
+  "codex_reason": "The parent post summary explicitly states that the seed vault key is kept at the old mill.",
+  "claude_reason": "Parent post summary states the seed vault key is kept at the old mill.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P20",
+  "verdict": "supported",
+  "codex_reason": "The original notes explicitly state that the seed vault key is kept at the old mill.",
+  "claude_reason": "Notes body states the seed vault key is kept at the old mill.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P21",
+  "verdict": "supported",
+  "codex_reason": "The excerpt explicitly locates the members' tool ledger in the green tin under the potting bench.",
+  "claude_reason": "Excerpt: tool ledger kept in the green tin under the potting bench.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P22",
+  "verdict": "supported",
+  "codex_reason": "The excerpt explicitly says the cleanup happens once a year in early autumn.",
+  "claude_reason": "Excerpt: pond cleanup happens once a year in early autumn.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ },
+ {
+  "id": "P23",
+  "verdict": "supported",
+  "codex_reason": "The excerpt explicitly says volunteers rake out a third of the blanket weed during the cleanup.",
+  "claude_reason": "Excerpt: volunteers rake out a third of the blanket weed.",
+  "source": "two-model consensus (Codex + Claude Opus, independent); Tom spot-check pending"
+ }
+]

@@ -22,9 +22,9 @@ The AI assistant reveals content the user shouldn't have access to. This happens
 
 **Consequences:**
 - Data breaches of confidential Group content
-- Regulatory violations (GDPR, HIPAA if personal data involved)
+- (withheld from the public copy: legal work)
 - Trust destruction in the community platform
-- Legal liability
+- (withheld from the public copy: legal work)
 
 **How to avoid:**
 1. **In-index filtering**: Apply authorization logic DURING the vector search query, not after retrieval

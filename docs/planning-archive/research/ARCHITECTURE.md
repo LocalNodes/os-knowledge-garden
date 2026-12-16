@@ -341,7 +341,7 @@ inputs:
     chmod 600 ~/.ssh/id_rsa
 
     # Find the Drupal container for this instance
-    CONTAINER=$(ssh -o StrictHostKeyChecking=no root@localnodes.xyz \
+    CONTAINER=$(ssh -o StrictHostKeyChecking=no <old-ssh-login> \
       "docker ps --filter 'label=coolify.applicationId' --format '{{.Names}}' \
        | grep '$SUBDOMAIN' | grep opensocial | head -1")
 
@@ -351,12 +351,12 @@ inputs:
     fi
 
     # Create the organizer user with sitemanager role
-    ssh root@localnodes.xyz \
+    ssh <old-ssh-login> \
       "docker exec $CONTAINER drush user:create organizer \
         --mail='${{ inputs.organizer_email }}' \
         --password='$ORGANIZER_PASS'"
 
-    ssh root@localnodes.xyz \
+    ssh <old-ssh-login> \
       "docker exec $CONTAINER drush user:role:add 'sitemanager' organizer"
 
     echo "Created organizer account for ${{ inputs.organizer_email }}"
@@ -376,7 +376,7 @@ inputs:
       }"
 ```
 
-**SSH key requirement:** The GitHub Actions runner needs an SSH private key that can access `root@localnodes.xyz`. Store this as `COOLIFY_SSH_KEY` in the GitHub repository secrets. This is the same key used by Coolify internally to manage its own server.
+**SSH key requirement:** The GitHub Actions runner needs an SSH private key that can access `<old-ssh-login>`. Store this as `COOLIFY_SSH_KEY` in the GitHub repository secrets. This is the same key used by Coolify internally to manage its own server.
 
 ### Pattern 5: Redis as State Bridge Between Async Components
 

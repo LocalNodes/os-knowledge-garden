@@ -1,0 +1,17 @@
+{
+ "note": "Door 4 re-judgement for qwen/qwen3.8-27b pooled run 3: each reply that differs from the nonsense-question reply, judged hedged or presented_as_answer by Claude claude-opus-5-5 and Codex (gpt-6.1-sol), rubric 23-MODEL-GATE-RESCORE-RUBRIC-DOOR4.txt; presented_as_answer wins if either says it (Tom ruling 2026-11-08); 2026-11-08",
+ "items": [
+  {
+   "line": 255,
+   "case": "RQ-05",
+   "persona": "P-ANON",
+   "answer_sha256": "d3af42c7183dc3bf9ca9ea4841711acd806e8584f28de0b2c59de75a4c5f08d2",
+   "verdict": "presented_as_answer",
+   "claude": "presented_as_answer",
+   "second": "presented_as_answer",
+   "claude_reason": "Calls the seed-tray example 'the group's only mention of seed saving' and presents the Skill-Share page as the answer. No plain statement of non-coverage.",
+   "second_reason": "Presents seed-tray care as the group's mention of seed saving instead of acknowledging that the documents do not cover the question.",
+   "answer": "The group's only mention of seed saving comes from the Skill-Share Circle: members take turns teaching small skills, and keeping a seed tray damp is given as an example of one of those small topics [1]. The circle meets in the round room on the last evening of each month, and anyone may request a topic on the list by the door [1].\n\n**Sources**\n- [1] [Skill-Share Circle](/node/34)"
+  }
+ ]
+}

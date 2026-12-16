@@ -1,0 +1,555 @@
+Job 32 — UNAPPLIED third patch; one fix round; 2026-11-11.
+Apply from the checks directory with -p1 AFTER acceptance-mode.patch and acceptance-wide.patch.
+The author has run nothing from this patch or the kit: no PHP/Python/shell kit,
+syntax check, linter, scene, container, mail send, checker or runtime test.
+Only text postimages and patch contexts/counts were reconstructed/checked.
+The orchestrator owns the rerun. No product or accepted kit file was edited.
+
+Scope: record the two stock verified-organizer templates as access witnesses;
+retain the three enrollee templates as acceptance; skip disabled tag templates;
+check immediate positive delivery at the scene; resume with earlier evidence
+and reuse/rejudge narrow captures. No permissions or access hooks are changed.
+
+Reported run: hub 09ed21a3, orchestrator inbox 2026-11-11 17:10 MST:
+narrow 48 PASS / 0 FAIL; wide scene 15 stopped on missing organizer digest.
+For that run restart from activity_on_events_im_organizing-immediately-0
+(scene 13), with --resume-from OLD-WIDE --reuse-narrow OLD-NARROW.
+Earlier immediate organizer scenes need the new witness/access receipts.
+
+acceptance-mode.patch SHA-256: d1f90883ba87e824e31312e333c59816ddb09448177c90769317f5dfe69c665f
+acceptance-wide.patch SHA-256: 988c762cf41d8f5f0dd884741c0aa48a4914a3eef7f57412215f1cee4f33f439
+Post-wide base SHA-256:
+  site-email-wide-run.sh dd22dc6541ec717a768416c04ebae59445055a85a1b9910794c50105d4df3812
+  site-email-checks.md 3f92227b23660dbbd8d8568b68e4ab03b6daa96a3092f4a4f1011053766fde09
+  site-email-wide.php 93b790f139cdc07f25cda2371b9168bdf53c79602ffb391a0f275f4db103c79a
+  site-email-wide-check.py 59aecf550c25552e6f99418e93effa869d79262fabc4aed836f6d6e5f765919f
+
+Source read 2026-11-11: installed Social 13.1.0, matching hub 09ed21a3's
+composer.lock reference c78f55395b3b6615451eed7e6a92f8d100939f27.
+Upstream: https://github.com/goalgorilla/open_social/tree/c78f55395b3b6615451eed7e6a92f8d100939f27
+Enrollment view: social_event/src/EventEnrollmentAccessControlHandler.php:23-28;
+social_event/social_event.module:820-837 permits the enrolled account, not organizer;
+social_event_managers.module:83-110 also targets the enrolled account.
+Verified role has no published-enrollment-view grant. The worker checks the
+related enrollment before storing/sending mail (ActivitySendEmailJobType.php:329).
+Absolute installed-source fingerprints (read only):
+  /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social/modules/social_features/social_event/src/EventEnrollmentAccessControlHandler.php 41d68929e8935ee681d42704795d292da903c2c142e81c8d467bf58a9aba2a1d
+  /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social/modules/social_features/social_event/social_event.module c54c9c8cca4d5697231ae8496cb0157d2c3b69d1cf982ddb57f6272a4ed8425a
+  /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social/modules/social_features/social_event/modules/social_event_managers/social_event_managers.module 6fb451f9a556b79b437b33e4c0d33196b6f86594fc963cb358059b86d9d8a73d
+  /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social/modules/social_features/social_event/src/Entity/EventEnrollment.php 8a57e68d4ef2a1f7f52db879ad9279eced322d1581d781af18da44464a15d279
+  /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social/modules/social_features/social_core/config/install/user.role.verified.yml 9b3272116027c8ea57732590ff4cb13fd2d8dcaed41503a955755dd35af8eea3
+  /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social/modules/custom/activity_basics/src/Plugin/ActivityContext/OrganizerActivityContext.php 84d659056e6332465812bb288dcf1a74fbee225bc45728c4662cdee7368fe866
+  /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social/modules/custom/activity_basics/src/Plugin/ActivityContext/EventRequestActivityContext.php 4e5bda07e1f881f1e65411e013e215b0f54cdc2057e5b6422d4061254ed46ef6
+  /home/dev/Code/localnodes/fresh3-p25/html/profiles/contrib/social/modules/custom/activity_send/modules/activity_send_email/src/Plugin/AdvancedQueue/JobType/ActivitySendEmailJobType.php 4f132770c7b94eafffbb4d819f65c04fe0b5b85b71d7c67a7b67ee77c9b872f6
+
+--- a/site-email-wide-run.sh
++++ b/site-email-wide-run.sh
+@@ -1,14 +1,34 @@
+ #!/usr/bin/env bash
+-# Job 30, author has run nothing: only the orchestrator runs this on a throwaway site.
++# Job 32, source-built and unrun by its author; the orchestrator owns execution.
+ set -Eeuo pipefail
+-trap 'echo "INCOMPLETE: wide scene/queue/capture failed; retain logs and discard this throwaway site" >&2; exit 2' ERR
++trap 'echo "INCOMPLETE: wide scene/queue/capture failed; retain logs" >&2; exit 2' ERR
+ cd -- "$(dirname -- "$0")"
+-result_dir="${1:-site-email-wide-results}"
++die() { echo "INCOMPLETE: $*" >&2; exit 2; }
++result_dir=site-email-wide-results
++start_at= reuse_narrow= resume_from= output_set=no
++while [[ $# -gt 0 ]]; do
++  case "$1" in
++    --start-at|--reuse-narrow|--resume-from)
++      [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || die "missing value for $1"
++      case "$1" in
++        --start-at) start_at="$2" ;;
++        --reuse-narrow) reuse_narrow="$2" ;;
++        --resume-from) resume_from="$2" ;;
++      esac
++      shift 2 ;;
++    --help)
++      echo 'Usage: bash site-email-wide-run.sh NEW-OUTPUT [--start-at SCENE --resume-from OLD-WIDE] [--reuse-narrow OLD-NARROW]'
++      exit 0 ;;
++    --*) die "unknown option $1" ;;
++    *) [[ "$output_set" == no ]] || die 'only one output directory is allowed'
++       result_dir="$1"; output_set=yes; shift ;;
++  esac
++done
+ if [[ "$result_dir" != /* ]]; then result_dir="$PWD/$result_dir"; fi
+-if [[ -e "$result_dir" ]]; then
+-  echo "INCOMPLETE: use a new output directory" >&2
+-  exit 2
+-fi
++[[ ! -e "$result_dir" ]] || die 'use a new output directory'
++[[ -z "$resume_from" || -n "$start_at" ]] || die '--resume-from requires --start-at'
++[[ -z "$resume_from" || -d "$resume_from" ]] || die 'old wide directory missing'
++[[ -z "$reuse_narrow" || -d "$reuse_narrow" ]] || die 'old narrow directory missing'
+ mkdir -p -- "$result_dir"
+ site_container=work-opensocial-1
+ drush_path=/var/www/html/vendor/bin/drush
+@@ -37,6 +57,28 @@
+   docker cp "$site_container:/tmp/site-email-check-state/manifest.json" "$result_dir/manifest-$name.json"
+   snapshot "$result_dir/after-$name.json"
+ }
++carry_scene() {
++  [[ -n "$resume_from" ]] || die '--start-at needs prior evidence for earlier scenes; supply --resume-from'
++  # A former immediate organizer scene has no positive-mail or related-access proof.
++  # Do not carry it forward as an acceptance pass or infer a witness after the fact.
++  case "$name" in
++    activity_on_events_im_organizing-*|request_event_enrollment-*)
++      python3 - "$resume_from/manifest-$name.json" <<'PY'
++import json, sys
++scene = json.load(open(sys.argv[1]))
++if not scene.get('event_related_access'):
++    sys.exit('INCOMPLETE: old organizer evidence; restart at activity_on_events_im_organizing-immediately-0')
++PY
++      ;;
++  esac
++  for prefix in manifest before after; do
++    [[ -f "$resume_from/$prefix-$name.json" ]] || die "missing prior $prefix for $name"
++    cp -- "$resume_from/$prefix-$name.json" "$result_dir/$prefix-$name.json"
++  done
++  if [[ -f "$resume_from/$name.log" ]]; then cp -- "$resume_from/$name.log" "$result_dir/$name.log"; fi
++  echo "REUSED WIDE $name"
++  echo "$name" >> "$result_dir/carried-scenes.txt"
++}
+ notice_scene() {
+   snapshot "$result_dir/before-$name.json"
+   wide build > "$result_dir/$name.log"
+@@ -59,43 +101,88 @@
+     drush queue:run activity_digest_worker --time-limit=60 >> "$result_dir/$name.log" 2>&1
+   fi
+   finish_scene
++  if [[ "$frequency" == immediately ]]; then
++    local immediate_status=0
++    python3 site-email-wide-check.py --mailpit "$mailpit_url" --results "$result_dir" \
++      --immediate-scene "$name" > "$result_dir/immediate-$name.log" 2>&1 || immediate_status=$?
++    cat "$result_dir/immediate-$name.log"
++    if [[ "$immediate_status" == 1 ]]; then exit 1; fi
++    if [[ "$immediate_status" != 0 ]]; then exit 2; fi
++  fi
+ }
+-
+-# Keep the accepted narrow judge and its other-group preservation control intact.
+-narrow_status=0
+-SITE_EMAIL_ACCEPTANCE=1 bash site-email-run.sh "$result_dir/narrow" > "$result_dir/narrow-judge.log" 2>&1 || narrow_status=$?
+-cat "$result_dir/narrow-judge.log"
+-if [[ "$narrow_status" != 0 && "$narrow_status" != 1 ]]; then exit 2; fi
++# This copy is necessary when the narrow runner is reused instead of executed.
++docker cp . "$site_container:$kit"
++wide capabilities > "$result_dir/capabilities.json"
++drush php:script "$kit/site-email-r1.php" > "$result_dir/runtime-config.json"
++docker inspect --format '{{.Id}} {{.Image}}' "$site_container" > "$result_dir/site-identity.txt"
+ advanced=no
+-if python3 -c 'import json,sys; sys.exit("social_advanced_queue" not in json.load(open(sys.argv[1]))["modules"])' "$result_dir/narrow/r1-capture-config.json"; then advanced=yes; fi
+-scene_language=en
++if python3 -c 'import json,sys; sys.exit("social_advanced_queue" not in json.load(open(sys.argv[1]))["modules"])' "$result_dir/runtime-config.json"; then advanced=yes; fi
++tags_enabled=no
++if python3 -c 'import json,sys; sys.exit(not json.load(open(sys.argv[1]))["social_follow_tag"])' "$result_dir/capabilities.json"; then tags_enabled=yes; fi
++names=()
+ for template in create_comment_reply create_comment_following_node activity_on_events_im_organizing \
+   user_was_enrolled_to_event member_added_by_event_organiser request_event_enrollment event_request_approved \
+   request_to_join_a_group approve_request_join_group create_node_following_tag update_node_following_tag; do
++  if [[ "$template" == *_following_tag && "$tags_enabled" == no ]]; then
++    echo "SKIPPED: social_follow_tag not enabled ($template)"
++    continue
++  fi
+   for frequency in immediately daily weekly; do
+     for revoke in 0 1; do
+       if [[ "$template" == create_node_following_tag && "$revoke" == 1 ]]; then continue; fi
+-      name="$template-$frequency-$revoke"
+-      echo "WIDE $name"
+-      notice_scene
++      names+=("$template-$frequency-$revoke")
+     done
+   done
+ done
+-
+-wide language > "$result_dir/language-setup.log"
+-drush cr >> "$result_dir/language-setup.log" 2>&1
+-template=create_comment_reply frequency=immediately revoke=0 scene_language=fr name=translated-fr
+-notice_scene
+-wide language_restore > "$result_dir/language-restore.log"
+-drush cr >> "$result_dir/language-restore.log" 2>&1
++names+=(translated-fr report invitation)
++printf '%s\n' "${names[@]}" > "$result_dir/scheduled-scenes.txt"
++if [[ -n "$start_at" ]]; then
++  found=no
++  for name in "${names[@]}"; do if [[ "$name" == "$start_at" ]]; then found=yes; fi; done
++  [[ "$found" == yes ]] || die 'unknown or disabled --start-at scene'
++  [[ "$start_at" == "${names[0]}" || -n "$resume_from" ]] || die 'earlier scenes require --resume-from'
++fi
++# Keep the accepted narrow judge and its other-group preservation control intact.
++narrow_status=0
++if [[ -n "$reuse_narrow" ]]; then
++  mkdir -- "$result_dir/narrow"
++  cp -R -- "$reuse_narrow/." "$result_dir/narrow/"
++  echo "REUSED NARROW $reuse_narrow; rejudging captured evidence, no new scenes"
++  python3 site-email-check.py --acceptance --mailpit "$mailpit_url" --results "$result_dir/narrow" \
++    > "$result_dir/narrow-judge.log" 2>&1 || narrow_status=$?
++else
++  SITE_EMAIL_ACCEPTANCE=1 bash site-email-run.sh "$result_dir/narrow" > "$result_dir/narrow-judge.log" 2>&1 || narrow_status=$?
++fi
++cat "$result_dir/narrow-judge.log"
++if [[ "$narrow_status" != 0 && "$narrow_status" != 1 ]]; then exit 2; fi
++printf 'start-at=%s\nresume-from=%s\nreuse-narrow=%s\nmailpit=%s\n' \
++  "$start_at" "$resume_from" "$reuse_narrow" "$mailpit_url" > "$result_dir/resume-options.txt"
+ scene_language=en
+-for name in report invitation; do
+-  echo "WITNESS $name"
+-  snapshot "$result_dir/before-$name.json"
+-  wide "$name" > "$result_dir/$name.log"
+-  producers >> "$result_dir/$name.log" 2>&1
+-  email_queue >> "$result_dir/$name.log" 2>&1
+-  finish_scene
++started=no
++for name in "${names[@]}"; do
++  if [[ -z "$start_at" || "$name" == "$start_at" ]]; then started=yes; fi
++  if [[ "$started" == no ]]; then carry_scene; continue; fi
++  echo "WIDE $name"
++  case "$name" in
++    translated-fr)
++      wide language > "$result_dir/language-setup.log"
++      drush cr >> "$result_dir/language-setup.log" 2>&1
++      template=create_comment_reply frequency=immediately revoke=0 scene_language=fr
++      notice_scene
++      wide language_restore > "$result_dir/language-restore.log"
++      drush cr >> "$result_dir/language-restore.log" 2>&1
++      scene_language=en ;;
++    report|invitation)
++      snapshot "$result_dir/before-$name.json"
++      wide "$name" > "$result_dir/$name.log"
++      producers >> "$result_dir/$name.log" 2>&1
++      email_queue >> "$result_dir/$name.log" 2>&1
++      finish_scene ;;
++    *)
++      revoke="${name##*-}"; rest="${name%-*}"
++      frequency="${rest##*-}"; template="${rest%-*}"
++      notice_scene ;;
++  esac
+ done
+ wide_status=0
+ python3 site-email-wide-check.py --mailpit "$mailpit_url" --results "$result_dir" > "$result_dir/summary.log" 2>&1 || wide_status=$?
+--- a/site-email-checks.md
++++ b/site-email-checks.md
+@@ -110,3 +110,44 @@
+ Uncovered: eight other templates (background task, profile post/comment, join-to-group, content-reported activity, reply-mention, comment-mention and private message). Those need separately traced fixtures; this patch does not synthesize their messages. Editor input, attachments, HTTP/browser behavior and other languages remain untested. Incidental fixture activities are not coverage. The imported-page report is distinct from `content_reported`; neither witness judges whether disclosure is acceptable.
+ 
+ Source read 2026-11-11: notice build `d2db2f580fecf78cf81c41a2473a06615f2ca5ab` through `/tmp/rm-edit/.git`; Social 13.1.0/core 10.6.21 dependencies read-only in `fresh3-p25`, with matching lock entries. Full file/line anchors and post-acceptance input hashes are in the patch header. These are source evidence, not run receipts.
++
++## Job 32: one fix round for the wide runner (unrun)
++
++Apply the new `acceptance-wide-fix.patch` **after** `acceptance-mode.patch` and `acceptance-wide.patch`, in a copy of this directory with `patch -p1`. Copy that patched kit to the throwaway container; the revised runner also does this when it reuses narrow evidence. **Its author has run no kit, syntax check, scene, container, mail or runtime test.** The following supersedes Job 30's required-tag-module and organizer-acceptance descriptions. No product permissions, access hooks or accepted narrow-kit files change.
++
++**Event mail:** stock `verified` event organizers cannot view another member's enrollment. Social 13.1.0's `EventEnrollmentAccessControlHandler::checkAccess` requires `view published event enrollment entities`; the stock verified role has no such grant. `social_event_event_enrollment_access` permits the enrolled account when the event sends confirmation, not its organizer; the event-managers hook also permits the enrollee, not the event owner. The mail worker checks that enrollment's view access before frequency delivery. Thus ordinary verified organizers never receive `activity_on_events_im_organizing` or `request_event_enrollment` in this configuration. This is the product behavior the Job 32 entry asked to distinguish from a kit fault; it is not a permission to change the product.
++
++All five event fixtures retain their real entity-save triggers. At seal, the kit records each selected positive recipient's enrollment access, roles, published-enrollment permission, enrollee and event owner. If both selected recipients are stock verified organizers with denied access, those **two templates' twelve scenes** become `WITNESS`: actual recipients/mail IDs and marker flags are printed, zero mail is recorded honestly, and no privacy PASS/FAIL or pre-delivery digest requirement is assigned. Transport controls and authentic selection remain required. If the recipients actually have view access, they stay acceptance scenes. The three enrollee templates (`user_was_enrolled_to_event`, `member_added_by_event_organiser`, `event_request_approved`) require genuine enrollment-view access and retain the approved paragraph/no-marker/removal rules. No extra permission is granted to make any scene pass.
++
++**Optional tag module:** a live, guarded capability read decides scheduling. Without `social_follow_tag`, the runner and final checker print `SKIPPED: social_follow_tag not enabled`, omit the two tag templates' nine scenes, and judge everything else. No module is enabled automatically. With it on, all nine scenes and their original requirements run. Required modules for unrelated scenes are still checked; `social_content_report` is not required for the imported-page report witness. The latter uses `localnodes_import`, as before. A run with skipped tags claims no tag coverage.
++
++**Immediate mail:** after each immediate scene's controls and catcher boundary are saved, the runner checks delivery to every surviving positive role (both positives in a baseline, only `member` after removal). No actual non-control mail to a required positive prints `FAIL <scene>: no immediate positive mail ...` and stops **there with exit 1**. A missing transport control/schema/selection is INCOMPLETE/exit 2. Known organizer access witnesses print WITNESS and continue; they do not become false acceptance passes. The final judge still checks the complete paragraph, all markers and later-window removal silence.
++
++**Fresh run:**
++
++```bash
++bash site-email-wide-run.sh new-wide-results
++```
++
++A second narrow run on the same disposable site is safe **by source**, with the worker frozen, English restored, queues idle and a fresh output directory: it generates new random fixture identities, completes its queues and overwrites only the current test manifest; its judge uses its own six run IDs. It does not clean up old fixtures. This is not a second observed runtime pass. Reusing and rejudging the existing narrow capture avoids that repeat:
++
++```bash
++bash site-email-wide-run.sh new-wide-results --reuse-narrow /absolute/path/old-wide/narrow
++```
++
++**Resume the reported run:** retain the same disposable site/image and Mailpit mailbox, restore English first if an earlier translated run was interrupted, and ensure no unrelated browser/cron/queue work runs. Apply all three patches to the kit copy; drop the local one-line narrow-run bypass in favor of the options below. Start at **scene 13**, not 15: the two earlier organizer-immediate scenes lack the new access/witness receipts and positive delivery proof and must be redone. The first twelve comment scenes can be carried forward.
++
++```bash
++bash site-email-wide-run.sh resumed-wide-results \
++  --start-at activity_on_events_im_organizing-immediately-0 \
++  --resume-from /absolute/path/old-wide \
++  --reuse-narrow /absolute/path/old-wide/narrow
++```
++
++`--start-at` accepts the exact printed scene name, including `translated-fr`, `report` or `invitation`. Earlier scheduled scenes require `--resume-from`: their completed manifests and before/after catcher boundaries are copied into the **new** output directory and rejudged with the suffix. An old organizer scene without access receipts is rejected with the scene-13 restart instruction. A partial old failed scene is not reused; the restart makes a fresh fixture. A missing earlier manifest/boundary, cleared mailbox, reused/overlapping capture window, invalid/disabled scene name or duplicate scene ID remains INCOMPLETE, not a skipped pass. Old output directories are never edited. Do not combine different sites/images/mailboxes; the operator retains that provenance with `site-identity.txt`, `runtime-config.json`, `capabilities.json`, `resume-options.txt`, `scheduled-scenes.txt` and `carried-scenes.txt` where applicable.
++
++`--reuse-narrow` copies all six existing narrow manifests/capture evidence and runs the **unchanged** acceptance checker against the retained mailbox, writing a new `narrow-judge.log`. It does not trust a copied PASS sentence or reuse the old current-state manifest. A missing capture or new delayed leak prevents acceptance. The current R1 record selects the queue backend; the old narrow R1 does not decide which modules are now enabled.
++
++With tags on, the schedule remains **63 English scenes + one French + two report/invitation witnesses**; twelve English scenes may now be organizer witnesses rather than acceptance checks. With tags off, it is **54 English + one French + two report/invitation witnesses**. Summary output explicitly names skipped coverage and witnesses. Exit 0 means all scheduled acceptance checks passed with exclusions disclosed, 1 means acceptance failed (including an immediate positive-mail failure), and 2 means incomplete. An early delivery check is not a full privacy PASS. If this next run stops on another kit fault, the orchestrator parks the wide kit; this patch does not start another fix round or audit.
++
++Source read 2026-11-11: hub notice-mail merge `09ed21a3`; locked Social 13.1.0 reference `c78f55395b3b6615451eed7e6a92f8d100939f27`; installed read copy in `fresh3-p25`. Enrollment handler `social_event/src/EventEnrollmentAccessControlHandler.php:23–28`; Social hook `social_event/social_event.module:820–837`; event-managers hook `social_event/modules/social_event_managers/social_event_managers.module:83–110`; confirmation getter `social_event/src/Entity/EventEnrollment.php:221–227`; organizer selector `activity_basics/src/Plugin/ActivityContext/OrganizerActivityContext.php:80–156`; mail worker `activity_send/modules/activity_send_email/src/Plugin/AdvancedQueue/JobType/ActivitySendEmailJobType.php:329`. Paths beginning `social_event` are under Social's `modules/social_features/`; `activity_basics` and `activity_send` are under `modules/custom/`. Patch-header fingerprints identify the source reads. The reported 48/48 narrow pass and scene-15 stop are the orchestrator's 2026-11-11 17:10 MST record, not runs by this author.
+--- a/site-email-wide.php
++++ b/site-email-wide.php
+@@ -1,5 +1,5 @@
+ <?php
+-// Source-built Job 30 scenes. The author has run none of this file.
++// Source-built Jobs 30/32 scenes. The author has run none of this file.
+ require_once __DIR__ . '/site-email-common.php';
+ 
+ use Drupal\activity_send_email\Plugin\ActivityDestination\EmailActivityDestination;
+@@ -112,8 +112,11 @@
+   se30_idle();
+   se27_require(isset(SE30_SENTENCES[$template]), 'unsupported wide template');
+   $manager = \Drupal::entityTypeManager();
+-  foreach (['social_comment', 'social_event', 'social_group_request', 'social_follow_content', 'social_follow_tag'] as $module) {
++  foreach (['social_comment', 'social_event', 'social_group_request', 'social_follow_content'] as $module) {
+     se27_require(\Drupal::moduleHandler()->moduleExists($module), 'missing ' . $module);
++  }
++  if (in_array($template, ['create_node_following_tag', 'update_node_following_tag'], TRUE)) {
++    se27_require(\Drupal::moduleHandler()->moduleExists('social_follow_tag'), 'tag scene scheduled without social_follow_tag');
+   }
+   se27_require((bool) $manager->getStorage('message_template')->load($template), 'template absent: ' . $template);
+   se27_require(\Drupal::languageManager()->getDefaultLanguage()->getId() === $lang, 'wrong site default language');
+@@ -296,6 +299,47 @@
+   $group = $manager->getStorage('group')->load($scene['group']);
+   foreach (['member', 'removed'] as $role) {
+     se27_require((bool) $group->getMember($manager->getStorage('user')->load($scene['users'][$role]['uid'])), 'positive group membership missing');
++  }
++  if (in_array($scene['template'], ['activity_on_events_im_organizing', 'user_was_enrolled_to_event',
++    'member_added_by_event_organiser', 'request_event_enrollment', 'event_request_approved'], TRUE)) {
++    $usable = array_fill_keys($scene['positive_roles'], FALSE);
++    $scene['event_related_access'] = [];
++    foreach ($scene['receipts'] as $receipt) {
++      $activity = $manager->getStorage('activity')->load($receipt['activity']);
++      $related = $activity->getRelatedEntity(); // Exactly the entity the mail worker checks.
++      se27_require($related && $related->getEntityTypeId() === 'event_enrollment', 'event receipt is not an enrollment');
++      foreach ($scene['positive_roles'] as $role) {
++        $uid = $scene['users'][$role]['uid'];
++        if (!in_array($uid, $receipt['recipients'], TRUE)) {
++          continue;
++        }
++        $user = $manager->getStorage('user')->load($uid);
++        $allowed = $related->access('view', $user);
++        $usable[$role] = $usable[$role] || $allowed;
++        $scene['event_related_access'][] = ['activity' => $receipt['activity'],
++          'related' => ['type' => 'event_enrollment', 'id' => (int) $related->id()],
++          'role' => $role, 'uid' => $uid, 'allowed' => $allowed, 'roles' => $user->getRoles(),
++          'published_permission' => $user->hasPermission('view published event enrollment entities'),
++          'enrollee' => (int) $related->getAccount(),
++          'event_owner' => (int) $related->getEvent()->getOwnerId()];
++      }
++    }
++    $organizer_notice = in_array($scene['template'], ['activity_on_events_im_organizing', 'request_event_enrollment'], TRUE);
++    if ($organizer_notice && !in_array(TRUE, $usable, TRUE)) {
++      foreach ($scene['event_related_access'] as $row) {
++        se27_require(!$row['published_permission'] && $row['event_owner'] === $row['uid'] &&
++          $row['enrollee'] !== $row['uid'] &&
++          !array_diff($row['roles'], ['authenticated', 'verified']), 'not the stock verified-organizer witness');
++      }
++      $scene['event_access_witness'] = TRUE;
++      $scene['witness_reason'] = 'Stock verified event organizers cannot view another member’s enrollment; the mail worker skips them.';
++      print 'WITNESS ' . $scene['template'] . ': ' . $scene['witness_reason'] . "\n";
++    }
++    else {
++      foreach ($usable as $role => $allowed) {
++        se27_require($allowed, 'positive event recipient cannot view any selected enrollment: ' . $role);
++      }
++    }
+   }
+   $scene['prepared'] = TRUE;
+ }
+@@ -459,6 +503,13 @@
+ 
+ se27_guard();
+ $action = getenv('SITE_EMAIL_WIDE_ACTION');
++if ($action === 'capabilities') {
++  se30_idle();
++  se27_require(\Drupal::languageManager()->getDefaultLanguage()->getId() === 'en', 'start/resume from English; restore the previous language first');
++  print json_encode(['social_follow_tag' => \Drupal::moduleHandler()->moduleExists('social_follow_tag'),
++    'default_language' => 'en'], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
++  return;
++}
+ if ($action === 'build') {
+   $frequency = getenv('SITE_EMAIL_FREQUENCY');
+   se27_require(in_array($frequency, ['immediately', 'daily', 'weekly'], TRUE), 'bad frequency');
+@@ -505,7 +556,7 @@
+         ->condition('activity', $ids, 'IN')->execute()->fetchAll();
+       $scene[$action . '_rows'] = array_map(fn($row) => (array) $row, $rows);
+       // Prove pre-removal storage, or baseline storage; after removal, absence is judged by captured mail.
+-      if ($action === 'remove' || !$scene['revoke']) {
++      if (empty($scene['event_access_witness']) && ($action === 'remove' || !$scene['revoke'])) {
+         foreach ($scene['positive_roles'] as $role) {
+           se27_require((bool) array_filter($rows, fn($row) => (int) $row->uid === $scene['users'][$role]['uid']),
+             'no stored digest before ' . $action . ' for ' . $role);
+--- a/site-email-wide-check.py
++++ b/site-email-wide-check.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+-"""Job 30, unrun: 0=acceptance passed, 1=acceptance failed, 2=incomplete evidence.
+-
+-Report/invitation lines are WITNESS, never privacy PASS or FAIL.
++"""Jobs 30/32, unrun: 0=acceptance passed, 1=acceptance failed, 2=incomplete evidence.
++
++Report/invitation and access-blocked stock-organizer lines are WITNESS, never privacy PASS or FAIL.
+ """
+ import argparse
+ import html
+@@ -23,9 +23,11 @@
+ )
+ 
+ 
+-def expected_scenes():
++def expected_scenes(skip_tags=False):
+     result = {}
+     for template in TEMPLATES:
++        if skip_tags and template in ("create_node_following_tag", "update_node_following_tag"):
++            continue
+         for frequency in ("immediately", "daily", "weekly"):
+             for revoke in (0, 1):
+                 if template == "create_node_following_tag" and revoke:
+@@ -37,10 +39,70 @@
+     return result
+ 
+ 
++ORGANIZER_TEMPLATES = {"activity_on_events_im_organizing", "request_event_enrollment"}
++EVENT_TEMPLATES = ORGANIZER_TEMPLATES | {
++    "user_was_enrolled_to_event", "member_added_by_event_organiser", "event_request_approved",
++}
++
++
++def capture_control(msg):
++    return msg["Subject"] == "Social Mailer has been successfully configured!" and "wide capture control" in msg["scan"]
++
++
++def event_access_evidence(scene):
++    if scene.get("template") not in EVENT_TEMPLATES:
++        if scene.get("event_access_witness"):
++            raise ValueError("non-event scene cannot be an event witness")
++        return
++    rows = scene.get("event_related_access", [])
++    if not rows:
++        raise ValueError("old event evidence: rerun from activity_on_events_im_organizing-immediately-0")
++    allowed = {}
++    for role in scene["positive_roles"]:
++        uid = scene["users"][role]["uid"]
++        mine = [row for row in rows if row["role"] == role and row["uid"] == uid]
++        if not mine:
++            raise ValueError("event related-access receipt missing for " + role)
++        for row in mine:
++            if type(row["allowed"]) is not bool or not any(
++                    receipt["activity"] == row["activity"] and uid in receipt["recipients"]
++                    and receipt["related"] == row["related"] for receipt in scene["receipts"]):
++                raise ValueError("event access row does not match authentic recipient selection")
++        allowed[role] = any(row["allowed"] for row in mine)
++    if scene.get("event_access_witness"):
++        if scene["template"] not in ORGANIZER_TEMPLATES or any(allowed.values()):
++            raise ValueError("invalid organizer witness classification")
++        if any(row["published_permission"] or row["event_owner"] != row["uid"]
++               or row["enrollee"] == row["uid"]
++               or set(row["roles"]) - {"authenticated", "verified"} for row in rows):
++            raise ValueError("organizer witness is not the stock verified fixture")
++    elif not all(allowed.values()):
++        raise ValueError("event acceptance recipient lacks enrollment access")
++
++
++def print_event_witness(name, scene, mine):
++    actual_mail = [msg for msg in mine if not capture_control(msg)]
++    for role in scene["positive_roles"]:
++        address = scene["users"][role]["mail"].lower()
++        delivered = [msg for msg in actual_mail if address in msg["recipients"]]
++        print("WITNESS " + name + " " + json.dumps({
++            "role": role, "recipient": address, "reason": scene["witness_reason"],
++            "related_access": [row for row in scene["event_related_access"] if row["role"] == role],
++            "mail_ids": [msg["ID"] for msg in delivered],
++            "carries_scene_marker": any(scene["run"] in msg["scan"] for msg in delivered),
++        }, ensure_ascii=False))
++    for msg in actual_mail:
++        print("WITNESS " + name + " delivered " + json.dumps({
++            "id": msg["ID"], "recipients": msg["recipients"], "subject": msg["Subject"],
++            "carries_scene_marker": scene["run"] in msg["scan"],
++        }, ensure_ascii=False))
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--mailpit", required=True)
+     parser.add_argument("--results", type=Path)
++    parser.add_argument("--immediate-scene", help="early positive-mail check, not a full acceptance verdict")
+     parser.add_argument("--snapshot", type=Path, help="write an ID boundary; does not read message bodies")
+     args = parser.parse_args()
+ 
+@@ -69,8 +131,21 @@
+     base_spec.loader.exec_module(base)
+     if not hasattr(base, "NoticeBlocks"):
+         raise ValueError("apply acceptance-mode.patch before acceptance-wide.patch")
++    capabilities = json.loads((args.results / "capabilities.json").read_text())
++    if type(capabilities.get("social_follow_tag")) is not bool:
++        raise ValueError("missing live social_follow_tag capability")
++    planned = expected_scenes(skip_tags=not capabilities["social_follow_tag"])
++    scheduled = (args.results / "scheduled-scenes.txt").read_text().splitlines()
++    if scheduled != list(planned):
++        raise ValueError("scheduled scene list differs from live module capability")
++    if not capabilities["social_follow_tag"]:
++        print("SKIPPED: social_follow_tag not enabled (both tag templates; no coverage claimed)")
++    if args.immediate_scene:
++        if args.immediate_scene not in planned or planned[args.immediate_scene][2] != "immediately":
++            raise ValueError("unknown/non-immediate early-check scene")
++        planned = {args.immediate_scene: planned[args.immediate_scene]}
+     scenes, windows, assigned = {}, {}, set()
+-    for name, expected in expected_scenes().items():
++    for name, expected in planned.items():
+         scene = json.loads((args.results / f"manifest-{name}.json").read_text())
+         actual = (scene["kind"], scene.get("template"), scene["frequency"], scene["revoke"], scene["lang"])
+         if actual != expected or not scene.get("wide") or not scene.get("delivered"):
+@@ -79,6 +154,7 @@
+                 scene.get("access", {}).get("before_delivery") and
+                 (not scene["revoke"] or scene.get("access", {}).get("after_removal"))):
+             raise ValueError(f"{name}: authentic selection receipts missing")
++        event_access_evidence(scene)
+         before = set(json.loads((args.results / f"before-{name}.json").read_text())["ids"])
+         after = set(json.loads((args.results / f"after-{name}.json").read_text())["ids"])
+         ids = after - before
+@@ -102,6 +178,29 @@
+             raise ValueError("missing/non-synthetic catcher recipient inside a scene window")
+         messages[mid] = msg
+     (args.results / "caught-wide.json").write_text(json.dumps(list(messages.values()), indent=2))
++    if args.immediate_scene:
++        name = args.immediate_scene
++        scene = scenes[name]
++        mine = list(messages.values())
++        for user in scene["users"].values():
++            if not any(capture_control(msg) and user["mail"].lower() in msg["recipients"] for msg in mine):
++                raise ValueError(f"{name}: no delivered capture control for {user['mail']}")
++        if scene.get("event_access_witness"):
++            print_event_witness(name, scene, mine)
++            return 0  # Witness recorded, not an acceptance PASS.
++        missing = []
++        for role in scene["positive_roles"]:
++            if role == "removed" and scene["revoke"]:
++                continue
++            address = scene["users"][role]["mail"].lower()
++            ids = [msg["ID"] for msg in mine if not capture_control(msg) and address in msg["recipients"]]
++            print(f"DELIVERY {name} {role}: mail={','.join(ids) or 'none'}")
++            if not ids:
++                missing.append(role)
++        if missing:
++            print(f"FAIL {name}: no immediate positive mail for {', '.join(missing)}")
++            return 1
++        return 0
+     narrow = [json.loads((args.results / "narrow" / f"{frequency}-{revoke}.json").read_text())
+               for frequency in ("immediately", "daily", "weekly") for revoke in (0, 1)]
+     prefixes = [scene["run"] for scene in [*scenes.values(), *narrow]]
+@@ -115,13 +214,13 @@
+         print(f"{'PASS' if ok else 'FAIL'} {label}: {detail}")
+ 
+     def control(msg):
+-        return msg["Subject"] == "Social Mailer has been successfully configured!" and "wide capture control" in msg["scan"]
++        return capture_control(msg)
+ 
+     def blocks(msg, scene):
+         return [(text, links) for text, links in base.NoticeBlocks(msg["HTML"]).blocks
+                 if any(urlparse(link).path.rstrip("/") == scene["notification_path"].rstrip("/") for link in links)]
+ 
+-    notice_prefixes = [scene["run"] for scene in [*scenes.values(), *narrow] if scene.get("kind", "notice") == "notice"]
++    notice_prefixes = [scene["run"] for scene in [*scenes.values(), *narrow] if scene.get("kind", "notice") == "notice" and not scene.get("event_access_witness")]
+     delayed_leaks = [msg["ID"] for msg in messages.values()
+                      if any(prefix in msg["scan"] for prefix in notice_prefixes)]
+     result(not delayed_leaks, "wide all activity-markers",
+@@ -134,6 +233,9 @@
+         for address in addresses:
+             if not any(control(msg) and address in msg["recipients"] for msg in mine):
+                 raise ValueError(f"{name}: no delivered capture control for {address}")
++        if scene.get("event_access_witness"):
++            print_event_witness(name, scene, mine)
++            continue
+         if scene["kind"] != "notice":
+             actual_mail = [msg for msg in mine if not control(msg)]
+             # These are witnesses of delivered mail, not privacy acceptance predicates.

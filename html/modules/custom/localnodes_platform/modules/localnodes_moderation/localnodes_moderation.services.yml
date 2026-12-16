@@ -1,0 +1,15 @@
+services:
+  localnodes_moderation.open_group_removal_calculator:
+    class: Drupal\localnodes_moderation\Access\OpenGroupRemovalCalculator
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: flexible_permission_calculator, priority: -100 }
+  localnodes_moderation.report_access:
+    class: Drupal\localnodes_moderation\Access\ReportAccess
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: access_check, applies_to: _localnodes_report }
+  localnodes_moderation.route_subscriber:
+    class: Drupal\localnodes_moderation\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }

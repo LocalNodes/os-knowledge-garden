@@ -1,0 +1,40 @@
+# 22-F2 GREEN — whole phase22 group for social_ai_indexing after the F-2 fix
+# Command: bash scripts/run-phpunit.sh --group phase22 html/modules/custom/social_ai_indexing
+# Run started (UTC): 2026-11-04T20:49:30Z
+# Code under test: ContentVisibilityMetadata processor, field_content_visibility on social_comments (search_api + both ai_search
+#   copies), SearchQuerySubscriber required-field check + catch (\Throwable) -> abort + permission_abort log (working tree on f07daf3)
+# Includes LeakMatrixCommentsTest, FailClosedTest (plus the \Error case added with the fix), LeakMatrixPostsTest, StubBackendTest
+#   and the 22-01/22-08 phase22 tests.
+# Exit status: 1, from the Symfony deprecation helper only: every test passed (OK line below). The notices come from a
+#   contrib field type plugin and group's membership loader, not from this change.
+
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/social_ai_indexing
+................................................................. 65 / 91 ( 71%)
+..........................                                        91 / 91 (100%)
+
+Time: 02:06.246, Memory: 15.10 MB
+
+OK (91 tests, 1545 assertions)
+
+Remaining self deprecation notices (58)
+
+  58x: Using a translatable string as a category for field type is deprecated in drupal:10.2.0 and is removed from drupal:11.0.0. See https://www.drupal.org/node/3375748
+    16x in LeakMatrixPostsTest::testScopedVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    12x in LeakMatrixCommentsTest::testCommentVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    10x in LeakMatrixPostsTest::testUnusableHintAborts from Drupal\Tests\social_ai_indexing\Kernel
+    8x in AccessPolicyBaselineTest::testAccessMatrixRow from Drupal\Tests\social_ai_indexing\Kernel
+    2x in FailClosedTest::testMissingGroupIdAborts from Drupal\Tests\social_ai_indexing\Kernel
+    ...
+
+Remaining indirect deprecation notices (29)
+
+  29x: The "group.membership_loader" service relies on the deprecated "Drupal\group\GroupMembershipLoader" class. It should either be deprecated or its implementation upgraded.
+    8x in LeakMatrixPostsTest::testScopedVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    6x in LeakMatrixCommentsTest::testCommentVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    5x in LeakMatrixPostsTest::testUnusableHintAborts from Drupal\Tests\social_ai_indexing\Kernel
+    4x in AccessPolicyBaselineTest::testAccessMatrixRow from Drupal\Tests\social_ai_indexing\Kernel
+    1x in FailClosedTest::testMissingGroupIdAborts from Drupal\Tests\social_ai_indexing\Kernel
+    ...
+

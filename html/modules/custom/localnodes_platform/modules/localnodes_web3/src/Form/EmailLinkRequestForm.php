@@ -19,6 +19,11 @@ use Drupal\localnodes_web3\EmailLink;
  * per account in EmailLinkMailer. Each is checked and taken in one step
  * (FloodAllowance), so requests sent at once cannot share the last try.
  * Past either, the page still answers alike.
+ *
+ * While the mail service is not answering, the page says so to everyone.
+ * Only MailProbe, which sends nothing and reads no account, decides that;
+ * a failed send to one address is logged only, so no request for any
+ * address changes what this page shows.
  */
 final class EmailLinkRequestForm extends FormBase {
 
@@ -37,6 +42,17 @@ final class EmailLinkRequestForm extends FormBase {
   public function buildForm(array $form, FormStateInterface $form_state): array {
     // Off, this page is not found (see EmailLink).
     EmailLink::requireSwitchedOn();
+    // The notice is read on every request; the route is never cached.
+    $form['#cache']['max-age'] = 0;
+    if (\Drupal::service('localnodes_web3.mail_probe')->isDown()) {
+      $form['mail_down'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t("We can't send sign-in emails right now. Please try again later."),
+        '#attributes' => ['class' => ['ln-email-link__down'], 'role' => 'status'],
+        '#weight' => -10,
+      ];
+    }
     $form['mail'] = [
       '#type' => 'email',
       '#title' => $this->t('Your email address'),

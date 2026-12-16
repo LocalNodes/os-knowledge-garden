@@ -1,4 +1,6 @@
-// The assistant button on a phone covers nothing.
+// The assistant button on a phone covers nothing (the events
+// canvas, screen 15: lead-handoff/events-pilot-canvas-1126/index.html
+// ?shot=assistant&frame=phone).
 //
 // At 390 x 844, signed in, on each page the run names (a group's Decisions
 // page with no decisions as its member and as its organizer, the front page,

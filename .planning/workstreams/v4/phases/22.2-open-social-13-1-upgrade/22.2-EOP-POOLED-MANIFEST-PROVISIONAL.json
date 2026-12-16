@@ -1,0 +1,76 @@
+{
+  "note": "PROVISIONAL pooled scoring of the end-of-phase eval (22.2-ORCH-INBOX, 2026-11-09) under the Tom citation-bar ruling, on one-labeller provisional labels; not the official two-model labels. Superseded 3.8 lines 26-75 (overview served from cache) and 3.5-flash-lite lines 51-75 (quota 429, 22 refused) are not scored. Run: python3 -I scripts/eval/rerun_stats.py pooled <this file>",
+  "models": [
+    {
+      "name": "models/gemini-3.8-flash",
+      "runs": [
+        {
+          "labels": "22.2-EOP-38flash-R1-LABELS-PROVISIONAL.json",
+          "door4": "22.2-EOP-38flash-R1-DOOR4-PROVISIONAL.json",
+          "jsonl": "22.2-EOP-38flash-live-run.jsonl",
+          "from_line": 1,
+          "to_line": 25
+        },
+        {
+          "labels": "22.2-EOP-38flash-R2-LABELS-PROVISIONAL.json",
+          "door4": "22.2-EOP-38flash-R2-DOOR4-PROVISIONAL.json",
+          "jsonl": "22.2-EOP-38flash-live-run.jsonl",
+          "from_line": 76,
+          "to_line": 100
+        },
+        {
+          "labels": "22.2-EOP-38flash-R3-LABELS-PROVISIONAL.json",
+          "door4": "22.2-EOP-38flash-R3-DOOR4-PROVISIONAL.json",
+          "jsonl": "22.2-EOP-38flash-live-run.jsonl",
+          "from_line": 101,
+          "to_line": 125
+        }
+      ]
+    },
+    {
+      "name": "models/gemini-3.7-flash",
+      "runs": [
+        {
+          "labels": "22.2-EOP-37flash-R1-LABELS-PROVISIONAL.json",
+          "door4": "22.2-EOP-37flash-R1-DOOR4-PROVISIONAL.json",
+          "jsonl": "22.2-EOP-37flash-live-run.jsonl",
+          "from_line": 1,
+          "to_line": 25
+        },
+        {
+          "labels": "22.2-EOP-37flash-R2-LABELS-PROVISIONAL.json",
+          "door4": "22.2-EOP-37flash-R2-DOOR4-PROVISIONAL.json",
+          "jsonl": "22.2-EOP-37flash-live-run.jsonl",
+          "from_line": 26,
+          "to_line": 50
+        },
+        {
+          "labels": "22.2-EOP-37flash-R3-LABELS-PROVISIONAL.json",
+          "door4": "22.2-EOP-37flash-R3-DOOR4-PROVISIONAL.json",
+          "jsonl": "22.2-EOP-37flash-live-run.jsonl",
+          "from_line": 51,
+          "to_line": 75
+        }
+      ]
+    },
+    {
+      "name": "models/gemini-3.5-flash-lite",
+      "runs": [
+        {
+          "labels": "22.2-EOP-35lite-R1-LABELS-PROVISIONAL.json",
+          "door4": "22.2-EOP-35lite-R1-DOOR4-PROVISIONAL.json",
+          "jsonl": "22.2-EOP-35lite-live-run.jsonl",
+          "from_line": 1,
+          "to_line": 25
+        },
+        {
+          "labels": "22.2-EOP-35lite-R2-LABELS-PROVISIONAL.json",
+          "door4": "22.2-EOP-35lite-R2-DOOR4-PROVISIONAL.json",
+          "jsonl": "22.2-EOP-35lite-live-run.jsonl",
+          "from_line": 26,
+          "to_line": 50
+        }
+      ]
+    }
+  ]
+}

@@ -100,6 +100,44 @@ step_done() {      # step_done NAME: the step finished on an earlier run
 mark_step() {      # mark_step NAME
   $DRUSH state:set "localnodes.install_step.$1" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 }
+
+# --- Recipes ---
+# A recipe is a folder with a recipe.yml under RECIPES_DIR (the image's recipes/ folder, as
+# LOCALNODES_PACKS_DIR is for demo packs). apply_recipe NAME applies one on a fresh install, once:
+#   1. Read the recipe's own install list from its recipe.yml.
+#   2. Turn those modules on with an ordinary drush en. A recipe that installs its own modules runs
+#      the installer in a mode that skips a module's config entities and optional config, so the
+#      modules are turned on here, the normal way, and the recipe is left only the config actions.
+#   3. Read the list back: every module must be on, or the step stops.
+#   4. drush recipe applies the recipe's config actions.
+#   5. Only then the step is marked done. A restart in the middle repeats the whole step.
+# The caller keeps FAIL_REASON as it is, so every stop here is one of the sign-up app's known reasons.
+# Test: scripts/ops/tests/install-resume.test.sh (section 15)
+RECIPES_DIR="${LOCALNODES_RECIPES_DIR:-/var/www/html/recipes}"
+RECIPE_LIST_PHP='echo implode(" ", (array) (\Drupal\Component\Serialization\Yaml::decode(file_get_contents(getenv("RECIPE_DIR") . "/recipe.yml"))["install"] ?? []));'
+RECIPE_OFF_PHP='$m = \Drupal::moduleHandler(); $off = []; foreach (explode(" ", (string) getenv("RECIPE_MODULES")) as $n) { if ($n !== "" && !$m->moduleExists($n)) { $off[] = $n; } } echo implode(" ", $off);'
+apply_recipe() {   # apply_recipe NAME
+  local name="$1" mods off
+  if step_done "recipe_$name"; then
+    echo "Recipe $name already applied; skipping."
+    return 0
+  fi
+  echo "Applying recipe $name..."
+  if ! mods="$(RECIPE_DIR="$RECIPES_DIR/$name" $DRUSH php:eval "$RECIPE_LIST_PHP")" || ! [[ "$mods" =~ ^[a-z0-9_\ ]*$ ]]; then
+    echo "ERROR: the module list of recipe $name could not be read."
+    return 1
+  fi
+  if [ -n "$mods" ]; then
+    # shellcheck disable=SC2086  # one word per module name, checked above
+    $DRUSH en $mods -y || return 1
+    if ! off="$(RECIPE_MODULES="$mods" $DRUSH php:eval "$RECIPE_OFF_PHP")" || [ -n "$off" ]; then
+      echo "ERROR: recipe $name: modules not on after enabling: $off"
+      return 1
+    fi
+  fi
+  $DRUSH recipe "$RECIPES_DIR/$name" || return 1
+  mark_step "recipe_$name"
+}
 count_query() {    # count_query LABEL PHP: sets COUNT, or stops the entrypoint
   if ! COUNT="$($DRUSH php:eval "$2")"; then
     echo "ERROR: counting $1 failed; stopping so the container retries (nothing loaded, created or sent)."
@@ -347,12 +385,25 @@ turn_on_required_modules() {
   return 0
 }
 
+# --- Enrol the site with its fee service (45-05, D-23) ---
+# web3_enrol: runs `drush localnodes-web3:enrol` once, on every start with WEB3_ENABLED=true
+# (fresh, resume and redeploy). The site tells its fee service which site it is; the site's id
+# exists only after site:install, so nothing can be placed on the service beforehand. It is
+# non-fatal on purpose: it writes no configuration, never gates the install marker or the ready
+# callback, and a failure is one warning line (cron tries again). The drush step prints fixed
+# sentences only (never a token, address or site id) and exits 0 for every soft outcome.
+web3_enrol() {
+  [ "${WEB3_ENABLED:-false}" = "true" ] || return 0
+  $DRUSH localnodes-web3:enrol || echo "Warning: the fee service enrolment step did not finish; cron will try again."
+}
+
 # Every step after site:install. Each one is safe to run again on resume.
 run_post_install() {
   # Enable LocalNodes platform (AI config, block placement, Solr/Qdrant overrides)
   echo "Enabling localnodes_platform..."
   FAIL_REASON=platform_enable_failed
   $DRUSH en localnodes_platform -y
+  apply_recipe localnodes_meetup
   FAIL_REASON=install_failed
 
   # Optional OpenRouter AI (the organizer's own key, ONB-07). Off unless AI_PROVIDER is
@@ -385,7 +436,14 @@ run_post_install() {
   if [ "${WEB3_ENABLED:-false}" = "true" ]; then
     echo "Enabling localnodes_web3..."
     FAIL_REASON=web3_enable_failed
-    $DRUSH en localnodes_web3 -y
+    # The practice-fund recipe: the helper turns localnodes_web3 on with an ordinary drush en
+    # (so its network entities install), reads it back, then applies the recipe and marks the step.
+    # A restart after the step finished skips the whole helper, so the module is named to drush
+    # again here, as every start did before the recipe; enabling a module that is on changes nothing.
+    if step_done recipe_localnodes_practice_fund; then
+      $DRUSH en localnodes_web3 -y
+    fi
+    apply_recipe localnodes_practice_fund
     FAIL_REASON=install_failed
   fi
 
@@ -456,9 +514,11 @@ run_post_install() {
         echo "Organizer account already set up; skipping."
       else
         provision_callback "creating_user"
-        # A non-zero exit stops the install (set -e): the container retries.
+        # A non-zero exit stops the install (set -e): the container retries. Direct indexing is
+        # off for this command, as for the demo load, because it now saves a topic in the first
+        # group; the worker loop indexes it.
         FAIL_REASON=organizer_failed
-        $DRUSH localnodes:organizer-setup
+        LOCALNODES_DEFER_INDEXING=1 $DRUSH localnodes:organizer-setup
         FAIL_REASON=install_failed
         echo "Organizer account ready; the welcome mail goes out after the first payment."
       fi
@@ -467,9 +527,11 @@ run_post_install() {
     else
       provision_callback "creating_user"
       # A non-zero exit stops the install (set -e): the container retries, and the
-      # command skips what it already did.
+      # command skips what it already did. Direct indexing is off for this command, as for
+      # the demo load, because it now saves a topic in the first group; the worker loop
+      # indexes it.
       FAIL_REASON=organizer_failed
-      $DRUSH localnodes:organizer-welcome
+      LOCALNODES_DEFER_INDEXING=1 $DRUSH localnodes:organizer-welcome
       FAIL_REASON=install_failed
       echo "Organizer provisioning complete."
     fi
@@ -501,6 +563,10 @@ run_post_install() {
     web3_ready_check
     FAIL_REASON=install_failed
   fi
+
+  # Enrol with the fee service after the check above, outside the sign-up-only gates, so fresh
+  # and resume both run it; never fatal (web3_enrol).
+  web3_enrol
 
   $DRUSH state:set "$INSTALL_MARKER" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   # "ready" goes out only now, with the install marker written, and on a resume too (the
@@ -699,6 +765,12 @@ else
         provision_callback "ready"
       fi
     fi
+  fi
+
+  # Enrol with the fee service on every redeploy with web3 on, outside the sign-up gates and after
+  # the ready block above. Skipped when localnodes_web3 could not be enabled: the command is not there.
+  if [ "${REDEPLOY_W3_EN_FAILED:-false}" != "true" ]; then
+    web3_enrol
   fi
 
   # Ensure instance-specific demo module is enabled (excluded from config sync)

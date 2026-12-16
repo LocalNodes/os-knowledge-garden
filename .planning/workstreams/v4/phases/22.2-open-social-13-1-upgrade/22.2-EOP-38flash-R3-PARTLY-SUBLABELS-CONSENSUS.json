@@ -1,0 +1,22 @@
+{
+ "note": "Sub-labels for the consensus partly items of models/gemini-3.8-flash, end-of-phase eval run 3 (22.2-EOP-38flash-live-run.jsonl lines 101-125); Claude claude-opus-5-5 via label_pairs_api.py (verdict set swapped to loose/misattribution by a scratch wrapper; the script itself is unchanged, promo credit) and Codex (gpt-6.1-sol, codex exec -s read-only in an empty scratch dir, items inline, never shown the Claude labels), rubric .planning/workstreams/v4/phases/23-self-serve-onboarding/23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-09",
+ "counts": {
+  "loose": 0,
+  "misattribution": 1,
+  "partly": 1,
+  "agreement": 1
+ },
+ "items": [
+  {
+   "id": "R3-S22",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "misattribution",
+   "claude": "misattribution",
+   "second": "misattribution",
+   "claude_reason": "Sentence credits the view on shareable designs vs limited materials to the DG-ML model (Kostakis et al.). The excerpt credits that argument to Bauwens (2006).",
+   "second_reason": "The sentence credits the Design Global, Manufacture Local model with the resource argument; the excerpt credits Bauwens."
+  }
+ ]
+}

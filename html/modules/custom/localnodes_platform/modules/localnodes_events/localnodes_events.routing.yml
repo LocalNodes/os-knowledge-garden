@@ -1,0 +1,13 @@
+localnodes_events.calendar:
+  path: '/event/{node}/calendar.ics'
+  defaults:
+    _controller: '\Drupal\localnodes_events\Controller\EventCalendarController::download'
+  requirements:
+    node: \d+
+    _entity_access: 'node.view'
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+        bundle:
+          - event

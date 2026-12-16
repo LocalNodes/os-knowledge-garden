@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WaaP import-map SRI spike + bundled AppKit, BAD SRI on appkit entry (negative control)</title>
+<!--
+  Phase 19, plan 19-02 extension (AppKit bundle spike, 19-APPKIT-SPIKE.md).
+  Same page as waap-importmap.html plus import-map entries for the three
+  @reown specifiers the WaaP WalletConnect chunk lazily imports, pointing at a
+  local esbuild bundle in ./appkit/, with an integrity entry for EVERY bundle
+  file keyed by its absolute URL on both test origins. ?inject=1 installs a
+  throwaway EIP-1193 test wallet (random key, generated at runtime) as
+  window.ethereum and announces it via EIP-6963.
+  Phase 19, plan 19-02, Task 3 (A13, D-09, D-10).
+  Loads the pinned @human.tech/waap-sdk 2.4.2 /evm graph through an import map
+  whose "integrity" block covers every module URL in the static graph
+  (hashes recomputed 2026-11-04: curl -sf URL | openssl dgst -sha384 -binary | openssl base64 -A).
+  The WalletConnect/Reown project ID is NEVER stored in this file: it is read
+  from the ?wc= query parameter at runtime. Without ?wc=, the "wallet" method is
+  left out of authenticationMethods.
+-->
+<script>
+  // Classic script: records load state and surfaces failures before the module graph runs.
+  window.__spike = { moduleLoaded: false, loginResult: undefined, errors: [] };
+  window.addEventListener('error', function (e) {
+    var msg = (e && (e.message || (e.target && (e.target.src || e.target.href)))) || String(e);
+    window.__spike.errors.push('error: ' + msg);
+    console.error('[spike] window error: ' + msg);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var msg = String(e && e.reason && (e.reason.message || e.reason));
+    window.__spike.errors.push('unhandledrejection: ' + msg);
+    console.error('[spike] unhandled rejection: ' + msg);
+  });
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "@human.tech/waap-sdk/evm": "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/evm.mjs",
+    "ethers": "https://cdn.jsdelivr.net/npm/ethers@6.16.0/dist/ethers.min.js",
+    "events": "https://cdn.jsdelivr.net/npm/eventemitter3@5.0.1/dist/eventemitter3.esm.min.js",
+    "@reown/appkit": "./appkit/appkit-UFGJYUJQ.js",
+    "@reown/appkit/networks": "./appkit/appkit-networks-WY355PSW.js",
+    "@reown/appkit-adapter-ethers": "./appkit/appkit-adapter-ethers-UHIDQQSO.js"
+  },
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/evm.mjs": "sha384-idjcCz8DdvvgqijqZoqA0K9VcelmvlHJzxB6Fu4p4gpjyDojbpS/TZsyFRh1SSeB",
+    "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/evm-dDrPUbNZ.mjs": "sha384-ezp0qySbXuWF3n8YWfw9Xglj7QM834eit2vYYKll+MegI3ILC6A6xqOb4HWWquyB",
+    "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/UIMessageManager-BSJdvCEF.mjs": "sha384-Nuu4nf4NKohpkyzt0lwoQEJoWIVJaGVyKf3/Qy+aMyJw5A8CL6SheXyP7pDD14UJ",
+    "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/WalletConnect-DXiTxC-F.mjs": "sha384-fUeyc0zgcW/pYJni19zsYxluNt7n6bANW5/qvj3NSkKzzPCqFOnBJOX03PnM3DSu",
+    "https://cdn.jsdelivr.net/npm/ethers@6.16.0/dist/ethers.min.js": "sha384-PicbCmDr1lZqvqvORN2RLnN+vPECUYb+3jCgn6E1UW204KAue5BbAmv1WOfSuPzZ",
+    "https://cdn.jsdelivr.net/npm/eventemitter3@5.0.1/dist/eventemitter3.esm.min.js": "sha384-yWyqICE0B+0JptfZu5xqCqPZevRKqhmHnoTy0uhfE+uj5S6cjZQRv41o+XhQyb68",
+    "http://127.0.0.1:8765/appkit/appkit-UFGJYUJQ.js": "sha384-BzQnMb29XAsxUcTLDXjufesPAG+Xhtn/overLXFaZkFbInytXts7ubKU8wsY0PQx",
+    "http://127.0.0.1:8765/appkit/appkit-adapter-ethers-UHIDQQSO.js": "sha384-QVEug59gnVFwkGk+j4jDNpJ6nSTw3TqALMq9ngfs+t7kQkiLh/F9KUUwW0z7I/Ka",
+    "http://127.0.0.1:8765/appkit/appkit-networks-WY355PSW.js": "sha384-BzQnMb29XAsxUcTLDXjufesPAG+Xhtn/overLXFaZkFbInytXts7ubKU8wsY0PQx",
+    "http://127.0.0.1:8765/appkit/chunk-22L6LKCH.js": "sha384-vnY9jRvGmor07koYb+nNj8eAPsQwlwzbBuh/cnw6SJpH6ZGV4T2Tg+7KzxQYTj95",
+    "http://127.0.0.1:8765/appkit/chunk-2ZFGKRUN.js": "sha384-zlvXrT1yyQiAcB/AzWhbqhoqF1Yg8XLrbF6bslgNpGu1oqhvNBUJv4WFg253s4S3",
+    "http://127.0.0.1:8765/appkit/chunk-32INXUCO.js": "sha384-atlO0Zy5GnaTVzOOOyUMQFZVmi4/9ora98Wdlrk9yml9penzxNS3x7eFg2VW0VOi",
+    "http://127.0.0.1:8765/appkit/chunk-3B5OEAIK.js": "sha384-rweZfOB4G2PWtc2A3MK4ZPkIP+1Hxzsk60XIMqjaTXl4HqC63UA3mSYVOTUG9i3x",
+    "http://127.0.0.1:8765/appkit/chunk-3CXUD3G6.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://127.0.0.1:8765/appkit/chunk-3EVZN272.js": "sha384-STN+Xwfxpnyo9SOTnY/EfdwClLWwq6JQFykRlFB8J6UbTN1yG9D1Ub1w8bI1nh1w",
+    "http://127.0.0.1:8765/appkit/chunk-3ISFOTKS.js": "sha384-ggl2zt39LHKr/a8EyQqwdLpRlvTqRPOPwp3e1cUNYqeIPRsZEk9Ha1Nr+eQ+LGfz",
+    "http://127.0.0.1:8765/appkit/chunk-3NPI37X2.js": "sha384-/QSBR+ggx7Kvt46/geRI7MFXw4ZcYQMG8CuNfMCyzGQDpaaJtA3Qtc2AJxj8S4ry",
+    "http://127.0.0.1:8765/appkit/chunk-3PYMWW4E.js": "sha384-657YKBwIzW1zgx1WQkWYIHTnNJcfcnC0QKxx4tigIyd9S5lmFcHh2KiYUXG+vSYl",
+    "http://127.0.0.1:8765/appkit/chunk-3WHI2FVN.js": "sha384-yKUIyHSZYTsnQeR+qUqy+GwUI+4Bb/Go4O1VpovKRNFNNG+vXWhtn/Pb65GVcI8G",
+    "http://127.0.0.1:8765/appkit/chunk-46KT2D64.js": "sha384-8Q/lN8oO7skHjfRsMktSuPatSQv+M3R5YTQ1+720TeRDIa6/DYNyuuXh1liB9+9Z",
+    "http://127.0.0.1:8765/appkit/chunk-4TRYCVZA.js": "sha384-VVNvKjy39OcDJyNYLa4Bcgp7cp6MGMdTStDC06nH4IOattB6bphQUS6RxXvXcgxm",
+    "http://127.0.0.1:8765/appkit/chunk-53ZLFY2D.js": "sha384-4kAO95KZ1iJpHr4xOcflyydse2jFtHc+h7+DCx6I1JRqdxZIFh/t4vq3QAeCk8lT",
+    "http://127.0.0.1:8765/appkit/chunk-5I6PU4G7.js": "sha384-rSXRwHBtvIN3wbQM5yhmTFX8tvYIy/GRQ6hZL2pMS7p2FmM/xwQsCx+CDsBdyVAw",
+    "http://127.0.0.1:8765/appkit/chunk-5R2JGR7O.js": "sha384-0MWISwDh9PYjLdtVOuR5kxW8CioZVHU1dCJjaHa2EcYyiEzxk+LRd7Ngx2HaC33b",
+    "http://127.0.0.1:8765/appkit/chunk-5WTFWRCP.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://127.0.0.1:8765/appkit/chunk-637ILM3D.js": "sha384-PAWbBsidHXemJ5oW4BGSTzUb4uqKoTYD4C27Z3uS9yrzE7a1fx/U0ynByeJ+Ig/I",
+    "http://127.0.0.1:8765/appkit/chunk-6IL43U6B.js": "sha384-DHT7DEEB3kNXMtKEJcD3xu9RRuGxvCh3tFQKUMD+2ejCTbIsurl5t1Bdqdi0p29q",
+    "http://127.0.0.1:8765/appkit/chunk-6WO5YTTB.js": "sha384-AVNTfK2qfbe7GbJeUhlBst5OdQj8UV1cRrY0UeIBjY8wVwopAKFa1RSx8Clc3DpT",
+    "http://127.0.0.1:8765/appkit/chunk-76GE7QFF.js": "sha384-AvraLr3mPJxlGxUTy/VxrhKU9L2/MDRnRMAtAc1j9yV/lqMvF1+GKHgtG/7N2nzp",
+    "http://127.0.0.1:8765/appkit/chunk-7ASIUNE4.js": "sha384-MxI5VcDVGgfp/jBiAz+KLZwqEI85JOJFHuDiJf7XIpcRL4uWFe+434cOsmVGqkBb",
+    "http://127.0.0.1:8765/appkit/chunk-7D4ICSGQ.js": "sha384-w0vkSu7LtPAqysxjkIYFE8j37N3zoMEdRDN3Um2GkP5yY3MUDaj2ZlZt9XjbMaS2",
+    "http://127.0.0.1:8765/appkit/chunk-7OGPFUAS.js": "sha384-uEQyQDE34IvOMXffzza4TQqtRRyO5MwPyGhvddmX41DDs6MkSa7ZS8XFW7wE6H/N",
+    "http://127.0.0.1:8765/appkit/chunk-7R5TELR7.js": "sha384-wf8LLcYiMAK5ergrJ40iO+gd0Q9e03doO3erTbCr+CszYuYUrtAmNPPyAGJDlwZT",
+    "http://127.0.0.1:8765/appkit/chunk-AXS6KA4F.js": "sha384-eM7G/Vc8pv4LfoBGa4Q/kVZdcB89d6DwspddODIO/56NI5SKDHIqBaNX6azY8sRK",
+    "http://127.0.0.1:8765/appkit/chunk-BECV2NOW.js": "sha384-7uq9+m9CK1s0EoHXTWwPrSMwDE4vygFEzXXD7m87yviChkLyQyLmby+BHzbxWDsy",
+    "http://127.0.0.1:8765/appkit/chunk-BKQ6CPT2.js": "sha384-SdNFr1OVwK14sUDugL0guEAh1rrG9EjiqH/dVqXHJE+Pk+9z7jjgfQd9t9jo23tM",
+    "http://127.0.0.1:8765/appkit/chunk-BW3JBF23.js": "sha384-Jv6wKpJD1NTboD8GPMQekqE0TiK+i1KfGZGOnbDrFEdauqEYQsORE2V+tfF5jlpP",
+    "http://127.0.0.1:8765/appkit/chunk-CQK5P44A.js": "sha384-T2WYX5brHrieIW5FTAUoY6dwuvVE2PaVEzf5r2PKy3DDhDzKCaNBmN/00iYPq/9W",
+    "http://127.0.0.1:8765/appkit/chunk-D4UO3GNG.js": "sha384-T++Sr1jjElVvWwBgYjvgLn9RAs2Yn9Wcied7E9iMtfiMZIfKYlM1rcX4ANLljtOp",
+    "http://127.0.0.1:8765/appkit/chunk-D5X2ROFP.js": "sha384-F4JIbAqWpieIoEY83pwgw8VgYjnYqZPAfIcvteRR5wMktJmL3WuaYJ3RxtGSbSXq",
+    "http://127.0.0.1:8765/appkit/chunk-D6ZNP6MU.js": "sha384-FHVrcHW2He0piDwNlNskQ+4sQuC3/1dsSxNayf5CL1QJstSh6pqrFsFyO77jmpbA",
+    "http://127.0.0.1:8765/appkit/chunk-DANCIB5O.js": "sha384-ptIeLVXaEs/gjL0L2GtS0dTl2gFXV5pFYDcV6EafpD2Al65/i55adiRtS0ayY6v7",
+    "http://127.0.0.1:8765/appkit/chunk-DMQ2CZDV.js": "sha384-v/FnZfvrnxnQwH+eSKE9wL51vWSytqvqOKR4tU7ksvDUOK21WOQxZ+YKYwZfRZ1d",
+    "http://127.0.0.1:8765/appkit/chunk-DQFFANOV.js": "sha384-epaUOU/Hrdx9YkppAhtNcvpgXWe56smSr1sZSTgY+NntyPjZHSt6YwLEq/GPHWh3",
+    "http://127.0.0.1:8765/appkit/chunk-DTCX6FCV.js": "sha384-+HUAEqLBUcZuTUePV+rrA1vhZOXl7TYlNbefmAYbA+w8at8C35xBTEe37ZZ1aXAd",
+    "http://127.0.0.1:8765/appkit/chunk-DWYPSUJB.js": "sha384-LFJ4OvvckXrBk227Vc48cCX7R4SMNsiQlrjIsxGLS9fYuOGiEeg2wYYmGdB+ijys",
+    "http://127.0.0.1:8765/appkit/chunk-EAN3JHF6.js": "sha384-GV9PdlRIYkfyHSFu+eSorlU+NZdlAJLxxmHB4F7vh/0wFc5iKK959kxsZQWkcFEa",
+    "http://127.0.0.1:8765/appkit/chunk-ECDJMEK5.js": "sha384-m96Fu9ZX7i2819uNH7nxKKeSZiGlDrSqYISdBeH7V6vSuxjJEWL6evatlCEtfVFq",
+    "http://127.0.0.1:8765/appkit/chunk-EED7ILG4.js": "sha384-0olzJINu/DuZkd4W+wVSRaOoVn29JYzVRHRcI/m3wCfvRCHGYW0guxG8vBeaYg1d",
+    "http://127.0.0.1:8765/appkit/chunk-ENMOQYSE.js": "sha384-O6h5gRiyHpufAfZ9XraucrxwxSdBt1JQKrc7fZK4k7L8oJZ3keDPA0c5O/fuFNrl",
+    "http://127.0.0.1:8765/appkit/chunk-ER7JO7BL.js": "sha384-0B/IANwNbh5hGFVTzOfd+hWBKSB/MASoenSz77oq+6gGGPH72b2Q4NSFxbts5O3o",
+    "http://127.0.0.1:8765/appkit/chunk-ETVDJGEL.js": "sha384-YNEPOtaERNYEqxxZYdfDbljpsZvESBnbkokdwbjveXM+mcmuQY9oG7OW1F9X8IiH",
+    "http://127.0.0.1:8765/appkit/chunk-EXAIWQBP.js": "sha384-npbvZJ/JlD8ErN1dHVYfKZ+fBQBi7B4CPfmP3kLVMnC7JWOgq+3ipbtRQw4bOI7g",
+    "http://127.0.0.1:8765/appkit/chunk-FAQKHNHR.js": "sha384-Vg5xOQMWGHN38gW6fgVYjdc0IJ9Hzv7XUzFJjbvV/y5mAzRimJfGUXhoRNrhTcBh",
+    "http://127.0.0.1:8765/appkit/chunk-FBAUZEKU.js": "sha384-p8jJfTq/gvpasb0b0xyrQuOQWk2YPJ8nwXVAY+9PDv1qXbCaimrX8zOeRARnsLJR",
+    "http://127.0.0.1:8765/appkit/chunk-FGI552L3.js": "sha384-+r87sd1iboEYFjpys5BWV9RuNRKOw2BC17crGSBSMuRTo/z3mcoDZIRvWJq8cZKt",
+    "http://127.0.0.1:8765/appkit/chunk-FKZBMTM7.js": "sha384-Cpzdp8KGggxEpq1rChgPgXTbfSJicgpqOlwC89YuU2Dj1lUOiqfKQQ+3HkX4rnvm",
+    "http://127.0.0.1:8765/appkit/chunk-FP6LJL4J.js": "sha384-pgaN/0bFwx6iDG+ojDXRpRHPsyxeBweIY+ojBhpBFJyXQ6PWk8GBXT+keMPUSnLe",
+    "http://127.0.0.1:8765/appkit/chunk-FPKMEASC.js": "sha384-ArFCmr8KE9N4vNKqnVgs6O+TDEljP911QAIJEiUpxPWaOeLD2rTbl3squgEevTWL",
+    "http://127.0.0.1:8765/appkit/chunk-GECKKE5G.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://127.0.0.1:8765/appkit/chunk-GQBCRXFF.js": "sha384-QpVfTwGDOxcWA/vn4qqiiYNbibe9UuICLeYFkeo5ZVvpgaNWlj6zHkynIfUfFgs7",
+    "http://127.0.0.1:8765/appkit/chunk-GQH4QDTK.js": "sha384-yjZ+EVyr+fOysRTCltE17I1dIQRp9lyohEJOzWAM7rQA+c4kKMjujSFD3wtpZM9X",
+    "http://127.0.0.1:8765/appkit/chunk-GT5Z2XXQ.js": "sha384-wR0XdG4JaHrCZeLLdQAn16yDQnt+9NsVvh6e7LChYLphrA0qowjHr+0D5dJbtMq6",
+    "http://127.0.0.1:8765/appkit/chunk-HCCRRFS2.js": "sha384-KoMHwvTChfQBtDXyQVKbPMy9HM8zHDy+LcxPR5FdZTkh42PZw5jISfaLW2tjuYGl",
+    "http://127.0.0.1:8765/appkit/chunk-HHOHKD4J.js": "sha384-zskBuykn5JG5twBlStxOc49SXcaWArk3G2eEPv0Lwt0ur1PsKZRFqoLP43Vmk3WO",
+    "http://127.0.0.1:8765/appkit/chunk-HLOL4OK4.js": "sha384-sKh9rWta4DK19/QLg//86w5BkcVbpJMdarR6oAp5z4gexxettktjjLGs92ZtI1yd",
+    "http://127.0.0.1:8765/appkit/chunk-HRDUULTU.js": "sha384-/7X+5c9SXED/k3y5ktENpxSDexcYXIWUhQfxJJVGUNL0feFrZ3rJSmDTzdytdNeJ",
+    "http://127.0.0.1:8765/appkit/chunk-HYZURHER.js": "sha384-xZhekNNi+nGFc6b93z7fijw5oQUQrjDr3jbRbmfqwHGAEv/YhNTApNt/4LSefy0J",
+    "http://127.0.0.1:8765/appkit/chunk-IBBXSV73.js": "sha384-HSnGK2wtRZe2SVbhGLUN4flR1DrfRujjdMv6uad6+KRtmoSIkRb3zXWDRoQ7KGnn",
+    "http://127.0.0.1:8765/appkit/chunk-IEPUJJV6.js": "sha384-O9BN6gHOQ5slARg1q03cH9UK1rQqhTTxz8iWjzfjqG4F3Zw3URe8EPmTzYByoJ19",
+    "http://127.0.0.1:8765/appkit/chunk-IQIZPQPT.js": "sha384-bewO5MnCpztNu1+WpdkM4A/VZEH1nxFmw1KJ/6YdePEj7LSUPF9MRBoJ1bonro48",
+    "http://127.0.0.1:8765/appkit/chunk-IV5FR2YO.js": "sha384-sETg1ELYDDW1ZEyy0mcKGqx/h958QvBs8/it2gkUQnPq8l/bnJfqAiay1jYDUgIV",
+    "http://127.0.0.1:8765/appkit/chunk-IWINWK6D.js": "sha384-ACHTJstxdyWKdmExFTGUI9p+Z2ZQoEbKDIf+NqDbLRGBArrPVsmcoATLq12WCv6c",
+    "http://127.0.0.1:8765/appkit/chunk-J2XG3ZML.js": "sha384-vMiDeQ8tNuFxdGa3ObCArvzqYCAXkNuJ8pQgTEcFaJsrafhXmp0eUSXrGF3bT2tn",
+    "http://127.0.0.1:8765/appkit/chunk-J4TXWYGR.js": "sha384-s4DG57HLlKT5TnD4jmSV/CA2l5kRfVU8R+eJO5ag8qv2OdnEj1bNTrFAx//E94nE",
+    "http://127.0.0.1:8765/appkit/chunk-JEWQBEMQ.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://127.0.0.1:8765/appkit/chunk-JPYB4GKM.js": "sha384-1lELGnKxnnFG1TSU9LsRtyb108b0/lCKB9Kcc6bfVZ/yF3EGXaiMy1onxuFVwbWr",
+    "http://127.0.0.1:8765/appkit/chunk-JV2F7NOC.js": "sha384-Vnk4stwtVcgzT3UdUHagRCwNA0clIwCgas6KlOm5J9A3iCg7MC3snkb1GLRWaFNN",
+    "http://127.0.0.1:8765/appkit/chunk-KL2DZ7E2.js": "sha384-1kwJqI/9FKZ5j2o9zacn3wehBiSVRxjuRJFQjt0/O2kzRe3ctbDWxvnK8NVG5N/M",
+    "http://127.0.0.1:8765/appkit/chunk-KNO6SFEK.js": "sha384-1KJGxZDWHjD8Wa/5sg/LIL4tEA3S9/V3ny7odOl1O2peU/0v0qi0SmsDefDP1BRm",
+    "http://127.0.0.1:8765/appkit/chunk-KWD2ZOZU.js": "sha384-FS4SL+tF+WV1bpp0PdyG9fsEVaKSz9FPa99oK9JwNmzaSdZUkMcc+0CBOynU5vkp",
+    "http://127.0.0.1:8765/appkit/chunk-L3IXLXUD.js": "sha384-f2rDJC6okEN32d3EnsCroJmf89x2B0+urbrzL1lhYjDcR2QmVBb/aTSequgRKr1K",
+    "http://127.0.0.1:8765/appkit/chunk-LG6Q4N77.js": "sha384-GSnZz2/Yp336lUJem6UpazS7BYIL+HPWRhxom9EPmSQwDZSnD8ijJ6ya2d9Yiw6a",
+    "http://127.0.0.1:8765/appkit/chunk-LSICG5IW.js": "sha384-woKXJ3WNTojU5vuLyeCLnSd8iXYCG8hxq8vDuEDSEnc7W94IpC7ERbzeASOCGCXl",
+    "http://127.0.0.1:8765/appkit/chunk-LV554I64.js": "sha384-cMubE5CVc0Qg0mQ9o3Yu7Ca6Apn+APp+kWW48Egq8Hw9bkBvbTeu/XSD7FMgIOzd",
+    "http://127.0.0.1:8765/appkit/chunk-M7NA57QX.js": "sha384-j//7hgZH0Pmc4n0uke++e6d2pn1TCcIeS90Vi1vKqq4Bck26+BJSz0+ShvwLTbnO",
+    "http://127.0.0.1:8765/appkit/chunk-MATGELOR.js": "sha384-lWvEqJlDK0sXWuy3g0UKi+WxJJJeY3gU/MgFo5o3XY9bzfcx2lRVoORz/Lp5YS0P",
+    "http://127.0.0.1:8765/appkit/chunk-MSW6QP6X.js": "sha384-vbdhwJh/y9TrdlcfSTNaO0tx/6DQe2VxNsXyOcX6owdj4HqIcVJuWoZ3hmbL5cI6",
+    "http://127.0.0.1:8765/appkit/chunk-NBRSFSV2.js": "sha384-ZFW3ISO5FoUcQuW2w76AOpTMLXoHB6qyMZ3pzlcOFUE0kPT83zmy7FYgAHHY0llg",
+    "http://127.0.0.1:8765/appkit/chunk-NDKIAZ6P.js": "sha384-pLd/KvDCSgfX9tVVlC1dZjKm+opLFVECDlhWFbLbhYl7kCB71ScbTWinrrndvNnm",
+    "http://127.0.0.1:8765/appkit/chunk-NFPACN6Y.js": "sha384-qPtgwYDdL8tYhwHmxFqBVwh/E9CahXikFadVWWwBVESvMk4PsDLO4/T2G73r8uKQ",
+    "http://127.0.0.1:8765/appkit/chunk-OAPRKNNQ.js": "sha384-YKFRCnRFKXnXIkp8a4bsdOgbtZjPZCwcth61knPTZiw8xTJfftG4S8ks+ET3l4iT",
+    "http://127.0.0.1:8765/appkit/chunk-OFUZG2XS.js": "sha384-6OdpQtQZIhQbb4yoMJgs9oy11iEH+I5z/9wKbtZBJnAR/2UFsoRJvfFtJMxHApm1",
+    "http://127.0.0.1:8765/appkit/chunk-OH4GLXJP.js": "sha384-7oTT5MB0HhvepsDrEm6psPQI+w3k9IHip+LoSkALAlzC4S0X8nGUfAfiT8Or2/6s",
+    "http://127.0.0.1:8765/appkit/chunk-OLXTHUWK.js": "sha384-ZxOPxKXqsd5jQ9bun7KHg6sX6l56RqOGijPwXGVqTxmX30ERu0gz76KhXrgq99Z4",
+    "http://127.0.0.1:8765/appkit/chunk-OOXP7B3Y.js": "sha384-mT091Bm5iw7YVyYPQavLIXhcJiOLXfOWRnvW3eQxpvubpTGpGFlbFhhfV8jizhuE",
+    "http://127.0.0.1:8765/appkit/chunk-OSCAN2MZ.js": "sha384-mgcPdXA8TwrYiBq7JytqGSw2DubnhLAf//Xo6MmiTFRVpBvtDXUuFCi/vLWdtP9T",
+    "http://127.0.0.1:8765/appkit/chunk-OZS6W5T7.js": "sha384-EwKzv5xDw5kqEgQTX9ZrqL77CaY7/HK4bY+PeAtDPkbBs0q5ss0GfhePcjYdyXe6",
+    "http://127.0.0.1:8765/appkit/chunk-P7HL3J7W.js": "sha384-eHzRfXY3QDmk8XWswloADR+nI2ZGvNV54p27KYvyOpt6lgPae9yaTJhH21BsWIpm",
+    "http://127.0.0.1:8765/appkit/chunk-PEUITO24.js": "sha384-Qoo4p5CYHmhID9CTFGAv/Ebwus3hho9wWijkCwU2rK8bgp5FuxwFb/NxFkHfOSDR",
+    "http://127.0.0.1:8765/appkit/chunk-PF24NIDI.js": "sha384-wr6DaiqzNbsSfcZ7m2cAaEj9OO6NVARMz5b+Et/O/qXqvGJ/bcejPUCW1pstltpo",
+    "http://127.0.0.1:8765/appkit/chunk-PHISTC4S.js": "sha384-VPNGRFS4Dmu11g9mOJQYIXWv9CzC/Vm/x86JGLiyOx4AwCB2crezj7WdX3pbrZt4",
+    "http://127.0.0.1:8765/appkit/chunk-PWMER4YI.js": "sha384-3TaLyxdbhTwbVJAQInViAdYy3UmUp3Bd5e7XDin6ZTUtk/KM3XoZcvsGoVVml7j6",
+    "http://127.0.0.1:8765/appkit/chunk-PYCKLDH4.js": "sha384-b4JukAobFwGIa00R27IEGzCt09u620SE6Ni3yCFYJjeIM/gSRTvUlKF7XCYoDrey",
+    "http://127.0.0.1:8765/appkit/chunk-PZ6SOMJN.js": "sha384-oNGTmhmJMPSthPEvj9UzQPLVScVTvgRFFLt4C7Xl/c+jEP7APclwPsm+n9uKPwEj",
+    "http://127.0.0.1:8765/appkit/chunk-Q6JJIGR6.js": "sha384-+nhh/JvrvXuu90YQp8gxTUrBLjhEeeTCuMB8V4HgIQtET6YKeTUucobOrjqoe6HO",
+    "http://127.0.0.1:8765/appkit/chunk-QDFECVHY.js": "sha384-iQZKRUykQnFYES7p/re/IK+h6jpStuGQUkRPaWyZwbLH7VwTsswiUO11W5r4W2yl",
+    "http://127.0.0.1:8765/appkit/chunk-QH2PTFA3.js": "sha384-Qlcwi8sTRb3+NiYr828VHiJyXqC7PfgVZcw/Rptxyi2J5A1p+n+NN7iZJ07O8HKK",
+    "http://127.0.0.1:8765/appkit/chunk-QJ2OYDWZ.js": "sha384-TBnvUA6uad8KcTRwSGCVQjOAYzikU2AodbItPUv3blEHUuW3R5+/I4yvx88Nd/48",
+    "http://127.0.0.1:8765/appkit/chunk-QNSCQRJK.js": "sha384-q9Ac+Hr+DFOZy64UtFNY13Shf4ozwvAoU4/VQUknsqfKItzztUU7QVQq0Gs+eS+R",
+    "http://127.0.0.1:8765/appkit/chunk-QSKOCRCK.js": "sha384-6KCJNxmxVdodHc2nVvztOW7BMzh4tIlGTobgopIEimx7m4btI8zBM4ELz2xAQEP/",
+    "http://127.0.0.1:8765/appkit/chunk-QUK436M2.js": "sha384-DiNf7L218qWrofuY53zPrCwUXVI1mWJZIxjjH2Wx/vUcE8CoLMO1QDxRcneSnl3X",
+    "http://127.0.0.1:8765/appkit/chunk-QY2O5GEE.js": "sha384-A6p69nISCCeFtmZ5JveahHezd6K6ARfK4tdIAXBpIad9ZhNvrpAgxWKITT5A7d4p",
+    "http://127.0.0.1:8765/appkit/chunk-R7KBODVF.js": "sha384-TEefgwpOANCwEq/6EujqYBdDmlDl0BC9mwKGxKbs0kDzZ/AL6O155cFCp8ItHbkY",
+    "http://127.0.0.1:8765/appkit/chunk-RI24VZ65.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://127.0.0.1:8765/appkit/chunk-RLHDCJHV.js": "sha384-VRh+HW2u7/2XF/7LIMgPt2Fl/JNBsPIOqLwKEPWLmb04YTTSM8TQhg/FiF2xm2fn",
+    "http://127.0.0.1:8765/appkit/chunk-S2MUGOAH.js": "sha384-26pZRCO8O7Y0tOIjsgPSWqy1OUo0zHlxY7l0Stmc3a/An3FeybfEia2Vn4bIxmj3",
+    "http://127.0.0.1:8765/appkit/chunk-SDISXDTK.js": "sha384-4LqRPK3dZqXb08C+E1FftfhaYyI/ceZ9q33jy4qCOs0pnjfByNHly3JZM3xt0mJP",
+    "http://127.0.0.1:8765/appkit/chunk-SDIUYRN4.js": "sha384-EjMmaS/Ynw+s5sulOsq44pf9rQcS1XFa9QKRxVhoGgeaNmpG0llwk/zd0nglSxRy",
+    "http://127.0.0.1:8765/appkit/chunk-STUYMWDA.js": "sha384-Rrxovdcap+gYOL0xZT+J11UhkA9Troy+znIb9e5zdd9zz/2jmLRfTZEUgjYTNt2r",
+    "http://127.0.0.1:8765/appkit/chunk-T73MTQPZ.js": "sha384-3enCTJx7wr3/Z2FN5+CwSyvOkuRNEZrxePAf7xNesscjNAL/ZGSSM5f3ym1aU0Pw",
+    "http://127.0.0.1:8765/appkit/chunk-TDG4ST62.js": "sha384-QGIZH5fTxUqJt7spClOc63BS1gy5BR6Qyldlfc33rxryDV5v57KilJoyfCBcvkFE",
+    "http://127.0.0.1:8765/appkit/chunk-TY7K2MPP.js": "sha384-GAUCk6bmbvLAxxLjq5R41JNC3vndfYWjYVlfl7On6OdmseBS6Wsp3B+kFa5aNpFF",
+    "http://127.0.0.1:8765/appkit/chunk-UNR4N42Y.js": "sha384-sKFEMdAPAmTAGlUlWjTVTqqNYSPPDJuv+FiW7KCEk2QrS6YRk78Zlft63SPcPRIt",
+    "http://127.0.0.1:8765/appkit/chunk-UZZHGUGU.js": "sha384-lFX7fhkjSEPrQ28q4nFDmj7OlbN4Zv62zPW28ZbJjXkFTcH5kgCf//eCTga1AEH/",
+    "http://127.0.0.1:8765/appkit/chunk-VG3SCGB4.js": "sha384-E9XU6YoQuEhLwWficmMyQg//W7lGkbtffM3FSw0sjspPwYa7StNPDZVsuvwGz5vL",
+    "http://127.0.0.1:8765/appkit/chunk-VMRG3PCJ.js": "sha384-Xsbk+2CF2K3HRvWBK3m0sQy3d1bDodNbEDDv4HjV2s9DoB/gNDFn0U1IjYZaB6tc",
+    "http://127.0.0.1:8765/appkit/chunk-VR4N6VMW.js": "sha384-0xMF5Ja09TRLnivhfsOhEjukUI5CDYYfYBE0K+rdYus51WjgEEScLoG/zDtgTDBM",
+    "http://127.0.0.1:8765/appkit/chunk-VUHM5F3H.js": "sha384-oxHNZJRVpmk+g/MV665zk7L5a/0jN4FRENOIIxZgvrEVQ0B3XJF7x2nNdHnUlvLg",
+    "http://127.0.0.1:8765/appkit/chunk-WBRIZLKB.js": "sha384-dq0CD8RiuOobB59+/LlJHR5rdwbiFaNjxPzTyj5viphgL7CnrEy9VzgdCfZ8ZJ3P",
+    "http://127.0.0.1:8765/appkit/chunk-WPUFKQIO.js": "sha384-OQ+e8yvTXyhjmM1lu4SbRIjUxK7NINbhLao5wlSmWs4nzmFjY2WaK30ucGyOLjji",
+    "http://127.0.0.1:8765/appkit/chunk-XLE3FPUX.js": "sha384-11nNw8ZmrmDGcsLb1V6J5JfXsR61U2UUiRhvuYNSSNCpZXpvwVkudrBWmtkNAD53",
+    "http://127.0.0.1:8765/appkit/chunk-XWGBID2E.js": "sha384-khy5jXTTdF+tPtiezhUn72WCyN/aEJu6q9DfrrYvV05ifyJ35WFj2of/rRdy2MRX",
+    "http://127.0.0.1:8765/appkit/chunk-XWICFLK5.js": "sha384-kgWE4vV6tucWFskjaI1qpEsJUaWJWPt2NAzvrJ6h30zIDNt2YrTJVjCZ1f4St45Y",
+    "http://127.0.0.1:8765/appkit/chunk-XXQYS3DE.js": "sha384-gyT/VbhFgVXrcVzLlww4vHjsiDbf56+eROFhUGNihEiFb4y0VW4e9goInlm+n7t2",
+    "http://127.0.0.1:8765/appkit/chunk-YKK3SRPE.js": "sha384-1SW3NWqWxvE8dtxdsUqGn/mSLobJYLCuZMDQIxZIem80lm8mzegB4gGLPe3WH8YO",
+    "http://127.0.0.1:8765/appkit/chunk-YPQAU52A.js": "sha384-0+PpKEBMkS5xUOXdtH2MZWwdIyWDDWbyfJhiQj85M48+mBFIR5nE9HHdzQaQL+9W",
+    "http://127.0.0.1:8765/appkit/chunk-YYFSVV75.js": "sha384-xelW/Z4VDM9mL9rA3A2nR4x6/9vCC9ydl7HM1sgpvwUFtRP8OP28Grbi89xcKY0U",
+    "http://127.0.0.1:8765/appkit/chunk-Z5WRNGC4.js": "sha384-ZHjVe1kvt4PH3c5XW6v4XKLWV2dceOO9wN2fOEc9rALgbLZ+CVL67TA8LCYlC/Gw",
+    "http://127.0.0.1:8765/appkit/chunk-ZD6TXFBK.js": "sha384-Pbw5mKpcFKpMCEzr9KMIeSJlAMbUqcyDTAy15YZ9s7lpOwM6wPgxr531RVyAb5wy",
+    "http://127.0.0.1:8765/appkit/chunk-ZJBGH56N.js": "sha384-uHw62B+ENmPKm/V5/SYTl02P60oHpvKZspSNHLgvBvG1pRbh9xqBrbF480vKazZM",
+    "http://127.0.0.1:8765/appkit/chunk-ZM5O5AWK.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://localhost:8765/appkit/appkit-UFGJYUJQ.js": "sha384-Initxkgxt03ghG4ppTRtXFkiDIo+ZYKTZTaSr55xIfRmBF/Yfoj+P7tx67BgfwdN",
+    "http://localhost:8765/appkit/appkit-adapter-ethers-UHIDQQSO.js": "sha384-QVEug59gnVFwkGk+j4jDNpJ6nSTw3TqALMq9ngfs+t7kQkiLh/F9KUUwW0z7I/Ka",
+    "http://localhost:8765/appkit/appkit-networks-WY355PSW.js": "sha384-BzQnMb29XAsxUcTLDXjufesPAG+Xhtn/overLXFaZkFbInytXts7ubKU8wsY0PQx",
+    "http://localhost:8765/appkit/chunk-22L6LKCH.js": "sha384-vnY9jRvGmor07koYb+nNj8eAPsQwlwzbBuh/cnw6SJpH6ZGV4T2Tg+7KzxQYTj95",
+    "http://localhost:8765/appkit/chunk-2ZFGKRUN.js": "sha384-zlvXrT1yyQiAcB/AzWhbqhoqF1Yg8XLrbF6bslgNpGu1oqhvNBUJv4WFg253s4S3",
+    "http://localhost:8765/appkit/chunk-32INXUCO.js": "sha384-atlO0Zy5GnaTVzOOOyUMQFZVmi4/9ora98Wdlrk9yml9penzxNS3x7eFg2VW0VOi",
+    "http://localhost:8765/appkit/chunk-3B5OEAIK.js": "sha384-rweZfOB4G2PWtc2A3MK4ZPkIP+1Hxzsk60XIMqjaTXl4HqC63UA3mSYVOTUG9i3x",
+    "http://localhost:8765/appkit/chunk-3CXUD3G6.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://localhost:8765/appkit/chunk-3EVZN272.js": "sha384-STN+Xwfxpnyo9SOTnY/EfdwClLWwq6JQFykRlFB8J6UbTN1yG9D1Ub1w8bI1nh1w",
+    "http://localhost:8765/appkit/chunk-3ISFOTKS.js": "sha384-ggl2zt39LHKr/a8EyQqwdLpRlvTqRPOPwp3e1cUNYqeIPRsZEk9Ha1Nr+eQ+LGfz",
+    "http://localhost:8765/appkit/chunk-3NPI37X2.js": "sha384-/QSBR+ggx7Kvt46/geRI7MFXw4ZcYQMG8CuNfMCyzGQDpaaJtA3Qtc2AJxj8S4ry",
+    "http://localhost:8765/appkit/chunk-3PYMWW4E.js": "sha384-657YKBwIzW1zgx1WQkWYIHTnNJcfcnC0QKxx4tigIyd9S5lmFcHh2KiYUXG+vSYl",
+    "http://localhost:8765/appkit/chunk-3WHI2FVN.js": "sha384-yKUIyHSZYTsnQeR+qUqy+GwUI+4Bb/Go4O1VpovKRNFNNG+vXWhtn/Pb65GVcI8G",
+    "http://localhost:8765/appkit/chunk-46KT2D64.js": "sha384-8Q/lN8oO7skHjfRsMktSuPatSQv+M3R5YTQ1+720TeRDIa6/DYNyuuXh1liB9+9Z",
+    "http://localhost:8765/appkit/chunk-4TRYCVZA.js": "sha384-VVNvKjy39OcDJyNYLa4Bcgp7cp6MGMdTStDC06nH4IOattB6bphQUS6RxXvXcgxm",
+    "http://localhost:8765/appkit/chunk-53ZLFY2D.js": "sha384-4kAO95KZ1iJpHr4xOcflyydse2jFtHc+h7+DCx6I1JRqdxZIFh/t4vq3QAeCk8lT",
+    "http://localhost:8765/appkit/chunk-5I6PU4G7.js": "sha384-rSXRwHBtvIN3wbQM5yhmTFX8tvYIy/GRQ6hZL2pMS7p2FmM/xwQsCx+CDsBdyVAw",
+    "http://localhost:8765/appkit/chunk-5R2JGR7O.js": "sha384-0MWISwDh9PYjLdtVOuR5kxW8CioZVHU1dCJjaHa2EcYyiEzxk+LRd7Ngx2HaC33b",
+    "http://localhost:8765/appkit/chunk-5WTFWRCP.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://localhost:8765/appkit/chunk-637ILM3D.js": "sha384-PAWbBsidHXemJ5oW4BGSTzUb4uqKoTYD4C27Z3uS9yrzE7a1fx/U0ynByeJ+Ig/I",
+    "http://localhost:8765/appkit/chunk-6IL43U6B.js": "sha384-DHT7DEEB3kNXMtKEJcD3xu9RRuGxvCh3tFQKUMD+2ejCTbIsurl5t1Bdqdi0p29q",
+    "http://localhost:8765/appkit/chunk-6WO5YTTB.js": "sha384-AVNTfK2qfbe7GbJeUhlBst5OdQj8UV1cRrY0UeIBjY8wVwopAKFa1RSx8Clc3DpT",
+    "http://localhost:8765/appkit/chunk-76GE7QFF.js": "sha384-AvraLr3mPJxlGxUTy/VxrhKU9L2/MDRnRMAtAc1j9yV/lqMvF1+GKHgtG/7N2nzp",
+    "http://localhost:8765/appkit/chunk-7ASIUNE4.js": "sha384-MxI5VcDVGgfp/jBiAz+KLZwqEI85JOJFHuDiJf7XIpcRL4uWFe+434cOsmVGqkBb",
+    "http://localhost:8765/appkit/chunk-7D4ICSGQ.js": "sha384-w0vkSu7LtPAqysxjkIYFE8j37N3zoMEdRDN3Um2GkP5yY3MUDaj2ZlZt9XjbMaS2",
+    "http://localhost:8765/appkit/chunk-7OGPFUAS.js": "sha384-uEQyQDE34IvOMXffzza4TQqtRRyO5MwPyGhvddmX41DDs6MkSa7ZS8XFW7wE6H/N",
+    "http://localhost:8765/appkit/chunk-7R5TELR7.js": "sha384-wf8LLcYiMAK5ergrJ40iO+gd0Q9e03doO3erTbCr+CszYuYUrtAmNPPyAGJDlwZT",
+    "http://localhost:8765/appkit/chunk-AXS6KA4F.js": "sha384-eM7G/Vc8pv4LfoBGa4Q/kVZdcB89d6DwspddODIO/56NI5SKDHIqBaNX6azY8sRK",
+    "http://localhost:8765/appkit/chunk-BECV2NOW.js": "sha384-7uq9+m9CK1s0EoHXTWwPrSMwDE4vygFEzXXD7m87yviChkLyQyLmby+BHzbxWDsy",
+    "http://localhost:8765/appkit/chunk-BKQ6CPT2.js": "sha384-SdNFr1OVwK14sUDugL0guEAh1rrG9EjiqH/dVqXHJE+Pk+9z7jjgfQd9t9jo23tM",
+    "http://localhost:8765/appkit/chunk-BW3JBF23.js": "sha384-Jv6wKpJD1NTboD8GPMQekqE0TiK+i1KfGZGOnbDrFEdauqEYQsORE2V+tfF5jlpP",
+    "http://localhost:8765/appkit/chunk-CQK5P44A.js": "sha384-T2WYX5brHrieIW5FTAUoY6dwuvVE2PaVEzf5r2PKy3DDhDzKCaNBmN/00iYPq/9W",
+    "http://localhost:8765/appkit/chunk-D4UO3GNG.js": "sha384-T++Sr1jjElVvWwBgYjvgLn9RAs2Yn9Wcied7E9iMtfiMZIfKYlM1rcX4ANLljtOp",
+    "http://localhost:8765/appkit/chunk-D5X2ROFP.js": "sha384-F4JIbAqWpieIoEY83pwgw8VgYjnYqZPAfIcvteRR5wMktJmL3WuaYJ3RxtGSbSXq",
+    "http://localhost:8765/appkit/chunk-D6ZNP6MU.js": "sha384-FHVrcHW2He0piDwNlNskQ+4sQuC3/1dsSxNayf5CL1QJstSh6pqrFsFyO77jmpbA",
+    "http://localhost:8765/appkit/chunk-DANCIB5O.js": "sha384-ptIeLVXaEs/gjL0L2GtS0dTl2gFXV5pFYDcV6EafpD2Al65/i55adiRtS0ayY6v7",
+    "http://localhost:8765/appkit/chunk-DMQ2CZDV.js": "sha384-v/FnZfvrnxnQwH+eSKE9wL51vWSytqvqOKR4tU7ksvDUOK21WOQxZ+YKYwZfRZ1d",
+    "http://localhost:8765/appkit/chunk-DQFFANOV.js": "sha384-epaUOU/Hrdx9YkppAhtNcvpgXWe56smSr1sZSTgY+NntyPjZHSt6YwLEq/GPHWh3",
+    "http://localhost:8765/appkit/chunk-DTCX6FCV.js": "sha384-+HUAEqLBUcZuTUePV+rrA1vhZOXl7TYlNbefmAYbA+w8at8C35xBTEe37ZZ1aXAd",
+    "http://localhost:8765/appkit/chunk-DWYPSUJB.js": "sha384-LFJ4OvvckXrBk227Vc48cCX7R4SMNsiQlrjIsxGLS9fYuOGiEeg2wYYmGdB+ijys",
+    "http://localhost:8765/appkit/chunk-EAN3JHF6.js": "sha384-GV9PdlRIYkfyHSFu+eSorlU+NZdlAJLxxmHB4F7vh/0wFc5iKK959kxsZQWkcFEa",
+    "http://localhost:8765/appkit/chunk-ECDJMEK5.js": "sha384-m96Fu9ZX7i2819uNH7nxKKeSZiGlDrSqYISdBeH7V6vSuxjJEWL6evatlCEtfVFq",
+    "http://localhost:8765/appkit/chunk-EED7ILG4.js": "sha384-0olzJINu/DuZkd4W+wVSRaOoVn29JYzVRHRcI/m3wCfvRCHGYW0guxG8vBeaYg1d",
+    "http://localhost:8765/appkit/chunk-ENMOQYSE.js": "sha384-O6h5gRiyHpufAfZ9XraucrxwxSdBt1JQKrc7fZK4k7L8oJZ3keDPA0c5O/fuFNrl",
+    "http://localhost:8765/appkit/chunk-ER7JO7BL.js": "sha384-0B/IANwNbh5hGFVTzOfd+hWBKSB/MASoenSz77oq+6gGGPH72b2Q4NSFxbts5O3o",
+    "http://localhost:8765/appkit/chunk-ETVDJGEL.js": "sha384-YNEPOtaERNYEqxxZYdfDbljpsZvESBnbkokdwbjveXM+mcmuQY9oG7OW1F9X8IiH",
+    "http://localhost:8765/appkit/chunk-EXAIWQBP.js": "sha384-npbvZJ/JlD8ErN1dHVYfKZ+fBQBi7B4CPfmP3kLVMnC7JWOgq+3ipbtRQw4bOI7g",
+    "http://localhost:8765/appkit/chunk-FAQKHNHR.js": "sha384-Vg5xOQMWGHN38gW6fgVYjdc0IJ9Hzv7XUzFJjbvV/y5mAzRimJfGUXhoRNrhTcBh",
+    "http://localhost:8765/appkit/chunk-FBAUZEKU.js": "sha384-p8jJfTq/gvpasb0b0xyrQuOQWk2YPJ8nwXVAY+9PDv1qXbCaimrX8zOeRARnsLJR",
+    "http://localhost:8765/appkit/chunk-FGI552L3.js": "sha384-+r87sd1iboEYFjpys5BWV9RuNRKOw2BC17crGSBSMuRTo/z3mcoDZIRvWJq8cZKt",
+    "http://localhost:8765/appkit/chunk-FKZBMTM7.js": "sha384-Cpzdp8KGggxEpq1rChgPgXTbfSJicgpqOlwC89YuU2Dj1lUOiqfKQQ+3HkX4rnvm",
+    "http://localhost:8765/appkit/chunk-FP6LJL4J.js": "sha384-pgaN/0bFwx6iDG+ojDXRpRHPsyxeBweIY+ojBhpBFJyXQ6PWk8GBXT+keMPUSnLe",
+    "http://localhost:8765/appkit/chunk-FPKMEASC.js": "sha384-ArFCmr8KE9N4vNKqnVgs6O+TDEljP911QAIJEiUpxPWaOeLD2rTbl3squgEevTWL",
+    "http://localhost:8765/appkit/chunk-GECKKE5G.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://localhost:8765/appkit/chunk-GQBCRXFF.js": "sha384-QpVfTwGDOxcWA/vn4qqiiYNbibe9UuICLeYFkeo5ZVvpgaNWlj6zHkynIfUfFgs7",
+    "http://localhost:8765/appkit/chunk-GQH4QDTK.js": "sha384-yjZ+EVyr+fOysRTCltE17I1dIQRp9lyohEJOzWAM7rQA+c4kKMjujSFD3wtpZM9X",
+    "http://localhost:8765/appkit/chunk-GT5Z2XXQ.js": "sha384-wR0XdG4JaHrCZeLLdQAn16yDQnt+9NsVvh6e7LChYLphrA0qowjHr+0D5dJbtMq6",
+    "http://localhost:8765/appkit/chunk-HCCRRFS2.js": "sha384-KoMHwvTChfQBtDXyQVKbPMy9HM8zHDy+LcxPR5FdZTkh42PZw5jISfaLW2tjuYGl",
+    "http://localhost:8765/appkit/chunk-HHOHKD4J.js": "sha384-zskBuykn5JG5twBlStxOc49SXcaWArk3G2eEPv0Lwt0ur1PsKZRFqoLP43Vmk3WO",
+    "http://localhost:8765/appkit/chunk-HLOL4OK4.js": "sha384-sKh9rWta4DK19/QLg//86w5BkcVbpJMdarR6oAp5z4gexxettktjjLGs92ZtI1yd",
+    "http://localhost:8765/appkit/chunk-HRDUULTU.js": "sha384-/7X+5c9SXED/k3y5ktENpxSDexcYXIWUhQfxJJVGUNL0feFrZ3rJSmDTzdytdNeJ",
+    "http://localhost:8765/appkit/chunk-HYZURHER.js": "sha384-xZhekNNi+nGFc6b93z7fijw5oQUQrjDr3jbRbmfqwHGAEv/YhNTApNt/4LSefy0J",
+    "http://localhost:8765/appkit/chunk-IBBXSV73.js": "sha384-HSnGK2wtRZe2SVbhGLUN4flR1DrfRujjdMv6uad6+KRtmoSIkRb3zXWDRoQ7KGnn",
+    "http://localhost:8765/appkit/chunk-IEPUJJV6.js": "sha384-O9BN6gHOQ5slARg1q03cH9UK1rQqhTTxz8iWjzfjqG4F3Zw3URe8EPmTzYByoJ19",
+    "http://localhost:8765/appkit/chunk-IQIZPQPT.js": "sha384-bewO5MnCpztNu1+WpdkM4A/VZEH1nxFmw1KJ/6YdePEj7LSUPF9MRBoJ1bonro48",
+    "http://localhost:8765/appkit/chunk-IV5FR2YO.js": "sha384-sETg1ELYDDW1ZEyy0mcKGqx/h958QvBs8/it2gkUQnPq8l/bnJfqAiay1jYDUgIV",
+    "http://localhost:8765/appkit/chunk-IWINWK6D.js": "sha384-ACHTJstxdyWKdmExFTGUI9p+Z2ZQoEbKDIf+NqDbLRGBArrPVsmcoATLq12WCv6c",
+    "http://localhost:8765/appkit/chunk-J2XG3ZML.js": "sha384-vMiDeQ8tNuFxdGa3ObCArvzqYCAXkNuJ8pQgTEcFaJsrafhXmp0eUSXrGF3bT2tn",
+    "http://localhost:8765/appkit/chunk-J4TXWYGR.js": "sha384-s4DG57HLlKT5TnD4jmSV/CA2l5kRfVU8R+eJO5ag8qv2OdnEj1bNTrFAx//E94nE",
+    "http://localhost:8765/appkit/chunk-JEWQBEMQ.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://localhost:8765/appkit/chunk-JPYB4GKM.js": "sha384-1lELGnKxnnFG1TSU9LsRtyb108b0/lCKB9Kcc6bfVZ/yF3EGXaiMy1onxuFVwbWr",
+    "http://localhost:8765/appkit/chunk-JV2F7NOC.js": "sha384-Vnk4stwtVcgzT3UdUHagRCwNA0clIwCgas6KlOm5J9A3iCg7MC3snkb1GLRWaFNN",
+    "http://localhost:8765/appkit/chunk-KL2DZ7E2.js": "sha384-1kwJqI/9FKZ5j2o9zacn3wehBiSVRxjuRJFQjt0/O2kzRe3ctbDWxvnK8NVG5N/M",
+    "http://localhost:8765/appkit/chunk-KNO6SFEK.js": "sha384-1KJGxZDWHjD8Wa/5sg/LIL4tEA3S9/V3ny7odOl1O2peU/0v0qi0SmsDefDP1BRm",
+    "http://localhost:8765/appkit/chunk-KWD2ZOZU.js": "sha384-FS4SL+tF+WV1bpp0PdyG9fsEVaKSz9FPa99oK9JwNmzaSdZUkMcc+0CBOynU5vkp",
+    "http://localhost:8765/appkit/chunk-L3IXLXUD.js": "sha384-f2rDJC6okEN32d3EnsCroJmf89x2B0+urbrzL1lhYjDcR2QmVBb/aTSequgRKr1K",
+    "http://localhost:8765/appkit/chunk-LG6Q4N77.js": "sha384-GSnZz2/Yp336lUJem6UpazS7BYIL+HPWRhxom9EPmSQwDZSnD8ijJ6ya2d9Yiw6a",
+    "http://localhost:8765/appkit/chunk-LSICG5IW.js": "sha384-woKXJ3WNTojU5vuLyeCLnSd8iXYCG8hxq8vDuEDSEnc7W94IpC7ERbzeASOCGCXl",
+    "http://localhost:8765/appkit/chunk-LV554I64.js": "sha384-cMubE5CVc0Qg0mQ9o3Yu7Ca6Apn+APp+kWW48Egq8Hw9bkBvbTeu/XSD7FMgIOzd",
+    "http://localhost:8765/appkit/chunk-M7NA57QX.js": "sha384-j//7hgZH0Pmc4n0uke++e6d2pn1TCcIeS90Vi1vKqq4Bck26+BJSz0+ShvwLTbnO",
+    "http://localhost:8765/appkit/chunk-MATGELOR.js": "sha384-lWvEqJlDK0sXWuy3g0UKi+WxJJJeY3gU/MgFo5o3XY9bzfcx2lRVoORz/Lp5YS0P",
+    "http://localhost:8765/appkit/chunk-MSW6QP6X.js": "sha384-vbdhwJh/y9TrdlcfSTNaO0tx/6DQe2VxNsXyOcX6owdj4HqIcVJuWoZ3hmbL5cI6",
+    "http://localhost:8765/appkit/chunk-NBRSFSV2.js": "sha384-ZFW3ISO5FoUcQuW2w76AOpTMLXoHB6qyMZ3pzlcOFUE0kPT83zmy7FYgAHHY0llg",
+    "http://localhost:8765/appkit/chunk-NDKIAZ6P.js": "sha384-pLd/KvDCSgfX9tVVlC1dZjKm+opLFVECDlhWFbLbhYl7kCB71ScbTWinrrndvNnm",
+    "http://localhost:8765/appkit/chunk-NFPACN6Y.js": "sha384-qPtgwYDdL8tYhwHmxFqBVwh/E9CahXikFadVWWwBVESvMk4PsDLO4/T2G73r8uKQ",
+    "http://localhost:8765/appkit/chunk-OAPRKNNQ.js": "sha384-YKFRCnRFKXnXIkp8a4bsdOgbtZjPZCwcth61knPTZiw8xTJfftG4S8ks+ET3l4iT",
+    "http://localhost:8765/appkit/chunk-OFUZG2XS.js": "sha384-6OdpQtQZIhQbb4yoMJgs9oy11iEH+I5z/9wKbtZBJnAR/2UFsoRJvfFtJMxHApm1",
+    "http://localhost:8765/appkit/chunk-OH4GLXJP.js": "sha384-7oTT5MB0HhvepsDrEm6psPQI+w3k9IHip+LoSkALAlzC4S0X8nGUfAfiT8Or2/6s",
+    "http://localhost:8765/appkit/chunk-OLXTHUWK.js": "sha384-ZxOPxKXqsd5jQ9bun7KHg6sX6l56RqOGijPwXGVqTxmX30ERu0gz76KhXrgq99Z4",
+    "http://localhost:8765/appkit/chunk-OOXP7B3Y.js": "sha384-mT091Bm5iw7YVyYPQavLIXhcJiOLXfOWRnvW3eQxpvubpTGpGFlbFhhfV8jizhuE",
+    "http://localhost:8765/appkit/chunk-OSCAN2MZ.js": "sha384-mgcPdXA8TwrYiBq7JytqGSw2DubnhLAf//Xo6MmiTFRVpBvtDXUuFCi/vLWdtP9T",
+    "http://localhost:8765/appkit/chunk-OZS6W5T7.js": "sha384-EwKzv5xDw5kqEgQTX9ZrqL77CaY7/HK4bY+PeAtDPkbBs0q5ss0GfhePcjYdyXe6",
+    "http://localhost:8765/appkit/chunk-P7HL3J7W.js": "sha384-eHzRfXY3QDmk8XWswloADR+nI2ZGvNV54p27KYvyOpt6lgPae9yaTJhH21BsWIpm",
+    "http://localhost:8765/appkit/chunk-PEUITO24.js": "sha384-Qoo4p5CYHmhID9CTFGAv/Ebwus3hho9wWijkCwU2rK8bgp5FuxwFb/NxFkHfOSDR",
+    "http://localhost:8765/appkit/chunk-PF24NIDI.js": "sha384-wr6DaiqzNbsSfcZ7m2cAaEj9OO6NVARMz5b+Et/O/qXqvGJ/bcejPUCW1pstltpo",
+    "http://localhost:8765/appkit/chunk-PHISTC4S.js": "sha384-VPNGRFS4Dmu11g9mOJQYIXWv9CzC/Vm/x86JGLiyOx4AwCB2crezj7WdX3pbrZt4",
+    "http://localhost:8765/appkit/chunk-PWMER4YI.js": "sha384-3TaLyxdbhTwbVJAQInViAdYy3UmUp3Bd5e7XDin6ZTUtk/KM3XoZcvsGoVVml7j6",
+    "http://localhost:8765/appkit/chunk-PYCKLDH4.js": "sha384-b4JukAobFwGIa00R27IEGzCt09u620SE6Ni3yCFYJjeIM/gSRTvUlKF7XCYoDrey",
+    "http://localhost:8765/appkit/chunk-PZ6SOMJN.js": "sha384-oNGTmhmJMPSthPEvj9UzQPLVScVTvgRFFLt4C7Xl/c+jEP7APclwPsm+n9uKPwEj",
+    "http://localhost:8765/appkit/chunk-Q6JJIGR6.js": "sha384-+nhh/JvrvXuu90YQp8gxTUrBLjhEeeTCuMB8V4HgIQtET6YKeTUucobOrjqoe6HO",
+    "http://localhost:8765/appkit/chunk-QDFECVHY.js": "sha384-iQZKRUykQnFYES7p/re/IK+h6jpStuGQUkRPaWyZwbLH7VwTsswiUO11W5r4W2yl",
+    "http://localhost:8765/appkit/chunk-QH2PTFA3.js": "sha384-Qlcwi8sTRb3+NiYr828VHiJyXqC7PfgVZcw/Rptxyi2J5A1p+n+NN7iZJ07O8HKK",
+    "http://localhost:8765/appkit/chunk-QJ2OYDWZ.js": "sha384-TBnvUA6uad8KcTRwSGCVQjOAYzikU2AodbItPUv3blEHUuW3R5+/I4yvx88Nd/48",
+    "http://localhost:8765/appkit/chunk-QNSCQRJK.js": "sha384-q9Ac+Hr+DFOZy64UtFNY13Shf4ozwvAoU4/VQUknsqfKItzztUU7QVQq0Gs+eS+R",
+    "http://localhost:8765/appkit/chunk-QSKOCRCK.js": "sha384-6KCJNxmxVdodHc2nVvztOW7BMzh4tIlGTobgopIEimx7m4btI8zBM4ELz2xAQEP/",
+    "http://localhost:8765/appkit/chunk-QUK436M2.js": "sha384-DiNf7L218qWrofuY53zPrCwUXVI1mWJZIxjjH2Wx/vUcE8CoLMO1QDxRcneSnl3X",
+    "http://localhost:8765/appkit/chunk-QY2O5GEE.js": "sha384-A6p69nISCCeFtmZ5JveahHezd6K6ARfK4tdIAXBpIad9ZhNvrpAgxWKITT5A7d4p",
+    "http://localhost:8765/appkit/chunk-R7KBODVF.js": "sha384-TEefgwpOANCwEq/6EujqYBdDmlDl0BC9mwKGxKbs0kDzZ/AL6O155cFCp8ItHbkY",
+    "http://localhost:8765/appkit/chunk-RI24VZ65.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+    "http://localhost:8765/appkit/chunk-RLHDCJHV.js": "sha384-VRh+HW2u7/2XF/7LIMgPt2Fl/JNBsPIOqLwKEPWLmb04YTTSM8TQhg/FiF2xm2fn",
+    "http://localhost:8765/appkit/chunk-S2MUGOAH.js": "sha384-26pZRCO8O7Y0tOIjsgPSWqy1OUo0zHlxY7l0Stmc3a/An3FeybfEia2Vn4bIxmj3",
+    "http://localhost:8765/appkit/chunk-SDISXDTK.js": "sha384-4LqRPK3dZqXb08C+E1FftfhaYyI/ceZ9q33jy4qCOs0pnjfByNHly3JZM3xt0mJP",
+    "http://localhost:8765/appkit/chunk-SDIUYRN4.js": "sha384-EjMmaS/Ynw+s5sulOsq44pf9rQcS1XFa9QKRxVhoGgeaNmpG0llwk/zd0nglSxRy",
+    "http://localhost:8765/appkit/chunk-STUYMWDA.js": "sha384-Rrxovdcap+gYOL0xZT+J11UhkA9Troy+znIb9e5zdd9zz/2jmLRfTZEUgjYTNt2r",
+    "http://localhost:8765/appkit/chunk-T73MTQPZ.js": "sha384-3enCTJx7wr3/Z2FN5+CwSyvOkuRNEZrxePAf7xNesscjNAL/ZGSSM5f3ym1aU0Pw",
+    "http://localhost:8765/appkit/chunk-TDG4ST62.js": "sha384-QGIZH5fTxUqJt7spClOc63BS1gy5BR6Qyldlfc33rxryDV5v57KilJoyfCBcvkFE",
+    "http://localhost:8765/appkit/chunk-TY7K2MPP.js": "sha384-GAUCk6bmbvLAxxLjq5R41JNC3vndfYWjYVlfl7On6OdmseBS6Wsp3B+kFa5aNpFF",
+    "http://localhost:8765/appkit/chunk-UNR4N42Y.js": "sha384-sKFEMdAPAmTAGlUlWjTVTqqNYSPPDJuv+FiW7KCEk2QrS6YRk78Zlft63SPcPRIt",
+    "http://localhost:8765/appkit/chunk-UZZHGUGU.js": "sha384-lFX7fhkjSEPrQ28q4nFDmj7OlbN4Zv62zPW28ZbJjXkFTcH5kgCf//eCTga1AEH/",
+    "http://localhost:8765/appkit/chunk-VG3SCGB4.js": "sha384-E9XU6YoQuEhLwWficmMyQg//W7lGkbtffM3FSw0sjspPwYa7StNPDZVsuvwGz5vL",
+    "http://localhost:8765/appkit/chunk-VMRG3PCJ.js": "sha384-Xsbk+2CF2K3HRvWBK3m0sQy3d1bDodNbEDDv4HjV2s9DoB/gNDFn0U1IjYZaB6tc",
+    "http://localhost:8765/appkit/chunk-VR4N6VMW.js": "sha384-0xMF5Ja09TRLnivhfsOhEjukUI5CDYYfYBE0K+rdYus51WjgEEScLoG/zDtgTDBM",
+    "http://localhost:8765/appkit/chunk-VUHM5F3H.js": "sha384-oxHNZJRVpmk+g/MV665zk7L5a/0jN4FRENOIIxZgvrEVQ0B3XJF7x2nNdHnUlvLg",
+    "http://localhost:8765/appkit/chunk-WBRIZLKB.js": "sha384-dq0CD8RiuOobB59+/LlJHR5rdwbiFaNjxPzTyj5viphgL7CnrEy9VzgdCfZ8ZJ3P",
+    "http://localhost:8765/appkit/chunk-WPUFKQIO.js": "sha384-OQ+e8yvTXyhjmM1lu4SbRIjUxK7NINbhLao5wlSmWs4nzmFjY2WaK30ucGyOLjji",
+    "http://localhost:8765/appkit/chunk-XLE3FPUX.js": "sha384-11nNw8ZmrmDGcsLb1V6J5JfXsR61U2UUiRhvuYNSSNCpZXpvwVkudrBWmtkNAD53",
+    "http://localhost:8765/appkit/chunk-XWGBID2E.js": "sha384-khy5jXTTdF+tPtiezhUn72WCyN/aEJu6q9DfrrYvV05ifyJ35WFj2of/rRdy2MRX",
+    "http://localhost:8765/appkit/chunk-XWICFLK5.js": "sha384-kgWE4vV6tucWFskjaI1qpEsJUaWJWPt2NAzvrJ6h30zIDNt2YrTJVjCZ1f4St45Y",
+    "http://localhost:8765/appkit/chunk-XXQYS3DE.js": "sha384-gyT/VbhFgVXrcVzLlww4vHjsiDbf56+eROFhUGNihEiFb4y0VW4e9goInlm+n7t2",
+    "http://localhost:8765/appkit/chunk-YKK3SRPE.js": "sha384-1SW3NWqWxvE8dtxdsUqGn/mSLobJYLCuZMDQIxZIem80lm8mzegB4gGLPe3WH8YO",
+    "http://localhost:8765/appkit/chunk-YPQAU52A.js": "sha384-0+PpKEBMkS5xUOXdtH2MZWwdIyWDDWbyfJhiQj85M48+mBFIR5nE9HHdzQaQL+9W",
+    "http://localhost:8765/appkit/chunk-YYFSVV75.js": "sha384-xelW/Z4VDM9mL9rA3A2nR4x6/9vCC9ydl7HM1sgpvwUFtRP8OP28Grbi89xcKY0U",
+    "http://localhost:8765/appkit/chunk-Z5WRNGC4.js": "sha384-ZHjVe1kvt4PH3c5XW6v4XKLWV2dceOO9wN2fOEc9rALgbLZ+CVL67TA8LCYlC/Gw",
+    "http://localhost:8765/appkit/chunk-ZD6TXFBK.js": "sha384-Pbw5mKpcFKpMCEzr9KMIeSJlAMbUqcyDTAy15YZ9s7lpOwM6wPgxr531RVyAb5wy",
+    "http://localhost:8765/appkit/chunk-ZJBGH56N.js": "sha384-uHw62B+ENmPKm/V5/SYTl02P60oHpvKZspSNHLgvBvG1pRbh9xqBrbF480vKazZM",
+    "http://localhost:8765/appkit/chunk-ZM5O5AWK.js": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb"
+  }
+}
+</script>
+</head>
+<body>
+<h1>WaaP import-map SRI spike + bundled AppKit</h1>
+<p>Status: <span id="status">module graph not loaded</span></p>
+<button id="signin" type="button">Sign in</button>
+<pre id="log"></pre>
+<script type="module">
+  import { initWaaP } from '@human.tech/waap-sdk/evm';
+
+  const statusEl = document.getElementById('status');
+  const logEl = document.getElementById('log');
+  const log = (msg) => { logEl.textContent += msg + '\n'; console.log('[spike] ' + msg); };
+
+  window.__spike.moduleLoaded = true;
+  statusEl.textContent = 'module graph loaded';
+  log('module graph loaded; initWaaP is ' + typeof initWaaP);
+
+  import { Wallet, verifyMessage } from 'ethers';
+  if (new URLSearchParams(location.search).get('inject') === '1') {
+    const w = Wallet.createRandom(); // throwaway; key never logged or stored
+    const addr = w.address;
+    const listeners = {};
+    const eth = {
+      isMetaMask: false, isSpikeTestWallet: true,
+      request: async ({ method, params }) => {
+        window.__spike.injectedCalls = (window.__spike.injectedCalls || []).concat(method);
+        switch (method) {
+          case 'eth_requestAccounts': case 'eth_accounts': return [addr];
+          case 'eth_chainId': return '0x1';
+          case 'net_version': return '1';
+          case 'wallet_switchEthereumChain': return null;
+          case 'personal_sign': {
+            const [msg, a] = params;
+            if (a && a.toLowerCase() !== addr.toLowerCase()) throw Object.assign(new Error('unknown account'), { code: 4100 });
+            const bytes = /^0x[0-9a-fA-F]*$/.test(msg) ? Uint8Array.from(msg.slice(2).match(/../g) || [], (x) => parseInt(x, 16)) : msg;
+            return w.signMessage(bytes);
+          }
+          default: throw Object.assign(new Error('unsupported method ' + method), { code: 4200 });
+        }
+      },
+      on: (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); },
+      removeListener: () => {},
+    };
+    window.ethereum = eth;
+    const info = { uuid: '00000000-0000-4000-8000-000000000001', name: 'Spike Test Wallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E', rdns: 'test.spike.wallet' };
+    const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info, provider: eth }) }));
+    window.addEventListener('eip6963:requestProvider', announce);
+    announce();
+    window.__spike.testAddress = addr;
+    log('test wallet injected: ' + addr);
+  }
+
+  // SIWE-style personal_sign through the WaaP provider, verified in-page.
+  window.__spike.siweSign = async (via) => {
+    const p = via === 'window.waap' ? window.waap : window.__spike.waap;
+    const [account] = await p.request({ method: 'eth_accounts' });
+    const text = location.host + ' wants you to sign in with your Ethereum account:\n' + account + '\n\nAppKit spike sign-in test.\n\nURI: ' + location.origin + '\nVersion: 1\nChain ID: 1\nNonce: ' + Math.random().toString(36).slice(2, 12) + '\nIssued At: ' + new Date().toISOString();
+    const hex = '0x' + Array.from(new TextEncoder().encode(text), (b) => b.toString(16).padStart(2, '0')).join('');
+    const sig = await p.request({ method: 'personal_sign', params: [hex, account] });
+    const recovered = verifyMessage(text, sig);
+    const r = { via, account, sigPrefix: sig.slice(0, 12), recovered, match: recovered.toLowerCase() === account.toLowerCase() };
+    log('siweSign ' + JSON.stringify(r));
+    return r;
+  };
+
+  // Project ID comes only from the URL at runtime; never logged, never stored here.
+  const wc = new URLSearchParams(location.search).get('wc') || '';
+  const authenticationMethods = wc ? ['email', 'social', 'wallet'] : ['email', 'social'];
+  log('authenticationMethods=' + JSON.stringify(authenticationMethods) + ' walletConnectProjectId=' + (wc ? 'present' : 'absent'));
+
+  let waap = null;
+  document.getElementById('signin').addEventListener('click', async () => {
+    try {
+      if (!waap) {
+        const opts = { environment: 'staging', config: { authenticationMethods, allowedSocials: ['google'] } };
+        if (wc) { opts.walletConnectProjectId = wc; }
+        waap = initWaaP(opts);
+        window.__spike.waap = waap;
+        log('initWaaP returned ' + (waap ? 'provider' : String(waap)));
+      }
+      statusEl.textContent = 'login() pending';
+      const result = await waap.login();
+      window.__spike.loginResult = result;
+      statusEl.textContent = 'login() resolved: ' + String(result);
+      log('login() resolved: ' + String(result));
+    } catch (e) {
+      const msg = String(e && (e.message || e));
+      window.__spike.errors.push('signin: ' + msg);
+      statusEl.textContent = 'login() error';
+      console.error('[spike] signin error: ' + msg);
+    }
+  });
+</script>
+</body>
+</html>

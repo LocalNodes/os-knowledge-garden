@@ -1,0 +1,484 @@
+89bc5307-70c0-44f5-bcd1-4d8ba74d617c:
+  uuid: 89bc5307-70c0-44f5-bcd1-4d8ba74d617c
+  title: shared signs for $24
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  raised_by: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  opened_day: -13
+  closes_day: -6
+  state: agreed
+  proposal: buy shared stall signs for $24 from the $1,000 practice-money operating pot, leaving $976.
+    The signs use the existing M1–M4 and O markers.
+  opening_roster:
+  - a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  - 16bca151-dc25-4a10-aa6a-5d6861246701
+  - 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  - 2bf95024-bc89-41d0-958d-20ab96204342
+  - c71a6247-a937-477f-87de-a07ea81c6df5
+  - ba54427e-cd41-456a-8c27-9d4b4b99c574
+  - 1a9527a5-a6f8-4262-8670-068047e57c10
+  - 232c2c84-38c0-4c07-9704-913c458132f6
+  - 9b950b0f-a4fc-448b-ba45-df8041514ebd
+  - 7fb12460-e60b-45ae-b425-0025b7404e21
+  - 9a064bda-2ba2-413b-8425-582d81e16517
+  - b39f6fba-9fe1-49cc-af9e-ae3cbd6dd0cd
+  - 67a7e734-91ae-47c9-bb80-5af3920a2db5
+  - 909707d6-a179-4716-9d71-c3b7c07f29a0
+  - 0f8a01e8-9366-49a5-8c59-4757949630f2
+  - 34e8fb55-e7ff-4dd3-aece-35ad0a5fbf01
+  - 04acd06d-676b-4257-9d09-cffb5a774f24
+  - ae895913-99f9-41a8-88aa-f93b5edd6384
+  - 5df785dd-6aeb-4c8b-910e-ef82fdbe093a
+  - 33e7a53e-259f-4691-8168-58e35a9e8dd8
+  minimum_responses: 14
+  responses:
+  - uuid: 9bb1b3c1-c32b-42d7-b528-f1cecc3f1020
+    person: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: d5c8b6b5-6561-420a-9de1-2a9b2dd5f037
+    person: 16bca151-dc25-4a10-aa6a-5d6861246701
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 9175b84b-d207-4b4c-9cf1-c24e471dc592
+    person: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: b1460fd0-4f28-4c51-af8b-1f2ceeba3ea5
+    person: 2bf95024-bc89-41d0-958d-20ab96204342
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 65790f79-b6eb-4747-9f02-b366c8f70cc4
+    person: c71a6247-a937-477f-87de-a07ea81c6df5
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 21d1ccd5-af2e-4f1f-b0b5-be55653c8c78
+    person: ba54427e-cd41-456a-8c27-9d4b4b99c574
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: e09c6a33-5358-45a6-bfd3-e8976b84109d
+    person: 1a9527a5-a6f8-4262-8670-068047e57c10
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 152c59ec-f661-49cb-b7ad-baf539e96cfc
+    person: 232c2c84-38c0-4c07-9704-913c458132f6
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: c9b06d1c-68c9-4caa-9c6c-04d472f880a2
+    person: 9b950b0f-a4fc-448b-ba45-df8041514ebd
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: a6204981-18cb-4fc6-92b5-79aeacaa2c41
+    person: 7fb12460-e60b-45ae-b425-0025b7404e21
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 1a6daf7b-fb13-4e05-8d5e-e1d0392a35d6
+    person: 67a7e734-91ae-47c9-bb80-5af3920a2db5
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 70fed6e2-9440-4770-8957-44b8e56044ad
+    person: 909707d6-a179-4716-9d71-c3b7c07f29a0
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 6db1a38e-cae6-459c-98a3-0ba986fcd7c8
+    person: 04acd06d-676b-4257-9d09-cffb5a774f24
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 5995104b-af13-402b-bd5f-2e490f8c45a6
+    person: 33e7a53e-259f-4691-8168-58e35a9e8dd8
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 406
+      - 406
+  - uuid: 23a7d288-26cf-4e13-ab66-a95494b012b9
+    person: 0f8a01e8-9366-49a5-8c59-4757949630f2
+    choice: stand_aside
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 407
+      - 407
+  - uuid: 5f7bf502-0fd5-486f-aa47-ddd4342e10d4
+    person: ae895913-99f9-41a8-88aa-f93b5edd6384
+    choice: stand_aside
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 407
+      - 407
+  - uuid: 6ceb38ac-dde3-4309-afcd-835a82ac736f
+    person: 9a064bda-2ba2-413b-8425-582d81e16517
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 409
+      - 409
+  - uuid: d73ac456-bab6-4c1c-afc3-e56b45e47291
+    person: b39f6fba-9fe1-49cc-af9e-ae3cbd6dd0cd
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 409
+      - 409
+  - uuid: 60bf0b49-0c5d-44a2-a8dd-e963bd17f4db
+    person: 34e8fb55-e7ff-4dd3-aece-35ad0a5fbf01
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 409
+      - 409
+  - uuid: 3eda3278-dbcb-4f27-9c88-e4e32e57e2a0
+    person: 5df785dd-6aeb-4c8b-910e-ef82fdbe093a
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 409
+      - 409
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 398
+    - 411
+9a7fbbe1-41f6-4e29-a376-42931ad73c51:
+  uuid: 9a7fbbe1-41f6-4e29-a376-42931ad73c51
+  title: Keep vehicle unloading out of the open market
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  visibility: community
+  raised_by: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  opened_day: -2
+  closes_day: 5
+  state: open
+  proposal: For future market days, finish vehicle unloading at least 30 minutes before opening and keep
+    the public walkway clear after that. A vendor running late should ask the opening team where to unload
+    instead of driving through the shared area.
+  opening_roster:
+  - a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  - 16bca151-dc25-4a10-aa6a-5d6861246701
+  - 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  - 2bf95024-bc89-41d0-958d-20ab96204342
+  - c71a6247-a937-477f-87de-a07ea81c6df5
+  - ba54427e-cd41-456a-8c27-9d4b4b99c574
+  - 1a9527a5-a6f8-4262-8670-068047e57c10
+  - 232c2c84-38c0-4c07-9704-913c458132f6
+  - 9b950b0f-a4fc-448b-ba45-df8041514ebd
+  - 7fb12460-e60b-45ae-b425-0025b7404e21
+  - 9a064bda-2ba2-413b-8425-582d81e16517
+  - b39f6fba-9fe1-49cc-af9e-ae3cbd6dd0cd
+  - 67a7e734-91ae-47c9-bb80-5af3920a2db5
+  - 909707d6-a179-4716-9d71-c3b7c07f29a0
+  - 0f8a01e8-9366-49a5-8c59-4757949630f2
+  - 34e8fb55-e7ff-4dd3-aece-35ad0a5fbf01
+  - 04acd06d-676b-4257-9d09-cffb5a774f24
+  - ae895913-99f9-41a8-88aa-f93b5edd6384
+  - 5df785dd-6aeb-4c8b-910e-ef82fdbe093a
+  - 33e7a53e-259f-4691-8168-58e35a9e8dd8
+  minimum_responses: 14
+  responses:
+  - uuid: 201038e7-c775-4ddb-8e68-eba66b50824d
+    person: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 491
+      - 491
+  - uuid: df7857ca-939b-4252-a370-1f952ec09a4e
+    person: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 492
+      - 492
+  - uuid: d3837b20-d607-4ae4-83b6-93012f6877b8
+    person: 9b950b0f-a4fc-448b-ba45-df8041514ebd
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 493
+      - 493
+  - uuid: c1bff329-5fcf-4b28-a435-ad92c2e77b0e
+    person: 1a9527a5-a6f8-4262-8670-068047e57c10
+    choice: stand_aside
+    note: Late deliveries sometimes happen; please make the alternative unloading point clear before the
+      next market day.
+    note_kind: response
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 494
+      - 494
+  - uuid: 2c24a6e1-a992-4972-ba78-28075679f4b5
+    person: 16bca151-dc25-4a10-aa6a-5d6861246701
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 46460dc1-9146-4873-90e7-39f4f06f2dee
+    person: 2bf95024-bc89-41d0-958d-20ab96204342
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 212a27a0-a86f-4fa1-9d7f-63711c629fcb
+    person: c71a6247-a937-477f-87de-a07ea81c6df5
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 6856f12a-7730-4322-9fe0-45202b80dc75
+    person: ba54427e-cd41-456a-8c27-9d4b4b99c574
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 8c5ce389-05b7-46d7-9f11-8581e9f90505
+    person: 232c2c84-38c0-4c07-9704-913c458132f6
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: ae4d4a46-0b76-4191-b789-bc76e4c0d28e
+    person: 7fb12460-e60b-45ae-b425-0025b7404e21
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 1415d678-7486-4121-b0ee-e169493e1b07
+    person: 9a064bda-2ba2-413b-8425-582d81e16517
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 83989c85-8e64-4063-9cfb-4cbe1253eddf
+    person: b39f6fba-9fe1-49cc-af9e-ae3cbd6dd0cd
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 4c69bc16-755b-4f33-8a3b-4d03092e4149
+    person: 67a7e734-91ae-47c9-bb80-5af3920a2db5
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 64a7eb28-a66d-4984-a682-c8da66409d89
+    person: 909707d6-a179-4716-9d71-c3b7c07f29a0
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: bcb90b83-6e65-40c8-9c1d-d011c533d853
+    person: 0f8a01e8-9366-49a5-8c59-4757949630f2
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 5b4c1cc9-d9ff-4fcb-b1f5-81cf088991e9
+    person: 34e8fb55-e7ff-4dd3-aece-35ad0a5fbf01
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 1c54cabb-babb-4aa1-bca8-873af507df48
+    person: 04acd06d-676b-4257-9d09-cffb5a774f24
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 098a5262-77af-40a6-bb87-d553bb2979de
+    person: ae895913-99f9-41a8-88aa-f93b5edd6384
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: 4b6e420e-f789-47c9-9287-ce795f18ee6a
+    person: 5df785dd-6aeb-4c8b-910e-ef82fdbe093a
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  - uuid: fa31880e-a179-4e3d-ae72-151e3c19cdb8
+    person: 33e7a53e-259f-4691-8168-58e35a9e8dd8
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MARKET-DEMO-CONTENT.md
+      lines:
+      - 495
+      - 495
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: MARKET-DEMO-CONTENT.md
+    lines:
+    - 475
+    - 497

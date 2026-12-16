@@ -1,0 +1,31 @@
+# A group's Reports tab: for its organizers only.
+localnodes_moderation.group_reports:
+  path: '/group/{group}/reports'
+  defaults:
+    _controller: '\Drupal\localnodes_moderation\Controller\GroupReportsController::page'
+    _title: 'Reports in this group'
+  requirements:
+    _custom_access: '\Drupal\localnodes_moderation\Controller\GroupReportsController::access'
+    group: \d+
+  options:
+    parameters:
+      group:
+        type: entity:group
+
+# "Close report" on that page: a link carrying the visitor's own token, as
+# Open Social's list of reports closes one.
+localnodes_moderation.group_report_close:
+  path: '/group/{group}/reports/{flagging}/close'
+  defaults:
+    _controller: '\Drupal\localnodes_moderation\Controller\GroupReportsController::close'
+  requirements:
+    _custom_access: '\Drupal\localnodes_moderation\Controller\GroupReportsController::closeAccess'
+    _csrf_token: 'TRUE'
+    group: \d+
+    flagging: \d+
+  options:
+    parameters:
+      group:
+        type: entity:group
+      flagging:
+        type: entity:flagging

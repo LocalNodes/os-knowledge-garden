@@ -1,0 +1,62 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [member] › tests/a11y/chat.spec.ts:95:3 › S7 chat › answered: markers named "Source n: title", Sources list numbered to match (16.0s)
+
+
+  1) [member] › tests/a11y/chat.spec.ts:95:3 › S7 chat › answered: markers named "Source n: title", Sources list numbered to match 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('deep-chat').locator('a.ln-cite').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('deep-chat').locator('a.ln-cite').first() with timeout 15000ms
+      - waiting for locator('deep-chat').locator('a.ln-cite').first()
+
+
+       99 |
+      100 |     const markers = chat(page).locator('a.ln-cite');
+    > 101 |     await expect(markers.first()).toBeVisible({ timeout: 15_000 });
+          |                                   ^
+      102 |     expect(guard!.fulfilled, 'the answer came from the canned route').toHaveLength(1);
+      103 |     expect(asked, 'the question sent is RQ-01').toEqual([RQ01_QUESTION]);
+      104 |
+        at /home/dev/Code/localnodes/fresh3-a11y/tests/a11y/chat.spec.ts:101:35
+
+    Error: every request to an AI endpoint was answered by the canned route, none went live
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Object {
+        "fulfilled": 0,
+    -   "seen": 0,
+    -   "unfulfilled": Array [],
+    +   "seen": 1,
+    +   "unfulfilled": Array [
+    +     "POST http://fresh3-a11y.ddev.site:33000/api/deepchat?token=<redacted>",
+    +   ],
+      }
+
+       at helpers/ai-guard.ts:63
+
+      61 |     { seen: guard.seen.length, fulfilled: guard.fulfilled.length, unfulfilled },
+      62 |     'every request to an AI endpoint was answered by the canned route, none went live',
+    > 63 |   ).toEqual({ seen: guard.fulfilled.length, fulfilled: guard.fulfilled.length, unfulfilled: [] });
+         |     ^
+      64 | }
+      65 |
+        at assertNoLiveAi (/home/dev/Code/localnodes/fresh3-a11y/tests/a11y/helpers/ai-guard.ts:63:5)
+        at /home/dev/Code/localnodes/fresh3-a11y/tests/a11y/chat.spec.ts:74:7
+
+    Error Context: test-results/chat-S7-chat-answered-mark-a67ac-rces-list-numbered-to-match-member/error-context.md
+
+  1 failed
+    [member] › tests/a11y/chat.spec.ts:95:3 › S7 chat › answered: markers named "Source n: title", Sources list numbered to match 
+EXIT=1

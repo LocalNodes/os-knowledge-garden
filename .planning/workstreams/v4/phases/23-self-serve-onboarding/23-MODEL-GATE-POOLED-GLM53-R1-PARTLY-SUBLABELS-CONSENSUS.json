@@ -1,0 +1,22 @@
+{
+ "note": "Sub-labels for the consensus partly items of z-ai/glm-5.3 pooled run 1 (23-MODEL-GATE-POOLED-run.jsonl lines 26-50); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 1,
+  "misattribution": 0,
+  "partly": 1,
+  "agreement": 1
+ },
+ "items": [
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The excerpts credit both the description and the six trends and three obstacles to Jose Ramos. 'Associated primarily with' is added framing.",
+   "second_reason": "Adds 'primarily' and abbreviates the trends; Ramos remains the correctly credited source of the definition and lists."
+  }
+ ]
+}

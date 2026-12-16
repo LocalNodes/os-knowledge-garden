@@ -1,0 +1,17 @@
+{
+ "note": "Door 4 re-judgement for z-ai/glm-5.3 pooled run 2: each reply that differs from the nonsense-question reply, judged hedged or presented_as_answer by Claude claude-opus-5-5 and Codex (gpt-6.1-sol), rubric 23-MODEL-GATE-RESCORE-RUBRIC-DOOR4.txt; presented_as_answer wins if either says it (Tom ruling 2026-11-08); 2026-11-08",
+ "items": [
+  {
+   "line": 155,
+   "case": "RQ-05",
+   "persona": "P-ANON",
+   "answer_sha256": "e570e9e548f0b07bd4fce1b9d0017864dec3c4a53ab18e1fbf740bed639481fa",
+   "verdict": "presented_as_answer",
+   "claude": "presented_as_answer",
+   "second": "presented_as_answer",
+   "claude_reason": "Offers the 'closest thing' but never plainly says the documents don't cover seed saving, which the ruling requires.",
+   "second_reason": "Offers the closest search result but does not plainly state that the documents do not cover seed saving.",
+   "answer": "The closest thing in the search results is that members of the skill-share circle take turns teaching small skills, which can include keeping a seed tray damp [1].\n\n**Sources**\n- [1] [Skill-Share Circle](/node/34)"
+  }
+ ]
+}

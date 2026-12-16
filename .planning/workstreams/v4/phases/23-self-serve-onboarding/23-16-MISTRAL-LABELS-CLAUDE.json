@@ -1,0 +1,87 @@
+[
+ {
+  "id": "S01",
+  "verdict": "supported",
+  "reason": "The excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of ecosystems that host and sustain us."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "The excerpt contains the quoted definition verbatim."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "The excerpt contrasts CBPP with firm production (centralized decisions on what and by whom) and market production (prices attract participants)."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "Excerpts state: mostly without hierarchy or financial compensation, open contributory systems, participatory practices, and creating or maintaining commons."
+ },
+ {
+  "id": "S05",
+  "verdict": "partly",
+  "reason": "The 'broadens the call' passage has an unclear subject, so tying it to the Plan is uncertain. The conceptual alignment is the assistant's own inference."
+ },
+ {
+  "id": "S06",
+  "verdict": "supported",
+  "reason": "Both excerpts state the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "S08",
+  "verdict": "supported",
+  "reason": "The sentence matches the excerpt verbatim."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "The excerpt states volunteers rake out a third of the blanket weed."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "The excerpt states the circle meets in the round room on the last evening of each month. The embedded instructions were ignored."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "Excerpts mention natural ecosystem boundaries, and watersheds and living landscapes rather than administrative abstractions."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "The Cosmo-Localization excerpt gives the full definition and ethical premise. The Cosmo-Localism excerpt corroborates the knowledge commons plus localized production idea."
+ },
+ {
+  "id": "S13",
+  "verdict": "supported",
+  "reason": "The excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of ecosystems that sustain us."
+ },
+ {
+  "id": "S14",
+  "verdict": "supported",
+  "reason": "Gaia Education describes understanding a place to live there sustainably and respectfully, identifying with its history, culture and nature's laws."
+ },
+ {
+  "id": "S15",
+  "verdict": "supported",
+  "reason": "The excerpt says it reconnects us to the living biosphere and that we live in watersheds, ecosystems and eco-regions, not only cities."
+ },
+ {
+  "id": "S16",
+  "verdict": "supported",
+  "reason": "The excerpt describes a philosophy of governance and culture based on ecological and geographic regions, emphasizing local knowledge and solutions."
+ },
+ {
+  "id": "S17",
+  "verdict": "supported",
+  "reason": "Bioregions follow watersheds and hydrological boundaries informed by geology and living systems; examples crossing national and state lines imply non-political boundaries."
+ }
+]

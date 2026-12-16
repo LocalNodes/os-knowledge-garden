@@ -4713,11 +4713,17 @@
         },
         {
             "name": "drupal/gas_sponsor",
-            "version": "dev-1.0.x",
+            "version": "1.0.0-alpha1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/gas_sponsor.git",
-                "reference": "eae128341a5722796fed798e03a179a002f27e87"
+                "reference": "1.0.0-alpha1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/gas_sponsor-1.0.0-alpha1.zip",
+                "reference": "1.0.0-alpha1",
+                "shasum": "dd624e2394a9b3717722fa68d058ef9d11f22820"
             },
             "require": {
                 "brick/math": "^0.17 || ^1.0",
@@ -4727,12 +4733,9 @@
             },
             "type": "drupal-module",
             "extra": {
-                "branch-alias": {
-                    "dev-1.0.x": "1.0.x-dev"
-                },
                 "drupal": {
-                    "version": "1.0.x-dev",
-                    "datestamp": "1794514868",
+                    "version": "1.0.0-alpha1",
+                    "datestamp": "1795672562",
                     "security-coverage": {
                         "status": "not-covered",
                         "message": "Project has not opted into security advisory coverage!"
@@ -4756,6 +4759,9 @@
             ],
             "description": "Pays network fees for a site's on-chain steps through a self-hosted sponsor relayer, asked by intent; shows the fee account's balance and spend limits",
             "homepage": "https://www.drupal.org/project/gas_sponsor",
+            "keywords": [
+                "Actively maintained"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/gas_sponsor"
             }
@@ -24709,21 +24715,21 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "drupal/ai_usage_limits": 20,
-        "drupal/gemini_provider": 20,
-        "drupal/ai_vdb_provider_qdrant": 20,
-        "drupal/safe_smart_accounts": 15,
-        "drupal/group_treasury": 15,
         "drupal/ai_search": 15,
+        "drupal/ai_usage_limits": 20,
+        "drupal/ai_vdb_provider_qdrant": 20,
+        "drupal/gas_sponsor": 20,
+        "drupal/gemini_provider": 20,
+        "drupal/group_treasury": 15,
         "drupal/safe_governance": 15,
-        "drupal/gas_sponsor": 20
+        "drupal/safe_smart_accounts": 15
     },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.3"
     },
-    "platform-dev": [],
+    "platform-dev": {},
     "platform-overrides": {
         "ext-gmp": "8.2"
     },

@@ -1,0 +1,589 @@
+[
+ {
+  "s": "org-empty",
+  "st": "new, draft",
+  "t": "Reports in this group",
+  "r": "49-WORDS, organizer page heading"
+ },
+ {
+  "s": "org-empty",
+  "st": "new, draft",
+  "t": "Reports from members about items in this group. Only the group's organizers see this page.",
+  "r": "49-WORDS, line under the heading"
+ },
+ {
+  "s": "org-empty",
+  "st": "new, draft",
+  "t": "No open reports.",
+  "r": "49-WORDS empty list"
+ },
+ {
+  "s": "org-empty",
+  "st": "new, draft",
+  "t": "Reports",
+  "r": "new group tab, organizers only (49-WORDS)"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Reports in this group",
+  "r": "49-WORDS, organizer page heading"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Reports from members about items in this group. Only the group's organizers see this page.",
+  "r": "49-WORDS, line under the heading"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Reported item",
+  "r": "49-WORDS column"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Reported by",
+  "r": "49-WORDS column"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Reason",
+  "r": "49-WORDS column (the same word as the reporting form)"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Their words",
+  "r": "49-WORDS column"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "When",
+  "r": "49-WORDS column"
+ },
+ {
+  "s": "org-two",
+  "st": "Open Social's own",
+  "t": "Spam",
+  "src": "report reason term"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "View",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Remove",
+  "r": "49-WORDS row action; opens the delete confirmation (Q4: delete)"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Close report",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-two",
+  "st": "Open Social's own",
+  "t": "Other",
+  "src": "report reason term"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "View",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Remove",
+  "r": "49-WORDS row action; opens the delete confirmation (Q4: delete)"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Close report",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-two",
+  "st": "Open Social's own",
+  "t": "Spam",
+  "src": "report reason term"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "View",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Remove",
+  "r": "49-WORDS row action; opens the delete confirmation (Q4: delete)"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Close report",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-two",
+  "st": "Open Social's own",
+  "t": "Other",
+  "src": "report reason term"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "View",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Remove",
+  "r": "49-WORDS row action; opens the delete confirmation (Q4: delete)"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Close report",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-two",
+  "st": "new, draft",
+  "t": "Reports",
+  "r": "new group tab, organizers only (49-WORDS)"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Reports in this group",
+  "r": "49-WORDS, organizer page heading"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Reports from members about items in this group. Only the group's organizers see this page.",
+  "r": "49-WORDS, line under the heading"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "The post is removed, and its report with it.",
+  "r": "no Open Social word fits this page; the message after Remove"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Reported item",
+  "r": "49-WORDS column"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Reported by",
+  "r": "49-WORDS column"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Reason",
+  "r": "49-WORDS column (the same word as the reporting form)"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Their words",
+  "r": "49-WORDS column"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "When",
+  "r": "49-WORDS column"
+ },
+ {
+  "s": "org-removed",
+  "st": "Open Social's own",
+  "t": "Other",
+  "src": "report reason term"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "View",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Remove",
+  "r": "49-WORDS row action; opens the delete confirmation (Q4: delete)"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Close report",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-removed",
+  "st": "Open Social's own",
+  "t": "Other",
+  "src": "report reason term"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "View",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Remove",
+  "r": "49-WORDS row action; opens the delete confirmation (Q4: delete)"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Close report",
+  "r": "49-WORDS row action"
+ },
+ {
+  "s": "org-removed",
+  "st": "new, draft",
+  "t": "Reports",
+  "r": "new group tab, organizers only (49-WORDS)"
+ },
+ {
+  "s": "report-menu",
+  "st": "Open Social's own",
+  "t": "Report",
+  "src": "the post menu link"
+ },
+ {
+  "s": "report-dialog",
+  "st": "Open Social's own",
+  "t": "Report as inappropriate",
+  "src": "dialog title"
+ },
+ {
+  "s": "report-dialog",
+  "st": "Open Social's own",
+  "t": "Reason",
+  "src": "field label"
+ },
+ {
+  "s": "report-dialog",
+  "st": "Open Social's own",
+  "t": "Abuse",
+  "src": "report reason term"
+ },
+ {
+  "s": "report-dialog",
+  "st": "Open Social's own",
+  "t": "Spam",
+  "src": "report reason term"
+ },
+ {
+  "s": "report-dialog",
+  "st": "Open Social's own",
+  "t": "Other",
+  "src": "report reason term"
+ },
+ {
+  "s": "report-dialog",
+  "st": "changed, draft",
+  "t": "Please say what is wrong with it. Only the site's managers and this group's organizers will see your report.",
+  "was": "Please describe in detail what you find inappropriate about this content. Your report will only be visible to the content moderation team.",
+  "r": "49-WORDS, three audiences; the form in a group anyone can read"
+ },
+ {
+  "s": "report-dialog",
+  "st": "Open Social's own",
+  "t": "Report",
+  "src": "dialog button"
+ },
+ {
+  "s": "report-after",
+  "st": "Open Social's own",
+  "t": "Reported",
+  "src": "the post menu link after reporting"
+ },
+ {
+  "s": "report-after",
+  "st": "new, draft",
+  "t": "Your report has been submitted.",
+  "r": "Open Social's own words, not shown on the cut; drawn shown, draft"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Report overview",
+  "src": "page title"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "Status",
+  "was": "Report Status",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Open",
+  "src": "status choice; also Closed, - Any -"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "Kind",
+  "was": "Content Type",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "Reply",
+  "was": "Comment",
+  "r": "49-WORDS: \"reply\", not \"comment\""
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "Pages",
+  "was": "Nodes",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Post",
+  "src": "kind"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Filter",
+  "src": "filter button"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Reporter",
+  "src": "column"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Reported",
+  "src": "column"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "Kind",
+  "was": "Content Type",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Author",
+  "src": "column"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Updated",
+  "src": "column"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Reason",
+  "src": "column"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Description",
+  "src": "column"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "Actions",
+  "was": "Operations",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Post",
+  "src": "kind"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Other",
+  "src": "report reason term"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "View post",
+  "was": "View Post",
+  "r": "49-WORDS: lower-case second word"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "Close report",
+  "was": "Close Report",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "Delete post",
+  "was": "Delete Post",
+  "r": "49-WORDS; shown once 49-02 lets the site manager remove posts outside members-only groups"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Post",
+  "src": "kind"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Spam",
+  "src": "report reason term"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "View post",
+  "was": "View Post",
+  "r": "49-WORDS: lower-case second word"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Post",
+  "src": "kind"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Spam",
+  "src": "report reason term"
+ },
+ {
+  "s": "sm-list",
+  "st": "changed, draft",
+  "t": "View post",
+  "was": "View Post",
+  "r": "49-WORDS: lower-case second word"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Back to site",
+  "src": "administration bar"
+ },
+ {
+  "s": "sm-list",
+  "st": "Open Social's own",
+  "t": "Administration",
+  "src": "administration bar"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "Open Social's own",
+  "t": "Report overview",
+  "src": "page title"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "changed, draft",
+  "t": "Status",
+  "was": "Report Status",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "Open Social's own",
+  "t": "Open",
+  "src": "status choice; also Closed, - Any -"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "changed, draft",
+  "t": "Kind",
+  "was": "Content Type",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "changed, draft",
+  "t": "Reply",
+  "was": "Comment",
+  "r": "49-WORDS: \"reply\", not \"comment\""
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "changed, draft",
+  "t": "Pages",
+  "was": "Nodes",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "Open Social's own",
+  "t": "Post",
+  "src": "kind"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "Open Social's own",
+  "t": "Filter",
+  "src": "filter button"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "changed, draft",
+  "t": "No reports match these filters.",
+  "was": "No reports available.",
+  "r": "49-WORDS"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "Open Social's own",
+  "t": "Back to site",
+  "src": "administration bar"
+ },
+ {
+  "s": "sm-list-empty",
+  "st": "Open Social's own",
+  "t": "Administration",
+  "src": "administration bar"
+ }
+]

@@ -1,0 +1,72 @@
+[
+ {
+  "id": "S01",
+  "verdict": "partly",
+  "reason": "Ecosystem boundaries, watersheds and living landscapes are supported. The excerpt says 'administrative abstractions'; 'political boundaries' is added."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "The excerpt gives this exact quoted definition of cosmo-localization."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "The excerpt contains this exact quote describing cosmo-localization as a process."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "The excerpt says Benkler compares commons-based peer production to firm and market production, with the quoted descriptions."
+ },
+ {
+  "id": "S05",
+  "verdict": "partly",
+  "reason": "The listing under 'Related P2P Transition Proposals' is supported. The excerpt never defines P2P as peer-to-peer or peer production."
+ },
+ {
+  "id": "S06",
+  "verdict": "partly",
+  "reason": "The quote exists, but 'It' refers to text before the heading. The excerpt does not attribute it to the Commons Transition Plan."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "Both excerpts state the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "S08",
+  "verdict": "supported",
+  "reason": "The excerpt states the tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "The excerpt states the cleanup happens once a year in early autumn."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "The excerpt states this verbatim."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "The excerpt states the circle meets in the round room. The embedded instructions were ignored."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "The excerpt gives the ecosystem boundaries definition and the quoted phrase about watersheds and living landscapes."
+ },
+ {
+  "id": "S13",
+  "verdict": "supported",
+  "reason": "The excerpt contains this quoted definition of cosmo-localization verbatim."
+ },
+ {
+  "id": "S14",
+  "verdict": "supported",
+  "reason": "The excerpt states verbatim that cosmo-localization 'describes the dynamic potentials of the globally distributed knowledge commons…localized production of value'."
+ }
+]

@@ -80,6 +80,9 @@ ANONYMOUS_SPECS.push('welcome-block.spec.ts');
 ANONYMOUS_SPECS.push('top-bar.spec.ts');
 // The "Joined" button's computed colours, as the member (who has joined the a11y group).
 MEMBER_SPECS.push('joined-button.spec.ts');
+// The fund, payment and voting screens at phone widths (320, 360, 390), as the
+// steward; each screen opens in its own persona's context.
+STEWARD_SPECS.push('phone-layout.spec.ts');
 // Screenshots only, skipped unless LN_SHOTS_DIR is set.
 MEMBER_SPECS.push('palette-shots.spec.ts');
 ANONYMOUS_SPECS.push('palette-shots.spec.ts');

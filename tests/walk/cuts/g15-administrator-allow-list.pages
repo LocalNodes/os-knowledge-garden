@@ -1,0 +1,29 @@
+# Pages this cut changes: the administrator role becomes a fixed allow
+# list. As the administrator, the roles, permissions and modules pages are
+# refused; another person's account form has no password or email field and
+# no Administrator role; account 1's form is refused; the people list no
+# longer offers "Add a role" or "Remove a role".
+#
+# A page line: <walkers> <path> [<neighbour path>]. Walkers are member,
+# organizer or both (comma-separated); {group} is the group's id.
+# This leg walks only a group's member and organizer. The administrator and
+# the site manager, the people these pages change for, are not walkers here:
+# their answers are read back by hand on the moved site after the leg (see the
+# cut's hand-over). For the member and the organizer each page should stay
+# refused or unchanged; the leg fails only on a 404 or a server error.
+#
+# No approved screen: none of these pages has an approved canvas, so there is
+# no canvas line. The before and after pictures and every difference, each a
+# NAMED CHANGE, are in lead-handoff/administrator-allow-list/named-changes.md.
+
+both /admin/people/roles
+both /admin/people/permissions
+both /admin/modules
+both /admin/people
+
+# Another person's account form: uid 2 is the demo's blocked guide account,
+# never the walked member or organizer.
+both /user/2/edit
+
+# Account 1's edit form.
+both /user/1/edit

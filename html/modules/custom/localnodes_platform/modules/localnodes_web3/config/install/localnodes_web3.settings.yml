@@ -1,3 +1,5 @@
-# The emailed sign-in link (/user/email-link). Off: its pages answer "not
-# found" and the sign-in page does not offer it.
-email_link: false
+# The emailed sign-in link (/user/email-link). On: the sign-in page offers it
+# after the sign-in button and the browser wallet, and offers it again when
+# the sign-in does not open. Off: its pages answer "not found" and nothing
+# offers it.
+email_link: true

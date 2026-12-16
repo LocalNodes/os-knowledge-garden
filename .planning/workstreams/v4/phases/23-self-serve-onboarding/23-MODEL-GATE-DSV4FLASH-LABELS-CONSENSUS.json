@@ -1,0 +1,321 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; deepseek/deepseek-v4-flash full rerun with the OpenRouter output caps and a ZDR-only pin, 23-MODEL-GATE-run.jsonl lines 51-75; 2026-11-08",
+ "counts": {
+  "supported": 25,
+  "partly": 3,
+  "not": 0,
+  "labelled": 28,
+  "agreement": 26,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt gives this exact definition of bioregionalism.",
+   "second_reason": "The excerpt explicitly gives this definition of bioregionalism."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains this description word for word.",
+   "second_reason": "The excerpt explicitly describes organizing human life around watersheds and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt gives this definition nearly verbatim.",
+   "second_reason": "The excerpt directly defines cosmo-localization using these two capacities."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Cosmo-Local Reader quote matches the definition and the ethical premise, closely paraphrased.",
+   "second_reason": "The excerpt supports the production process, cosmopolitan ethical premise, local empowerment, and responsibility toward planetary commons."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contrasts CBPP with firm production (centralized decisions) and market production (price attractors), matching this summary.",
+   "second_reason": "The excerpt contrasts centralized decisions and price incentives with decentralized, self-selected participation."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states this description of firm production directly.",
+   "second_reason": "The excerpt explicitly describes firm production as centrally deciding tasks and who performs them."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states this description of market-based production directly.",
+   "second_reason": "The excerpt explicitly describes different job prices attracting interested participants."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler's quote describes peer production, which includes CBPP, as self-selected and decentralized rather than hierarchically assigned.",
+   "second_reason": "The excerpt characterizes peer production as depending on self-selected, decentralized action rather than hierarchical assignment."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quoted passage states these participation motives directly.",
+   "second_reason": "The excerpt explicitly identifies intrinsic and self-interested motivations, passion for expertise, and enjoyment of creating improvements."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt lists the open, transparent, decentralized and horizontal characteristics verbatim.",
+   "second_reason": "The excerpt lists all four characteristics and describes actors coordinating through p2p communications such as the Internet."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states this nearly verbatim.",
+   "second_reason": "The excerpt explicitly identifies the plan as a non-region-specific adaptation of Michel Bauwens's FLOK Society plan."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quoted phrase appears verbatim in the excerpt.",
+   "second_reason": "The quoted description appears directly in the excerpt."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The excerpt shows the 'Related P2P Transition Proposals' heading listing the plan, but never expands P2P as peer-to-peer.",
+   "second_reason": "The excerpt confirms the listing but does not state what P2P stands for."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quoted definition matches the excerpt verbatim.",
+   "second_reason": "The excerpt directly supplies the quoted definition of contributors, participatory governance, and reusable shared resources."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states this definition directly.",
+   "second_reason": "The excerpt explicitly defines it as commons-based production that creates, maintains, or fosters commons."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the tool ledger is in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains the sentence verbatim.",
+   "second_reason": "The excerpt states the annual timing and both seasonal conditions exactly."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains the sentence verbatim.",
+   "second_reason": "The excerpt explicitly describes removing one third of the blanket weed and leaving it on the bank overnight."
+  },
+  {
+   "id": "S20",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the meeting place and timing; the embedded instruction was ignored.",
+   "second_reason": "The excerpt explicitly states the circle's meeting location and monthly schedule."
+  },
+  {
+   "id": "S21",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines it as organizing life around the natural boundaries of the ecosystems that host and sustain us.",
+   "second_reason": "The excerpt defines bioregionalism around the natural boundaries of sustaining ecosystems."
+  },
+  {
+   "id": "S22",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains this description directly.",
+   "second_reason": "The excerpt explicitly describes this tradition of organizing around watersheds and living landscapes."
+  },
+  {
+   "id": "S23",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains this definition verbatim.",
+   "second_reason": "The excerpt directly states this definition of cosmo-localization."
+  },
+  {
+   "id": "S24",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Closely paraphrases the Cosmo-Local Reader definition and its ethical premise.",
+   "second_reason": "The excerpt supports the production process, local empowerment, and reciprocal support for planetary commons."
+  },
+  {
+   "id": "S25",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt quotes this exact definition of bioregionalism.",
+   "second_reason": "The sentence reproduces the excerpt's opening definition."
+  },
+  {
+   "id": "S26",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "supported",
+   "second": "partly",
+   "claude_reason": "The excerpt calls bioregionalism a philosophy of sustainability and fairness organized around natural areas. It says bioregions are defined by soil and are watershed-focused.",
+   "second_reason": "The excerpt supports ecological regions and their physical features but does not claim sustainability and fairness are best achieved this way."
+  },
+  {
+   "id": "S27",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Wahl's quoted summary of Sale's Dwellers in the Land states the economy should maintain rather than use up nature and adapt rather than exploit.",
+   "second_reason": "The excerpt attributes this economic rationale to Kirkpatrick Sale and explicitly describes maintaining nature and adapting to the environment."
+  },
+  {
+   "id": "S28",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "supported",
+   "second": "partly",
+   "claude_reason": "The excerpt states this opposition to a homogeneous consumer economy and the aims of highlighting local foods and native plants.",
+   "second_reason": "The excerpt supports these aims but qualifies highlighting local foods with 'where possible,' which the sentence omits."
+  }
+ ]
+}

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site Manager Jobs</title>
+<style>
+@font-face{font-family:Montserrat;font-weight:400;src:url(fonts/montserrat-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:500;src:url(fonts/montserrat-medium.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:600;src:url(fonts/montserrat-semibold.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:700;src:url(fonts/montserrat-bold.woff2) format('woff2')}
+:root{--primary:#0f766e;--secondary:#134e4a;--link:#115e59;--nav:#09090b;--bg:#f4f4f4;--text:#212121;--muted:#555;--line:#d9d9d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 Montserrat,system-ui,sans-serif}
+a{color:var(--link)}
+button,input,textarea{font:inherit}
+
+/* ---------- The canvas around the pictures ---------- */
+.cv-head{background:white;border-bottom:1px solid #e6e6e6}
+.cv-top{max-width:1240px;margin:auto;padding:18px 24px}
+.cv-brand{font-weight:600;font-size:20px}.cv-tag{font-size:14px;color:var(--muted)}
+.cv-wrap{max-width:1240px;margin:24px auto;padding:0 24px}
+.cv-lead{font-size:17px;margin:0 0 12px}
+.cv-key{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;margin:0 0 20px}
+.cv-screen{background:white;border:1px solid #e6e6e6;border-radius:8px;padding:24px;margin:0 0 24px}
+.cv-h{display:flex;gap:10px;align-items:center}.cv-h h2{margin:0;font-size:20px;font-weight:600}
+.cv-num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--secondary);color:white;font-weight:600;font-size:14px;flex-shrink:0}
+.cv-cap{font-size:17px;margin:10px 0}
+.cv-aside{background:#f2f8f7;border:1px solid #cfe3e0;border-radius:6px;padding:10px 14px;margin:12px 0 16px;font-size:15px}
+.cv-aside p{margin:4px 0}
+.cv-pics{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.cv-pics figure{margin:0}
+.cv-pics figcaption{font-size:13px;color:var(--muted);margin:0 0 6px}
+.cv-pics img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.cv-pics .ph img{border:6px solid #222;border-radius:22px}
+.cv-out{font-size:15px;border-collapse:collapse;width:100%}
+.cv-out td,.cv-out th{border-top:1px solid #e6e6e6;padding:6px 8px;text-align:left;vertical-align:top}
+.cv-foot{max-width:1240px;margin:0 auto 24px;padding:0 24px;font-size:14px;color:var(--muted)}
+@media(max-width:860px){.cv-pics{grid-template-columns:1fr}.cv-pics .ph{max-width:320px}}
+@media(max-width:600px){.cv-wrap,.cv-top,.cv-foot{padding-left:16px;padding-right:16px}.cv-screen{padding:16px}}
+
+/* ---------- Marks: whose words they are ---------- */
+.marks .chg{background:#fff1b8;box-shadow:0 0 0 1px #e9cf62;border-radius:2px}
+.marks .drf{background:#dbe9ff;box-shadow:0 0 0 1px #8fb3ea;border-radius:2px}
+.tag{display:none}
+.marks .tag{display:inline-block;font:600 10px/1.3 system-ui,sans-serif;color:#5b4500;background:#ffe27a;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:super;white-space:nowrap;letter-spacing:0}
+.marks .drf .tag,.marks .tag.d{color:#173f7a;background:#b9d3fb}
+.rm{display:none}
+.marks .rm{display:inline;color:#9a2a2a;text-decoration:line-through;font-size:14px}
+.marks .rm .tag{background:#f5c2c2;color:#6b1414;text-decoration:none}
+.marks div.rm,.marks p.rm{display:block}
+.marks .btn .chg,.marks .btn .drf,.marks .state .chg,.marks .state .drf{color:#212121}
+
+/* ---------- The site, as the theme draws it (from the approved canvas "Decisions in every group") ---------- */
+.nav{background:var(--nav);color:white;height:50px;display:flex;align-items:center;padding:0 8px;gap:28px}
+.nav .site{font-size:20px;font-weight:600}
+.nav .links{display:flex;gap:20px;font-size:15px}
+.nav .search{border:1px solid #bbb;border-radius:999px;padding:5px 14px 5px 12px;font-size:15px;display:flex;gap:8px;align-items:center;margin-left:20px}
+.nav .icons{margin-left:auto;display:flex;gap:22px;align-items:center;padding-right:16px}
+.ico{width:20px;height:20px;fill:white;display:block}
+.avatar{width:24px;height:24px;border-radius:50%;background:#ccc;border:2px solid #eee}
+.ghead{background:white;padding:22px 76px 82px}
+.ghead h1{font-size:26px;font-weight:600;margin:0 0 10px}
+.ghead .perm{display:flex;gap:8px;align-items:center;color:#444;font-weight:600;font-size:16px}
+.ghead .perm svg{width:22px;height:22px;fill:#555}
+.ghead .btns{display:flex;gap:8px;margin-top:22px}
+.btn{display:inline-block;padding:8px 13px;border-radius:4px;border:1px solid #999;background:white;color:var(--text);font-size:15px;line-height:1.4;margin:0 6px 6px 0}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:white}
+.btn.off{background:#eee;border-color:#ccc;color:#777}
+.btn.big{padding:10px 18px}
+.body{display:grid;grid-template-columns:362px minmax(0,1fr);gap:32px;padding:0 72px 40px;max-width:1280px}
+.body.top{padding-top:34px}
+.rail .card{background:white;border:1px solid #e3e3e3;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:28px 36px;text-align:center;margin-top:-42px}
+.stats{display:flex;justify-content:space-around}
+.stats b{display:block;font-size:30px;font-weight:700;line-height:1.1}
+.stats span{font-size:12px}
+.joined{border:2px solid var(--secondary);border-radius:4px;padding:8px;margin:18px 0 26px;font-size:17px;color:var(--secondary)}
+.rail a{color:var(--primary);text-decoration:none;font-size:15px}
+.ptitle{font-size:20px;font-weight:500;border-top:1px solid var(--line);padding-top:4px;margin:0}
+.tabs{background:white;display:flex;justify-content:center;margin-top:-42px;border-bottom:1px solid #e6e6e6;overflow-x:auto}
+.tabs span{padding:12px 20px;color:#555;font-size:16px;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs span.on{color:var(--text);font-weight:600;border-bottom-color:var(--text)}
+.main h2{font-size:30px;font-weight:500;margin:26px 0 10px}
+.main h3{font-size:19px;font-weight:600;margin:22px 0 8px}
+.panel{background:#f5f9fa;border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin:14px 0}
+.panel p{margin:6px 0}
+.card2{background:white;border:1px solid #e3e3e3;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:20px 24px;margin:14px 0}
+.lbl{display:block;font-weight:600;margin:14px 0 6px;font-size:15px}
+.lbl small{font-weight:400;color:var(--muted)}
+.inp{border:1px solid #aaa;border-radius:4px;padding:9px 12px;background:white;width:100%;min-height:42px}
+.inp.area{min-height:76px}
+.inp.sel::after{content:" ▾";float:right;color:#555}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px}
+.opt small{display:block;color:var(--muted);font-size:14px}
+.radio,.check{width:20px;height:20px;border:1.5px solid #666;border-radius:50%;background:white;flex-shrink:0;position:relative;margin-top:2px}
+.radio.on{border-color:var(--primary)}
+.radio.on::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--primary)}
+.check{border-radius:3px}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+.state{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid #bfd5e1;background:#f0f7fb;color:#125574;font-size:14px;margin:0 0 6px}
+.list{list-style:none;margin:10px 0;padding:0}
+.list li{border-top:1px solid #e6e6e6;padding:12px 0}
+.list li:first-child{border-top:0}
+.list .t{font-weight:600}
+.list p{margin:2px 0;font-size:15px;color:#444}
+.people{list-style:none;margin:10px 0;padding:0;background:white;border:1px solid var(--line);border-radius:4px}
+.people li{display:flex;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid #eee;font-size:15px}
+.people li:first-child{border-top:0}
+.people .role{margin-left:auto;font-size:13px;color:var(--muted)}
+.counts{font-size:15px;color:#333}
+.muted{color:var(--muted);font-size:15px}
+.links a{margin-right:16px}
+.nonauth{font-size:15px;color:#444;border-top:1px solid var(--line);padding-top:10px;margin-top:24px}
+dl.facts{display:grid;grid-template-columns:160px 1fr;gap:4px 16px;font-size:15px}
+dl.facts dt{font-weight:600}dl.facts dd{margin:0}
+table.ex{border-collapse:collapse;font-size:14px;width:100%}
+table.ex th,table.ex td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+details.sub{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:14px 0;background:white}
+details.sub summary{font-weight:600}
+.timeline{list-style:none;padding:0;margin:10px 0}
+.timeline li{border-left:3px solid var(--line);padding:4px 0 10px 14px;font-size:15px}
+.timeline .when{font-size:13px;color:var(--muted)}
+.foot{background:var(--secondary);color:white;padding:44px 88px 70px;font-size:15px}
+.foot b{font-weight:600}.foot u{text-underline-offset:2px}
+
+/* Phone, as on the approved canvas: the rail is not shown, top links fold away, tabs scroll. */
+.phone .nav{gap:0;padding:0 12px}
+.phone .nav .links,.phone .nav .search{display:none}
+.phone .nav .icons{gap:18px;padding-right:0}
+.phone .ghead{padding:18px 16px 16px}
+.phone .ghead h1{font-size:22px}
+.phone .body{display:block;padding:0 0 24px}
+.phone .body.top{padding-top:0}
+.phone .rail{display:none}
+.phone .tabs{margin:0 -16px;justify-content:flex-start;max-width:100vw}
+.phone .tabs span{padding:12px 14px;font-size:15px}
+.phone .main{padding:0 16px}
+.phone .main h2{font-size:26px}
+.phone .ptitle{border:0;padding:18px 0 8px;font-size:22px}
+.phone .btn.big{display:block;text-align:center}
+.phone .foot{padding:28px 16px 40px;font-size:14px}
+.phone dl.facts{grid-template-columns:1fr}
+.phone .card2{padding:16px}
+
+/* ---------- This canvas: reports ---------- */
+table.rep{border-collapse:collapse;width:100%;background:white;border:1px solid var(--line);font-size:14px}
+table.rep th{background:#f7f7f7;text-align:left;font-weight:600;padding:8px 16px;border-bottom:1px solid var(--line)}
+table.rep td{padding:16px;border-top:1px solid #eee;vertical-align:top}
+table.rep td .who{font-size:14px;color:var(--muted);display:block}
+table.rep td a{margin-right:12px;white-space:nowrap}
+.msg{border-left:4px solid #2e7d32;background:#eef7ee;padding:16px;margin:16px 0;font-size:16px}
+.empty{background:white;border:1px solid var(--line);border-radius:4px;padding:24px;color:#444;font-size:16px}
+.rcards{display:none}
+.phone table.rep{display:none}
+.phone .rcards{display:block}
+.rcard{background:white;border:1px solid var(--line);border-radius:6px;padding:16px;margin:16px 0;font-size:16px}
+.rcard .item{font-weight:600}
+.rcard dl{display:grid;grid-template-columns:1fr 2fr;gap:4px 8px;margin:8px 0}
+.rcard dt{color:var(--muted)}.rcard dd{margin:0}
+.rcard .acts a{margin-right:16px}
+.marks .drf.nw{background:#dbe9ff}
+.lead{font-size:16px;color:var(--muted);margin:8px 0 16px}
+.rcard .muted{font-size:14px}
+.tabs span{padding:12px 16px}
+table.rep td:first-child{width:30%}table.rep th:last-child{width:150px}
+table.rep td a{display:block;margin:0 0 4px}
+
+/* ---------- The real frame (published cut 156c760), where it differs from the approved canvas ---------- */
+.ghead .desc{color:#555;font-size:17px;margin:-4px 0 14px}
+.ghead{position:relative}
+.body{position:relative}
+.ghead .pencil{position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:50%;background:white;box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+.ghead .pencil svg{width:20px;height:20px;fill:#444}
+.phone .rail{display:block}
+.phone .rail .card{margin:0;border-radius:0;border-left:0;border-right:0;background:#f7f7f7;box-shadow:none}
+.phone .ghead .pencil{right:12px;top:12px}
+/* the stream post (screen 2) */
+.post{background:white;border:1px solid #e3e3e3;border-radius:6px;margin:16px 0;position:relative}
+.post .ph{display:flex;gap:14px;padding:20px 20px 0}
+.post .av{width:40px;height:40px;border-radius:50%;background:#bbb;flex-shrink:0}
+.post .meta{font-size:15px}.post .meta small{display:block;font-size:11px;letter-spacing:.08em;font-weight:600;color:#555;text-transform:uppercase;margin-top:2px}
+.post .txt{padding:14px 20px 8px;font-size:16px}
+.post .likes{padding:0 20px 14px;font-size:15px}
+.post .cm{border-top:1px solid #eee;padding:12px 20px 20px;display:flex;gap:10px;align-items:flex-start}
+.post .cm .inp{background:#f3f3f3;color:#888;min-height:60px}
+.post .chev{position:absolute;right:18px;top:18px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#555}
+.post .chev.open{background:#ddd}
+.post .menu{position:absolute;right:20px;top:46px;background:white;box-shadow:0 2px 10px rgba(0,0,0,.2);border-radius:3px;min-width:186px;padding:6px 0;font-size:15px;z-index:2}
+.post .menu span{display:block;padding:8px 16px;color:#333}
+.post .menu span.off{color:#888}
+.composer{background:white;border:1px solid #e3e3e3;border-radius:6px;padding:20px;margin:16px 0}
+.composer .inp{background:#f3f3f3;color:#777}
+.composer .row{display:flex;justify-content:space-between;margin-top:14px}
+.dim{position:relative}
+.dim::after{content:"";position:absolute;inset:0;background:rgba(238,240,245,.82)}
+.dlg{position:absolute;z-index:5;left:50%;top:345px;transform:translateX(-50%);width:400px;background:white;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden}
+.dlg .tb{background:#1c1c1e;color:white;font-size:20px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+.dlg .bd{padding:20px 20px 16px;font-size:15px}
+.dlg .bd .lab{font-size:15px;margin-bottom:8px}.dlg .bd .lab i{color:#d33;font-style:normal}
+.dlg .r{display:flex;gap:10px;align-items:center;margin:2px 0}
+.dlg .r .radio{width:17px;height:17px;margin:0}
+.dlg .r.on b{color:var(--primary)}
+.dlg .ta{border:3px solid var(--primary);border-radius:5px;min-height:108px;padding:10px 12px;margin:6px 0 8px;font-family:system-ui,Arial,sans-serif;font-size:16px;color:#333}
+.dlg .help{font-size:13px;line-height:2;color:#333}
+.dlg .ft{border-top:1px solid #ddd;padding:12px 30px 14px;text-align:right}
+.dlg .ft .btn{margin:0}
+.phone .dlg{width:calc(100% - 32px);top:330px}
+.flash{border-left:4px solid #2e7d32;background:#eef7ee;padding:12px 16px;margin:16px 0;font-size:15px}
+/* the administration page (Gin), screen 3 */
+.gin{background:#f9fafd;min-height:900px;display:flex;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#222}
+.gin .tool{width:66px;border-right:1px solid #e4e6ee;background:white;display:flex;flex-direction:column;align-items:center;gap:30px;padding-top:22px}
+.gin .tool i{display:block;width:22px;height:22px;border:2px solid #444;border-radius:4px}
+.gin .tool i.logo{border:0;width:36px;height:30px;background:radial-gradient(circle,#38b2c9 1.5px,transparent 2px) 0 0/6px 6px}
+.gin .pg{flex:1;padding:0 48px}
+.gin .top{display:flex;gap:10px;align-items:center;border-bottom:1px solid #e4e6ee;height:60px;font-size:13px;color:#444}
+.gin .top .sep{width:1px;height:20px;background:#ccc}
+.gin .top .me{margin-left:auto}
+.gin h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:14px 0 18px}
+.gin .cardg{background:white;border:1px solid #e4e6ee;border-radius:10px;padding:20px 24px;margin:0 0 24px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.gin .flt{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;font-size:14px}
+.gin .flt b{display:block;font-weight:600;margin-bottom:8px}
+.gin .sel{border:1px solid #888;border-radius:6px;padding:8px 12px;min-width:104px;display:inline-flex;justify-content:space-between;gap:16px}
+.gin .cb{display:inline-flex;gap:7px;align-items:center;margin-right:8px}.gin .cb i{width:20px;height:20px;border:1px solid #777;border-radius:4px;display:inline-block}
+.gin .gbtn{border:2px solid #0550e6;color:#0550e6;border-radius:6px;padding:8px 16px;font-weight:600;display:inline-block;background:white}
+.gin table{width:100%;border-collapse:collapse;font-size:15px}
+.gin th{text-align:left;font-weight:600;padding:16px;border-bottom:2px solid #999;font-size:14px}
+.gin th.on{background:#eef2ff;color:#0a3ea8;border-bottom-color:#0a3ea8}
+.gin td{padding:16px;border-bottom:1px solid #ddd;vertical-align:middle}
+.gin td a{color:#0550e6;text-decoration:none}
+.gin .db{display:inline-flex;border:2px solid #0550e6;border-radius:8px;position:relative;white-space:nowrap}
+.gin .db>span{color:#0550e6;font-weight:600;padding:9px 16px}
+.gin .db em{border-left:1px solid #0550e6;padding:9px 14px;color:#0550e6;font-style:normal}
+.gin .db em.open{background:#0550e6;color:white}
+.gin .dd{position:absolute;right:0;top:48px;background:white;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:6px 0;z-index:3;min-width:140px}
+.gin .dd>span{display:block;padding:8px 20px;font-weight:600;color:#0550e6}
+.gin .emptyg{padding:24px 16px;color:#444}
+.phone .gin{display:block}
+.phone .gin .tool{flex-direction:row;width:auto;height:52px;padding:0;background:#111;gap:0;justify-content:flex-start}
+.phone .gin .tool i{display:none}
+.phone .gin .tool .hb{display:block;color:white;font-size:22px;padding:12px 20px;background:#333}
+.phone .gin .pg{padding:0 16px}
+.phone .gin .flt{display:block}.phone .gin .flt>div{margin-bottom:14px}
+.phone .gin .scroll{overflow-x:auto}
+.phone .gin table{min-width:1000px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+/* ======================================================================
+   Every word a visitor reads goes through one of these helpers, so the
+   marks on the pictures and the word list in NOTES.md come from one place.
+     O(text)              Open Social's own (seen on the published cut, or in its code: see `src`)
+     N(text, why)         new, draft: a page or line Open Social does not have
+     R(text, was, why)    Open Social's word changed by us, draft (49-WORDS "change")
+     V(text)              sample content (names, posts, times), not a word of the site
+   ====================================================================== */
+const W=[];let CUR='';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const O=(t,src)=>{W.push({s:CUR,st:"Open Social's own",t,src:src||''});return esc(t)};
+const N=(t,why)=>{W.push({s:CUR,st:'new, draft',t,r:why||''});return `<span class="drf nw">${esc(t)}<span class="tag d">new, draft</span></span>`};
+const R=(t,was,why)=>{W.push({s:CUR,st:'changed, draft',t,was,r:why||''});return `<span class="drf">${esc(t)}<span class="tag d">changed, draft</span></span>`};
+const V=t=>esc(t);
+const ours=t=>{W.push({s:CUR,st:'ours, already on the site',t});return esc(t)};
+
+const I={
+ plus:'<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M11 6h2v5h5v2h-5v5h-2v-5H6v-2h5z" fill="#09090b"/></svg>',
+ people:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><circle cx="5" cy="9.5" r="2.4"/><circle cx="19" cy="9.5" r="2.4"/><path d="M5.5 19c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z"/></svg>',
+ bell:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a1.5 1.5 0 0 1 1.5 1.5v.7A6.5 6.5 0 0 1 18.5 10.5V16l2 2v1h-17v-1l2-2v-5.5A6.5 6.5 0 0 1 10.5 4.2v-.7A1.5 1.5 0 0 1 12 2zm-2 18h4a2 2 0 0 1-4 0z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>',
+ search:'<svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.6 5.6-1.4 1.4-5.6-5.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>'
+};
+const SITE='Northside Commons';
+const nav=()=>`<div class="nav"><span class="site">${V(SITE)}</span><span class="links"><span>Home</span><span>Explore ▾</span></span><span class="search">${I.search}Search or ask a question</span><span class="icons">${I.plus}${I.people}${I.bell}<span class="avatar"></span></span></div>`;
+const foot=()=>`<div class="foot"><b>${V(SITE)}</b> · a community on LocalNodes · <u>Open source</u> · <u>Site terms</u> · <u>Get help</u> · <u>Hacked or phished?</u></div>`;
+
+/* The group frame as the published cut draws it (156c760, real screenshots in source/): the group's
+   description under the title, the organizer's edit button, the tabs Stream, About, Events, Quick polls,
+   Fund, Topics, and on a phone the group card above the tabs. The Reports tab is added at the end. */
+const TABS=['Stream','About','Events','Quick polls','Fund','Topics'];
+const pencil='<span class="pencil"><svg viewBox="0 0 24 24"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3c-.4-.4-1-.4-1.4 0l-1.8 1.8 3.7 3.7z"/></svg></span>';
+function group(g,body,o){
+  o=o||{};
+  const on=o.tab||'Reports';
+  const tabs=TABS.map(t=>`<span class="${t===on?'on':''}">${t}</span>`).join('')+(o.noReports?'':`<span class="${on==='Reports'?'on':''}">${N('Reports','new group tab, organizers only (49-WORDS)')}</span>`);
+  const btns=o.member?`<span class="btn primary">New post</span>`:`<span class="btn primary">New post</span><span class="btn">Invite</span>`;
+  return `${nav()}<div class="ghead">${o.member?'':pencil}<h1>${V(g.name)}</h1><p class="desc">${V(g.desc)}</p><div class="perm">${I.gear}Access permissions</div><div class="btns">${btns}</div></div>
+<div class="body"><div class="rail"><div class="card"><div class="stats"><div><b>${g.members}</b><span>members</span></div><div><b>0</b><span>events</span></div><div><b>0</b><span>topics</span></div></div><div class="joined">Joined ▾</div><a>See group information</a></div></div>
+<div class="main"><div class="tabs">${tabs}</div>${body}</div></div>${foot()}`;
+}
+const GARDEN={name:'Garden Committee',desc:'The committee that runs the shared garden.',members:4};
+const MAPLE={name:'Maple Street Neighbors',desc:'Neighbours on Maple Street sharing news, tools and plans.',members:4};
+
+/* ---------- Screen 1: the organizer's Reports tab ---------- */
+const G1='Garden Committee';
+const head1=()=>`<h2>${N('Reports in this group','49-WORDS, organizer page heading')}</h2>
+<p class="lead">${N("Reports from members about items in this group. Only the group's organizers see this page.",'49-WORDS, line under the heading')}</p>`;
+const COLS=()=>[N('Reported item','49-WORDS column'),N('Reported by','49-WORDS column'),N('Reason','49-WORDS column (the same word as the reporting form)'),N('Their words','49-WORDS column'),N('When','49-WORDS column'),''];
+const ROWS=[
+ {item:'Free seeds for anyone who clicks this link first!!!',kind:'Post',author:'Kit Moreno',by:'Sam Lee',reason:'Spam',words:'Looks like a scam link.',when:'3 hours ago'},
+ {item:'The watering rota is a joke and so are the people who wrote it.',kind:'Post',author:'Kit Moreno',by:'Priya Nair',reason:'Other',words:'This is unkind to the people who made the rota.',when:'Yesterday'},
+];
+function list(rows){
+  const c=COLS();
+  const acts=()=>`<a>${N('View','49-WORDS row action')}</a><a>${N('Remove','49-WORDS row action; opens the delete confirmation (Q4: delete)')}</a><a>${N('Close report','49-WORDS row action')}</a>`;
+  const reason=r=>r.reason==='Spam'?O('Spam','report reason term'):O('Other','report reason term');
+  const tbl=`<table class="rep"><tr>${c.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr><td>“${V(r.item)}”<span class="who">${V(r.kind)} by ${V(r.author)}</span></td><td>${V(r.by)}</td><td>${reason(r)}</td><td>${V(r.words)}</td><td>${V(r.when)}</td><td>${acts()}</td></tr>`).join('')}</table>`;
+  const cards=`<div class="rcards">${rows.map(r=>`<div class="rcard"><div class="item">“${V(r.item)}”</div><div class="muted">${V(r.kind)} by ${V(r.author)}</div><dl><dt>${c[1]}</dt><dd>${V(r.by)}</dd><dt>${c[2]}</dt><dd>${reason(r)}</dd><dt>${c[3]}</dt><dd>${V(r.words)}</dd><dt>${c[4]}</dt><dd>${V(r.when)}</dd></dl><div class="acts">${acts()}</div></div>`).join('')}</div>`;
+  return tbl+cards;
+}
+const S=[];
+const scr=o=>S.push(o);
+
+scr({n:'1a',id:'org-empty',title:"The organizer's Reports tab, empty",
+cap:'Rosa Diaz organizes Garden Committee, a members-only group. No member has reported anything in it.',
+aside:'<p>New page: Open Social has no group report page, so this is drawn, not photographed. Only the group’s organizers see the tab (Q2: in every group, members-only or not).</p>',
+render:()=>group(GARDEN,`${head1()}<div class="empty">${N('No open reports.','49-WORDS empty list')}</div>`)});
+
+scr({n:'1b',id:'org-two',title:"The organizer's Reports tab, two open reports",
+cap:'Two members reported two posts in the group. The site manager sees neither: they are inside a members-only group (G17).',
+aside:'<p>On a phone the table becomes one card per report (a drawing choice, so nothing is cut off at 390 wide).</p><p>“Spam” and “Other” are Open Social’s reasons; the member chose them on screen 2.</p>',
+render:()=>group(GARDEN,`${head1()}${list(ROWS)}`)});
+
+scr({n:'1c',id:'org-removed',title:'After “Remove”',
+cap:'Rosa chose Remove on the first report and confirmed. The post is gone, and its report went with it; the other report stays open.',
+aside:'<p>“Remove” deletes the post (Q4). The confirmation step between is Open Social’s own delete page for a post, unchanged, so it is not drawn here.</p>',
+render:()=>group(GARDEN,`${head1()}<div class="msg">${N('The post is removed, and its report with it.','no Open Social word fits this page; the message after Remove')}</div>${list(ROWS.slice(1))}`)});
+
+
+/* ---------- Screen 2: a member reports a post (Open Social's own dialog, as on the cut) ---------- */
+const composer=()=>`<div class="composer"><div class="inp area">Say something to the group</div><div class="row"><span class="btn">+ Add images</span><span><span class="btn">Public ▾</span><span class="btn primary">Post</span></span></div></div>`;
+function post(menu){
+  return `<div class="post"><span class="chev ${menu?'open':''}">⌄</span>${menu||''}<div class="ph"><span class="av"></span><div class="meta">${V('Kit Moreno')} posted in ${V('Maple Street Neighbors')}<small>${V('4 minutes ago')} · Community</small></div></div>
+<div class="txt">${V('Selling my old bike, cheap. Message me on my other site for the link.')}</div><div class="likes">♡ 0 likes</div><div class="cm"><span class="av" style="width:36px;height:36px"></span><div class="inp" style="flex:1">Write a comment…</div><span class="btn primary">Comment</span></div></div>`;
+}
+const stream=(menu,extra)=>`${extra||''}${composer()}${post(menu)}`;
+
+scr({n:'2a',id:'report-menu',title:'A member opens a post’s menu',
+cap:'Sam Lee, a member of Maple Street Neighbors (a group anyone can read), opens the small menu on Kit Moreno’s post.',
+aside:'<p>Open Social’s own, unchanged: “Report” is the only item for a member on someone else’s post. Drawn from the real page on the published cut (<code>source/real-2a-menu-*.png</code>).</p>',
+src:'source/real-2a-menu-desktop.png, source/real-2a-menu-phone.png',
+render:()=>group(MAPLE,stream(`<div class="menu"><span>${O('Report','the post menu link')}</span></div>`),{tab:'Stream',noReports:true,member:true})});
+
+scr({n:'2b',id:'report-dialog',title:'The Report step: reason chosen, words typed',
+cap:'Sam chose “Other” and typed why. Only the line under the box changes: it says who will read the report.',
+aside:'<p>The dialog is Open Social’s own. The line under the box is ours (draft) and has three forms, by where the item is: outside any group “Please say what is wrong with it. Only the site’s managers will see your report.”; in a group anyone can read (drawn) as shown; in a members-only group “Please say what is wrong with it. Only this group’s organizers will see your report.” The error when “Other” has no words changes to “Please say what is wrong with it.” (draft).</p>',
+src:'source/real-2c-modal-other-desktop.png, source/real-2c-modal-other-phone.png',
+render:()=>`<div class="dim">${group(MAPLE,stream(''),{tab:'Stream',noReports:true,member:true})}</div><div class="dlg"><div class="tb">${O('Report as inappropriate','dialog title')}<span aria-label="Close">✕</span></div><div class="bd"><div class="lab">${O('Reason','field label')} <i>*</i></div>
+<div class="r"><span class="radio"></span>${O('Abuse','report reason term')}</div><div class="r"><span class="radio"></span>${O('Spam','report reason term')}</div><div class="r on"><span class="radio on"></span><b>${O('Other','report reason term')}</b></div>
+<div class="ta">${V('He is selling things here and pointing people to another site.')}</div>
+<div class="help">${R("Please say what is wrong with it. Only the site's managers and this group's organizers will see your report.",'Please describe in detail what you find inappropriate about this content. Your report will only be visible to the content moderation team.','49-WORDS, three audiences; the form in a group anyone can read')}</div></div>
+<div class="ft"><span class="btn primary">${O('Report','dialog button')}</span></div></div>`});
+
+scr({n:'2c',id:'report-after',title:'After “Report”',
+cap:'The dialog closes and Sam is back on the group’s stream. The post’s menu now reads “Reported”, greyed.',
+aside:'<p><b>Found on the cut:</b> no message is shown after reporting (Open Social’s words “Your report has been submitted.” exist but did not appear, on the page or after a reload). Drawn here with that message shown at the top of the stream, as a draft: the member otherwise has no sign the report went through until they open the menu again.</p>',
+src:'source/real-2e-reported-desktop.png, source/real-2e-reported-phone.png',
+render:()=>group(MAPLE,stream(`<div class="menu"><span class="off">${O('Reported','the post menu link after reporting')}</span></div>`,`<div class="flash">${N('Your report has been submitted.',"Open Social's own words, not shown on the cut; drawn shown, draft")}</div>`),{tab:'Stream',noReports:true,member:true})});
+
+/* ---------- Screen 3: the site manager's list of reports (Open Social's own, administration look) ---------- */
+const ginTop=()=>`<div class="top"><span>↰ ${O('Back to site','administration bar')}</span><span class="sep"></span><span>${O('Administration','administration bar')}</span><span class="me">◯ ${V('June Park')}</span></div>`;
+function gin(body){
+  return `<div class="gin"><div class="tool"><span class="hb" style="display:none">☰</span><i class="logo"></i><i></i><i></i><i></i></div><div class="pg">${ginTop()}${body}</div></div>`;
+}
+const filters=()=>`<div class="cardg"><div class="flt"><div><b>${R('Status','Report Status','49-WORDS')}</b><span class="sel">${O('Open','status choice; also Closed, - Any -')} <span>⌄</span></span></div>
+<div><b>${R('Kind','Content Type','49-WORDS')}</b><span class="cb"><i></i>${R('Reply','Comment','49-WORDS: "reply", not "comment"')}</span><span class="cb"><i></i>${R('Pages','Nodes','49-WORDS')}</span><span class="cb"><i></i>${O('Post','kind')}</span></div>
+<div><span class="gbtn">${O('Filter','filter button')}</span></div></div></div>`;
+const LROWS=[
+ {by:'Sam Lee',at:'Thu, 11/26/2026 - 04:00',author:'Kit Moreno',up:'Thu, 11/26/2026 - 04:00',reason:'Other',d:'He is selling things here and pointing people to another site.'},
+ {by:'Priya Nair',at:'Thu, 11/26/2026 - 01:55',author:'Kit Moreno',up:'Thu, 11/26/2026 - 01:55',reason:'Spam',d:'Shop advert, not a neighbourhood post.'},
+ {by:'Priya Nair',at:'Wed, 11/25/2026 - 22:55',author:'Kit Moreno',up:'Wed, 11/25/2026 - 22:55',reason:'Spam',d:'It is an advert pointing to another site.'},
+];
+function ltable(rows,open){
+  const th=`<tr><th>${O('Reporter','column')}</th><th class="on">${O('Reported','column')} ↑</th><th>${R('Kind','Content Type','49-WORDS')}</th><th>${O('Author','column')}</th><th>${O('Updated','column')}</th><th>${O('Reason','column')}</th><th>${O('Description','column')}</th><th>${R('Actions','Operations','49-WORDS')}</th></tr>`;
+  const reason=r=>r.reason==='Spam'?O('Spam','report reason term'):O('Other','report reason term');
+  const tr=rows.map((r,i)=>`<tr><td><a>${V(r.by)}</a></td><td>${V(r.at)}</td><td>${O('Post','kind')}</td><td><a>${V(r.author)}</a></td><td>${V(r.up)}</td><td>${reason(r)}</td><td>${V(r.d)}</td><td><span class="db"><span>${R('View post','View Post','49-WORDS: lower-case second word')}</span><em class="${open&&i===0?'open':''}">${open&&i===0?'⌃':'⌄'}</em>${open&&i===0?`<span class="dd"><span>${R('Close report','Close Report','49-WORDS')}</span><span>${R('Delete post','Delete Post','49-WORDS; shown once 49-02 lets the site manager remove posts outside members-only groups')}</span></span>`:''}</span></td></tr>`).join('');
+  return `<div class="cardg"><div class="scroll"><table>${th}${tr}</table></div></div>`;
+}
+scr({n:'3a',id:'sm-list',title:'The site manager’s list of reports',
+cap:'June Park, the site manager, in no group. She sees the three open reports on items outside members-only groups, and opens the actions of the first.',
+aside:'<p>Open Social’s own page in the administration look, drawn from the real page on the cut. Our changes are words only (draft): Status, Kind, Reply, Pages, Actions, and lower case in “View post”, “Close report”, “Delete post”. <b>“Delete post” is new for her:</b> on the cut the menu holds only “Close Report”, because the site manager may not remove a post in a group today (49-02 changes that outside members-only groups).</p><p>Reports on items inside a members-only group never appear here, nor in any count (G17); the two reports drawn on screen 1b are not in this list.</p><p>On a phone the table scrolls sideways inside its card, as on the cut.</p>',
+src:'source/real-3b-list-actions-desktop.png, source/real-3a-list-phone.png',
+render:()=>gin(`<h1>${O('Report overview','page title')}</h1>${filters()}${ltable(LROWS,true)}`)});
+
+scr({n:'3b',id:'sm-list-empty',title:'The list, when no report matches',
+cap:'The same page with no open report, or with filters that match none.',
+aside:'<p>Open Social says “No reports available.” for every filter; ours says what happened (draft).</p>',
+render:()=>gin(`<h1>${O('Report overview','page title')}</h1>${filters()}<div class="cardg"><div class="emptyg">${R('No reports match these filters.','No reports available.','49-WORDS')}</div></div>`)});
+
+/* ---------------- Drawing ---------------- */
+const q=new URLSearchParams(location.search),shot=q.get('shot');
+const root=document.getElementById('root');
+if(q.get('marks')!=='0')document.body.classList.add('marks');
+window.__screens=()=>S.map(s=>({n:s.n,id:s.id,title:s.title}));
+window.__words=()=>{W.length=0;for(const s of S){CUR=s.id;s.render();}return W.slice();};
+if(shot){
+  const s=S.find(x=>x.id===shot);
+  CUR=s.id;root.innerHTML=s.render();
+  if(q.get('frame')==='phone'){document.body.classList.add('phone');root.querySelectorAll('[data-phone]').forEach(e=>e.style.display='block');root.querySelectorAll('.hb').forEach(e=>e.style.display='block');root.querySelectorAll('.tabs').forEach(t=>{const on=t.querySelector('.on');if(on)t.scrollLeft=on.offsetLeft;})}
+} else {
+  let h=`<header class="cv-head"><div class="cv-top"><div class="cv-brand">The site manager's daily jobs: reports, drawn 11-26</div><div class="cv-tag">Design canvas for review · a fictional community · nothing here is built · drawn in the site’s own look</div></div></header><div class="cv-wrap">
+<p class="cv-lead">Three screens: the organizer’s new Reports tab in their group (new, drawn), the Report step a member sees on a post and the site manager’s list of reports (Open Social’s own, drawn from real screenshots of the published cut 156c760, which sit in source/). Each word is marked by whose it is.</p>
+<div class="cv-key marks"><span>unmarked: Open Social’s own, or already on the site</span><span><span class="drf">changed<span class="tag d">changed, draft</span></span> an Open Social word we change; draft until the owner says yes</span><span><span class="drf nw">new<span class="tag d">new, draft</span></span> a new word or page; draft until the owner says yes</span></div>`;
+  for(const s of S){
+    const f=`${String(s.n).padStart(2,'0')}-${s.id}`;
+    h+=`<section class="cv-screen" id="${s.id}"><div class="cv-h"><span class="cv-num">${s.n}</span><h2>${s.title}</h2></div><p class="cv-cap">${s.cap}</p>${s.aside?`<div class="cv-aside">${s.aside}</div>`:''}
+<div class="cv-pics"><figure><figcaption>Desktop</figcaption><img src="${f}-desktop.png" alt="Screen ${s.n}, desktop: ${s.title}"></figure><figure class="ph"><figcaption>Phone</figcaption><img src="${f}-phone.png" alt="Screen ${s.n}, phone: ${s.title}"></figure></div>${s.src?`<p class="cv-tag">Drawn from the real page on the published cut: ${s.src}</p>`:''}</section>`;
+  }
+  h+=`</div><p class="cv-foot">Each screen has a number so you can say “screen 1b: change X”. Live drawing: index.html?shot=&lt;id&gt;&amp;frame=&lt;desktop|phone&gt;; add &amp;marks=0 for the page as a visitor would read it. The community, group and people are fictional.</p>`;
+  root.innerHTML=h;
+}
+})();
+</script>
+</body>
+</html>

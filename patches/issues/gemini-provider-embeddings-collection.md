@@ -1,4 +1,4 @@
-Status: draft, not posted; waits for Tom (D-09)
+Status: draft, not posted. Nothing is posted upstream without approval.
 
 Before posting, search the Gemini AI Provider issue queue for an existing report ("EmbeddingsCollectionInterface", "batchEmbedContents", "multi embeddings") and add to that one if it exists. The patch is `patches/gemini-provider-embeddings-collection.patch` in our repository; attach it by that file name. It applies on top of 1.x at d77b529 after our other three gemini patches, and only touches `src/Plugin/AiProvider/GeminiProvider.php`.
 

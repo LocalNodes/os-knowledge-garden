@@ -1,0 +1,139 @@
+# Pages this cut adds or changes: a group's Reports page for its organizers,
+# the site's list of reports in our words, and what the site manager may and
+# may not open.
+#
+# Run with the cut's seed, so the walked group has two open reports and the
+# site's list has a row:
+#   WALK_SEED_AFTER=tests/walk/seed-reports-walk.php \
+#   WALK_EXPECT_PERMISSIONS="sitemanager:view inappropriate reports|sitemanager:close inappropriate reports|sitemanager:remove items outside members-only groups|sitemanager:delete any post entities|sitemanager:edit any page content" \
+#   WALK_ADMIN_GAINS="<the 22 names below, separated by |>" \
+#   tests/walk/existing.sh <cut before> <cut> site-manager-jobs
+#
+# What the administrator role of a site moved to this cut gains (WALK_ADMIN_GAINS;
+# exactly these 22, anything else fails the leg). The role is the site
+# manager's list plus running the site, and the cut turns reporting on.
+#   Through the site manager's list:
+#     view inappropriate reports
+#     close inappropriate reports
+#     remove items outside members-only groups
+#   Running the site (the report settings and the list of report reasons):
+#     administer social_content_report settings
+#     create terms in report_reasons
+#     edit terms in report_reasons
+#     delete terms in report_reasons
+#     reorder terms in report_reasons
+#     reset report_reasons
+#     select terms in report_reasons
+#     select unpublished terms in report_reasons
+#     view terms in report_reasons
+#     view unpublished terms in report_reasons
+#     view term names in report_reasons
+#     view unpublished term names in report_reasons
+#     view vocabulary name of report_reasons
+#     view term revisions in report_reasons
+#     revert term revisions in report_reasons
+#     delete term revisions in report_reasons
+#   Already on the role's list, and existing only once reporting is on:
+#     flag report_node
+#     flag report_post
+#     flag report_comment
+# "edit any landing_page content" is on both roles' lists too, but no install
+# of ours has landing pages, so the permission does not exist and is not gained.
+#
+# The approved screens: site-manager-jobs-canvas-1126/ (1a to 3b).
+
+# Screen 1b: the organizer's Reports page with two open reports.
+organizer /group/{group}/reports /group/{group}/quick-polls
+  canvas site-manager-jobs-canvas-1126/1b-org-two-desktop.png site-manager-jobs-canvas-1126/1b-org-two-phone.png
+  state two open reports on posts in this group; seen by the group's organizer
+  expect open
+  word Reports in this group
+  word Reports from members about items in this group. Only the group's organizers see this page.
+  word Reported item
+  word Reported by
+  word Reason
+  word Their words
+  word When
+  word Spam
+  word Other
+  control Reports -> /group/{group}/reports
+  control View
+  control Remove
+  control Close report
+  named one card per report on a phone -- the theme has no part that shows a block on a phone only, so the page is the theme's own table at both widths; on a phone it scrolls sideways inside its card (picture: site-manager-jobs-build-1128/1b-phone-approved-beside-stock-build.png)
+
+# The same page is not for a plain member, nor for the site manager or an
+# administrator who runs no group. The walked group is an open one, so each of
+# the three is sent to the group's first page and sees none of the Reports page
+# (a group that only its members can read answers them with a refusal instead).
+member /group/{group}/reports
+  expect sent away
+sitemanager /group/{group}/reports
+  expect sent away
+admin-none /group/{group}/reports
+  expect sent away
+
+# Screen 3a: the site's list of reports, as the site manager.
+sitemanager /admin/content/reports
+  canvas site-manager-jobs-canvas-1126/3a-sm-list-desktop.png site-manager-jobs-canvas-1126/3a-sm-list-phone.png
+  state open reports on posts outside members-only groups; seen by the site manager
+  expect open
+  word Report overview
+  word Status
+  word Kind
+  word Reply
+  word Pages
+  word Post
+  word Reporter
+  word Reported
+  word Author
+  word Updated
+  word Reason
+  word Description
+  word Actions
+  word Spam
+  control Filter
+  control View post
+  named Close report -- inside the row's closed menu until it is opened; the walk clicks nothing
+  named Delete post -- inside the row's closed menu until it is opened; the walk clicks nothing
+  named Other -- the seeded report outside every group gives Spam as its reason
+
+# Screen 3b: the list with nothing to show (no closed report on this site).
+sitemanager /admin/content/reports?field_status_value=0
+  canvas site-manager-jobs-canvas-1126/3b-sm-list-empty-desktop.png site-manager-jobs-canvas-1126/3b-sm-list-empty-phone.png
+  state no closed reports; seen by the site manager
+  expect open
+  word Report overview
+  word Status
+  word Kind
+  word No reports match these filters.
+  control Filter
+
+# The list is not for a group's organizer or member.
+both /admin/content/reports
+  expect refused
+
+# The report settings stay with the administrator.
+sitemanager /admin/config/opensocial/content-reporting
+  expect refused
+admin-none /admin/config/opensocial/content-reporting
+  expect open
+
+# What the site manager's daily jobs need on a site moved to this cut.
+# Editing a site page written by another account: its edit form opens.
+sitemanager /node/{site_page}/edit
+  expect open
+  expect field #edit-title-0-value
+
+# Removing a topic: the delete form opens in a group anyone can read, and is
+# refused inside a members-only group.
+sitemanager /node/{open_topic}/delete
+  expect open
+sitemanager /node/{closed_topic}/delete
+  expect refused
+
+# A member reporting: the group's stream shows each post with the Report link
+# in its menu (a post's own page has no menu to open).
+member /group/{group}/stream
+  expect open
+  expect field a[href*="/flag/details/flag/report_post/"]

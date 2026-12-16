@@ -3,7 +3,7 @@ name: Build and Push Docker Image
 on:
   push:
     branches: [main]
-  # PRs run the Phase 22 gate only; nothing is built or published.
+  # Pull requests run the tests only; nothing is built or published.
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -84,8 +84,170 @@ jobs:
         timeout-minutes: 2
         run: bash scripts/ci/ai-egress-trace.sh stop
 
+  # Every PHPUnit test under html/modules/custom, run through
+  # scripts/test/php.sh --direct and split by kind and shard. Unit and Kernel
+  # tests run on SQLite; Functional tests run on a MariaDB service with PHP's
+  # built-in web server. The build needs every shard, so one red test keeps the
+  # image from being published, and on a pull request each shard shows as its
+  # own check. It uses the same egress guard steps as the job above.
+  php-tests:
+    name: php-tests (${{ matrix.kind }} ${{ matrix.shard }} of ${{ matrix.of }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # At the time of writing: about 45 kernel files and 17 functional
+        # methods per shard.
+        include:
+          - { kind: unit, shard: 1, of: 1 }
+          - { kind: kernel, shard: 1, of: 4 }
+          - { kind: kernel, shard: 2, of: 4 }
+          - { kind: kernel, shard: 3, of: 4 }
+          - { kind: kernel, shard: 4, of: 4 }
+          - { kind: functional, shard: 1, of: 8 }
+          - { kind: functional, shard: 2, of: 8 }
+          - { kind: functional, shard: 3, of: 8 }
+          - { kind: functional, shard: 4, of: 8 }
+          - { kind: functional, shard: 5, of: 8 }
+          - { kind: functional, shard: 6, of: 8 }
+          - { kind: functional, shard: 7, of: 8 }
+          - { kind: functional, shard: 8, of: 8 }
+    runs-on: ubuntu-latest
+    # MariaDB 10.11 and the credentials are DDEV's. The user db has all rights
+    # on the database db only, as in DDEV. The site exporter treats db as
+    # DDEV's known non-secret and refuses any other password shorter than 12
+    # characters, so do not pick a short new one. An empty image starts no
+    # service, so unit and kernel shards get none.
+    services:
+      mariadb:
+        image: ${{ matrix.kind == 'functional' && 'mariadb:10.11' || '' }}
+        env:
+          MARIADB_DATABASE: db
+          MARIADB_USER: db
+          MARIADB_PASSWORD: db
+          MARIADB_ROOT_PASSWORD: throwaway-root-password-unused
+        ports:
+          - '3306:3306'
+        options: >-
+          --tmpfs /var/lib/mysql:rw
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    # php.sh runs at most half of the idle cores at once, which is one call on
+    # these runners, so a Functional shard runs its methods one after another.
+    # How long a shard takes on a runner is not measured yet.
+    timeout-minutes: 120
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Before arming: what listens and resolves on this runner, then the
+      # process behind every connect to the guard's address. Names and pids
+      # only. It observes; the guard's verdict does not depend on it.
+      - name: Trace connections to the AI egress guard's address
+        continue-on-error: true
+        timeout-minutes: 3
+        run: bash scripts/ci/ai-egress-trace.sh start
+
+      - name: Arm the AI egress guard
+        run: bash scripts/ci/ai-egress-guard.sh arm
+
+      # Changes from the job above: pdo_mysql for the Functional tests'
+      # database, gmp because the elliptic-curve library the wallet sign-in
+      # uses needs it (DDEV installs it too), intl as DDEV has it, and the ini
+      # values so the built-in web server does not cut long requests or
+      # uploads short.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, ctype, curl, dom, gd, iconv, mbstring, pdo_sqlite, sodium, xml, zip, gmp, intl, pdo_mysql
+          coverage: none
+          tools: composer:v2
+          ini-values: memory_limit=-1, max_execution_time=0, upload_max_filesize=100M, post_max_size=100M
+
+      - name: Locate the Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock', 'patches/**') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Composer install (from the committed lock, with dev for PHPUnit)
+        run: composer install --no-interaction --no-progress
+
+      # settings.php will not start without a hash salt. The container makes
+      # one at startup; this makes a random throwaway one that ends with the
+      # job. It is its own step because a value written to GITHUB_ENV reaches
+      # only later steps.
+      - name: Self-test of the PHP test runner and its shards
+        if: matrix.kind == 'unit'
+        run: |
+          bash scripts/test/tests/php.test.sh
+          bash scripts/tests/php-tests-workflow.test.sh
+
+      - name: Per-job hash salt
+        run: echo "DRUPAL_HASH_SALT=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      # Functional tests browse the site over HTTP. Several workers, because
+      # php.sh may run more than one Functional call at once and a
+      # single-worker server would make them wait on each other.
+      - name: Start PHP's web server
+        if: matrix.kind == 'functional'
+        run: |
+          mkdir -p html/sites/simpletest test-results/php
+          (cd html && PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8080 .ht.router.php > ../test-results/php/web-server.log 2>&1 &)
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://127.0.0.1:8080/core/misc/drupal.js; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "The PHP web server did not answer within 30 seconds. Last lines of its log:"
+          tail -n 20 test-results/php/web-server.log
+          exit 1
+
+      - name: PHP tests (${{ matrix.kind }} ${{ matrix.shard }} of ${{ matrix.of }})
+        env:
+          PHP_TESTS_KIND: ${{ matrix.kind }}
+          # A skipped or incomplete test is red here: a skip would let untested code into the image.
+          PHP_TEST_FAIL_ON_SKIPPED: '1'
+          PHP_TESTS_SHARD: ${{ matrix.shard }}/${{ matrix.of }}
+          SIMPLETEST_DB: ${{ matrix.kind == 'functional' && 'mysql://db:db@127.0.0.1:3306/db' || '' }}
+          SIMPLETEST_BASE_URL: ${{ matrix.kind == 'functional' && 'http://127.0.0.1:8080' || 'http://localhost' }}
+        run: bash scripts/test/php.sh --direct --kind "$PHP_TESTS_KIND" --shard "$PHP_TESTS_SHARD"
+
+      - name: Check the AI egress guard
+        if: always()
+        run: bash scripts/ci/ai-egress-guard.sh check
+
+      - name: What the tracer saw
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: bash scripts/ci/ai-egress-trace.sh stop
+
+      - name: Upload the JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-test-report-${{ matrix.kind }}-${{ matrix.shard }}-of-${{ matrix.of }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/php/run-*/report.xml
+            test-results/php/run-*/units/*.log
+            test-results/php/web-server.log
+          if-no-files-found: warn
+          retention-days: 14
+
   build:
-    needs: phase22-evals
+    needs: [phase22-evals, php-tests]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

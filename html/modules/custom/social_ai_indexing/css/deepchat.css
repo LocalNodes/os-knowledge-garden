@@ -214,8 +214,8 @@
 }
 
 /*
- * On a phone the closed launcher is a round 48px "AI" button resting at the
- * foot of the page:
+ * On a phone the closed launcher is the round 48px "AI" button of the events
+ * canvas, screen 15, resting at the foot of the page as drawn:
  * it does not float. The wide floating bar sat over a group's tab strip and
  * the "No decisions yet" heading as a page first loaded, and a floating
  * button of any size still sits on whatever reaches the window's bottom (the

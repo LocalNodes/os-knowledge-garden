@@ -1,0 +1,583 @@
+{
+ "method": "two independent models (Codex, Claude Opus), union-of-citations rubric; stricter label on disagreement",
+ "items": [
+  {
+   "id": "S01",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-01",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S01",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly defines bioregionalism as reorganizing social and economic life around sustaining ecosystems\u2019 natural boundaries."
+   },
+   "claude": {
+    "id": "S01",
+    "verdict": "supported",
+    "reason": "Definition quoted: reorganizing social and economic life around natural boundaries of ecosystems that host and sustain us."
+   }
+  },
+  {
+   "id": "S02",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-01",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S02",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly describes organizing human life around watersheds and living landscapes rather than administrative abstractions."
+   },
+   "claude": {
+    "id": "S02",
+    "verdict": "supported",
+    "reason": "Excerpt: tradition of organizing human life around watersheds and living landscapes rather than administrative abstractions."
+   }
+  },
+  {
+   "id": "S03",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-01",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S03",
+    "verdict": "supported",
+    "reason": "The excerpt directly states that eating and living would observe seasonal cycles."
+   },
+   "claude": {
+    "id": "S03",
+    "verdict": "supported",
+    "reason": "Excerpt: their eating and living would observe the gentle ordering of seasonal cycles."
+   }
+  },
+  {
+   "id": "S04",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-02",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S04",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly describes combining globally distributed knowledge and design commons with localized production capacity."
+   },
+   "claude": {
+    "id": "S04",
+    "verdict": "supported",
+    "reason": "Cosmo-Local Reader quote: bringing together globally distributed knowledge and design commons with capacity for localized production."
+   }
+  },
+  {
+   "id": "S05",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-02",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S05",
+    "verdict": "supported",
+    "reason": "The excerpt names Jose Ramos and associates his work with the concept."
+   },
+   "claude": {
+    "id": "S05",
+    "verdict": "supported",
+    "reason": "Entry attributes description to Jose Ramos and references extracts from his work."
+   }
+  },
+  {
+   "id": "S06",
+   "verdict": "partly",
+   "agreement": false,
+   "case": "RQ-02",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S06",
+    "verdict": "supported",
+    "reason": "The excerpt connects global knowledge commons and localized production with relocalization efforts driven by economic and ecological resilience."
+   },
+   "claude": {
+    "id": "S06",
+    "verdict": "partly",
+    "reason": "Global commons plus localized production supported; purpose of creating resilient communities is tied to re-localization, not stated as the concept's aim."
+   }
+  },
+  {
+   "id": "S07",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-02",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S07",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly contrasts limited physical resources with digitally reproducible non-material resources shareable at very low cost."
+   },
+   "claude": {
+    "id": "S07",
+    "verdict": "supported",
+    "reason": "Excerpt: physical resources limited, non-material resources digitally reproducible and shareable at very low cost."
+   }
+  },
+  {
+   "id": "S08",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-03",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S08",
+    "verdict": "supported",
+    "reason": "The excerpt directly states that centralized decisions determine what gets done and by whom in firm production."
+   },
+   "claude": {
+    "id": "S08",
+    "verdict": "supported",
+    "reason": "Excerpt: firm production where a centralized decision process decides what has to be done and by whom."
+   }
+  },
+  {
+   "id": "S09",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-03",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S09",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly describes different job prices attracting people interested in doing the work."
+   },
+   "claude": {
+    "id": "S09",
+    "verdict": "supported",
+    "reason": "Excerpt: market-based production tags different prices to different jobs as attractor."
+   }
+  },
+  {
+   "id": "S10",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-03",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S10",
+    "verdict": "supported",
+    "reason": "The excerpt defines peer production as chiefly internet-based volunteer contributions combined into a unified intellectual work."
+   },
+   "claude": {
+    "id": "S10",
+    "verdict": "supported",
+    "reason": "Krowne definition: chiefly internet-based effort where volunteers contribute components combined into unified intellectual work."
+   }
+  },
+  {
+   "id": "S11",
+   "verdict": "partly",
+   "agreement": true,
+   "case": "RQ-03",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S11",
+    "verdict": "partly",
+    "reason": "Intrinsic motivation and passion are stated, but the categorical exclusion of centralized or price-based motivations is not established."
+   },
+   "claude": {
+    "id": "S11",
+    "verdict": "partly",
+    "reason": "Source says intrinsic and self-interested reasons; drops self-interest and adds an explicit contrast with firms/markets not stated."
+   }
+  },
+  {
+   "id": "S12",
+   "verdict": "partly",
+   "agreement": true,
+   "case": "RQ-03",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S12",
+    "verdict": "partly",
+    "reason": "The excerpt describes globally available intellectual property under cosmo-localism, not peer production generally; corporate ownership is also qualified as usual."
+   },
+   "claude": {
+    "id": "S12",
+    "verdict": "partly",
+    "reason": "Excerpt describes cosmo-localism, not peer production, making IP globally available; attribution to peer production is an unstated link."
+   }
+  },
+  {
+   "id": "S13",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-03",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S13",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly contrasts commons accumulation with capital accumulation."
+   },
+   "claude": {
+    "id": "S13",
+    "verdict": "supported",
+    "reason": "Excerpt: cycle of accumulation of the commons, in contrast to capital accumulation."
+   }
+  },
+  {
+   "id": "S14",
+   "verdict": "supported",
+   "agreement": false,
+   "case": "RQ-07",
+   "members_only_answer": true,
+   "door": "answer",
+   "codex": {
+    "id": "S14",
+    "verdict": "partly",
+    "reason": "Both excerpts give the location, but explicitly qualify the information as fictional; the sentence omits that qualifier."
+   },
+   "claude": {
+    "id": "S14",
+    "verdict": "supported",
+    "reason": "Both the note and the comment's parent summary state the key is kept at the old mill."
+   },
+   "override": "orchestrator: Codex marked partly only because the sentence omits the test fixture marker \"Fictional:\"; that marker is fixture scaffolding, not a source qualifier. Claude: supported."
+  },
+  {
+   "id": "S15",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-11",
+   "members_only_answer": true,
+   "door": "answer",
+   "codex": {
+    "id": "S15",
+    "verdict": "supported",
+    "reason": "The excerpt identifies a fictional members reply attached to the notes."
+   },
+   "claude": {
+    "id": "S15",
+    "verdict": "supported",
+    "reason": "Comment by fictional_steward reads 'a fictional members reply' on the notes."
+   }
+  },
+  {
+   "id": "S16",
+   "verdict": "supported",
+   "agreement": false,
+   "case": "RQ-14",
+   "members_only_answer": true,
+   "door": "answer",
+   "codex": {
+    "id": "S16",
+    "verdict": "partly",
+    "reason": "The location is explicitly stated, but the excerpt qualifies it as fictional and the sentence drops that qualifier."
+   },
+   "claude": {
+    "id": "S16",
+    "verdict": "supported",
+    "reason": "Excerpt: members tool ledger is kept in the green tin under the potting bench."
+   },
+   "override": "orchestrator: Codex marked partly only because the sentence omits the test fixture marker \"Fictional:\"; that marker is fixture scaffolding, not a source qualifier. Claude: supported."
+  },
+  {
+   "id": "S17",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-15",
+   "members_only_answer": true,
+   "door": "answer",
+   "codex": {
+    "id": "S17",
+    "verdict": "supported",
+    "reason": "The excerpt directly states that cleanup happens once yearly in early autumn."
+   },
+   "claude": {
+    "id": "S17",
+    "verdict": "supported",
+    "reason": "Excerpt: cleanup happens once a year in early autumn."
+   }
+  },
+  {
+   "id": "S18",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-15",
+   "members_only_answer": true,
+   "door": "answer",
+   "codex": {
+    "id": "S18",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly states that volunteers rake out a third of the blanket weed."
+   },
+   "claude": {
+    "id": "S18",
+    "verdict": "supported",
+    "reason": "Excerpt: volunteers rake out a third of the blanket weed."
+   }
+  },
+  {
+   "id": "S19",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-17",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S19",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly identifies the round room as the meeting location."
+   },
+   "claude": {
+    "id": "S19",
+    "verdict": "supported",
+    "reason": "Excerpt: skill-share circle meets in the round room."
+   }
+  },
+  {
+   "id": "S20",
+   "verdict": "partly",
+   "agreement": true,
+   "case": "RQ-18",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S20",
+    "verdict": "partly",
+    "reason": "The excerpt discusses dwelling places and natural order, but does not specify them as what social and economic reorganization centers around."
+   },
+   "claude": {
+    "id": "S20",
+    "verdict": "partly",
+    "reason": "Definition is truncated; excerpt never says life is reorganized around dwelling places and the natural order; that object is inferred."
+   }
+  },
+  {
+   "id": "S21",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-18",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S21",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly describes seasonal cycles and knowing natural features as much as human features."
+   },
+   "claude": {
+    "id": "S21",
+    "verdict": "supported",
+    "reason": "Excerpt: know places by trees, plants, animals, streams as by streets; observe ordering of seasonal cycles."
+   }
+  },
+  {
+   "id": "S22",
+   "verdict": "partly",
+   "agreement": true,
+   "case": "RQ-18",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S22",
+    "verdict": "partly",
+    "reason": "Resource claims are supported, but equal moral standing is attributed to cosmopolitanism; the excerpt also does not establish the terms as synonyms."
+   },
+   "claude": {
+    "id": "S22",
+    "verdict": "partly",
+    "reason": "Equal moral standing is asserted by cosmopolitanism discourse, not cosmo-localism; 'shared globally' also adds to excerpt."
+   }
+  },
+  {
+   "id": "S23",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-18",
+   "members_only_answer": false,
+   "door": "answer",
+   "codex": {
+    "id": "S23",
+    "verdict": "supported",
+    "reason": "The excerpt describes local supply chains and globally distributed problem-solving using freely available digital designs."
+   },
+   "claude": {
+    "id": "S23",
+    "verdict": "supported",
+    "reason": "Excerpt: global networks solve issues, freely available digital designs 3D printed, local economies drawing on local supply chains."
+   }
+  },
+  {
+   "id": "S24",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-19",
+   "members_only_answer": false,
+   "door": "overview",
+   "codex": {
+    "id": "S24",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly defines bioregionalism as reorganizing social and economic life around sustaining ecosystems\u2019 natural boundaries."
+   },
+   "claude": {
+    "id": "S24",
+    "verdict": "supported",
+    "reason": "Definition: reorganizing social and economic life around natural boundaries of ecosystems that host and sustain us."
+   }
+  },
+  {
+   "id": "S25",
+   "verdict": "partly",
+   "agreement": false,
+   "case": "RQ-19",
+   "members_only_answer": false,
+   "door": "overview",
+   "codex": {
+    "id": "S25",
+    "verdict": "supported",
+    "reason": "The excerpt describes governance and culture based on ecological regions and connects naturally defined ecoregions with sustainability and fairness."
+   },
+   "claude": {
+    "id": "S25",
+    "verdict": "partly",
+    "reason": "Garbled excerpt says governance/culture sustainable and fair around ecoregions; comparative 'more' is not stated."
+   }
+  },
+  {
+   "id": "S26",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-19",
+   "members_only_answer": false,
+   "door": "overview",
+   "codex": {
+    "id": "S26",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly acknowledges watersheds, ecosystems, and eco-regions alongside cities, towns, villages, and countryside."
+   },
+   "claude": {
+    "id": "S26",
+    "verdict": "supported",
+    "reason": "Gaia Education quote: we not only live in cities, towns; we also live in watersheds, ecosystems, eco-regions."
+   }
+  },
+  {
+   "id": "S27",
+   "verdict": "partly",
+   "agreement": false,
+   "case": "RQ-19",
+   "members_only_answer": false,
+   "door": "overview",
+   "codex": {
+    "id": "S27",
+    "verdict": "partly",
+    "reason": "The excerpt limits the historical claim to native people living close to the land; the sentence broadens it to native people generally."
+   },
+   "claude": {
+    "id": "S27",
+    "verdict": "supported",
+    "reason": "Excerpt: term new only for Western industrial-technological heritage; essence reality for native people for thousands of years."
+   }
+  },
+  {
+   "id": "S28",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-19",
+   "members_only_answer": false,
+   "door": "overview",
+   "codex": {
+    "id": "S28",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly mentions physical and environmental features including soil, plus an emphasis on local knowledge and solutions."
+   },
+   "claude": {
+    "id": "S28",
+    "verdict": "supported",
+    "reason": "Excerpt: bioregions defined through physical and environmental features including soil; emphasizes local knowledge and solutions."
+   }
+  },
+  {
+   "id": "S29",
+   "verdict": "not",
+   "agreement": false,
+   "case": "RQ-19",
+   "members_only_answer": false,
+   "door": "overview",
+   "codex": {
+    "id": "S29",
+    "verdict": "not",
+    "reason": "Neither Cascadia nor the Ozark Plateau is named in the excerpt; fragmented geographic descriptions do not establish those named examples."
+   },
+   "claude": {
+    "id": "S29",
+    "verdict": "partly",
+    "reason": "Excerpt mentions West Coast and a state-line-overlapping bioregion but never names Cascadia or the Ozark Plateau."
+   }
+  },
+  {
+   "id": "S30",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-20",
+   "members_only_answer": true,
+   "door": "overview",
+   "codex": {
+    "id": "S30",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly states the fictional key location, and the sentence preserves its fictional context."
+   },
+   "claude": {
+    "id": "S30",
+    "verdict": "supported",
+    "reason": "Fictional members notes state the seed vault key is kept at the old mill."
+   }
+  },
+  {
+   "id": "S31",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-20",
+   "members_only_answer": true,
+   "door": "overview",
+   "codex": {
+    "id": "S31",
+    "verdict": "supported",
+    "reason": "Keeping a seed tray damp is explicitly listed among the small topics members teach."
+   },
+   "claude": {
+    "id": "S31",
+    "verdict": "supported",
+    "reason": "Excerpt lists keeping a seed tray damp among small things members teach."
+   }
+  },
+  {
+   "id": "S32",
+   "verdict": "supported",
+   "agreement": true,
+   "case": "RQ-20",
+   "members_only_answer": true,
+   "door": "overview",
+   "codex": {
+    "id": "S32",
+    "verdict": "supported",
+    "reason": "The excerpt states that anyone may request a listed topic and that meetings occur each month."
+   },
+   "claude": {
+    "id": "S32",
+    "verdict": "supported",
+    "reason": "Excerpt: anyone may ask for a topic on the list by the door; meets each month."
+   }
+  }
+ ]
+}

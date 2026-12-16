@@ -310,6 +310,20 @@ function _localnodes_platform_house_role_allowed_permissions(string $role_id = '
     // localnodes_events: attendee lists of events outside members-only
     // groups; granted in localnodes_events_install().
     'manage enrollments outside members-only groups',
+    // localnodes_moderation: removing topics, events, posts and replies
+    // outside members-only groups, and editing site pages; granted in
+    // localnodes_moderation_install(). Inside a members-only group the
+    // platform's own access rule refuses them.
+    'delete any topic content',
+    'delete any event content',
+    'delete any post entities',
+    'edit any page content',
+    'edit any landing_page content',
+    'remove items outside members-only groups',
+    // Reading and closing reports; a report on an item inside a members-only
+    // group is kept from the site's list and its close is refused.
+    'view inappropriate reports',
+    'close inappropriate reports',
   ] : [];
   return array_fill_keys(array_merge($ordinary, $site), TRUE);
 }
@@ -753,7 +767,8 @@ function _localnodes_platform_configure_mailer() {
  *   password there leaves any other way of signing in as it is. Only the
  *   reset link has core's one-day limit; a first sign-in link has none.
  *   They start without core's "[user:display-name]," line: the mail wrapper
- *   already greets the member by name.
+ *   greets the member by name (_localnodes_platform_configure_mail_greetings()
+ *   takes their keys off Open Social's list of mails it does not greet).
  *
  * The look of the mail (the email--localnodes.html.twig wrapper) is not config;
  * localnodes_platform_theme() registers it. The transport is not touched: that
@@ -791,6 +806,64 @@ function _localnodes_platform_configure_email() {
   }
   if ($changed) {
     $mail->save();
+  }
+
+  _localnodes_platform_configure_mail_greetings();
+}
+
+/**
+ * Every account mail and group invitation greets its reader exactly once.
+ *
+ * The mail wrapper opens with "Hi <name>," unless the mail's key is on
+ * social_swiftmail's disabled_user_greeting_keys, which its install fills
+ * with every account mail, since core's bodies start with the member's name.
+ * The four bodies _localnodes_platform_user_mail_bodies() sets start without
+ * one, so their keys come off that list and the wrapper greets them; the
+ * other account mails keep core's bodies and stay on it.
+ *
+ * Open Social's invitation to someone who already has an account starts with
+ * "Hi," under the wrapper's greeting, so that "Hi," comes out, here and in
+ * the email text of the "invited to join a group" notice. The invitation to a
+ * new address keeps its "Hi,": with no account to name, the wrapper does not
+ * greet it. Both texts are written by social_group_invite's install, before
+ * this module's, so they are edited here (CLAUDE.md).
+ *
+ * Idempotent: a value that is already right is not written.
+ */
+function _localnodes_platform_configure_mail_greetings(): void {
+  $config_factory = \Drupal::configFactory();
+
+  if (\Drupal::moduleHandler()->moduleExists('social_swiftmail')) {
+    $swiftmail = $config_factory->getEditable('social_swiftmail.settings');
+    $skipped = array_filter(explode(PHP_EOL, (string) $swiftmail->get('disabled_user_greeting_keys')));
+    $kept = array_values(array_diff($skipped, array_keys(_localnodes_platform_user_mail_bodies())));
+    if ($kept !== array_values($skipped)) {
+      $swiftmail->set('disabled_user_greeting_keys', implode(PHP_EOL, $kept))->save();
+    }
+  }
+
+  foreach ($config_factory->listAll('group.content_type.') as $name) {
+    if (!str_ends_with($name, '-group_invitation')) {
+      continue;
+    }
+    $type = $config_factory->getEditable($name);
+    $body = $type->get('plugin_config.existing_user_invitation_body');
+    if (is_string($body)) {
+      $trimmed = (string) preg_replace('/^\s*Hi,\s*(<br\s*\/?>\s*)*/', '', $body);
+      if ($trimmed !== $body) {
+        $type->set('plugin_config.existing_user_invitation_body', $trimmed)->save();
+      }
+    }
+  }
+
+  $template = $config_factory->getEditable('message.template.invited_to_join_group');
+  $texts = $template->get('text');
+  if (is_array($texts) && isset($texts[2]['value']) && is_string($texts[2]['value'])) {
+    $trimmed = (string) preg_replace('/^\s*<p>\s*Hi,\s*<\/p>\s*/', '', $texts[2]['value']);
+    if ($trimmed !== $texts[2]['value']) {
+      $texts[2]['value'] = $trimmed;
+      $template->set('text', $texts)->save();
+    }
   }
 }
 

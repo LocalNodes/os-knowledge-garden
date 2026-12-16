@@ -1,0 +1,13 @@
+Mailpit assignment unchanged; new tests only.
+Exit: 1
+FAIL mail-transient: poll ended before its expected outcome
+FAIL mail-unavailable: poll ended before its expected outcome
+Traceback (most recent call last):
+  File "/home/dev/Code/localnodes/fresh3-sol1/.planning/gtm/package/checks/backup-drill/test-drill.py", line 663, in <module>
+    main()
+  File "/home/dev/Code/localnodes/fresh3-sol1/.planning/gtm/package/checks/backup-drill/test-drill.py", line 637, in main
+    getattr(checks,name)()
+  File "/home/dev/Code/localnodes/fresh3-sol1/.planning/gtm/package/checks/backup-drill/test-drill.py", line 475, in mail_retry
+    assert not failures, f'{len(failures)}/2 Mailpit retry checks failed'
+           ^^^^^^^^^^^^
+AssertionError: 2/2 Mailpit retry checks failed

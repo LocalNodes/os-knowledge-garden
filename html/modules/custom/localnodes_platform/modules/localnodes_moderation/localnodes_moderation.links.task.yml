@@ -1,0 +1,5 @@
+localnodes_moderation.group_reports:
+  route_name: localnodes_moderation.group_reports
+  base_route: entity.group.canonical
+  title: 'Reports'
+  weight: 200

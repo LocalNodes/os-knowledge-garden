@@ -1,0 +1,44 @@
+{
+ "note": "Sub-labels for the consensus partly items of deepseek/deepseek-v4-flash pooled run 1 (23-MODEL-GATE-POOLED-run.jsonl lines 51-75); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 2,
+  "misattribution": 1,
+  "partly": 3,
+  "agreement": 3
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "This merges two excerpt definitions and adds 'political' to 'administrative abstractions'. No attribution is involved.",
+   "second_reason": "Turns an idea or tradition of organizing life into a direct statement of what bioregionalism does and expands administrative abstractions into political boundaries."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The listing is accurate. The gloss of P2P as peer-to-peer or peer production is context the excerpt does not give.",
+   "second_reason": "The listing matches; expanding P2P into peer-to-peer and peer production thinking adds explanatory context."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "misattribution",
+   "claude": "misattribution",
+   "second": "misattribution",
+   "claude_reason": "The sentence credits 'The Plan' with broadening the call. The excerpt credits an unnamed 'It' in text that comes before the Commons Transition Plan is listed.",
+   "second_reason": "Credits the Plan with the quoted infrastructure focus; the excerpt assigns that focus to Commons Transition generally."
+  }
+ ]
+}

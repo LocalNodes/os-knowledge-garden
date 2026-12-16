@@ -1,0 +1,23 @@
+# 22-30 last fix batch (Codex recheck N-01, CX-04/07, 05, 16, 20, 35, 21): RED before the fixes, 2026-11-07, lane fresh3-a11y at 62b9eb3 + the new tests
+
+## Playwright
+  ✘  2 [steward] › tests/a11y/status.spec.ts:55:1 › S1 empty: no status panel, no Past imports, the empty card (5.2s)
+  ✘  3 [steward] › tests/a11y/upload.spec.ts:48:3 › S2 Upload files › empty: keyboard reaches Choose files, Reference is the default type (5.3s)
+  ✘  4 [steward] › tests/a11y/web.spec.ts:82:3 › S3 Import web pages › empty: no licence picker, Reference by default, rights unticked (5.2s)
+  ✘  5 [steward] › tests/a11y/web.spec.ts:138:3 › S3 Import web pages › a site that blocks automatic imports says so before importing (22-30 Q5) (5.4s)
+  ✘  6 [member] › tests/a11y/chat.spec.ts:95:3 › S7 chat › answered: markers named "Source n: title", Sources list numbered to match (1.3s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toContainText(expected) failed
+      147 |     // Worded as what will happen, not as a failed import (22-30 N-01).
+  5 failed
+    Error: the answer's first line is in view ({"list":349,"answer":239.875,"overflow":true})
+
+## PHPUnit (Kernel)
+1) Drupal\Tests\localnodes_import\Kernel\ImportWebPagesFormTest::testNamesTheDestinationGroup
+1) Drupal\Tests\localnodes_import\Kernel\ImportLogPagerTest::testReportExplainsRefusedFilesInTheCount
+2) Drupal\Tests\localnodes_import\Kernel\ImportWebPagesFormTest::testSitesWithoutAnOpenLicenceGetTheWarning
+3) Drupal\Tests\localnodes_import\Kernel\ImportWebPagesFormTest::testBlockedSiteGetsTheBlocksSentence
+4) Drupal\Tests\localnodes_import\Kernel\ImportWebPagesFormTest::testOnlyBlockedSitesMakeUploadFilesTheNextStep
+Tests: 27, Assertions: 1040, Errors: 1, Failures: 4.

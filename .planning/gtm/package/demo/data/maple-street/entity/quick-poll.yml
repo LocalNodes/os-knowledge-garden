@@ -1,0 +1,92 @@
+ed7c7144-6eec-4792-ba05-556ea19abe90:
+  uuid: ed7c7144-6eec-4792-ba05-556ea19abe90
+  question: When should we hold the tool tryout?
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  created: -4 day|09:00
+  choices:
+  - 2 pm
+  - 10 am
+  - 4 pm
+  answers:
+  - uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+    choice: 0
+  - uid: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+    choice: 0
+  - uid: a77010da-231c-4d78-8d48-ae667f0e3e51
+    choice: 0
+  - uid: 87526fdb-b259-4bdd-bff0-5c8084222177
+    choice: 0
+  - uid: 3fb45950-57f4-44ab-9134-9491c2880f7a
+    choice: 0
+  - uid: cde533a6-36cf-4e4e-ba4f-61184a21d267
+    choice: 0
+  - uid: 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+    choice: 0
+  - uid: 1f332163-4043-49b3-ad4c-04f17914e749
+    choice: 0
+  - uid: dee3aa36-6330-469a-840c-66c37fc01e09
+    choice: 0
+  - uid: 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+    choice: 0
+  - uid: d666fb1c-775b-4400-8151-70d7cebda343
+    choice: 0
+  - uid: daca3322-d5a9-4800-9cb9-7dd00466ee04
+    choice: 1
+  - uid: caf63e99-d50d-4c1c-9b2f-53db934b416d
+    choice: 1
+  - uid: ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+    choice: 1
+  - uid: fe5b592e-8437-4f51-a170-992666c22d8b
+    choice: 1
+  - uid: 9e636b07-0049-4c30-abae-f3d859911448
+    choice: 1
+  - uid: 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+    choice: 1
+  - uid: 91a87845-43ea-47c2-81ef-13c050a3a6ee
+    choice: 2
+  - uid: 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+    choice: 2
+  - uid: 025b74f0-629b-41a6-936f-3199eb8c5a50
+    choice: 2
+654cb027-fc8a-4ee4-bb41-7a9206eb41e3:
+  uuid: 654cb027-fc8a-4ee4-bb41-7a9206eb41e3
+  question: What food format would suit the neighbourhood gathering?
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  created: -1 day|09:00
+  choices:
+  - Bring a shared dish with an ingredient label
+  - Bring your own picnic
+  - No preference
+  answers:
+  - uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+    choice: 0
+  - uid: a77010da-231c-4d78-8d48-ae667f0e3e51
+    choice: 0
+  - uid: 3fb45950-57f4-44ab-9134-9491c2880f7a
+    choice: 0
+  - uid: dee3aa36-6330-469a-840c-66c37fc01e09
+    choice: 0
+  - uid: 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+    choice: 0
+  - uid: 91a87845-43ea-47c2-81ef-13c050a3a6ee
+    choice: 0
+  - uid: 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+    choice: 0
+  - uid: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+    choice: 1
+  - uid: 87526fdb-b259-4bdd-bff0-5c8084222177
+    choice: 1
+  - uid: 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+    choice: 1
+  - uid: 1f332163-4043-49b3-ad4c-04f17914e749
+    choice: 1
+  - uid: d666fb1c-775b-4400-8151-70d7cebda343
+    choice: 1
+  - uid: caf63e99-d50d-4c1c-9b2f-53db934b416d
+    choice: 2
+  - uid: 9e636b07-0049-4c30-abae-f3d859911448
+    choice: 2
+  - uid: 025b74f0-629b-41a6-936f-3199eb8c5a50
+    choice: 2
