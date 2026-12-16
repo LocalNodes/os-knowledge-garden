@@ -50,7 +50,7 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
   private const NETWORK = 'test_sepolia';
   private const CHAIN_ID = 11155111;
 
-  private const WALLET_FEE = 'This step needs a small network fee, paid from your own wallet. Members never pay it.';
+  private const COVER_YOURSELF = "The community's fee account doesn't cover this payment. You can cover the fee yourself and send it.";
   private const COMMUNITY_FEE = 'The community covers the network fee for this step.';
   private const UNKNOWN = "Couldn't check the network fee account right now. Try again.";
 
@@ -74,11 +74,14 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->enableModules(['gas_sponsor']);
+    $this->enableModules(['gas_sponsor', 'safe_smart_accounts_group_fund_test']);
     $this->container->set('http_client', new Client(['handler' => HandlerStack::create($this->rpcMock)]));
     $this->config('safe_smart_accounts.settings')->set('sponsored_execution', TRUE)->save();
     require_once dirname(__DIR__, 3) . '/localnodes_web3.module';
     $this->createSafe();
+    // A group uses the fund: the community's fee account covers only such a
+    // fund (the accounts module's test module answers the group lookup).
+    $this->container->get('state')->set('safe_smart_accounts_group_fund_test.ids', [(int) $this->safe->id()]);
   }
 
   /**
@@ -90,11 +93,13 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
     $this->assertStringNotContainsString('safe-transaction-execute', $html);
     $this->assertTrue($settings['safeSmartAccounts']['sponsorUnknown'] ?? NULL);
 
-    // A fund the sponsor doesn't cover: the organizer's own-wallet Send.
+    // A fund the sponsor doesn't cover: the organizer may cover the fee and
+    // send from their own wallet.
     $this->sponsorAnswers($this->status([]));
     localnodes_web3_cron();
     [$text, $settings, $html] = $this->page(2);
-    $this->assertStringContainsString(self::WALLET_FEE, $text);
+    $this->assertStringContainsString(self::COVER_YOURSELF, $text);
+    $this->assertStringContainsString('Cover the fee yourself', $text);
     $this->assertStringNotContainsString(self::UNKNOWN, $text);
     $this->assertStringContainsString('safe-transaction-execute', $html);
     $this->assertArrayNotHasKey('sponsorUnknown', $settings['safeSmartAccounts'] ?? []);
@@ -210,7 +215,8 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
     return SponsorStatus::fromRelayer([
       'configured' => TRUE,
       'address' => '0xa0Ee7A142d267C1f36714E4a8F75612F20a79720',
-      'chains' => [(string) self::CHAIN_ID => ['balanceWei' => $balance, 'pending' => 0]],
+      // The fee service marks every network it pays on as covered.
+      'chains' => [(string) self::CHAIN_ID => ['balanceWei' => $balance, 'pending' => 0, 'covered' => TRUE]],
       'cap' => [
         'dayWei' => '50000000000000000',
         'monthWei' => '500000000000000000',

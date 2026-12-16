@@ -49,6 +49,7 @@ use Drupal\localnodes_web3\Votes\PublicVotes;
 use Drupal\localnodes_web3\Votes\PublicVotesQueueHold;
 use Drupal\Core\Queue\QueueWorkerInterface;
 use Drupal\Tests\safe_governance_group\Kernel\GovernanceGroupKernelTestBase;
+use Drupal\Tests\safe_smart_accounts\Kernel\SafeHeadStandIn;
 use Drupal\user\UserInterface;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
@@ -380,6 +381,10 @@ final class PublicVotesTest extends GovernanceGroupKernelTestBase {
     $this->enableModules(['localnodes_platform', 'localnodes_web3']);
     $this->entityTypeManager = $this->container->get('entity_type.manager');
     $this->useCannedChain();
+    // The canned chain has no safe block. The accounts module's stand-in
+    // lets its receipts settle, as in that module's own kernel base; the
+    // rebuild above put the real safe-block check back.
+    $this->container->set('safe_smart_accounts.safe_head', new SafeHeadStandIn());
     $this->container->get('theme_installer')->install(['stark']);
     $this->config('system.theme')->set('default', 'stark')->save();
 
@@ -416,6 +421,20 @@ final class PublicVotesTest extends GovernanceGroupKernelTestBase {
     // The community's sponsor fixture records and answers every send.
     $this->container->get('state')->set(FixtureSponsor::SCENARIO_KEY, FixtureSponsor::SCENARIO_SETUP_OK);
     $this->config('safe_smart_accounts.settings')->set('sponsored_execution', TRUE)->save();
+    // As on a set-up site: the fee service lists the group's fund (its
+    // voting set-up registered it), and cron has stored the service's
+    // status, which a group fund's send is decided from.
+    $address = (string) $this->safe->getSafeAddress();
+    $this->container->get('state')->set(FixtureSponsor::GROUPS_KEY, [
+      FixtureSponsor::CHAIN_ID . ':' . strtolower($address) => [
+        'chainId' => FixtureSponsor::CHAIN_ID,
+        'safe' => $address,
+        'space' => 'garden-tools.eth',
+        'community' => FixtureSponsor::COMMUNITY,
+        'module' => NULL,
+      ],
+    ]);
+    $this->container->get('gas_sponsor.status_memory')->remember($this->container->get('gas_sponsor.sponsor')->status());
   }
 
   /**

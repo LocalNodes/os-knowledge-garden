@@ -1,0 +1,13 @@
+# Pages the accounts release cut changes (safe_smart_accounts 1.0.0-alpha14
+# and the fee service image that sends the covered mark): a group's Fund tab,
+# whose payments are now sent by the community's fee account or by the sender
+# covering the fee. A site moved from the cut before gets the accounts update
+# that marks every fund a group uses.
+#
+# A page line: <walkers> <path> [<neighbour path>]. Walkers are member,
+# organizer or both (comma-separated); {group} is the group's id. The neighbour
+# is a page of the same kind. No approved screen: each page is compared with
+# its neighbour only.
+
+both /group/{group}/treasury /group/{group}/decisions
+  expect open

@@ -432,11 +432,12 @@ async function walkAs(browser: Browser, person: Person, nonMember: boolean): Pro
       }
       let sendLine = spec.key === 'ready-payment' && r.outcome === 'refused' ? '; send button: not shown (the payment page was refused)' : '';
       if (spec.key === 'ready-payment' && r.outcome === 'open') {
-        // Buttons and links in the page's content whose name says send;
-        // looked at, never pressed.
+        // Buttons and links in the page's content whose name says send, or
+        // that offer to cover the fee and send (a group payment the
+        // community's fee account doesn't cover); looked at, never pressed.
         const content = page.locator('#block-socialblue-content, main').first();
         const send = content.locator('button, input[type="submit"], input[type="button"], a, [role="button"]')
-          .filter({ hasText: /\bsend\b/i });
+          .filter({ hasText: /\bsend\b|\bcover the fee yourself\b/i });
         const visible: string[] = [];
         for (const handle of await send.all()) {
           if (await handle.isVisible().catch(() => false)) {

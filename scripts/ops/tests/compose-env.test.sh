@@ -25,7 +25,7 @@
 #     scale 0 and a dry-run `up` creates no relayer container. The governance judge sets no switch and renders the
 #     fee service at count 1, and the nightly never names the switch (7b: the funds-off
 #     facts, fee-off-1 to fee-off-3, that make a site with no FEE_WALLET_SCALE row safe; the check-only-with-funds rule is held by install-resume.test.sh).
-#  8. Docs: CLAUDE.md names FEE_WALLET_SCALE=0 and the funds-on workflow (funds-on.yml);
+#  8. Docs: AGENTS.md names FEE_WALLET_SCALE=0 and the funds-on workflow (funds-on.yml);
 #     SELF-HOST.md, UPDATES.md and RESTORE.md each name the setting; the env template carries it commented out only;
 #     no file names the retired COMPOSE_PROFILES.
 #     Overrides: SELF_HOST_MD=, UPDATES_MD=, RESTORE_MD=, ENV_TEMPLATE= (the tracked example env file).
@@ -40,7 +40,7 @@
 #   (env COMPOSE=, WF=, FUNDS_WF=, GJ_WF=, NIGHTLY_WF=, CI_OVERRIDE=, GOV_OVERRIDE= to test another copy of the compose file,
 #    provision-instance.yml, funds-on.yml, governance-judge.yml, nightly-wallet-e2e.yml, tests/e2e-live/compose.ci.yaml,
 #    tests/e2e-live/compose.governance.yaml;
-#    CLAUDE_MD= to test another copy of CLAUDE.md; ENTRYPOINT= and CUSTOM_MODULES= to test another copy of
+#    AGENTS_MD= to test another copy of AGENTS.md; ENTRYPOINT= and CUSTOM_MODULES= to test another copy of
 #    docker/entrypoint.sh and of the custom module tree; DRY_TIMEOUT= seconds per `up --dry-run`, default 240, for
 #    failure-injection runs through a PATH shim for docker)
 #   Workflows are judged on the shell their run: steps execute (continuation lines joined, comment lines dropped).
@@ -57,7 +57,7 @@ GOV_OVERRIDE="${GOV_OVERRIDE:-$REPO/tests/e2e-live/compose.governance.yaml}"
 SETTINGS="${SETTINGS:-$REPO/html/sites/default/settings.php}"
 INSTALL="${INSTALL:-$REPO/html/modules/custom/localnodes_platform/localnodes_platform.install}"
 PROXIES="${PROXIES:-$REPO/html/sites/default/trusted-proxies.php}"
-CLAUDE_MD="${CLAUDE_MD:-$REPO/CLAUDE.md}"
+AGENTS_MD="${AGENTS_MD:-$REPO/AGENTS.md}"
 SELF_HOST_MD="${SELF_HOST_MD:-$REPO/docs/SELF-HOST.md}"
 UPDATES_MD="${UPDATES_MD:-$REPO/docs/hosting/UPDATES.md}"
 RESTORE_MD="${RESTORE_MD:-$REPO/html/modules/custom/localnodes_platform/export/RESTORE.md}"
@@ -405,8 +405,8 @@ f7 fee-off-3 "$OK" "no relayer key or token is made or named by the entrypoint o
 doc_has() {  # doc_has FILE TEXT FAIL_TEXT  (TEXT is a fixed string)
   if [ -f "$1" ] && grep -qF -- "$2" "$1"; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); echo "FAIL - $3"; fi
 }
-doc_has "$CLAUDE_MD" 'FEE_WALLET_SCALE=0' "CLAUDE.md does not name FEE_WALLET_SCALE=0, the setting that stops the fee wallet service"
-doc_has "$CLAUDE_MD" 'funds-on.yml' "CLAUDE.md does not name funds-on.yml, the workflow that turns group funds on later"
+doc_has "$AGENTS_MD" 'FEE_WALLET_SCALE=0' "AGENTS.md does not name FEE_WALLET_SCALE=0, the setting that stops the fee wallet service"
+doc_has "$AGENTS_MD" 'funds-on.yml' "AGENTS.md does not name funds-on.yml, the workflow that turns group funds on later"
 # Every doc that starts, updates or restores a site names the setting.
 doc_has "$SELF_HOST_MD" 'FEE_WALLET_SCALE=0' "docs/SELF-HOST.md does not tell a self-hoster with group funds off to set FEE_WALLET_SCALE=0"
 doc_has "$UPDATES_MD" 'FEE_WALLET_SCALE=0' "docs/hosting/UPDATES.md does not say the fee wallet service runs unless FEE_WALLET_SCALE=0"
@@ -415,7 +415,7 @@ doc_has "$RESTORE_MD" 'FEE_WALLET_SCALE=0' "RESTORE.md does not say the fee wall
 if [ -f "$ENV_TEMPLATE" ] && grep -qxF '# FEE_WALLET_SCALE=0' "$ENV_TEMPLATE" && ! grep -qE '^[[:space:]]*(export[[:space:]]+)?FEE_WALLET_SCALE[[:space:]]*=' "$ENV_TEMPLATE"; then PASS=$((PASS + 1));
 else FAIL=$((FAIL + 1)); echo "FAIL - the env template must carry '# FEE_WALLET_SCALE=0' as a comment and no uncommented FEE_WALLET_SCALE line"; fi
 # None of the docs names the retired profile switch (each must be readable and name the new one).
-for F in "$CLAUDE_MD" "$SELF_HOST_MD" "$UPDATES_MD" "$RESTORE_MD"; do
+for F in "$AGENTS_MD" "$SELF_HOST_MD" "$UPDATES_MD" "$RESTORE_MD"; do
   if [ -s "$F" ] && grep -qF 'FEE_WALLET_SCALE' "$F" && [ "$(grep -c 'COMPOSE_PROFILES' "$F")" = 0 ]; then PASS=$((PASS + 1));
   else FAIL=$((FAIL + 1)); echo "FAIL - $(basename "$F") still names COMPOSE_PROFILES (retired), or does not name FEE_WALLET_SCALE, or could not be read"; fi
 done
