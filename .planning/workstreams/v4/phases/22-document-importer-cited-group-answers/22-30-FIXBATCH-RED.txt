@@ -1,0 +1,59 @@
+# 22-30 fix batch (orchestrator rulings Q1-Q5, Title Case titles, Codex must-fixes): RED before the fixes, 2026-11-07, lane fresh3-a11y at 90221b6 + the new tests
+
+## Playwright
+  ✘   3 [steward] › tests/a11y/batch.spec.ts:55:3 › S4 Import run and report › progress page in socialblue with an accessible bar, then the report (6.1s)
+  ✓   4 [steward] › tests/a11y/keyboard.spec.ts:57:5 › keyboard: every state › S2-uploading: Tab order, focus visible, no trap (1.5s)
+  ✘   5 [steward] › tests/a11y/keyboard.spec.ts:124:3 › keyboard: behaviour › S1 entry: the group's Import tab can be reached by keyboard from the group page (692ms)
+  ✘   6 [steward] › tests/a11y/keyboard.spec.ts:133:5 › keyboard: behaviour › group tabs: Import is a visible tab at 900 px (5.4s)
+  ✘   7 [steward] › tests/a11y/keyboard.spec.ts:133:5 › keyboard: behaviour › group tabs: Import is a visible tab at 1280 px (5.4s)
+  ✘   8 [steward] › tests/a11y/keyboard.spec.ts:141:3 › keyboard: behaviour › group tabs: "More group pages" is a button; Enter opens the list, Tab enters it, Escape closes it and focus returns (739ms)
+  ✘   9 [steward] › tests/a11y/sr-proxy.spec.ts:178:5 › screen-reader proxy: every state › S2-uploading: tree snapshot, announcements (1.2s)
+  ✘  10 [steward] › tests/a11y/sr-proxy.spec.ts:208:3 › screen-reader proxy: flows › S2 upload progress: at most one announcement every 5 seconds, then the final count; never a percentage (5.4s)
+  ✘  11 [steward] › tests/a11y/titles.spec.ts:44:3 › page titles › S1 Import tab (270ms)
+  ✘  12 [steward] › tests/a11y/titles.spec.ts:49:3 › page titles › S2 Upload Files (242ms)
+  ✘  13 [steward] › tests/a11y/titles.spec.ts:54:3 › page titles › S3 Import Web Pages (249ms)
+  ✘  14 [steward] › tests/a11y/titles.spec.ts:59:3 › page titles › S4 report (246ms)
+  ✘  15 [steward] › tests/a11y/titles.spec.ts:64:3 › page titles › S4 refresh page (242ms)
+  ✘  16 [steward] › tests/a11y/titles.spec.ts:69:3 › page titles › S4 batch page (479ms)
+  ✓  17 [steward] › tests/a11y/upload.spec.ts:48:3 › S2 Upload files › empty: keyboard reaches Choose files, Reference is the default type (717ms)
+  ✓  18 [steward] › tests/a11y/upload.spec.ts:68:3 › S2 Upload files › filled: rows, Can't import badge, remove buttons named per file (678ms)
+  ✓  19 [steward] › tests/a11y/upload.spec.ts:97:3 › S2 Upload files › overflow: 21 files in one action are all listed (196ms)
+  ✓  20 [steward] › tests/a11y/upload.spec.ts:107:3 › S2 Upload files › error: submitting with nothing chosen (649ms)
+  ✓  21 [steward] › tests/a11y/upload.spec.ts:117:3 › S2 Upload files › rights-unticked: nothing is sent (1.2s)
+  ✘  22 [steward] › tests/a11y/upload.spec.ts:135:3 › S2 Upload files › in-progress: per-file status and one live summary (5.3s)
+  ✓  23 [steward] › tests/a11y/upload.spec.ts:164:3 › S2 Upload files › finished: one file uploaded, the run report (1.0s)
+  ✘  24 [steward] › tests/a11y/upload.spec.ts:176:3 › S2 Upload files › stopped before anything uploaded: the report offers no "View imported pages" (22-30 Codex) (5.6s)
+  ✘  25 [steward] › tests/a11y/upload.spec.ts:191:3 › S2 Upload files › a scanned PDF's page says it can't be searched (22-30 Codex, S6) (1.5s)
+  ✘  26 [steward] › tests/a11y/web.spec.ts:82:3 › S3 Import web pages › empty: no licence picker, Reference by default, rights unticked (5.2s)
+  ✘  27 [steward] › tests/a11y/web.spec.ts:104:3 › S3 Import web pages › filled: one licence line or alert per site, and the Source box preview (8.1s)
+  ✓  28 [steward] › tests/a11y/web.spec.ts:124:3 › S3 Import web pages › filled without the button: the licence lines update when the addresses change (22-30 WK-02) (2.0s)
+  ✘  29 [steward] › tests/a11y/web.spec.ts:136:3 › S3 Import web pages › a site that blocks automatic imports says so before importing (22-30 Q5) (5.5s)
+  ✓  30 [steward] › tests/a11y/web.spec.ts:150:3 › S3 Import web pages › error: private address, repeated line and rights unticked (1.2s)
+  ✘  36 [member] › tests/a11y/overview.spec.ts:139:5 › S8 AI overview, member › the closed AI assistant bar never covers the overview's links (1280 px) (308ms)
+  ✘  37 [member] › tests/a11y/overview.spec.ts:139:5 › S8 AI overview, member › the closed AI assistant bar never covers the overview's links (320 px) (357ms)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).not.toHaveAttribute(expected) failed
+    Error: expect(locator).not.toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveValue(expected) failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toContainText(expected) failed
+  21 failed
+  9 passed (1.9m)
+
+## PHPUnit (Kernel)
+1) Drupal\Tests\localnodes_import\Kernel\ImportAccessTest::testLanding
+2) Drupal\Tests\localnodes_import\Kernel\ImportLogPagerTest::testReportCatchingUpLineLeavesOutPagesWithNoText
+3) Drupal\Tests\localnodes_import\Kernel\ImportLogPagerTest::testPastImportsDatesAreRelativeUnderADay
+4) Drupal\Tests\localnodes_import\Kernel\ImportWebPagesFormTest::testVisibilityDefaultsToGroupMembers
+5) Drupal\Tests\localnodes_import\Kernel\ImportWebPagesFormTest::testP2pLicenceLineAndSourceBoxPreview
+6) Drupal\Tests\localnodes_import\Kernel\ImportWebPagesFormTest::testBlockedSiteGetsTheBlocksSentence
+7) Drupal\Tests\localnodes_import\Kernel\ImportWebPagesFormTest::testLandingOffersWebPages
+8) Drupal\Tests\localnodes_import\Kernel\RefreshFromSourceTest::testConfirmationCopy
+9) Drupal\Tests\localnodes_import\Kernel\RunReportTest::testStaleRunIsFinalisedOnLoad
+10) Drupal\Tests\localnodes_import\Kernel\RunReportTest::testPageStructure
+11) Drupal\Tests\localnodes_import\Kernel\RunReportTest::testBatchCopy
+FAILURES!
+Tests: 44, Assertions: 1696, Failures: 11.

@@ -1,6 +1,6 @@
 # drupal.org Issue: Gemini provider chat_with_tools support and role mapping
 
-Status: draft, not posted (D-09). Nothing here has been filed on drupal.org; "Active" below is the status to choose when it is posted.
+Status: draft, not posted. Nothing is posted upstream without approval. Nothing here has been filed on drupal.org; "Active" below is the status to choose when it is posted.
 
 ## Issue Metadata
 

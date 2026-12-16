@@ -53,7 +53,7 @@ test.describe('welcome block height', () => {
       const wallet = page.locator('#hero .ln-signin-wallet__button');
       if (width >= 600 && await wallet.isVisible()) {
         const mid = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return b.y + b.height / 2; };
-        expect(Math.abs(await mid('#hero .ln-signin-wallet__button') - await mid('#hero .ln-signin-hero__password'))).toBeLessThanOrEqual(1);
+        expect(Math.abs(await mid('#hero .ln-signin-wallet__button') - await mid('#hero .ln-signin-hero__email'))).toBeLessThanOrEqual(1);
       }
       if (width >= 600) {
         // Open Social held this block at 410px plus padding; well under it now.
@@ -86,8 +86,8 @@ test.describe('welcome block height', () => {
   }
 });
 
-// The focus ring on the panel's controls (Sign in, Use a password, the email
-// link, and with web3 on the wallet choice). The panel is dark, so the ring is
+// The focus ring on the panel's controls (Sign in, the email link, Manager
+// sign-in, and with web3 on the wallet choice). The panel is dark, so the ring is
 // --ln-color-focus-on-dark (ln-overrides.css), at 3:1 or more against the
 // panel. The panel's fill is translucent; it is composited over white, the
 // lightest the block can be under it and so the worst case for a light ring.

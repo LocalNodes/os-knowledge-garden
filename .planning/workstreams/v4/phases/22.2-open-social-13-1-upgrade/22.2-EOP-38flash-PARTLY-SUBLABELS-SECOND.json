@@ -1,0 +1,37 @@
+[
+ {
+  "id": "R1-S13",
+  "sublabel": "loose",
+  "reason": "Synthesizes the definitions with broader wording about shared resources and coordination, without crediting any claim to a different source."
+ },
+ {
+  "id": "R1-S14",
+  "sublabel": "loose",
+  "reason": "Drops the excerpt’s fictional qualifier but does not change who receives credit for a claim."
+ },
+ {
+  "id": "R1-S24",
+  "sublabel": "loose",
+  "reason": "Summarizes the ecological and cultural criteria with broader wording; no claim is credited to the wrong person or document."
+ },
+ {
+  "id": "R1-S27",
+  "sublabel": "loose",
+  "reason": "Omits the fictional framing while retaining the stated location; there is no attribution to a different claimant."
+ },
+ {
+  "id": "R2-S03",
+  "sublabel": "loose",
+  "reason": "Combines the excerpts’ shared knowledge, local production, and community resilience themes without assigning them to a different claimant."
+ },
+ {
+  "id": "R2-S18",
+  "sublabel": "loose",
+  "reason": "Broadly paraphrases bioregional organization and adds conventional borders as a contrast, without changing attribution."
+ },
+ {
+  "id": "R3-S22",
+  "sublabel": "misattribution",
+  "reason": "The sentence credits the Design Global, Manufacture Local model with the resource argument; the excerpt credits Bauwens."
+ }
+]

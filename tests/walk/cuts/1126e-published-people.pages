@@ -1,0 +1,7 @@
+# Cut 1126e, reference on the published cut (existing.sh <published> <published>):
+# what the people list offers an administrator in no group and a site manager
+# in no group, to compare with the cut (the site manager's offer is unchanged).
+admin-none /admin/people
+  action Add members to group
+sitemanager /admin/people
+  action Add members to group

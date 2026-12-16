@@ -1,0 +1,51 @@
+d2c67e44-ef2c-4f21-84cc-d10f968533d5:
+  uuid: d2c67e44-ef2c-4f21-84cc-d10f968533d5
+  uid: daca3322-d5a9-4800-9cb9-7dd00466ee04
+  type: post_comment
+  langcode: en
+  body: <p>I'll bring the paper and help fold. Please collect copies in the room; we are not making a
+    home-address list.</p>
+  entity_id: a357e617-b1eb-4602-b706-1eeb61a5bce7
+  entity_type: post
+  field_name: field_post_comments
+  created: +0 day|10:00
+df7c26e3-c528-4411-87b9-d77cd918374c:
+  uuid: df7c26e3-c528-4411-87b9-d77cd918374c
+  uid: 9e636b07-0049-4c30-abae-f3d859911448
+  type: post_comment
+  langcode: en
+  body: <p>I'll help too. See you at 5.</p>
+  entity_id: a357e617-b1eb-4602-b706-1eeb61a5bce7
+  entity_type: post
+  field_name: field_post_comments
+  created: +0 day|10:00
+e31bbcb1-3aea-400f-afd8-4501dccbb70f:
+  uuid: e31bbcb1-3aea-400f-afd8-4501dccbb70f
+  uid: 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+  type: post_comment
+  langcode: en
+  body: <p>I'll bring the labels and check the parts with you.</p>
+  entity_id: 148a9106-9ef9-4872-baf2-44a2f76d7cd3
+  entity_type: post
+  field_name: field_post_comments
+  created: -1 day|10:00
+4f58ad26-1839-4398-9b1c-375eecdbc944:
+  uuid: 4f58ad26-1839-4398-9b1c-375eecdbc944
+  uid: 91a87845-43ea-47c2-81ef-13c050a3a6ee
+  type: post_comment
+  langcode: en
+  body: <p>I'll bring gloves and bags for the clean pots.</p>
+  entity_id: 2ecd930e-6946-4f62-81b6-78030c99534e
+  entity_type: post
+  field_name: field_post_comments
+  created: -2 day|10:00
+d48056cd-221c-4c62-82ec-970c8ebaadb4:
+  uuid: d48056cd-221c-4c62-82ec-970c8ebaadb4
+  uid: fe5b592e-8437-4f51-a170-992666c22d8b
+  type: post_comment
+  langcode: en
+  body: <p>I can help find the street-lighting listing too.</p>
+  entity_id: a432c3df-c896-46a2-9454-92616223ff31
+  entity_type: post
+  field_name: field_post_comments
+  created: -5 day|10:00

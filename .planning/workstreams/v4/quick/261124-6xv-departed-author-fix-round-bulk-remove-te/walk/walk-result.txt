@@ -1,0 +1,32 @@
+# First run, 2026-11-24 06:59 on 00c724bf/c7a7f433. NOTE: the first "close-reading submit" line posted the page search form by mistake (form_id=search_content_form), so the "after safety close" line under it is not a test of the close. The lines appended after it are the corrected submit through the real close form.
+author           own page (author wrote)            /node/12                     HTTP 200  text-shown=yes
+author           reply under own page               /node/12                     HTTP 200  text-shown=yes
+author           someone else's page                /node/13                     HTTP 403  text-shown=no
+author           page author only commented         /node/14                     HTTP 403  text-shown=no
+author           author's comment, direct           /comment/2                   HTTP 403  text-shown=no
+author           house stream                       /group/1/stream              HTTP 403  text-shown=no
+other            own page (author wrote)            /node/12                     HTTP 200  text-shown=yes
+other            reply under own page               /node/12                     HTTP 200  text-shown=yes
+other            someone else's page                /node/13                     HTTP 200  text-shown=yes
+other            page author only commented         /node/14                     HTTP 200  text-shown=yes
+other            author's comment, direct           /comment/2                   HTTP 302  text-shown=no
+other            house stream                       /group/1/stream              HTTP 200  text-shown=yes
+staff            own page (author wrote)            /node/12                     HTTP 403  text-shown=no
+staff            reply under own page               /node/12                     HTTP 403  text-shown=no
+staff            someone else's page                /node/13                     HTTP 403  text-shown=no
+staff            page author only commented         /node/14                     HTTP 403  text-shown=no
+staff            author's comment, direct           /comment/2                   HTTP 403  text-shown=no
+staff            house stream                       /group/1/stream              HTTP 403  text-shown=no
+author: comment form on own page: 0
+author: retained-reading panel text:
+You were removed from Walk private house on November 24, 2026. You can read this page and all it
+other member: departed-author line:
+walk_author left this house on November 24, 2026 and can still read this page and its replies.
+organizer: close-reading form HTTP 200
+ordinary member: close-reading form HTTP 302
+organizer: close-reading submit HTTP 303 (form_id=search_content_form)
+author           own page after safety close        /node/12                     HTTP 200  text-shown=yes
+organizer: close-reading submit (real form) HTTP 303
+author after safety close: /node/12 HTTP 403 matches=0
+author after safety close: /comment/1 HTTP 403 matches=0
+organizer: close-reading form again after closing HTTP 302

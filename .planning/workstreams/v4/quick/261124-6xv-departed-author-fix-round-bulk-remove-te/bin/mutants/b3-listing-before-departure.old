@@ -1,0 +1,10 @@
+        $beforeDeparture = $former->orConditionGroup();
+        foreach ($departedGroups as $gid) {
+          $timestamp = $this->departedAuthors->departureTime((int) $account->id(), $gid);
+          if ($timestamp !== NULL) {
+            $beforeDeparture->condition($former->andConditionGroup()
+              ->condition('retained_house_node.gid', $gid)
+              ->condition("$node.created", $timestamp, '<='));
+          }
+        }
+        $former->condition($beforeDeparture);

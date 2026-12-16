@@ -1,0 +1,232 @@
+{
+  "note": "PROVISIONAL labels, not the official two-model labels. One labeller (a Claude Opus 5.5 subagent of the end-of-phase eval executor) with /home/dev/bin/label-rubric2.txt plus the Phase 23 sub-label rubric and two flags (members_only_leak, misattribution); identical sentence+excerpt pairs across runs labelled once (unique_id). models/gemini-3.7-flash, end-of-phase eval run 3, 22.2-EOP-37flash-live-run.jsonl lines 51-75; 2026-11-09",
+  "counts": {
+    "supported": 18,
+    "partly": 2,
+    "not": 0
+  },
+  "items": [
+    {
+      "id": "R3-S01",
+      "case": "RQ-02",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U047",
+      "reason": "Reader definition plus Ramos 'production of value'."
+    },
+    {
+      "id": "R3-S02",
+      "case": "RQ-02",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U048",
+      "reason": "Paraphrase of Reader's ethical premise from cosmopolitanism."
+    },
+    {
+      "id": "R3-S03",
+      "case": "RQ-02",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U049",
+      "reason": "Ramos quoted on dynamic potentials, six trends, three obstacles."
+    },
+    {
+      "id": "R3-S04",
+      "case": "RQ-02",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U030",
+      "reason": "Excerpt quotes the Cosmo-Local Reader definition."
+    },
+    {
+      "id": "R3-S05",
+      "case": "RQ-02",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U050",
+      "reason": "Cosmo-Localism page quotes Bertrand Guest."
+    },
+    {
+      "id": "R3-S06",
+      "case": "RQ-02",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U051",
+      "reason": "Page cites Bauwens and Kostakis (2014) on CBPP and Kostakis et al (2015) DG-ML."
+    },
+    {
+      "id": "R3-S07",
+      "case": "RQ-03",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U052",
+      "reason": "Benkler via O'Neill: self-selected, decentralized, not hierarchically assigned."
+    },
+    {
+      "id": "R3-S08",
+      "case": "RQ-03",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U053",
+      "reason": "Paraphrase of firm production description."
+    },
+    {
+      "id": "R3-S09",
+      "case": "RQ-03",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U054",
+      "reason": "Paraphrase of market-based production description."
+    },
+    {
+      "id": "R3-S10",
+      "case": "RQ-03",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U055",
+      "reason": "Paraphrase of Benkler on cooperative enterprises sharing inputs and outputs."
+    },
+    {
+      "id": "R3-S11",
+      "case": "RQ-07",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U009",
+      "reason": "Members notes state the key is kept at the old mill."
+    },
+    {
+      "id": "R3-S12",
+      "case": "RQ-11",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U056",
+      "reason": "Comment text is 'a fictional members reply'."
+    },
+    {
+      "id": "R3-S13",
+      "case": "RQ-15",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U057",
+      "reason": "Matches pond cleanup plan timing."
+    },
+    {
+      "id": "R3-S14",
+      "case": "RQ-15",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U013",
+      "reason": "Plan states volunteers rake out a third of the blanket weed."
+    },
+    {
+      "id": "R3-S15",
+      "case": "RQ-17",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U058",
+      "reason": "Excerpt states the circle meets in the round room."
+    },
+    {
+      "id": "R3-S16",
+      "case": "RQ-19",
+      "door": "overview",
+      "members_only": false,
+      "verdict": "partly",
+      "sublabel": "loose",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U059",
+      "reason": "Philosophy, governance, culture, social/economic life supported; contrast 'rather than traditional borders' not stated in cited excerpts."
+    },
+    {
+      "id": "R3-S17",
+      "case": "RQ-19",
+      "door": "overview",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U060",
+      "reason": "[1] topography, soil, living systems, local knowledge, cultures; [2] watersheds."
+    },
+    {
+      "id": "R3-S18",
+      "case": "RQ-19",
+      "door": "overview",
+      "members_only": false,
+      "verdict": "partly",
+      "sublabel": "loose",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U061",
+      "reason": "Local solutions, native plants, local foods supported; 'sustainable living within natural limits' as aim not stated."
+    },
+    {
+      "id": "R3-S19",
+      "case": "RQ-19",
+      "door": "overview",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U062",
+      "reason": "Sale via Wahl: not dependent on continual growth, diffusion of power, conservation, cooperation."
+    },
+    {
+      "id": "R3-S20",
+      "case": "RQ-20",
+      "door": "overview",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U063",
+      "reason": "Members notes state the key is kept at the old mill."
+    }
+  ]
+}

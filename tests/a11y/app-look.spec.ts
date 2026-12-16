@@ -110,7 +110,8 @@ function unexpectedIn(
 async function open(page: Page, path: string, landmark: (page: Page) => Locator) {
   const response = await page.goto(path);
   expect(response?.status(), `${path} answers 200`).toBe(200);
-  expect(new URL(page.url()).pathname, `${path} is not redirected`).toBe(path);
+  const url = new URL(page.url());
+  expect(url.pathname + url.search, `${path} is not redirected`).toBe(path);
   await expect(landmark(page), `${path} shows its own content`).toBeVisible();
 }
 
@@ -349,12 +350,12 @@ test.describe('app look, visitor', () => {
   });
 
   test('sign-in', async ({ page }) => {
-    await check(page, 'signin', '/user/login', (p) => p.locator('#edit-name-or-mail'));
+    await check(page, 'signin', '/user/login?manager=1', (p) => p.locator('#edit-name-or-mail'));
   });
 
   // A field in error keeps the danger border over the app look's field edge.
   test('sign-in: a field in error has the danger border', async ({ page }) => {
-    await open(page, '/user/login', (p) => p.locator('#edit-name-or-mail'));
+    await open(page, '/user/login?manager=1', (p) => p.locator('#edit-name-or-mail'));
     const danger = await tokenRgb(page, '--ln-color-danger');
     await page.fill('#edit-name-or-mail', 'no-such-member');
     await page.fill('#edit-pass', 'not-the-password');

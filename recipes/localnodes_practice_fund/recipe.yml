@@ -1,0 +1,5 @@
+name: 'LocalNodes practice fund'
+description: 'Practice group funds on the test network.'
+type: 'LocalNodes'
+install:
+  - localnodes_web3

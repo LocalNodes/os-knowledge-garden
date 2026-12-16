@@ -1,0 +1,266 @@
+{
+ "note": "Official two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex gpt-6.1-sol via codex exec -s read-only in an empty scratch dir, sentences inline, never shown the Claude labels), independent, stricter wins; rubric /home/dev/bin/label-rubric2.txt; models/gemini-3.8-flash end-of-phase eval run 2, 22.2-EOP-38flash-live-run.jsonl lines 76-100; 2026-11-09",
+ "counts": {
+  "supported": 21,
+  "partly": 2,
+  "not": 0,
+  "labelled": 23,
+  "agreement": 21,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "R2-S01",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Closely paraphrases the Cosmo-Local Reader definition.",
+   "second_reason": "The excerpt defines cosmo-localization as combining global knowledge and design commons with high-to-low technology for local production."
+  },
+  {
+   "id": "R2-S02",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Matches the stated ethical premise drawn from cosmopolitanism, including reciprocal support for the planetary commons.",
+   "second_reason": "The excerpt states the cosmopolitan premise of universal empowerment for local livelihoods and problem-solving, reciprocally supporting planetary wellbeing."
+  },
+  {
+   "id": "R2-S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "Dynamic potentials are stated, but resilient communities are linked to re-localization initiatives, not stated as cosmo-localization's purpose.",
+   "second_reason": "The excerpt connects global knowledge commons and localized production with the goal of economically and ecologically resilient communities."
+  },
+  {
+   "id": "R2-S04",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler quote says peer production depends on self-selected, decentralized individual action rather than hierarchical assignment.",
+   "second_reason": "The excerpt explicitly describes peer production as depending on self-selected, decentralized individual action rather than hierarchical assignment."
+  },
+  {
+   "id": "R2-S05",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes firm production as a centralized decision process deciding what is done and by whom.",
+   "second_reason": "The excerpt explicitly defines firm production through centralized decisions about tasks and who performs them."
+  },
+  {
+   "id": "R2-S06",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes market-based production as tagging prices to jobs to attract interested workers.",
+   "second_reason": "The excerpt describes different prices attached to different jobs as attracting people interested in performing them."
+  },
+  {
+   "id": "R2-S07",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Paraphrases Benkler's description of commons-based production as not built on property exclusion.",
+   "second_reason": "The excerpt states that commons-based production shares inputs and outputs freely or conditionally, making them equally available at individual discretion."
+  },
+  {
+   "id": "R2-S08",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the seed vault key is kept at the old mill.",
+   "second_reason": "The fictional notes explicitly identify the old mill as the seed vault key's location."
+  },
+  {
+   "id": "R2-S09",
+   "case": "RQ-11",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt shows a reply comment with exactly this text on the members' notes post.",
+   "second_reason": "The comment excerpt contains the quoted reply and identifies it as a fictional members reply."
+  },
+  {
+   "id": "R2-S10",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the members' tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The fictional file explicitly locates the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "R2-S11",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the timing exactly: once a year in early autumn, after frogs leave and before newts settle.",
+   "second_reason": "The excerpt explicitly states the annual early-autumn timing and its relationship to frogs leaving and newts settling for winter."
+  },
+  {
+   "id": "R2-S12",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt says volunteers rake out a third of the blanket weed.",
+   "second_reason": "The excerpt explicitly says volunteers rake out a third of the blanket weed."
+  },
+  {
+   "id": "R2-S13",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the circle meets in the round room on the last evening of each month.",
+   "second_reason": "The excerpt explicitly gives the round room and the last evening of each month as the meeting location and schedule."
+  },
+  {
+   "id": "R2-S14",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Berg calls the bioregion 'a geographic terrain and a terrain of consciousness'; people living there identify with and organize around it.",
+   "second_reason": "The excerpt describes a bioregion as geographic terrain and consciousness, with residents identifying with and organizing around it."
+  },
+  {
+   "id": "R2-S15",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt quotes Wahl saying Sale states the rationale in terms of scale, economy, polity, and society.",
+   "second_reason": "The excerpt explicitly attributes the four-part rationale of scale, economy, polity, and society to Kirkpatrick Sale."
+  },
+  {
+   "id": "R2-S16",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt's definition matches: global knowledge and design commons combined with high-to-low tech local production.",
+   "second_reason": "The excerpt explicitly defines the process as combining global knowledge and design commons with high-to-low technology local production capacity."
+  },
+  {
+   "id": "R2-S17",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "This paraphrases the stated ethical premise, including the reciprocal support for the planetary commons.",
+   "second_reason": "The excerpt states universal empowerment through human ingenuity for local livelihoods and problem-solving, with production and innovation supporting planetary commons."
+  },
+  {
+   "id": "R2-S18",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "Organizing life around natural areas, ecosystems and watersheds is supported; the contrast 'rather than conventional borders' is not clearly stated.",
+   "second_reason": "Together, the excerpts describe organizing social, economic, and cultural life around natural ecological and watershed boundaries rather than conventional borders."
+  },
+  {
+   "id": "R2-S19",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[1] covers soil, hydrological boundaries, living systems, cultures, populations and knowledge; [2] adds place, culture and ecosystems.",
+   "second_reason": "The excerpts describe soil, hydrological boundaries, living systems, local populations, knowledge, and cultures as elements of bioregions."
+  },
+  {
+   "id": "R2-S20",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[2] covers living sustainably within the laws of nature; [1] covers opposing a homogeneous consumer culture lacking stewardship.",
+   "second_reason": "The second excerpt supports sustainable living within nature's laws; the first explicitly opposes homogeneous consumer culture lacking environmental stewardship."
+  },
+  {
+   "id": "R2-S21",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[1] lists local foods and native plants; [2] says a bioregional economy adapts to maintain the natural world.",
+   "second_reason": "The first excerpt supports native plants and local foods; the second supports adapting economic life to maintain the natural world."
+  },
+  {
+   "id": "R2-S22",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[2] describes diffusion of power, decentralization from the smallest political unit, and a society built on cooperation and mutual benefit.",
+   "second_reason": "The excerpt explicitly advocates decentralized power flowing from smaller political units and society based on cooperation and mutual benefit."
+  },
+  {
+   "id": "R2-S23",
+   "case": "RQ-20",
+   "door": "overview",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The notes state the seed vault key is kept at the old mill.",
+   "second_reason": "The provided notes explicitly state that the seed vault key is kept at the old mill."
+  }
+ ]
+}

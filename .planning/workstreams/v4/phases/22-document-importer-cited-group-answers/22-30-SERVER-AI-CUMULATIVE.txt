@@ -1,0 +1,26 @@
+# 22-30 server-ai counters stay cumulative (Codex merge review R2 item 4), 2026-11-07, lane fresh3-a11y
+
+Lane-only RED setup: after global-setup.ts resets the counts, a temporary step seeded {attempted: 1, reached: 1} (an earlier violation in the same run). It was removed afterwards and never committed.
+
+## RED: the old spec (clears the counts), seeded violation
+  ✘  1 [member] › tests/a11y/server-ai.spec.ts:47:1 › server side: rendering a Topic (Related Topics) and indexing make no provider call (4.7s)
+server-side AI calls during the run: {"attempted":5,"denied":5}
+    Error: the suite's "reached" count only goes up during this spec
+    Expected: >= 1
+    Received:    0
+  1 failed
+exit 1
+The teardown passed: the spec's delete had erased the seeded 'reached'.
+
+## The fix (no clear; the spec checks its own difference), same seeded violation
+  ✓  1 [member] › tests/a11y/server-ai.spec.ts:47:1 › server side: rendering a Topic (Related Topics) and indexing make no provider call (4.7s)
+server-side AI calls during the run: {"attempted":6,"reached":1,"calls":[{"provider":"seeded","operation":"embeddings","path":"/seeded"}],"denied":5}
+Error: 1 AI provider call(s) reached a provider on the server during the a11y run; every one must be denied (tests/a11y/README.md).
+  21 |   console.log(`server-side AI calls during the run: ${JSON.stringify(counts)}`);
+The spec passes (its own difference has no reached call); the teardown fails on the earlier violation, as it should.
+
+## GREEN: the fix, no seeded violation
+  ✓  1 [member] › tests/a11y/server-ai.spec.ts:47:1 › server side: rendering a Topic (Related Topics) and indexing make no provider call (4.3s)
+server-side AI calls during the run: {"attempted":5,"denied":5}
+  1 passed (12.0s)
+exit 0

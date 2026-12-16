@@ -1,0 +1,22 @@
+# build.sh fork connect scope (corrected 2026-11-07, 21-28 open decision 4)
+# The connect block, cut from tests/e2e/site/build.sh and run with a stub fork.sh:
+if [ "$PROJECT" = fresh3-e2e ]; then
+  step "$PROJECT: attach running local chains"
+  bash "$ROOT/tests/e2e/fork/fork.sh" connect all
+else
+  step "$PROJECT: local chains not attached (they belong to fresh3-e2e)"
+fi
+
+## PROJECT=fresh3-e2e
+build.sh: fresh3-e2e: attach running local chains
+STUB fork.sh connect all
+## PROJECT=fresh3-p21-a11y
+build.sh: fresh3-p21-a11y: local chains not attached (they belong to fresh3-e2e)
+
+## Refusal self-check (unchanged): LN_SITE_PROJECT=fresh3-desk
+site refused: fresh3-desk isn't a lane project
+exit 2
+
+## Every fork.sh call in build.sh
+16:# attach any running local chain (tests/e2e/fork/fork.sh connect all). The suite's chains
+140:  bash "$ROOT/tests/e2e/fork/fork.sh" connect all

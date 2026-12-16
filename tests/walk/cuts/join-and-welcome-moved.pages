@@ -1,0 +1,20 @@
+# Pages of a site moved from the code before this cut: the stock group pages
+# only. A moved site does not get the group rules module, so the rules pages
+# are walked after the module is turned on, from the after-module pages file.
+#
+# A page line: <walkers> <path> [<neighbour path>]. {group} is the walked
+# group's id.
+#
+# The last line is here for the walk's own set-up: the administrator and site
+# manager walkers are made on the throwaway site only when this first file
+# names one of them, and the after-module file walks all three. The people
+# list is recorded, with no expectation.
+
+member /group/{group}/stream /group/{group}/events
+  expect open
+organizer /group/{group}/stream /group/{group}/events
+  expect open
+member /group/{group}/about /group/{group}/events
+  expect open
+
+admin-none,admin-runs,sitemanager /admin/people

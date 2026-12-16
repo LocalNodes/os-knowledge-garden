@@ -1,0 +1,11 @@
+name: 'Group Agreements'
+type: module
+description: 'Lets a group publish named rules and keeps a record of who accepted which rules.'
+core_version_requirement: ^10
+package: 'LocalNodes'
+dependencies:
+  - group:group
+  - social:social_group
+  - social:social_group_flexible_group
+  - localnodes_platform:localnodes_platform
+  - drupal:filter

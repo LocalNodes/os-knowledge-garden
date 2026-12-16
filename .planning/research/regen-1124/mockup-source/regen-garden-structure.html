@@ -1,0 +1,262 @@
+<title>Regen Garden Structure</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; three layers drawn as stacked boxes (network sites below, the garden above them), then who-does-what walk-throughs. */
+:root{
+  --bg:#f2f5f1; --panel:#ffffff; --ink:#16221b; --muted:#56655c; --line:#cdd8cf;
+  --accent:#1c6b50; --accent-soft:#dcebe3; --new:#8a4b00; --new-soft:#f6e7cf; --ok:#1c6b50; --ok-soft:#dcebe3;
+  --check:#4a4f8f; --check-soft:#e3e4f4;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1713; --panel:#17221c; --ink:#e3ebe5; --muted:#9fb0a6; --line:#2c3b33;
+  --accent:#72cfa8; --accent-soft:#1d3329; --new:#e4a657; --new-soft:#3a2c14; --ok:#72cfa8; --ok-soft:#1d3329;
+  --check:#aab0ee; --check-soft:#262a4a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1713; --panel:#17221c; --ink:#e3ebe5; --muted:#9fb0a6; --line:#2c3b33;
+  --accent:#72cfa8; --accent-soft:#1d3329; --new:#e4a657; --new-soft:#3a2c14; --ok:#72cfa8; --ok-soft:#1d3329;
+  --check:#aab0ee; --check-soft:#262a4a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:60rem;margin:0 auto;padding-block:2rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:2.75rem}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.35rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
+p{margin:0;max-width:65ch}
+section{display:flex;flex-direction:column;gap:1rem}
+.lede{font-size:1.1rem}
+.note{color:var(--muted);font-size:.92rem}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;padding:.1rem .5rem;border-radius:999px;white-space:nowrap;letter-spacing:0;text-transform:none}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.new{background:var(--new-soft);color:var(--new)}
+.tag.check{background:var(--check-soft);color:var(--check)}
+.fix{background:var(--new-soft);color:var(--new);border-radius:8px;padding:.7rem .9rem;font-size:.92rem;max-width:70ch}
+/* layers */
+.layers{display:flex;flex-direction:column;gap:.75rem}
+.site{border:2px solid var(--accent);border-radius:14px;padding:1rem;background:var(--panel);display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.site.garden{border-style:double;border-width:4px}
+.site>header{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:baseline;justify-content:space-between}
+.site>header strong{font-family:var(--display);font-size:1.05rem}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:.75rem}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}
+.g{background:var(--accent-soft);border-radius:8px;padding:.5rem .65rem;min-width:0}
+.g b{display:block;font-size:.92rem}
+.g span{display:block;font-size:.8rem;color:var(--muted)}
+.plain{border:1px dashed var(--line);border-radius:8px;padding:.5rem .65rem;min-width:0}
+.plain b{display:block;font-size:.92rem}
+.plain span{display:block;font-size:.8rem;color:var(--muted)}
+.links{text-align:center;color:var(--muted);font-size:.85rem}
+.key{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.85rem;color:var(--muted)}
+.key i{display:inline-block;width:.9rem;height:.9rem;border-radius:3px;vertical-align:-.1rem;margin-right:.35rem}
+.key .kg{background:var(--accent-soft)}
+.key .kp{border:1px dashed var(--line)}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:34rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .7rem;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td:first-child{font-weight:600}
+/* people */
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.75rem}
+.person{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.9rem;display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.person .who{font-size:.8rem;color:var(--muted)}
+.person ol{margin:0;padding-left:1.1rem;font-size:.92rem;display:flex;flex-direction:column;gap:.25rem}
+/* entry */
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.card .meta{font-size:.8rem;color:var(--muted)}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;font-size:.88rem}
+.card dt{color:var(--muted)}
+.card dd{margin:0}
+.banner{font-size:.82rem;background:var(--new-soft);color:var(--new);border-radius:6px;padding:.35rem .6rem}
+.states{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;font-size:.92rem}
+.states b{color:var(--accent)}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.75rem;counter-reset:f}
+.flow li{counter-increment:f;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.8rem;min-width:0}
+.flow li::before{content:counter(f);font-family:var(--display);font-weight:600;color:var(--accent);display:block;font-size:1.1rem}
+.flow b{display:block}
+.flow span{font-size:.9rem;color:var(--muted)}
+.setting{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.7rem;max-width:34rem}
+.setting .line{display:flex;gap:.75rem;align-items:flex-start}
+.setting .sw{flex:none;width:2.4rem;height:1.3rem;border-radius:999px;background:var(--accent);position:relative;margin-top:.15rem}
+.setting .sw::after{content:"";position:absolute;top:.15rem;right:.15rem;width:1rem;height:1rem;border-radius:50%;background:var(--panel)}
+.setting small{display:block;color:var(--muted);font-size:.85rem}
+.setting .hub{font-size:.9rem;border-top:1px solid var(--line);padding-top:.6rem;display:flex;flex-direction:column;gap:.3rem}
+.setting .hub code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;background:var(--accent-soft);padding:.05rem .35rem;border-radius:4px}
+ol.choices{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.7rem;max-width:68ch}
+</style>
+
+<div class="wrap">
+
+<section>
+  <span class="eyebrow">Draft structure, third version · nothing built · 24 November 2026</span>
+  <h1>Regen Garden</h1>
+  <p class="lede">A library and directory of the regen networks that sits above their own sites. Each network that wants a home gets its own site; the garden points to them and answers questions from what is public.</p>
+  <p class="fix"><b>What changed from the first version.</b> I had put every network into one site as groups. That went against the shape you agreed on 12 November: one site is one organisation or one network of like groups, and the mixed layer above is a directory of sites. This version follows that. Organisations are no longer a kind of topic, and the "shelves" are no longer groups.</p>
+  <p class="fix"><b>Updated 24 November.</b> Adds how pages reach the garden, the four directory choices you approved, and what the checks since then found. Two rows that said "to confirm" are now settled.</p>
+</section>
+
+<section>
+  <h2>Three layers</h2>
+  <div class="layers">
+    <div class="site garden">
+      <header><strong>Regen Garden (library and directory)</strong><span class="note">Public to read · "Regen Garden" is a placeholder name</span></header>
+      <div class="groups">
+        <div class="plain"><b>Directory</b><span>One entry per organisation, chapter or tool</span></div>
+        <div class="plain"><b>Library</b><span>Methods, case studies, guides, source documents, episodes</span></div>
+        <div class="plain"><b>Ask</b><span>Answers that name their sources</span></div>
+        <div class="g"><b>Gardeners</b><span>The one group: people who curate the library</span></div>
+      </div>
+    </div>
+    <div class="links">▲ the garden reads each site's public pages · entries link back down to the site ▼</div>
+    <div class="row">
+      <div class="site">
+        <header><strong>A network's own site</strong><span class="note">example: Greenpill</span></header>
+        <div class="groups">
+          <div class="g"><b>The network</b><span>Everyone is in it</span></div>
+          <div class="g"><b>NYC chapter</b><span>Local members</span></div>
+          <div class="g"><b>Nigeria chapter</b><span>Local members</span></div>
+          <div class="g"><b>Brazil chapter</b><span>Local members</span></div>
+          <div class="g"><b>Dev Guild</b><span>Builders from any chapter</span></div>
+          <div class="g"><b>Stewards</b><span>Private</span></div>
+        </div>
+      </div>
+      <div class="site">
+        <header><strong>Another network's site</strong><span class="note">example: Ethereum Localism</span></header>
+        <div class="groups">
+          <div class="g"><b>The network</b><span>Everyone is in it</span></div>
+          <div class="g"><b>Boulder</b><span>Local members</span></div>
+          <div class="g"><b>Portland</b><span>Local members</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="key"><span><i class="kg"></i>A group: people join it</span><span><i class="kp"></i>A section of the site: nobody joins it</span></div>
+  </div>
+  <p>Inside a network's site the chapters are ordinary groups side by side, the same way a co-op site holds its houses. The network itself is the group everyone is in. Nothing is nested, so the Subgroup module is not needed for this.</p>
+</section>
+
+<section>
+  <h2>How pages reach the garden</h2>
+  <p>The garden is a hub: a LocalNodes site that reads other sites' public pages and keeps its own search of them. It pulls. A site never sends its pages anywhere, and holds no key to the hub.</p>
+  <ol class="flow">
+    <li><b>A site lists its public pages</b><span>Only pages a signed-out visitor can already open. Members-only and private group pages are never on the list.</span></li>
+    <li><b>The hub reads the list</b><span>On a schedule. It fetches each page the way a visitor would and prepares it for search with the hub's own AI model.</span></li>
+    <li><b>The hub answers</b><span>Every source shows the name of the site it came from and links back to the original page.</span></li>
+    <li><b>Changes follow</b><span>An edited page is re-read. An unpublished page drops out at the next read.</span></li>
+    <li><b>A site can ask the hub</b><span>A site's own assistant can add "also search the network" to a question. It reads; it never writes.</span></li>
+  </ol>
+  <div class="pair">
+    <div class="setting">
+      <span class="eyebrow">What a site organiser sees</span>
+      <div class="line"><span class="sw"></span><div><b>List our public pages in the network</b><small>On by default for sites we host. Turn it off and the hub forgets this site at its next read.</small></div></div>
+      <div class="hub"><span><b>Hubs that list us</b></span><span><code>garden.localnodes.xyz</code> · added for you</span><span class="note">A site you host yourself can add this hub, another hub, or run its own.</span></div>
+    </div>
+    <div class="card">
+      <h3>Choices not made yet</h3>
+      <ul class="states">
+        <li><b>A second route for sites we host.</b> The owner's sketch: each hosted site keeps its private search to itself and also copies its public pages into one shared, public-only search. Our hosted sites all use the same AI model, so nothing is prepared twice and a new page shows up at once. Each site would need its own section and its own key, so that one site cannot change another's entries. The search has no keys today.</li>
+        <li><b>The format of the list.</b> A plain feed of our own, or records on AT Protocol, the open network Techne is building on. Publishing there means each site holds an account, and a removed page can linger in copies other services made. My view: not for the list yet.</li>
+        <li><b>Events on AT Protocol.</b> Techne's events app reads a shared, community-owned event format. It shows no events from outside accounts today, though its design allows for them. Events could be the first thing a site also publishes there.</li>
+        <li><b>New work on either route.</b> Today an answer can only cite pages that live on the same site. Citing a page from another site has to be built.</li>
+        <li><b>Who runs a hub.</b> Raised on 24 November, not decided. A hub is a site, so someone owns it and pays for it.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What is a group and what is not</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Thing</th><th>What it is</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>A network (Greenpill)</td><td>Its own site. In the garden: a directory entry.</td><td>It is an organisation with member groups, which is what a site is.</td></tr>
+      <tr><td>A chapter (Greenpill NYC)</td><td>A group in its network's site. In the garden: a directory entry.</td><td>People join it, meet, and may hold money together.</td></tr>
+      <tr><td>A guild (Dev Guild)</td><td>A group in its network's site, beside the chapters.</td><td>People join it. It has no place, so its kind differs from a chapter.</td></tr>
+      <tr><td>A tool (Green Goods)</td><td>A directory entry.</td><td>Nobody joins a tool. Its team could have its own site.</td></tr>
+      <tr><td>"Ways to fund", "Books"</td><td>Sections of the library.</td><td>They are categories. Nobody joins a category.</td></tr>
+      <tr><td>A working circle inside one chapter</td><td>Parked.</td><td>This is the one case that would need groups inside groups. You parked nesting on 12 November, and our fit check that day said "not yet".</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>The directory entry</h2>
+  <p>An organisation is its own kind of record, not a topic. A topic is something a person wrote on a date. An organisation is a thing with facts that other pages point to, and it changes hands when the real people show up.</p>
+  <p>Regen Coordination's openly licensed map gives a starting list of about 20 names and how they relate. It has no organisation record of its own yet, so the entry below is ours. The garden credits their files on a "Where this comes from" page.</p>
+  <div class="pair">
+    <div class="card">
+      <span class="meta">Directory › Tool</span>
+      <h3>Green Goods</h3>
+      <div class="banner">Listed from public sources. Not yet claimed by this organisation.</div>
+      <p>A phone app where people record work such as tree planting or waste collection. A steward reviews it, and approved work becomes a public record that funders can support.</p>
+      <dl><dt>Kind</dt><dd>Tool</dd><dt>Run by</dt><dd>Greenpill Dev Guild</dd><dt>Field of work</dt><dd>Land, waste, education, clean energy</dd><dt>Builds on</dt><dd>Hats, Gardens, Octant, Hypercerts</dd><dt>Home</dt><dd>greengoods.app</dd><dt>In the library</dt><dd>3 source documents, 1 episode</dd></dl>
+    </div>
+    <div class="card">
+      <h3>An entry's states</h3>
+      <ul class="states">
+        <li><b>Draft.</b> Hidden until it has its own link and one source that confirms it. Proposed after the paper test.</li>
+        <li><b>Listed.</b> We wrote it from public sources and it says so.</li>
+        <li><b>Claimed.</b> Someone from the organisation proved it and now edits it.</li>
+        <li><b>Has a site.</b> The entry links to the organisation's own site, and that site's public pages feed the garden's answers.</li>
+      </ul>
+      <p class="note">The states are still your choice. Entries link to each other: part of, run by, builds on. Those links are the map the stewards said they lack.</p>
+    </div>
+    <div class="card">
+      <h3>Decided on 24 November</h3>
+      <ul class="states">
+        <li><b>What gets its own entry.</b> A group of people, something several organisations use, openly licensed writing, or anything with no parent in the directory. The rest become "what they offer" lines on another entry. Our 94 sources make about 70 entries.</li>
+        <li><b>Funders.</b> A filter, "grants they give". A fund is its own entry only when it is a named pot someone else runs.</li>
+        <li><b>Proving a claim.</b> A link back from the group's own site, or an email from its own domain. The entry shows "their team", never a person.</li>
+        <li><b>Authors and hosts.</b> Credited exactly as printed on the work, with nothing more about the person.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How it plays out for four people</h2>
+  <div class="people">
+    <div class="person"><span class="who">A newcomer</span><h3>"What is all this?"</h3>
+      <ol><li>Opens the garden. No sign-in.</li><li>Asks how a local group can pay for its work.</li><li>Reads an answer that cites a method page and a podcast episode.</li><li>Follows a directory entry to the chapter nearest them and joins on that chapter's site.</li></ol></div>
+    <div class="person"><span class="who">A chapter steward</span><h3>Running Greenpill NYC</h3>
+      <ol><li>Works in the NYC group on the network's site.</li><li>Posts the meetup, uploads notes from the last one.</li><li>Asks the group's assistant what the chapter decided in spring.</li><li>Marks a write-up public. It shows up in the garden's answers.</li></ol></div>
+    <div class="person"><span class="who">A guild member</span><h3>Building across chapters</h3>
+      <ol><li>Is a member of the Dev Guild group and of their home chapter.</li><li>Shares a guide in the guild.</li><li>Sees every chapter's public posts in the network group's stream.</li></ol></div>
+    <div class="person"><span class="who">A gardener</span><h3>Keeping the library</h3>
+      <ol><li>Takes a source from the source list whose licence allows reuse.</li><li>Brings it into the right library section with its link, author and licence.</li><li>Links it to the directory entries it is about.</li><li>Fixes an entry when a steward writes in.</li></ol></div>
+  </div>
+</section>
+
+<section>
+  <h2>What exists and what would be new</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Piece</th><th>State</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>A network's site with flat groups</td><td><span class="tag ok">exists</span></td><td>Same shape as the co-op and market sites.</td></tr>
+      <tr><td>Library pages, uploads, answers with sources</td><td><span class="tag ok">exists</span></td><td>Uploaded files become pages the assistant can cite.</td></tr>
+      <tr><td>Library sections and labels</td><td><span class="tag ok">exists</span></td><td>Each site has its own list of page types, which the demo sites already set.</td></tr>
+      <tr><td>Bringing a page in from a web address, with link and licence kept</td><td><span class="tag ok">exists</span></td><td>Import takes files or web pages, and keeps the source link, licence and credit on each page.</td></tr>
+      <tr><td>Network, chapter and guild kinds</td><td><span class="tag new">new</span></td><td>Templates record house, vendor and neighbourhood only. Part of the group-kinds design work.</td></tr>
+      <tr><td>Directory entry as its own record</td><td><span class="tag new">new</span></td><td>With kind, facts, links to other entries, and its states. A draft of the fields has been tested on paper against 12 real entries.</td></tr>
+      <tr><td>Claiming an entry</td><td><span class="tag new">new</span></td><td>A way for a real steward to prove who they are.</td></tr>
+      <tr><td>Answers that draw on other sites' public pages</td><td><span class="tag new">new</span></td><td>The hub pull above. Nothing connects one site to another today. It needs three new parts: the public list on each site, the reader on the hub, and the network switch. The roadmap already plans to write this up, as its step 36: one site's assistant finding and citing another site's public pages.</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>What could come first.</b> The garden alone, as a library with a plain directory, fed from the source list. It needs no other site to exist and it is the thing to show the stewards. The cross-site layer comes when a second site exists to connect.</p>
+</section>
+
+<section>
+  <h2>Choices that are yours</h2>
+  <ol class="choices">
+    <li><b>Garden first, network sites when a network asks.</b> My recommendation. The alternative is to start with a demo Greenpill site and add the garden later.</li>
+    <li><b>Directory entry as a new kind of record, or a group.</b> I recommend a new kind of record. Where the organisation is present on a site, the entry and its group or site are linked, not merged.</li>
+    <li><b>The entry's states.</b> Listed, claimed and has a site, plus a hidden draft state for groups we cannot yet confirm.</li>
+    <li><b>How pages reach the garden.</b> The hub reading each site's public list, the shared public search for sites we host, or both. I recommend both.</li>
+    <li><b>Nested groups stay parked.</b> Flat groups cover network, chapter and guild. Only a circle inside a chapter would need nesting.</li>
+    <li><b>The name.</b> Regen Commons and Regen Knowledge Commons are their names, so ours should not sound like either.</li>
+  </ol>
+</section>
+
+</div>

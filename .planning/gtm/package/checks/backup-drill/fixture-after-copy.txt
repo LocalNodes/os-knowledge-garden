@@ -1,0 +1,2 @@
+Juniper budget (fictional backup drill fixture, added after the copy).
+It must be absent after the restore. Word to search for: juniperledger.

@@ -1,0 +1,107 @@
+[
+ {
+  "id": "S01",
+  "verdict": "partly",
+  "reason": "Excerpt contrasts with 'administrative abstractions' only; 'political boundaries' is an added claim not stated."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "Both sources define it as global knowledge/design commons combined with high-to-low tech localized production."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "Cosmo-Local Reader quote states this ethical premise from cosmopolitanism nearly verbatim."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "Ramos lists three obstacles: platform oligopoly, adjudication of national policy, global knowledge regimes."
+ },
+ {
+  "id": "S05",
+  "verdict": "supported",
+  "reason": "Wikipedia quote states coordination of creative energy, usually internet-aided, mostly without hierarchical organization."
+ },
+ {
+  "id": "S06",
+  "verdict": "supported",
+  "reason": "Benkler quote states the enterprises are not built around the asymmetric exclusion typical of property."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "Excerpt states the cycle is one of accumulation of the commons, in contrast to capital accumulation."
+ },
+ {
+  "id": "S08",
+  "verdict": "supported",
+  "reason": "Krowne definition lists volunteers, combining process, unified intellectual work, and the listed output types."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "Wikipedia quote matches the sentence nearly verbatim."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "Excerpt quotes this description of contributors, participatory governance, and reusable shared resources verbatim."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "Plan calls for an integrative 'wholistic' approach beyond technology with mutually reinforcing measures."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "Excerpt lists Partner State, Public-Commons Partnerships, and local change through civic Alliances of the Commons."
+ },
+ {
+  "id": "S13",
+  "verdict": "supported",
+  "reason": "Both the comment and the parent post state that the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "S14",
+  "verdict": "supported",
+  "reason": "The comment excerpt shows 'Total amount of likes 0 likes Dislike 0'."
+ },
+ {
+  "id": "S15",
+  "verdict": "supported",
+  "reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "S16",
+  "verdict": "supported",
+  "reason": "The excerpt states volunteers rake out a third of the blanket weed."
+ },
+ {
+  "id": "S17",
+  "verdict": "supported",
+  "reason": "The excerpt states the circle meets in the round room on the last evening of each month."
+ },
+ {
+  "id": "S18",
+  "verdict": "partly",
+  "reason": "The excerpt supports ecosystem boundaries, watersheds and administrative abstractions; the examples 'states or counties' are added and not in the source."
+ },
+ {
+  "id": "S19",
+  "verdict": "supported",
+  "reason": "The excerpt contains the quoted phrase about the natural boundaries of the ecosystems that host and sustain us."
+ },
+ {
+  "id": "S20",
+  "verdict": "supported",
+  "reason": "The Cosmo-Local Reader quote, combined with Ramos's 'localized production of value', supports the definition."
+ },
+ {
+  "id": "S21",
+  "verdict": "supported",
+  "reason": "This closely paraphrases the stated ethical premise about universal empowerment and reciprocal support for the planetary commons."
+ }
+]

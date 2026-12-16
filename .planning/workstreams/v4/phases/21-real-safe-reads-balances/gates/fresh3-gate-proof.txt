@@ -1,0 +1,72 @@
+fresh3 web3 gate: planted-violation proof (21-07 Task 3; D-07, D-14)
+Recorded: 2026-11-05T14:36:25Z
+Gate: scripts/ci/check-web3-gates.sh (sha256 6d42322b99f0664963a5a81a59b0fa7ace3d07d8e0c912a771099a23c708a88b)
+
+== 1. Planted copy ==
+Setup: html/modules/custom/localnodes_platform/modules/localnodes_web3 copied to a scratch dir
+(outside the repo; no tracked file touched). Added there:
+  - planted.php: lines 2-13, one planted literal per pattern class (12 lines):
+      // planted address: 0x742d35Cc6634C0532925a3b8D8938d9e1Aac5C63
+      // planted bigint: const CHAIN = 11155111n;
+      // planted decimal: 84532
+      // planted hex: 0x14a34
+      // planted caip: eip155:1
+      // planted key: chainId: 1
+      // planted mock: mock_mode
+      // planted crc: crc32($x)
+      // planted random: bin2hex(random_bytes(20))
+      // planted host: api.pocket.network
+      // planted service: https://safe-transaction-sepolia.safe.global
+      // planted name: sepolia
+  - controls.html.twig: three negative controls that must NOT be reported:
+      line 2: a CSS class on the Safe approve button (the safe-transaction prefix plus a
+              non-hostname suffix; its literal is kept out of this file on purpose)
+      line 3: the zero address; line 4: the Safe owner-list sentinel 0x...01
+  - localnodes_web3.install line 41: a copy of the allowlisted line 38 with one trailing
+    space (exact-line allowlist check: 38 must pass, 41 must be reported)
+  - the copy also keeps config/install/safe_smart_accounts.network.*.yml (registry
+    allowlist) and tests/src/Kernel/DefaultNetworksTest.php (tests/ skip), both full of literals
+
+Command: cd <scratch> && bash scripts/ci/check-web3-gates.sh localnodes_web3
+--- stdout ---
+localnodes_web3/localnodes_web3.install:41: host: api.pocket.network
+localnodes_web3/planted.php:2: address: 0x742d35Cc6634C0532925a3b8D8938d9e1Aac5C63
+localnodes_web3/planted.php:3: chain id: 11155111n
+localnodes_web3/planted.php:4: chain id: 84532
+localnodes_web3/planted.php:5: chain id: 0x14a34
+localnodes_web3/planted.php:6: chain id: eip155:1
+localnodes_web3/planted.php:7: chain id: chainId: 1
+localnodes_web3/planted.php:8: mock: mock_mode
+localnodes_web3/planted.php:9: mock: crc32(
+localnodes_web3/planted.php:10: mock: bin2hex(random_bytes(20))
+localnodes_web3/planted.php:11: host: api.pocket.network
+localnodes_web3/planted.php:12: host: https://safe-transaction-sepolia.safe.global
+localnodes_web3/planted.php:12: network name: sepolia
+localnodes_web3/planted.php:13: network name: sepolia
+--- stderr ---
+check-web3-gates: violations found (localnodes_web3). Move chain data into a safe_smart_accounts.network.*.yml registry entry.
+--- planted exit 1 ---
+
+Hits by class (planted copy, incl. mutated install line 41): mock 3, address 1, chain id 5, host 3, network name 2
+Planted lines 2-13 reported: 12 of 12
+Control lines reported (controls.html.twig): 0
+Allowlisted install line 38 reported: 0; mutated line 41 reported: 1
+Registry YAML or tests/ files reported: 0
+
+== 2. Real tree ==
+Command: bash scripts/ci/check-web3-gates.sh   (root html/modules/custom)
+--- stdout ---
+--- stderr ---
+check-web3-gates: clean (html/modules/custom)
+--- real exit 0 ---
+
+== 3. Linux (GNU findutils, as on ubuntu-latest) ==
+Same script in the DDEV webserver image (Debian); planted output identical to macOS after sort.
+find (GNU findutils) 4.9.0
+This is perl 5, version 36, subversion 0 (v5.36.0) built for aarch64-linux-gnu-thread-multi
+check-web3-gates: clean (html/modules/custom)
+linux real exit 0
+linux planted exit 1 hits 14
+
+== 4. Working tree after the proof ==
+git status --short html/modules/custom: ''

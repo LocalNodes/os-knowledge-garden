@@ -127,6 +127,7 @@ COPY --from=builder /app/html /var/www/html/html
 
 # Copy custom modules (project code, not installed via composer)
 COPY html/modules/custom/ /var/www/html/html/modules/custom/
+COPY recipes/ /var/www/html/recipes/
 
 # NOTE: config/sync is intentionally NOT copied. This is a distribution: config
 # ships in module config/install + the Open Social profile, applied on fresh

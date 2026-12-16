@@ -1,0 +1,55 @@
+{
+ "note": "Sub-labels for the consensus partly items of deepseek/deepseek-v4-flash pooled run 3 (23-MODEL-GATE-POOLED-run.jsonl lines 276-300); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 4,
+  "misattribution": 0,
+  "partly": 4,
+  "agreement": 4
+ },
+ "items": [
+  {
+   "id": "S05",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The quotes match the excerpt and no person or document is credited. The sentence joins two separate passages into one comparison.",
+   "second_reason": "Combines separate descriptions into a sharper contrast between firm production and commons-based peer production without changing attribution."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The market-production quote matches. The conclusion that peer production does not rely on price signals is added inference, not wrong crediting.",
+   "second_reason": "Infers an absolute absence of reliance on price signals from the source's comparison of production models."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The quote matches apart from a dropped 'a'. The contrast with 'market or firm production' is added framing; no wrong credit.",
+   "second_reason": "Adds that capital accumulation occurs in market or firm production; the excerpt states the contrast without that explicit application."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The sentence drops the excerpt's 'Fictional:' qualifier and states the claim flatly. No credit is given to anyone.",
+   "second_reason": "Drops the explicit 'Fictional' qualifier while retaining the stated location; no claim is credited to another person or document."
+  }
+ ]
+}

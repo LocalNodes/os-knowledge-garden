@@ -139,7 +139,7 @@ Each task was committed atomically:
 ## User Setup Required
 
 **External services require manual configuration:**
-- **SSH_PRIVATE_KEY:** GitHub secret with ed25519 private key (public key on root@localnodes.xyz). Note: currently unused after moving to entrypoint approach, but kept for future debugging access.
+- **SSH_PRIVATE_KEY:** GitHub secret with ed25519 private key (public key on <old-ssh-login>). Note: currently unused after moving to entrypoint approach, but kept for future debugging access.
 - **RESEND_API_KEY:** GitHub secret with Resend API key (used by Coolify env var injection for entrypoint welcome emails)
 - **PROVISION_CALLBACK_SECRET:** GitHub secret matching Vercel env NUXT_PROVISION_CALLBACK_SECRET (for authenticated status callbacks)
 

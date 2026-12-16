@@ -1,0 +1,11 @@
+37696767-5979-42ff-83e1-1587ebcf8f85:
+  uuid: 37696767-5979-42ff-83e1-1587ebcf8f85
+  poll: 4cd88049-f045-4da0-8cbf-a24a8c38fd31
+  state: closed
+  closes_day: -1
+  unanswered: []
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 228
+    - 238

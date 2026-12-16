@@ -1,0 +1,5 @@
+name: 'LocalNodes base'
+description: 'The LocalNodes platform and nothing else.'
+type: 'LocalNodes'
+install:
+  - localnodes_platform

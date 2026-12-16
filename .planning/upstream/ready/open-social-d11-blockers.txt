@@ -1,0 +1,30 @@
+Open Social and Drupal 11: what blocks an install today
+Checked on Open Social 13.1.0 (Drupal 10.6.21, PHP 8.3) with Upgrade Status 4.3.10 and
+"composer why-not drupal/core 11.4.12", then against main (dc52b9a, 2026-09-07).
+No Drupal 11 install was attempted: the core requirement in item 1 excludes it.
+
+1. Core requirement
+   composer.json on main: "drupal/core": "^10.5.6"
+   *.info.yml on main: 130 files "^9 || ^10", 2 files "^8.8 || ^9 || ^10", 1 file "^10",
+   9 files already allow ^11.
+
+2. Packages whose locked version does not allow Drupal 11.4 (composer why-not drupal/core 11.4.12)
+   The last column is a candidate upgrade. I re-checked gin_toolbar, login_tracker and
+   variationcache on 2026-11-11; the other entries are as first recorded.
+   package (pin in composer.json)        locked        core requirement          candidate upgrade
+   drupal/ckeditor (1.0.2)               1.0.2         ^9.4 || ^10               none; CKEditor 4 is not in Drupal 11
+   drupal/gin (^3.0)                     3.1.0         ^9 || ^10 || ^11 <11.2    Gin 5.x (^11.2)
+   drupal/gin_toolbar (through gin ^3)   1.1.0         ^9 || ^10 || ^11 <11.2    3.0.3 (^11.2)
+   drupal/inline_entity_form (^1.0@RC)   1.0.0         ^8.8 || ^9 || ^10         3.0.0
+   drupal/login_tracker (^2.0)           2.0.0         ^8.9 || ^9 || ^10         none yet
+   drupal/variationcache (^1.4)          1.5.0         ^9.5 || ^10               1.x-dev only; no tagged release
+   drupal/video_embed_field (2.5.0)      2.5.0         ^9.2 || ^10               3.1.1
+   drupal/votingapi (3.0.0-beta5)        3.0.0-beta5   ^9.2 || ^10               3.0.0-beta6
+
+3. Upgrade Status findings (reported as "removed from drupal:11.0.0"; not verified by running on Drupal 11)
+   modules/features/social_course/social_course.module, lines 398 and 422 on main:
+     Url::toRenderArray(), deprecated in drupal:10.1.0.
+   default_argument_skip_url on views contextual filters: 37 config files in 13.1.0
+     (40 files on main contain the key), for example
+     social_private_message/config/install/views.view.inbox.yml.
+

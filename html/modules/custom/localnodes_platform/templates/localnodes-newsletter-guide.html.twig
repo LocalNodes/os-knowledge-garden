@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * The newsletter help page at /guide/newsletter (22.2-27, newsletter D11).
+ *
+ * The words are working assumptions (newsletter D2) until the owner reviews
+ * them. The h1 is the page title ("How to send a newsletter", the route's
+ * title), so this template has none. It uses the organizer guide's reading
+ * width (localnodes_platform/guide).
+ *
+ * Available variables:
+ * - people_link: "people list", a link to the people list or plain text.
+ */
+#}
+<div class="localnodes-guide localnodes-newsletter-guide">
+  <p class="localnodes-guide__intro">{% trans %}A newsletter is an email from you to every member of the community.{% endtrans %}</p>
+
+  <h2>{% trans %}Send it{% endtrans %}</h2>
+  <ol>
+    <li>{% trans %}Open the {{ people_link }}.{% endtrans %}</li>
+    <li>{% trans %}Select every member on the list. If it has more than one page, also tick Select / deselect all results.{% endtrans %}</li>
+    <li>{% trans %}Under Action, choose Send email, then choose Apply to selected items.{% endtrans %}</li>
+    <li>{% trans %}Write a subject and your message, then choose Send email. The emails go out in the background over the next few minutes.{% endtrans %}</li>
+  </ol>
+
+  <h2>{% trans %}Who gets it{% endtrans %}</h2>
+  <p>{% trans %}Every member who has not turned off newsletters in their email settings. Blocked accounts never get it. After you send, the page tells you how many members were left out.{% endtrans %}</p>
+
+  <h2>{% trans %}What not to put in it{% endtrans %}</h2>
+  <p>{% trans %}Everyone on the list gets this, and it can be forwarded. Do not paste anything from a private group: its posts, events, polls, files or member names. Do not include anyone's email address.{% endtrans %}</p>
+
+  <h2>{% trans %}How members stop newsletters{% endtrans %}</h2>
+  <p>{% trans %}Each newsletter ends with a Stop newsletters link. One click stops newsletters for that member and changes none of their other emails. They can turn newsletters back on in their email settings.{% endtrans %}</p>
+</div>

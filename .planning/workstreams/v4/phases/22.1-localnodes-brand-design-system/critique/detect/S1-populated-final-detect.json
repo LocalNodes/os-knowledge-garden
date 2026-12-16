@@ -1,0 +1,24 @@
+[
+  {
+    "antipattern": "overused-font",
+    "name": "Overused font",
+    "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://fresh3-p21b.ddev.site:33000/group/2/import",
+    "line": 0,
+    "snippet": "Primary font: montserrat (100% of text)",
+    "selector": "body"
+  },
+  {
+    "antipattern": "nested-cards",
+    "name": "Nested cards",
+    "description": "Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and dividers instead of nesting containers.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://fresh3-p21b.ddev.site:33000/group/2/import",
+    "line": 0,
+    "snippet": "Card inside card",
+    "selector": "div.localnodes-import-alert.localnodes-import-alert--attention"
+  }
+]

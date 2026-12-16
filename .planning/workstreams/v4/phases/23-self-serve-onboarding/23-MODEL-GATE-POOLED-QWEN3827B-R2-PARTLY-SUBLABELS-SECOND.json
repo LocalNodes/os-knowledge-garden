@@ -1,0 +1,22 @@
+[
+ {
+  "id": "S01",
+  "sublabel": "loose",
+  "reason": "Combines the ecosystem definition with the watershed description and makes political borders an explicit example of administrative abstractions."
+ },
+ {
+  "id": "S06",
+  "sublabel": "loose",
+  "reason": "Overstates Ramos's connection to an entry extracting his work; the excerpts credit no alternative author, and the Reader's editor names match."
+ },
+ {
+  "id": "S14",
+  "sublabel": "misattribution",
+  "reason": "Assigns the infrastructure focus to the listed Plan; the excerpt describes Commons Transition generally before listing the Plan."
+ },
+ {
+  "id": "S18",
+  "sublabel": "loose",
+  "reason": "Adds exclusivity and the interpretation 'seed-saving-adjacent'; the skill-share members and seed-tray example remain correctly identified."
+ }
+]

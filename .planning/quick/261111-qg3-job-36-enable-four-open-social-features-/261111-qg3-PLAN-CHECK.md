@@ -1,0 +1,3 @@
+# Inline plan check
+
+2026-11-11. Each requested feature is a dependency in the existing locked profile; neither follow-tag module is needed. Calendar dependency installs plugins but no settings config/schema, so a small install helper is appropriate and no upstream YAML is copied. Tests use real config writes, not a mocked set() assertion. The helper runs only from fresh install and has an idempotent no-write path. No new default mail producer was found; addtocal has an email preprocess that attaches styles only. No independent review claimed. Kernel/browser full install deliberately remains outside this unit fixture and is assigned to the orchestrator.

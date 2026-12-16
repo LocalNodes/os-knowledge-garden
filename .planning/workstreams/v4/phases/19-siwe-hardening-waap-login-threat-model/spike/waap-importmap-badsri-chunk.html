@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WaaP import-map SRI spike, NEGATIVE CONTROL (d): wrong hash on relative chunk evm-dDrPUbNZ.mjs (19-02)</title>
+<!--
+  Phase 19, plan 19-02, Task 3 (A13, D-09, D-10).
+  Loads the pinned @human.tech/waap-sdk 2.4.2 /evm graph through an import map
+  whose "integrity" block covers every module URL in the static graph
+  (hashes recomputed 2026-11-04: curl -sf URL | openssl dgst -sha384 -binary | openssl base64 -A).
+  The WalletConnect/Reown project ID is NEVER stored in this file: it is read
+  from the ?wc= query parameter at runtime. Without ?wc=, the "wallet" method is
+  left out of authenticationMethods.
+-->
+<script>
+  // Classic script: records load state and surfaces failures before the module graph runs.
+  window.__spike = { moduleLoaded: false, loginResult: undefined, errors: [] };
+  window.addEventListener('error', function (e) {
+    var msg = (e && (e.message || (e.target && (e.target.src || e.target.href)))) || String(e);
+    window.__spike.errors.push('error: ' + msg);
+    console.error('[spike] window error: ' + msg);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var msg = String(e && e.reason && (e.reason.message || e.reason));
+    window.__spike.errors.push('unhandledrejection: ' + msg);
+    console.error('[spike] unhandled rejection: ' + msg);
+  });
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "@human.tech/waap-sdk/evm": "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/evm.mjs",
+    "ethers": "https://cdn.jsdelivr.net/npm/ethers@6.16.0/dist/ethers.min.js",
+    "events": "https://cdn.jsdelivr.net/npm/eventemitter3@5.0.1/dist/eventemitter3.esm.min.js"
+  },
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/evm.mjs": "sha384-idjcCz8DdvvgqijqZoqA0K9VcelmvlHJzxB6Fu4p4gpjyDojbpS/TZsyFRh1SSeB",
+    "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/evm-dDrPUbNZ.mjs": "sha384-PicbCmDr1lZqvqvORN2RLnN+vPECUYb+3jCgn6E1UW204KAue5BbAmv1WOfSuPzZ",
+    "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/UIMessageManager-BSJdvCEF.mjs": "sha384-Nuu4nf4NKohpkyzt0lwoQEJoWIVJaGVyKf3/Qy+aMyJw5A8CL6SheXyP7pDD14UJ",
+    "https://cdn.jsdelivr.net/npm/@human.tech/waap-sdk@2.4.2/dist/WalletConnect-DXiTxC-F.mjs": "sha384-fUeyc0zgcW/pYJni19zsYxluNt7n6bANW5/qvj3NSkKzzPCqFOnBJOX03PnM3DSu",
+    "https://cdn.jsdelivr.net/npm/ethers@6.16.0/dist/ethers.min.js": "sha384-PicbCmDr1lZqvqvORN2RLnN+vPECUYb+3jCgn6E1UW204KAue5BbAmv1WOfSuPzZ",
+    "https://cdn.jsdelivr.net/npm/eventemitter3@5.0.1/dist/eventemitter3.esm.min.js": "sha384-yWyqICE0B+0JptfZu5xqCqPZevRKqhmHnoTy0uhfE+uj5S6cjZQRv41o+XhQyb68"
+  }
+}
+</script>
+</head>
+<body>
+<h1>WaaP import-map SRI spike</h1>
+<p>Status: <span id="status">module graph not loaded</span></p>
+<button id="signin" type="button">Sign in</button>
+<pre id="log"></pre>
+<script type="module">
+  import { initWaaP } from '@human.tech/waap-sdk/evm';
+
+  const statusEl = document.getElementById('status');
+  const logEl = document.getElementById('log');
+  const log = (msg) => { logEl.textContent += msg + '\n'; console.log('[spike] ' + msg); };
+
+  window.__spike.moduleLoaded = true;
+  statusEl.textContent = 'module graph loaded';
+  log('module graph loaded; initWaaP is ' + typeof initWaaP);
+
+  // Project ID comes only from the URL at runtime; never logged, never stored here.
+  const wc = new URLSearchParams(location.search).get('wc') || '';
+  const authenticationMethods = wc ? ['email', 'social', 'wallet'] : ['email', 'social'];
+  log('authenticationMethods=' + JSON.stringify(authenticationMethods) + ' walletConnectProjectId=' + (wc ? 'present' : 'absent'));
+
+  let waap = null;
+  document.getElementById('signin').addEventListener('click', async () => {
+    try {
+      if (!waap) {
+        const opts = { environment: 'staging', config: { authenticationMethods, allowedSocials: ['google'] } };
+        if (wc) { opts.walletConnectProjectId = wc; }
+        waap = initWaaP(opts);
+        window.__spike.waap = waap;
+        log('initWaaP returned ' + (waap ? 'provider' : String(waap)));
+      }
+      statusEl.textContent = 'login() pending';
+      const result = await waap.login();
+      window.__spike.loginResult = result;
+      statusEl.textContent = 'login() resolved: ' + String(result);
+      log('login() resolved: ' + String(result));
+    } catch (e) {
+      const msg = String(e && (e.message || e));
+      window.__spike.errors.push('signin: ' + msg);
+      statusEl.textContent = 'login() error';
+      console.error('[spike] signin error: ' + msg);
+    }
+  });
+</script>
+</body>
+</html>

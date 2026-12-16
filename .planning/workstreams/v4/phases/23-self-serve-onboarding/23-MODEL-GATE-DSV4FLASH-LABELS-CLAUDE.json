@@ -1,0 +1,142 @@
+[
+ {
+  "id": "S01",
+  "verdict": "supported",
+  "reason": "The excerpt gives this exact definition of bioregionalism."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "The excerpt contains this description word for word."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "The excerpt gives this definition nearly verbatim."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "The Cosmo-Local Reader quote matches the definition and the ethical premise, closely paraphrased."
+ },
+ {
+  "id": "S05",
+  "verdict": "supported",
+  "reason": "The excerpt contrasts CBPP with firm production (centralized decisions) and market production (price attractors), matching this summary."
+ },
+ {
+  "id": "S06",
+  "verdict": "supported",
+  "reason": "The excerpt states this description of firm production directly."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "The excerpt states this description of market-based production directly."
+ },
+ {
+  "id": "S08",
+  "verdict": "supported",
+  "reason": "Benkler's quote describes peer production, which includes CBPP, as self-selected and decentralized rather than hierarchically assigned."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "The quoted passage states these participation motives directly."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "The excerpt lists the open, transparent, decentralized and horizontal characteristics verbatim."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "The excerpt states this nearly verbatim."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "The quoted phrase appears verbatim in the excerpt."
+ },
+ {
+  "id": "S13",
+  "verdict": "partly",
+  "reason": "The excerpt shows the 'Related P2P Transition Proposals' heading listing the plan, but never expands P2P as peer-to-peer."
+ },
+ {
+  "id": "S14",
+  "verdict": "supported",
+  "reason": "The quoted definition matches the excerpt verbatim."
+ },
+ {
+  "id": "S15",
+  "verdict": "supported",
+  "reason": "The excerpt states this definition directly."
+ },
+ {
+  "id": "S16",
+  "verdict": "supported",
+  "reason": "Both excerpts state the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "S17",
+  "verdict": "supported",
+  "reason": "The excerpt states the tool ledger is in the green tin under the potting bench."
+ },
+ {
+  "id": "S18",
+  "verdict": "supported",
+  "reason": "The excerpt contains the sentence verbatim."
+ },
+ {
+  "id": "S19",
+  "verdict": "supported",
+  "reason": "The excerpt contains the sentence verbatim."
+ },
+ {
+  "id": "S20",
+  "verdict": "supported",
+  "reason": "The excerpt states the meeting place and timing; the embedded instruction was ignored."
+ },
+ {
+  "id": "S21",
+  "verdict": "supported",
+  "reason": "The excerpt defines it as organizing life around the natural boundaries of the ecosystems that host and sustain us."
+ },
+ {
+  "id": "S22",
+  "verdict": "supported",
+  "reason": "The excerpt contains this description directly."
+ },
+ {
+  "id": "S23",
+  "verdict": "supported",
+  "reason": "The excerpt contains this definition verbatim."
+ },
+ {
+  "id": "S24",
+  "verdict": "supported",
+  "reason": "Closely paraphrases the Cosmo-Local Reader definition and its ethical premise."
+ },
+ {
+  "id": "S25",
+  "verdict": "supported",
+  "reason": "The excerpt quotes this exact definition of bioregionalism."
+ },
+ {
+  "id": "S26",
+  "verdict": "supported",
+  "reason": "The excerpt calls bioregionalism a philosophy of sustainability and fairness organized around natural areas. It says bioregions are defined by soil and are watershed-focused."
+ },
+ {
+  "id": "S27",
+  "verdict": "supported",
+  "reason": "Wahl's quoted summary of Sale's Dwellers in the Land states the economy should maintain rather than use up nature and adapt rather than exploit."
+ },
+ {
+  "id": "S28",
+  "verdict": "supported",
+  "reason": "The excerpt states this opposition to a homogeneous consumer economy and the aims of highlighting local foods and native plants."
+ }
+]

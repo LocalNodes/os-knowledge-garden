@@ -1,0 +1,1656 @@
+{
+ "source": "house-decisions-canvas-1126/index.html (window.__words); regenerate with the phase README command, never by hand",
+ "screens": {
+  "register": {
+   "n": 1,
+   "title": "Decisions, with decisions in it",
+   "was": "#register",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Decisions"
+    },
+    {
+     "t": "Propose a decision",
+     "by": "D32, One Door screen 1 (D26), laptop lead 11-26"
+    },
+    {
+     "t": "Record a meeting"
+    },
+    {
+     "t": "Deadline examples"
+    },
+    {
+     "t": "Open"
+    },
+    {
+     "t": "9 of 12 people have responded."
+    },
+    {
+     "t": "Blocked · still open"
+    },
+    {
+     "t": "An active block prevents agreement. Responses can still change before closing."
+    },
+    {
+     "t": "Agreed"
+    },
+    {
+     "t": "7 agree · 2 stand aside · 0 blocks · 3 no response · 9 responded; 8 needed"
+    },
+    {
+     "t": "Closed with a block"
+    },
+    {
+     "t": "7 agree · 0 stand aside · 1 block · 4 no response"
+    },
+    {
+     "t": "Closed without enough responses"
+    },
+    {
+     "t": "6 agree · 0 stand aside · 0 blocks · 6 no response · 6 responded; 8 needed"
+    },
+    {
+     "t": "Closed without agreement"
+    },
+    {
+     "t": "0 agree · 8 stand aside · 0 blocks · 4 no response"
+    },
+    {
+     "t": "Withdrawn"
+    },
+    {
+     "t": "5 agree · 1 stand aside · 1 block"
+    },
+    {
+     "t": "Replaced"
+    },
+    {
+     "t": "10 agree · 1 stand aside · 1 block"
+    },
+    {
+     "t": "Meeting report"
+    }
+   ],
+   "held": [
+    {
+     "t": "Read what the group decided, with its original text and history.",
+     "was": "Read what the house recorded, with its original text and history."
+    },
+    {
+     "t": "Ended · result being worked out",
+     "was": "Ended · result being recorded"
+    }
+   ],
+   "removed": [
+    {
+     "was": "House stream",
+     "by": "R-07"
+    },
+    {
+     "was": "This records a decision. It does not authorize or send a payment.",
+     "by": "D20, One Door screen 1 (D26)"
+    }
+   ]
+  },
+  "proposal": {
+   "n": 2,
+   "title": "Propose a decision",
+   "was": "#proposal",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Propose a decision",
+     "by": "laptop lead 11-26, One Door screen 2 (D26)"
+    },
+    {
+     "t": "What should the group decide?",
+     "by": "One Door screen 2 (D26); R-01"
+    },
+    {
+     "t": "Details"
+    },
+    {
+     "t": "Kind of decision"
+    },
+    {
+     "t": "Everyday decision"
+    },
+    {
+     "t": "Options: Everyday decision · Changing the rules",
+     "by": "laptop lead 11-26, working answer 4; One Door A6 (D26)"
+    },
+    {
+     "t": "This decision pays someone",
+     "by": "One Door screen 2 (D26), D20"
+    },
+    {
+     "t": "Open this to name who gets paid and how much.",
+     "by": "One Door screen 2 (D26)"
+    },
+    {
+     "t": "Facilitator"
+    },
+    {
+     "t": "Who can read this?"
+    },
+    {
+     "t": "This group only",
+     "by": "R-03, R-12"
+    },
+    {
+     "t": "Options: Public · Whole community · This group only (only what the group allows)",
+     "by": "R-03, R-12"
+    },
+    {
+     "t": "The group’s rule",
+     "by": "R-01"
+    },
+    {
+     "t": "Respond by: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Read the group’s rules",
+     "by": "R-01"
+    },
+    {
+     "t": "Propose decision",
+     "by": "One Door screen 2 (D26)"
+    }
+   ],
+   "held": [
+    {
+     "t": "Describe the decision in your own words. Proposing it keeps this text, its rules and the current list of the people who decide together.",
+     "was": "Describe the decision in your own words. Opening a round keeps this text, its rules and the current roster together."
+    },
+    {
+     "t": "This-group-only items can be read by every member of the group. Whole-community items can be read by every signed-in member of the site. Public items can be read by anyone. Only the people who decide on it can respond.",
+     "was": "House-only items can be read by every house member. Whole-community items can be read by every signed-in community member. Only the decision’s roster can respond."
+    },
+    {
+     "t": "Rule for everyday decisions: at least 8 of the 12 people who decide must respond within 7 days. Someone must agree, and there must be no blocks. It closes early only if all 12 agree.",
+     "was": "House rule for money decisions: at least 8 of the 12 people on this decision’s roster must respond within 7 days. Someone must agree, and there must be no blocks. It closes early only if all 12 agree."
+    },
+    {
+     "t": "That is two-thirds of the people who decide, rounded up when the decision opens. Its required number stays the same if the list changes later.",
+     "was": "That is two-thirds of the roster, rounded up when the decision opens. Its required number stays the same if the roster changes later."
+    },
+    {
+     "t": "See who decides",
+     "was": "See who can respond"
+    },
+    {
+     "t": "I confirm the text, the people who decide, the group’s rule and the closing time.",
+     "was": "I confirm the text, roster, house rule and closing time."
+    }
+   ],
+   "removed": [
+    {
+     "was": "Options: This house only · Whole community",
+     "by": "R-03"
+    },
+    {
+     "was": "This records a decision. It does not authorize or send a payment.",
+     "by": "D20, One Door screen 2 (D26)"
+    }
+   ]
+  },
+  "rule-change": {
+   "n": 3,
+   "title": "Propose a change to the rules",
+   "was": "#rule-change",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Change our group’s rules",
+     "by": "R-01"
+    },
+    {
+     "t": "Here are the rules we have now and the changes proposed. If this passes, the new rules apply to new decisions. Decisions already open keep their original rules."
+    },
+    {
+     "t": "Now"
+    },
+    {
+     "t": "Proposed"
+    },
+    {
+     "t": "Why change these rules?"
+    },
+    {
+     "t": "Respond by: Nov 25, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Who can read this?"
+    },
+    {
+     "t": "This group only",
+     "by": "R-03, R-12"
+    },
+    {
+     "t": "Options: Public · Whole community · This group only (only what the group allows)",
+     "by": "R-03, R-12"
+    },
+    {
+     "t": "Propose this change"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "Everyday and money decisions — now: At least two-thirds of the people who decide on it must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.",
+     "was": "Everyday and money decisions — now: At least two-thirds of the opening roster must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early."
+    },
+    {
+     "t": "Changing the rules — now: At least two-thirds of the people who decide on it must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.",
+     "was": "Changing the rules — now: At least two-thirds of the opening roster must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early."
+    },
+    {
+     "t": "Everyday and money decisions — proposed: Every one of the people who decide on it must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.",
+     "was": "Everyday and money decisions — proposed: Everyone on the opening roster must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early."
+    },
+    {
+     "t": "Changing the rules — proposed: Every one of the people who decide on it must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.",
+     "was": "Changing the rules — proposed: Everyone on the opening roster must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early."
+    },
+    {
+     "t": "This change needs at least 8 of the 12 people who decide on it to respond within 14 days, with someone agreeing and no blocks. It closes early only if all 12 agree.",
+     "was": "This change needs at least 8 of the 12 people on its roster to respond within 14 days, with someone agreeing and no blocks. It closes early only if all 12 agree."
+    },
+    {
+     "t": "See who decides",
+     "was": "See who can respond"
+    },
+    {
+     "t": "This-group-only items can be read by every member of the group. Whole-community items can be read by every signed-in member of the site. Public items can be read by anyone. Only the people who decide on it can respond.",
+     "was": "House-only items can be read by every house member. Whole-community items can be read by every signed-in community member. Only the decision’s roster can respond."
+    }
+   ],
+   "removed": [
+    {
+     "was": "Options: This house only · Whole community",
+     "by": "R-03"
+    },
+    {
+     "was": "See an agreed rule-change example",
+     "by": "canvas link, not on the page (working answer 11)"
+    }
+   ]
+  },
+  "respond": {
+   "n": 4,
+   "title": "An open decision: respond",
+   "was": "#respond",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Open · ends Nov 18 at 6:00 PM MST"
+    },
+    {
+     "t": "Facilitator:"
+    },
+    {
+     "t": "This group only",
+     "by": "R-12"
+    },
+    {
+     "t": "Responded: 9 of 12 · Needed: 8 · Agreed: 7 · Standing aside: 2 · Blocking: 0 · No response: 3"
+    },
+    {
+     "t": "Your response"
+    },
+    {
+     "t": "Agree"
+    },
+    {
+     "t": "I support this proposal."
+    },
+    {
+     "t": "Stand aside"
+    },
+    {
+     "t": "I can let it go ahead, without supporting it."
+    },
+    {
+     "t": "Block"
+    },
+    {
+     "t": "This stops agreement while my block is active. I need to say why."
+    },
+    {
+     "t": "Explain your response or suggest an alternative"
+    },
+    {
+     "t": "Optional"
+    },
+    {
+     "t": "A block needs a reason, so the group knows what to work on. If the proposal goes against a group agreement, name it. A stand-aside counts as taking part, not agreement. No response is not consent.",
+     "by": "R-01"
+    },
+    {
+     "t": "Record my response"
+    },
+    {
+     "t": "Change my response"
+    },
+    {
+     "t": "Discussion"
+    },
+    {
+     "t": "Add to the discussion"
+    },
+    {
+     "t": "Post comment"
+    },
+    {
+     "t": "Replace or withdraw"
+    },
+    {
+     "t": "View history"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "Responses can change while the decision is open. It closes early only if everyone who decides on it agrees. Otherwise, it stays open until the deadline.",
+     "was": "Responses can change while the decision is open. Only everyone on its opening roster agreeing closes it early. Otherwise, it stays open until the deadline."
+    }
+   ],
+   "removed": [
+    {
+     "was": "Paying for it needs its own payment vote in the Fund.",
+     "by": "D20 (sample text)"
+    },
+    {
+     "was": "Example: before the last person agrees",
+     "by": "canvas link, not on the page (working answer 11)"
+    }
+   ]
+  },
+  "last-response": {
+   "n": 5,
+   "title": "Before the last person agrees",
+   "was": "#last-response",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Your response"
+    },
+    {
+     "t": "Agree"
+    },
+    {
+     "t": "Stand aside"
+    },
+    {
+     "t": "Block"
+    },
+    {
+     "t": "Explain your response or suggest an alternative"
+    },
+    {
+     "t": "Record my response"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "11 of the 12 people who decide on it have agreed. You have not responded yet.",
+     "was": "11 of the 12 people on the opening roster have agreed. You have not responded yet."
+    },
+    {
+     "t": "Everyone else who decides on it has agreed. If you agree, it will close and everyone’s responses will be final.",
+     "was": "Everyone else on this decision’s roster has agreed. If you agree, it will close and everyone’s responses will be final."
+    }
+   ],
+   "removed": [
+    {
+     "was": "Before the last person agrees",
+     "by": "the 11-12 heading named the example; the page shows the decision’s title (working answer 7)"
+    }
+   ]
+  },
+  "live-blocked": {
+   "n": 6,
+   "title": "Blocked, still open",
+   "was": "#live-blocked",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Blocked · still open"
+    },
+    {
+     "t": "10 agree · 0 stand aside · 1 block · 1 awaiting response"
+    },
+    {
+     "t": "Work on a replacement"
+    },
+    {
+     "t": "Respond or change response"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "One active block prevents agreement. The decision stays open until Nov 18 at 6:00 PM MST.",
+     "was": "One active block prevents agreement. The round stays open until Nov 18 at 6:00 PM MST."
+    }
+   ],
+   "removed": []
+  },
+  "agreed": {
+   "n": 7,
+   "title": "Agreed at the deadline",
+   "was": "#agreed",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Agreed"
+    },
+    {
+     "t": "At the deadline, 9 people had responded: someone agreed and no block remained. Three people did not respond."
+    },
+    {
+     "t": "Responded: 9 of 12 · Needed: 8 · Agreed: 7 · Standing aside: 2 · Blocking: 0 · No response: 3"
+    },
+    {
+     "t": "Closed: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Original deadline: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    },
+    {
+     "t": "View original text and history"
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    }
+   ],
+   "held": [
+    {
+     "t": "people who decide on it: 12",
+     "was": "opening roster: 12 people"
+    },
+    {
+     "t": "Propose a linked decision",
+     "was": "Start a linked round"
+    }
+   ],
+   "removed": [
+    {
+     "was": "A payment for this decision needs separate approval in the Fund.",
+     "by": "D20"
+    },
+    {
+     "was": "See the linked payment in the Fund",
+     "by": "D20"
+    }
+   ]
+  },
+  "closed_blocked": {
+   "n": 8,
+   "title": "Closed with a block",
+   "was": "#closed_blocked",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Closed with a block"
+    },
+    {
+     "t": "Not agreed. A block remained, although enough people responded."
+    },
+    {
+     "t": "Responded: 8 of 12 · Needed: 8 · Agreed: 7 · Standing aside: 0 · Blocking: 1 · No response: 4"
+    },
+    {
+     "t": "Closed: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Original deadline: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "View original text and history"
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "people who decide on it: 12",
+     "was": "opening roster: 12 people"
+    },
+    {
+     "t": "Propose a linked decision",
+     "was": "Start a linked round"
+    }
+   ],
+   "removed": []
+  },
+  "closed_participation": {
+   "n": 9,
+   "title": "Closed without enough responses",
+   "was": "#closed_participation",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Closed without enough responses"
+    },
+    {
+     "t": "Not agreed. Only 6 people responded; 8 were needed."
+    },
+    {
+     "t": "Responded: 6 of 12 · Needed: 8 · Agreed: 6 · Standing aside: 0 · Blocking: 0 · No response: 6"
+    },
+    {
+     "t": "Closed: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Original deadline: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "View original text and history"
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "people who decide on it: 12",
+     "was": "opening roster: 12 people"
+    },
+    {
+     "t": "Propose a linked decision",
+     "was": "Start a linked round"
+    }
+   ],
+   "removed": []
+  },
+  "closed_no_agree": {
+   "n": 10,
+   "title": "Closed without agreement",
+   "was": "#closed_no_agree",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Closed without agreement"
+    },
+    {
+     "t": "Not agreed. Enough people responded, but no one agreed. Standing aside is not agreement."
+    },
+    {
+     "t": "Responded: 8 of 12 · Needed: 8 · Agreed: 0 · Standing aside: 8 · Blocking: 0 · No response: 4"
+    },
+    {
+     "t": "Closed: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Original deadline: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "View original text and history"
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "people who decide on it: 12",
+     "was": "opening roster: 12 people"
+    },
+    {
+     "t": "Propose a linked decision",
+     "was": "Start a linked round"
+    }
+   ],
+   "removed": []
+  },
+  "withdrawn": {
+   "n": 11,
+   "title": "Withdrawn",
+   "was": "#withdrawn",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Withdrawn"
+    },
+    {
+     "t": "5 agree · 1 stand aside · 1 block"
+    },
+    {
+     "t": "Closed Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "View original text and history"
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "Jamie stopped deciding while the decision was open. The decision was withdrawn; Jamie’s block remains in its history.",
+     "was": "Jamie left the roster while the round was open. The round was withdrawn; Jamie’s block remains in its history."
+    },
+    {
+     "t": "people who decide on it: 12",
+     "was": "opening roster: 12 people"
+    },
+    {
+     "t": "Propose a linked decision",
+     "was": "Start a linked round"
+    }
+   ],
+   "removed": []
+  },
+  "replaced": {
+   "n": 12,
+   "title": "Replaced",
+   "was": "#replaced",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Replaced"
+    },
+    {
+     "t": "10 agree · 1 stand aside · 1 block"
+    },
+    {
+     "t": "Closed Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "View original text and history"
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "New text needs a new decision with fresh responses. The old text and block stay here.",
+     "was": "New text needs a new round with fresh responses. The old text and block stay here."
+    },
+    {
+     "t": "people who decide on it: 12",
+     "was": "opening roster: 12 people"
+    },
+    {
+     "t": "Propose a linked decision",
+     "was": "Start a linked round"
+    }
+   ],
+   "removed": []
+  },
+  "ended_pending": {
+   "n": 13,
+   "title": "Ended, result on its way",
+   "was": "#ended_pending",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Responses closed"
+    },
+    {
+     "t": "This is not a final result. Check this page again shortly."
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "Ended · result being worked out",
+     "was": "Ended · result being recorded"
+    },
+    {
+     "t": "The deadline has passed. Responses are closed while the result is worked out.",
+     "was": "The deadline has passed. Responses are closed while the result is recorded."
+    }
+   ],
+   "removed": []
+  },
+  "early-agreed": {
+   "n": 14,
+   "title": "Agreed early: everyone agreed",
+   "was": "#early-agreed",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Agreed",
+     "by": "laptop lead 11-26, working answer 7"
+    },
+    {
+     "t": "Responded: 12 of 12 · Needed: 8 · Agreed: 12 · Standing aside: 0 · Blocking: 0 · No response: 0"
+    },
+    {
+     "t": "Closed: Nov 16, 2026 at 2:10 PM MST"
+    },
+    {
+     "t": "Original deadline: Nov 18, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Back to Decisions"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "All 12 people who decide on it agreed. The decision closed when the last Agree was saved. Its responses are final.",
+     "was": "All 12 people on the opening roster agreed. The decision closed when the last Agree was saved. Its responses are final."
+    }
+   ],
+   "removed": []
+  },
+  "rules-changed": {
+   "n": 15,
+   "title": "Agreed: the group’s rules changed",
+   "was": "#rules-changed",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Agreed — group rules changed",
+     "by": "R-01"
+    },
+    {
+     "t": "Responded: 9 of 12 · Needed: 8 · Agreed: 7 · Standing aside: 2 · Blocking: 0 · No response: 3"
+    },
+    {
+     "t": "Closed: Nov 25, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Original deadline: Nov 25, 2026 at 6:00 PM MST"
+    },
+    {
+     "t": "Read the proposal and its original rules"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "From today, everyday and money decisions need every one of the people who decide on them to respond within 7 days, and changing the rules allows 14 days with everyone responding. Each decision needs someone agreeing and no blocks, and closes early only if everyone agrees. Decisions already open keep the rules they started with.",
+     "was": "From today, everyday and money decisions need everyone on their opening roster to respond within 7 days, and changing the rules allows 14 days with everyone responding. Each decision needs someone agreeing and no blocks, and closes early only if everyone agrees. Decisions already open keep the rules they started with."
+    }
+   ],
+   "removed": [
+    {
+     "was": "Fictional result example",
+     "by": "canvas link, not on the page (working answer 11)"
+    }
+   ]
+  },
+  "replace": {
+   "n": 16,
+   "title": "Replace or withdraw",
+   "was": "#replace",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "New proposal text"
+    },
+    {
+     "t": "Reason for replacing"
+    },
+    {
+     "t": "Reason"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "Replace or withdraw a decision",
+     "was": "Replace or withdraw a round"
+    },
+    {
+     "t": "A new text starts a new decision. The earlier text and every response stay in the history.",
+     "was": "A new text starts a new round. The earlier text and every response stay in the history."
+    },
+    {
+     "t": "Propose a linked decision",
+     "was": "Start a linked round"
+    },
+    {
+     "t": "Withdraw this decision",
+     "was": "Withdraw this round"
+    },
+    {
+     "t": "Withdraw decision",
+     "was": "Withdraw round"
+    },
+    {
+     "t": "Only the proposer or facilitator can replace or withdraw an open decision. Nobody can remove someone else’s response or declare agreement by hand.",
+     "was": "Only the proposer or facilitator can replace or withdraw an open round. Nobody can remove someone else’s response or declare agreement by hand."
+    }
+   ],
+   "removed": []
+  },
+  "history": {
+   "n": 17,
+   "title": "Original text and history",
+   "was": "#history",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Original text and history"
+    },
+    {
+     "t": "Jamie blocked: “Keep a quiet space available on the ground floor.”"
+    },
+    {
+     "t": "Maya changed from stand aside to agree. The earlier response is retained."
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "Jordan proposed the decision with 12 people deciding. Avery was named facilitator.",
+     "was": "Jordan opened the round with 12 people on the roster. Avery was named facilitator."
+    },
+    {
+     "t": "Jordan replaced the text with a linked new decision. The block and old text were retained.",
+     "was": "Jordan replaced the text with a linked new round. The block and old text were retained."
+    },
+    {
+     "t": "View linked decision",
+     "was": "View linked round"
+    }
+   ],
+   "removed": []
+  },
+  "history-ends": {
+   "n": "17b",
+   "title": "Original text and history: how a decision ends",
+   "was": "(new, N5)",
+   "notYetApproved": true,
+   "pin": [],
+   "held": [
+    {
+     "t": "Original text and history",
+     "was": "(screen not yet approved)"
+    },
+    {
+     "t": "Sam proposed the decision with 12 people deciding. Avery was named facilitator.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Jamie blocked: “We agreed to wait for the landlord’s answer.”",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Jamie stopped deciding while the decision was open, so the decision was withdrawn. Jamie’s block stays in this history.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Sam withdrew the decision. Reason given: “We found a volunteer, so no decision is needed.”",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "The decision closed. Agreed: 9 of 12 responded and no block remained.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "The decision closed. Not agreed: only 6 of 12 responded; 8 were needed.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "The decision closed. Not agreed: a block remained.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "All 12 people who decide on it agreed, so the decision closed early.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Back to Decisions",
+     "was": "Back to register"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment.",
+     "was": "(screen not yet approved)"
+    }
+   ],
+   "removed": []
+  },
+  "history-empty": {
+   "n": "17c",
+   "title": "Original text and history: no responses yet",
+   "was": "(new, N5)",
+   "notYetApproved": true,
+   "pin": [],
+   "held": [
+    {
+     "t": "Original text and history",
+     "was": "(screen not yet approved)"
+    },
+    {
+     "t": "Riley proposed the decision with 12 people deciding. Avery was named facilitator.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "No one has responded yet. Each response and each change will appear here.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Back to Decisions",
+     "was": "Back to register"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment.",
+     "was": "(screen not yet approved)"
+    }
+   ],
+   "removed": []
+  },
+  "meeting": {
+   "n": 18,
+   "title": "Record a meeting decision",
+   "was": "#meeting",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Record a meeting decision"
+    },
+    {
+     "t": "Save an attributed report of a decision made in a meeting. This does not create online responses."
+    },
+    {
+     "t": "Decision title"
+    },
+    {
+     "t": "Meeting date"
+    },
+    {
+     "t": "Who made the decision?"
+    },
+    {
+     "t": "Decision method"
+    },
+    {
+     "t": "Source or minutes"
+    },
+    {
+     "t": "What was decided?"
+    },
+    {
+     "t": "Confirmed by"
+    },
+    {
+     "t": "facilitator"
+    },
+    {
+     "t": "Options: Avery · facilitator · Maya · recorder named by the organizer"
+    },
+    {
+     "t": "Who can read this?",
+     "by": "R-03"
+    },
+    {
+     "t": "This group only",
+     "by": "R-03, R-12"
+    },
+    {
+     "t": "I confirm this is an accurate report of the meeting record."
+    },
+    {
+     "t": "Save meeting report"
+    },
+    {
+     "t": "Human-confirmed meeting report · no online responses collected"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [],
+   "removed": []
+  },
+  "notices": {
+   "n": 19,
+   "title": "Your notices",
+   "was": "#notices",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Your notices"
+    },
+    {
+     "t": "Notices link to the record. They do not include proposal text or response counts."
+    },
+    {
+     "t": "Open decision"
+    },
+    {
+     "t": "Notices follow your existing preferences while you belong to the group. After you leave or are removed, its notices stop, even where you can still read a page you wrote.",
+     "by": "R-01"
+    }
+   ],
+   "held": [
+    {
+     "t": "A decision was proposed",
+     "was": "A decision round has opened"
+    },
+    {
+     "t": "There is a new decision to read in Willow House.",
+     "was": "There is a new round to read in Willow House."
+    },
+    {
+     "t": "Someone blocked a decision",
+     "was": "A block was recorded"
+    },
+    {
+     "t": "A decision needs your attention in Willow House.",
+     "was": "A round needs your attention in Willow House."
+    },
+    {
+     "t": "A decision was withdrawn or replaced",
+     "was": "A round was withdrawn or replaced"
+    },
+    {
+     "t": "A decision has changed in Willow House.",
+     "was": "A round has changed in Willow House."
+    },
+    {
+     "t": "A decision has closed",
+     "was": "A decision round has closed"
+    },
+    {
+     "t": "Its result is ready to read in Willow House.",
+     "was": "A recorded result is ready to read in Willow House."
+    }
+   ],
+   "removed": [
+    {
+     "was": "Example: access has changed",
+     "by": "canvas link, not on the page (working answer 11)"
+    }
+   ]
+  },
+  "people": {
+   "n": 20,
+   "title": "The people who decide",
+   "was": "#roster",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "The people who decide",
+     "by": "laptop lead 11-26 (47-02 t6)"
+    },
+    {
+     "t": "Every member of the group can read This-group-only items, whether or not they are among the people who decide.",
+     "by": "laptop lead 11-26 (47-02 t6); R-12"
+    },
+    {
+     "t": "Organizer"
+    },
+    {
+     "t": "House member"
+    },
+    {
+     "t": "Change who decides",
+     "by": "laptop lead 11-26 (47-02 t6)"
+    },
+    {
+     "t": "Member"
+    },
+    {
+     "t": "Action"
+    },
+    {
+     "t": "Stop this person deciding",
+     "by": "laptop lead 11-26 (47-02 t6)"
+    },
+    {
+     "t": "Options:"
+    },
+    {
+     "t": "Record an eligibility dispute"
+    },
+    {
+     "t": "Approve a new member"
+    },
+    {
+     "t": "Reason"
+    },
+    {
+     "t": "Removing someone while a decision they are part of is open withdraws that decision; its responses stay in the history.",
+     "by": "laptop lead 11-26 (47-02 t6)"
+    },
+    {
+     "t": "Save this change",
+     "by": "laptop lead 11-26 (47-02 t6)"
+    },
+    {
+     "t": "Who can change this?"
+    },
+    {
+     "t": "Leave this group",
+     "by": "R-01"
+    },
+    {
+     "t": "Remove a member"
+    }
+   ],
+   "held": [
+    {
+     "t": "Twelve people decide in this group.",
+     "was": "Twelve people are approved to respond to house decisions."
+    },
+    {
+     "t": "The people who decide on a decision and its required response count stay with it as proposed.",
+     "was": "The opening roster and required response count stay with each round."
+    },
+    {
+     "t": "Each decision, document and topic starts on the group’s usual reading choice. Its author can choose another the group allows. Only the people who decide on a decision can respond, whoever can read it.",
+     "was": "Each decision, document and topic starts on This house only. Its author can choose Whole community. Only people on a decision’s saved roster can respond either way."
+    },
+    {
+     "t": "Jamie has moved out.",
+     "was": "Jamie has left the house."
+    },
+    {
+     "t": "Propose it again for the people who decide now.",
+     "was": "Start a new round for the current roster."
+    },
+    {
+     "t": "A current member of the group with the organizer role can change who decides. Each change records who made it, when and why. Changing who decides does not silently lower an open decision’s saved response requirement.",
+     "was": "A current house member with the organizer role can change the roster. Each change records who made it, when and why. Changing the roster does not silently lower an open decision’s saved response requirement."
+    },
+    {
+     "t": "Read the history of this list",
+     "was": "Read roster history"
+    }
+   ],
+   "removed": []
+  },
+  "people-member": {
+   "n": "20b",
+   "title": "The people who decide, as a member reads it",
+   "was": "(new, gap 3)",
+   "notYetApproved": true,
+   "pin": [],
+   "held": [
+    {
+     "t": "The people who decide",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Twelve people decide in this group. Every member of the group can read This-group-only items, whether or not they are among the people who decide.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Only an organizer of the group can change who decides. Each change is kept with who made it, when and why.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Leave this group",
+     "was": "(not drawn)"
+    }
+   ],
+   "removed": []
+  },
+  "people-confirm-stop": {
+   "n": "20c",
+   "title": "Confirm: stop this person deciding",
+   "was": "(new, confirm step)",
+   "notYetApproved": true,
+   "pin": [],
+   "held": [
+    {
+     "t": "Stop Jamie deciding?",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Jamie will no longer decide in this group. Jamie stays a member and can still read what members read.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "One open decision includes Jamie, so it will be withdrawn: “Repaint the shared hallway”. Its responses stay in its history.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Reason",
+     "was": "(screen not yet approved)"
+    },
+    {
+     "t": "Stop Jamie deciding",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Go back",
+     "was": "(not drawn)"
+    }
+   ],
+   "removed": []
+  },
+  "people-confirm-remove": {
+   "n": "20d",
+   "title": "Confirm: remove a member",
+   "was": "(new, confirm step)",
+   "notYetApproved": true,
+   "pin": [],
+   "held": [
+    {
+     "t": "Remove Jamie from Willow House?",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Jamie will leave the group: no longer a member, no longer one of the people who decide, and no more notices from it.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "One open decision includes Jamie, so it will be withdrawn: “Repaint the shared hallway”. Its responses stay in its history.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Reason",
+     "was": "(screen not yet approved)"
+    },
+    {
+     "t": "Remove Jamie",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Go back",
+     "was": "(not drawn)"
+    }
+   ],
+   "removed": []
+  },
+  "people-history": {
+   "n": 21,
+   "title": "History of the people who decide",
+   "was": "#roster-audit",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Jamie no longer decides",
+     "by": "laptop lead 11-26 (47-02 t6) (\"no longer decides\")"
+    },
+    {
+     "t": "Changed by"
+    },
+    {
+     "t": "organizer",
+     "by": "R-01"
+    },
+    {
+     "t": "Reason"
+    },
+    {
+     "t": "Before / after"
+    }
+   ],
+   "held": [
+    {
+     "t": "History of the people who decide",
+     "was": "Roster history"
+    },
+    {
+     "t": "Saved",
+     "was": "Recorded"
+    },
+    {
+     "t": "Jamie has moved out.",
+     "was": "Jamie has left the house."
+    },
+    {
+     "t": "Decides / no longer decides",
+     "was": "Approved / removed"
+    },
+    {
+     "t": "The open bike-storage decision was withdrawn. Jamie’s earlier block remains in its history.",
+     "was": "The open bike-storage round was withdrawn. Jamie’s earlier block remains in its history."
+    },
+    {
+     "t": "Read the withdrawn decision",
+     "was": "Read withdrawn round"
+    },
+    {
+     "t": "Back to the people who decide",
+     "was": "Back to roster"
+    }
+   ],
+   "removed": []
+  },
+  "people-history-more": {
+   "n": "21b",
+   "title": "History of the people who decide: other changes",
+   "was": "(new, N5)",
+   "notYetApproved": true,
+   "pin": [],
+   "held": [
+    {
+     "t": "History of the people who decide",
+     "was": "Roster history"
+    },
+    {
+     "t": "Sam now decides",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Changed by",
+     "was": "(screen not yet approved)"
+    },
+    {
+     "t": "organizer",
+     "was": "house organizer"
+    },
+    {
+     "t": "Saved",
+     "was": "Recorded"
+    },
+    {
+     "t": "Reason",
+     "was": "(screen not yet approved)"
+    },
+    {
+     "t": "Before / after",
+     "was": "(screen not yet approved)"
+    },
+    {
+     "t": "Does not decide / decides",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "A dispute about whether Noor decides",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Decides / decides; the dispute is kept here",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Riley was removed from the group and no longer decides",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Decides / no longer decides",
+     "was": "Approved / removed"
+    },
+    {
+     "t": "Back to the people who decide",
+     "was": "Back to roster"
+    }
+   ],
+   "removed": []
+  },
+  "people-history-empty": {
+   "n": "21c",
+   "title": "History of the people who decide: no changes yet",
+   "was": "(new, N5)",
+   "notYetApproved": true,
+   "pin": [],
+   "held": [
+    {
+     "t": "History of the people who decide",
+     "was": "Roster history"
+    },
+    {
+     "t": "No changes yet. Avery made the first list on Oct 30, 2026; every later change will appear here with who made it, when and why.",
+     "was": "(not drawn)"
+    },
+    {
+     "t": "Back to the people who decide",
+     "was": "Back to roster"
+    }
+   ],
+   "removed": []
+  },
+  "rules-current": {
+   "n": 22,
+   "title": "The group’s rules",
+   "was": "#rules-current",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Your group’s rules",
+     "by": "R-01"
+    },
+    {
+     "t": "Changing the rules allows 14 days, with the same share."
+    },
+    {
+     "t": "Someone must agree; there must be no blocks. A block needs a written reason."
+    },
+    {
+     "t": "Responses can change until closing. Only everyone agreeing closes it early."
+    },
+    {
+     "t": "Each decision shows how many people need to respond."
+    },
+    {
+     "t": "Propose a change to the rules",
+     "by": "laptop lead 11-26, working answer 9"
+    },
+    {
+     "t": "See deadline examples"
+    },
+    {
+     "t": "New rules do not change decisions that are already open."
+    }
+   ],
+   "held": [
+    {
+     "t": "Everyday and money decisions need at least two-thirds of the people who decide to respond within 7 days.",
+     "was": "Everyday and money decisions need at least two-thirds of the roster to respond within 7 days."
+    }
+   ],
+   "removed": []
+  },
+  "deadline-examples": {
+   "n": 23,
+   "title": "How the deadline works",
+   "was": "#deadline-examples",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "How the deadline works"
+    },
+    {
+     "t": "Latest responses"
+    },
+    {
+     "t": "At the deadline"
+    },
+    {
+     "t": "Before the deadline"
+    },
+    {
+     "t": "4 Agree, 4 Stand aside, 4 no response"
+    },
+    {
+     "t": "Agreed: 8 responded, someone agreed, no blocks."
+    },
+    {
+     "t": "Stays open."
+    },
+    {
+     "t": "8 Agree, 4 no response"
+    },
+    {
+     "t": "Agreed."
+    },
+    {
+     "t": "Stays open: not all 12 agreed."
+    },
+    {
+     "t": "7 Agree, 5 no response"
+    },
+    {
+     "t": "Not agreed: only 7 responded."
+    },
+    {
+     "t": "8 Stand aside, 4 no response"
+    },
+    {
+     "t": "Not agreed: no one agreed."
+    },
+    {
+     "t": "7 Agree, 1 Block, 4 no response"
+    },
+    {
+     "t": "Not agreed: a block remains, although 8 responded."
+    },
+    {
+     "t": "Stays open; responses may change."
+    },
+    {
+     "t": "All 12 Agree"
+    },
+    {
+     "t": "Already closed as agreed when the last Agree was saved."
+    },
+    {
+     "t": "Closes immediately."
+    },
+    {
+     "t": "Silence is no response; it is neither agreement nor an automatic stand-aside."
+    },
+    {
+     "t": "A new decision with 13 people needs at least 9 responses. The earlier 8-of-12 decision keeps its saved count."
+    },
+    {
+     "t": "9 responded: agreed at the deadline"
+    },
+    {
+     "t": "6 responded: not agreed"
+    },
+    {
+     "t": "This records a decision. It does not authorize or send a payment."
+    }
+   ],
+   "held": [
+    {
+     "t": "Fictional examples · 12 people decide · at least 8 must respond.",
+     "was": "Fictional examples · 12 people on the opening roster · at least 8 must respond."
+    }
+   ],
+   "removed": []
+  },
+  "denied": {
+   "n": 24,
+   "title": "You can’t read this record",
+   "was": "#denied",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "You can’t read this record"
+    },
+    {
+     "t": "This item is shared with Willow House members. Ask an organizer of the group to check your membership.",
+     "by": "R-01"
+    }
+   ],
+   "held": [
+    {
+     "t": "The people who decide on a decision are the ones who respond; that does not limit reading by current members of the group.",
+     "was": "A decision’s roster controls who can respond; it does not restrict reading by current house members."
+    }
+   ],
+   "removed": [
+    {
+     "was": "View the roster example",
+     "by": "canvas link, not on the page (working answer 11)"
+    }
+   ]
+  },
+  "error": {
+   "n": 25,
+   "title": "Your response wasn’t saved",
+   "was": "#error",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Your response wasn’t saved"
+    }
+   ],
+   "held": [
+    {
+     "t": "Something went wrong. Your saved response has not changed.",
+     "was": "Something went wrong. Your recorded response has not changed."
+    },
+    {
+     "t": "Try again before the closing time, or return to the decision to check its status.",
+     "was": "Try again before the closing time, or return to the round to check its status."
+    },
+    {
+     "t": "Return to the decision",
+     "was": "Return to round"
+    }
+   ],
+   "removed": []
+  },
+  "loading": {
+   "n": 26,
+   "title": "Loading the decision",
+   "was": "#loading",
+   "notYetApproved": false,
+   "pin": [
+    {
+     "t": "Loading the decision"
+    },
+    {
+     "t": "Loading the record. No result is available yet."
+    },
+    {
+     "t": "Loading…"
+    },
+    {
+     "t": "Back to Decisions",
+     "by": "early-agreed screen (approved 11-12) words it so"
+    }
+   ],
+   "held": [],
+   "removed": []
+  }
+ }
+}

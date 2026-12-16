@@ -1,0 +1,35 @@
+{
+  "mode": "yolo",
+  "parallelization": true,
+  "commit_docs": true,
+  "model_profile": "adaptive",
+  "workflow": {
+    "research": true,
+    "plan_check": true,
+    "verifier": true,
+    "_auto_chain_active": false,
+    "nyquist_validation": true,
+    "ai_integration_phase": true,
+    "use_worktrees": false,
+    "plan_review_convergence": false,
+    "test_command": "npm test && bash scripts/test/php.sh",
+    "test_gate_timeout": 10800
+  },
+  "granularity": "standard",
+  "review": {
+    "models": {
+      "agy": "gemini-4-neon-high"
+    },
+    "parallel_lanes": true,
+    "timeouts": {
+      "antigravity": 1800000
+    }
+  },
+  "git": {
+    "allow_default_branch_commits": true
+  },
+  "graphify": {
+    "enabled": false,
+    "build_timeout": 1800
+  }
+}

@@ -1,0 +1,121 @@
+safe_smart_accounts guard: planted-violation proof (21-26 Task 3; D-07, D-14)
+Recorded: 2026-11-07T08:44:11Z, desktop-dev, lane fresh3-p21 (via p21-phpunit.sh)
+Module: repos/safe_smart_accounts, branch 21-real-reads, HEAD 9c0b443
+Guard: tests/src/Unit/Guard/NoMockNoLiteralTest.php
+  GuardScanner.php sha256 5c1f626a59c94d72a8fe0b9221dfca074c9906476e14af87b877fec6289060d4
+  NoMockNoLiteralTest.php sha256 2b194a04b98db98019e275efaa6171ecc0267b1eb936be8650f20af33ff23f72
+
+== 1. Planted in the real module files ==
+Copies of four tracked files were saved outside the repo first. One violation per
+pattern class was then added as a comment:
+  - src/Ui/SafeUi.php: the word Sepolia in the class docblock; an address and crc32(
+    in PHP comments
+  - js/transaction-manager.js: 11155111n and 84532 in JS comments (one line each; the
+    guard reports one hit per class per line, like check-web3-gates.sh)
+  - safe_smart_accounts.routing.yml: mock_mode in a YAML comment
+  - templates/safe-short-id.html.twig: a Pocket RPC host in a Twig comment
+
+--- planted diff (git diff) ---
+diff --git a/js/transaction-manager.js b/js/transaction-manager.js
+index 0f0fa5b..d6a243f 100644
+--- a/js/transaction-manager.js
++++ b/js/transaction-manager.js
+@@ -1,3 +1,5 @@
++// Planted: chain 11155111n.
++// Planted: chain 84532.
+ /**
+  * @file
+  * Approve and send a payment from its page (T6; D-01, D-01b, U19-U29).
+diff --git a/safe_smart_accounts.routing.yml b/safe_smart_accounts.routing.yml
+index ff34663..33ad0d5 100644
+--- a/safe_smart_accounts.routing.yml
++++ b/safe_smart_accounts.routing.yml
+@@ -1,3 +1,4 @@
++# Planted: mock_mode in a YAML comment.
+ safe_smart_accounts.admin_settings:
+   path: "/admin/config/safe-accounts/settings"
+   defaults:
+diff --git a/src/Ui/SafeUi.php b/src/Ui/SafeUi.php
+index c0f6c68..f9088ab 100644
+--- a/src/Ui/SafeUi.php
++++ b/src/Ui/SafeUi.php
+@@ -22,11 +22,16 @@ use Drupal\safe_smart_accounts\Value\TokenAmount;
+  * alike. Markup uses stock socialbase/Bootstrap classes only, and the
+  * module's own CSS is structural (D-04), so no site's theme value lives here.
+  *
++ * Planted: the Sepolia word in a docblock.
++ *
+  * Text arguments are expected already translated (t() or TranslatableMarkup)
+  * and are printed through Twig autoescape; nothing here marks a value safe.
+  */
+ final class SafeUi implements TrustedCallbackInterface {
+ 
++  // Planted: an address 0x742d35Cc6634C0532925a3b8D8938d9e1Aac5C63.
++  // Planted: a checksum crc32($x) as a fake id.
++
+   /**
+    * The library every component that needs CSS or JS attaches.
+    */
+diff --git a/templates/safe-short-id.html.twig b/templates/safe-short-id.html.twig
+index eb2b97e..1dc5e29 100644
+--- a/templates/safe-short-id.html.twig
++++ b/templates/safe-short-id.html.twig
+@@ -1,3 +1,4 @@
++{# Planted: https://eth.api.pocket.network in a Twig comment. #}
+ {#
+ /**
+  * @file
+
+Command: bash p21-phpunit.sh repos/safe_smart_accounts/tests/src/Unit/Guard/NoMockNoLiteralTest.php
+--- output (vendor stack lines left out) ---
+run-phpunit: sidecar mode, excluding @group phase22_functional (run those with PHPUNIT_MODE=web)
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing Drupal\Tests\safe_smart_accounts\Unit\Guard\NoMockNoLiteralTest
+.F                                                                  2 / 2 (100%)
+
+Time: 00:00.038, Memory: 4.00 MB
+
+There was 1 failure:
+
+1) Drupal\Tests\safe_smart_accounts\Unit\Guard\NoMockNoLiteralTest::testModuleHasNoMockOrLiteral
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 ()
++Array &0 (
++    0 => 'js/transaction-manager.js:1: chain id: 11155111n'
++    1 => 'js/transaction-manager.js:2: chain id: 84532'
++    2 => 'safe_smart_accounts.routing.yml:1: mock: mock_mode'
++    3 => 'src/Ui/SafeUi.php:25: network name: Sepolia'
++    4 => 'src/Ui/SafeUi.php:32: address: 0x742d35Cc6634C0532925a3b8D8938d9e1Aac5C63'
++    5 => 'src/Ui/SafeUi.php:33: mock: crc32('
++    6 => 'templates/safe-short-id.html.twig:1: host: api.pocket.network'
++)
+
+/var/www/html/repos/safe_smart_accounts/tests/src/Unit/Guard/NoMockNoLiteralTest.php:132
+
+FAILURES!
+Tests: 2, Assertions: 8, Failures: 1.
+--- planted exit 1 ---
+
+Hits by class: chain id 2, mock 2, network name 1, address 1, host 1 (7 of 7 planted lines).
+
+== 2. Restored and re-run ==
+The four saved copies were copied back.
+git -C repos/safe_smart_accounts diff --quiet: exit 0 (byte-identical to HEAD)
+git -C repos/safe_smart_accounts status --short: '' (nothing changed, nothing untracked)
+
+Command: bash p21-phpunit.sh repos/safe_smart_accounts/tests/src/Unit/Guard/NoMockNoLiteralTest.php
+--- output ---
+run-phpunit: sidecar mode, excluding @group phase22_functional (run those with PHPUNIT_MODE=web)
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing Drupal\Tests\safe_smart_accounts\Unit\Guard\NoMockNoLiteralTest
+..                                                                  2 / 2 (100%)
+
+Time: 00:00.038, Memory: 4.00 MB
+
+OK (2 tests, 8 assertions)
+--- clean exit 0 ---

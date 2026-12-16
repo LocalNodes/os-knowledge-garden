@@ -1,0 +1,167 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; deepseek/deepseek-v4-flash pooled re-gate run 2 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 126-150; 2026-11-08",
+ "counts": {
+  "supported": 12,
+  "partly": 2,
+  "not": 0,
+  "labelled": 14,
+  "agreement": 13,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpts define bioregionalism as organizing life around the natural boundaries of ecosystems, watersheds and living landscapes rather than administrative abstractions.",
+   "second_reason": "The excerpt explicitly describes organizing human life around natural ecosystem boundaries, watersheds, and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "This matches the quoted definition: globally distributed knowledge and design commons combined with high-to-low tech capacity for localized production.",
+   "second_reason": "The excerpt directly defines cosmo-localization as combining global knowledge and design commons with high-to-low tech localized production."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the ethical premise drawn from cosmopolitanism, universal empowerment for local livelihoods, and support for planetary commons.",
+   "second_reason": "The excerpt states the cosmopolitan ethical premise, universal empowerment, local livelihoods and problem solving, and reciprocal support for planetary commons."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "Ramos's definition is quoted, but no excerpt says the concept is 'most closely associated' with him.",
+   "second_reason": "Both excerpts attribute the definition to Ramos, but neither establishes that the concept is most closely associated with him."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "supported",
+   "second": "partly",
+   "claude_reason": "Ramos lists six trends and three obstacles, and the examples given match his lists.",
+   "second_reason": "The counts and trends are supported, but the excerpt specifies adjudication of national policy as an obstacle rather than national policy generally."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes firm production as a centralized decision process deciding what has to be done and by whom.",
+   "second_reason": "The excerpt explicitly defines firm production through centralized decisions about what must be done and by whom."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes market-based production as tagging prices to jobs, which serves as an attractor to anyone interested.",
+   "second_reason": "The excerpt explicitly describes market-based production as attaching different prices to jobs to attract interested workers."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states volunteers rake out a third of the blanket weed.",
+   "second_reason": "The excerpt directly states that volunteers rake out a third of the blanket weed."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the circle meets in the round room on the last evening of each month.",
+   "second_reason": "The excerpt explicitly states the circle's meeting location and monthly timing."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt says watersheds and living landscapes rather than administrative abstractions; 'boundaries' is a fair paraphrase.",
+   "second_reason": "The excerpt describes organizing human life around watersheds and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt quotes this definition nearly verbatim from the Cosmo-Local Reader.",
+   "second_reason": "The sentence directly restates the excerpt's definition of cosmo-localization."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt states this ethical premise nearly verbatim, including empowerment through human ingenuity and reciprocal support of planetary commons.",
+   "second_reason": "The excerpt explicitly states universal empowerment through human ingenuity for local livelihoods and problems, alongside production and innovation supporting planetary commons."
+  }
+ ]
+}

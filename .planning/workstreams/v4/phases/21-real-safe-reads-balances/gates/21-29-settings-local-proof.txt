@@ -1,0 +1,22 @@
+== 2026-11-07T14:19:53Z fresh3-e2e settings.local proof
+-- site HEAD: c795c6b
+-- second sync (site.sh code discards tracked changes):
+site.sh: wrote the lane-only settings.local.php
+site.sh: fresh3-e2e at fresh3 c795c6b, safe_smart_accounts 97ec95c, group_treasury 4817422, siwe_login e929122
+-- settings.local.php:
+<?php
+
+// Written by fresh3-work tests/e2e/site/site.sh on every `site.sh code`.
+// A lane test site only. Gitignored: never commit it, and never copy it to a real site.
+
+// Phase 22's a11y suite (tests/a11y/global-setup.ts) needs both.
+$settings['extension_discovery_scan_tests'] = TRUE;
+$settings['localnodes_a11y_ai_deny'] = TRUE;
+-- git status of tracked settings.php (empty = clean):
+-- git diff HEAD --stat settings.php (empty = clean):
+-- ignored status of settings.local.php:
+!! html/sites/default/settings.local.php
+.gitignore:18:/html/sites/*/settings.local.php	html/sites/default/settings.local.php
+ [success] Cache rebuild complete.
+-- runtime Settings values:
+{"deny":true,"scan":true}

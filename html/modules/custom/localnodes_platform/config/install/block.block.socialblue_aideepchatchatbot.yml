@@ -41,4 +41,4 @@ visibility:
   request_path:
     id: request_path
     negate: true
-    pages: "/group/*/import\r\n/group/*/import/*"
+    pages: "/group/*/import\r\n/group/*/import/*\r\n/newsletters/stop/*"

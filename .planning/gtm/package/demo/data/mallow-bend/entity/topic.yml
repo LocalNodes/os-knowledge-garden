@@ -1,0 +1,334 @@
+bdc0020d-6c09-4d4d-909b-bf99c769f260:
+  uuid: bdc0020d-6c09-4d4d-909b-bf99c769f260
+  title: Market handbook
+  type: topic
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  created: now|00:00
+  body: |-
+    <p>Vendors arrive at 8 am and finish setup by 8:45 am. Market opening is 9 am. Ask Quentin about a stall position or a rota change before moving equipment.</p>
+    <p>Each vendor keeps its working records in its own group. Share a particular page when it will help other vendors; do not copy another vendor's private notes into office records.</p>
+    <p>Read Practice market tokens for the paper exercise. It uses practice money and offers no on-site sale, redemption or vendor settlement. The separate office operating pot also uses practice money. No visitor is asked to pay a real fee on this demo.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_content_visibility: community
+58a01268-324c-4f10-8312-d6c450a957a9:
+  uuid: 58a01268-324c-4f10-8312-d6c450a957a9
+  title: Stall map
+  type: topic
+  langcode: en
+  uid: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  created: now|00:00
+  body: |-
+    <p>The map describes an imaginary shared market area, not a real address. The entrance is at the south edge. The office marquee, marked O, is just inside the entrance. Keep the central path clear.</p>
+    <table>
+    <thead>
+    <tr>
+    <th>Marker</th>
+    <th>Stall</th>
+    <th>Position</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>O</td>
+    <td>Market office</td>
+    <td>South entrance</td>
+    </tr>
+    <tr>
+    <td>M1</td>
+    <td>Moss Basket Farm</td>
+    <td>East side, beside the entrance</td>
+    </tr>
+    <tr>
+    <td>M2</td>
+    <td>Crumb &amp; Crust Bakery</td>
+    <td>West side, beside the office marquee</td>
+    </tr>
+    <tr>
+    <td>M3</td>
+    <td>Amber Comb Apiary</td>
+    <td>East side, beyond M1</td>
+    </tr>
+    <tr>
+    <td>M4</td>
+    <td>Clay Cup Pantry</td>
+    <td>West side, beyond M2</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>These four stall positions stay the same for the four seeded market days. The setup lead changes; the stall locations do not rotate. Ask Quentin before changing a position.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_content_visibility: public
+283070c4-8582-4090-a1b1-32483bb6223a:
+  uuid: 283070c4-8582-4090-a1b1-32483bb6223a
+  title: Stall rota
+  type: topic
+  langcode: en
+  uid: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  created: now|00:00
+  body: |-
+    <p>One vendor leads shared setup from 8 am to 8:30 am and pack-down from 1 pm to 1:30 pm each market day. This is help with shared signs and tables, not a replacement for staffing each vendor's own stall.</p>
+    <table>
+    <thead>
+    <tr>
+    <th>Market day</th>
+    <th>Setup and pack-down lead</th>
+    <th>Vendor</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Day +5</td>
+    <td>Bruno Keane</td>
+    <td>Moss Basket Farm</td>
+    </tr>
+    <tr>
+    <td>Day +12</td>
+    <td>Freya Sethi</td>
+    <td>Crumb &amp; Crust Bakery</td>
+    </tr>
+    <tr>
+    <td>Day +19</td>
+    <td>Orla Wells</td>
+    <td>Amber Comb Apiary</td>
+    </tr>
+    <tr>
+    <td>Day +26</td>
+    <td>Soraya Miles</td>
+    <td>Clay Cup Pantry</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>Ask Quentin about a swap. Until a swap is recorded here, the named person remains the lead. No one has a home pickup or delivery address listed in this rota.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_content_visibility: community
+549a1f49-b707-4114-982a-850f8056bb98:
+  uuid: 549a1f49-b707-4114-982a-850f8056bb98
+  title: Food-safety walk-through
+  type: topic
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  created: now|00:00
+  body: |-
+    <p>Maren hosts the food-safety walk-through on day +4 at 8:30 am, meeting at the office marquee. Each vendor brings its own product information and questions. Soraya will bring sample product cards so people can check that the print is readable.</p>
+    <p>For this fictional market exercise, look at clean work surfaces, intact packaging, readable product cards and clear paths. Take product-specific questions to the producer. The exercise does not establish real food-law requirements or certify a product or stall.</p>
+    <p>Before opening, each vendor checks its own stall and tells Maren about anything affecting the shared area. Do not claim that attending this demo session is a legal approval.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_content_visibility: community
+9be90609-4ca5-48f6-a483-72a2049b5685:
+  uuid: 9be90609-4ca5-48f6-a483-72a2049b5685
+  title: Opening meeting notes
+  type: topic
+  langcode: en
+  uid: 16bca151-dc25-4a10-aa6a-5d6861246701
+  created: now|00:00
+  body: |-
+    <p><strong>Day -6</strong></p>
+    <p>Market days. The first four dates are day +5, +12, +19 and +26. After the opening-hours poll closed, Maren confirmed 9 am to 1 pm for these four days. The later-start poll is a question for a future schedule, not a change to these dates.</p>
+    <p>Vendor meeting. Meet on day +2 at 6 pm in the office marquee. Quentin will bring the stall map and rota. Bring any setup or pack-down swaps to that meeting.</p>
+    <p>Shared work. The opening team meets on day +3 to put out shared signs and check tables. Vendors keep their own product and staffing decisions in their own groups.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_content_visibility: community
+77e06156-a6d2-458a-8f68-a87f25cfd540:
+  uuid: 77e06156-a6d2-458a-8f68-a87f25cfd540
+  title: Practice market tokens
+  type: topic
+  langcode: en
+  uid: 16bca151-dc25-4a10-aa6a-5d6861246701
+  created: now|00:00
+  body: |-
+    <p><strong>Paper exercise only, using practice money throughout.</strong> A shopper buys paper market tokens at the market booth. A vendor accepts them for goods. At the end of the market day, the office checks the collected tokens against each vendor's tally and settles with vendors in the practice exercise. The paper slips are marked in dollars. Nothing in this example creates a real dollar claim. The site does not sell or redeem these tokens or carry out settlements.</p>
+    <p>The site does not sell or redeem these tokens, hold shopper balances or carry out vendor settlements. This page describes an in-person paper exercise, not a payment action available to a member. There is no real purchase, cash-out or redemption offer on this demo.</p>
+    <p>The office's operating pot is also practice money, but is a separate example for shared supplies. No token sale or settlement is entered in that pot. The paper exercise does not create another site fund.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_content_visibility: public
+162027e2-21b1-49bb-b7e5-ecab5ac052d8:
+  uuid: 162027e2-21b1-49bb-b7e5-ecab5ac052d8
+  title: Budget
+  type: topic
+  langcode: en
+  uid: 2bf95024-bc89-41d0-958d-20ab96204342
+  created: now|00:00
+  body: |-
+    <p><strong>The office operating pot uses practice money.</strong> The office operating pot receives 1,000 PRACTICE once at creation and no later gifts or top-ups. A 24 PRACTICE shared-sign purchase left 976 PRACTICE. There are no pending payments. No visitor or vendor owes a real payment on this demo.</p>
+    <table>
+    <thead>
+    <tr>
+    <th>Purpose</th>
+    <th>Original allocation</th>
+    <th>Paid</th>
+    <th>Available</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>Shared signs</td>
+    <td>200 PRACTICE</td>
+    <td>24 PRACTICE</td>
+    <td>176 PRACTICE</td>
+    </tr>
+    <tr>
+    <td>Shared setup materials</td>
+    <td>500 PRACTICE</td>
+    <td>0</td>
+    <td>500 PRACTICE</td>
+    </tr>
+    <tr>
+    <td>Paper shoppers' updates</td>
+    <td>300 PRACTICE</td>
+    <td>0</td>
+    <td>300 PRACTICE</td>
+    </tr>
+    <tr>
+    <td>Total</td>
+    <td>1,000 PRACTICE</td>
+    <td>24 PRACTICE</td>
+    <td>976 PRACTICE</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>This is one practice-money pot, not three funds. Elodie, Diego and Willa are its three approvers; a payment needs two of them. The pot is for operating supplies. It is not a token-redemption reserve, and the paper practice-token exercise adds no entries here.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_content_visibility: community
+4cce3f5a-9095-4d61-9348-0e404793a5b4:
+  uuid: 4cce3f5a-9095-4d61-9348-0e404793a5b4
+  title: Shoppers' guide
+  type: topic
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  created: now|00:00
+  body: |-
+    <p>The first four market days are day +5, +12, +19 and +26, all from 9 am to 1 pm. Use the Stall map to find the four vendors and the office marquee at the south entrance.</p>
+    <p>Maren posts the monthly shoppers' update in the public market stream. You can read it without signing in. Paper copies are available at the office marquee. Posting the update does not automatically email it to subscribers.</p>
+    <p>Products and prices on this demo are fictional. The paper market-token exercise and office pot use practice money. There is no on-site token purchase, redemption or vendor settlement. Ask Nadia at the office marquee to explain the paper exercise.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_content_visibility: public
+25947ac5-82c7-4043-a4a2-65059be19a75:
+  uuid: 25947ac5-82c7-4043-a4a2-65059be19a75
+  title: Moss Basket team notes
+  type: topic
+  langcode: en
+  uid: c71a6247-a937-477f-87de-a07ea81c6df5
+  created: now|00:00
+  body: |-
+    <p><strong>Day -3</strong></p>
+    <p>Bruno will bring the empty display crates for setup. Carys will check the stall labels with Asha. Diego keeps our stock notes. Put changes to our staffing here rather than in the shared office rota, which only covers shared setup and pack-down leads.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: d28030f8-e8e8-4b7a-b0c8-faa527f5556e
+  field_content_visibility: group
+2ef63115-e951-4a5a-a252-5d4d0736b7d5:
+  uuid: 2ef63115-e951-4a5a-a252-5d4d0736b7d5
+  title: Bakery team notes
+  type: topic
+  langcode: en
+  uid: 9b950b0f-a4fc-448b-ba45-df8041514ebd
+  created: now|00:00
+  body: |-
+    <p><strong>Day -2</strong></p>
+    <p>Test bake. Our private test bake is on day +8. Keiko is coordinating it. Review the results within the team before deciding whether to change a future loaf list. Keep the date, coordinator and trial notes in this group; the public stall page contains only our current list.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: c4554bd1-e0ae-417e-bd6c-4c42acc68dd3
+  field_content_visibility: group
+6f34fa49-c4b2-49e2-8860-e09794a30f1a:
+  uuid: 6f34fa49-c4b2-49e2-8860-e09794a30f1a
+  title: Apiary batch notes
+  type: topic
+  langcode: en
+  uid: 67a7e734-91ae-47c9-bb80-5af3920a2db5
+  created: now|00:00
+  body: |-
+    <p><strong>Day -3</strong></p>
+    <p>Noelle keeps our jar-label drafts. Orla will check the stall kit before setup. Mina will collect returned jars at the stall. Keep our batch working notes here; the shared return page contains only the instructions other vendors need.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: bff875a9-087a-410d-914f-3bcafa8f34c3
+  field_content_visibility: group
+afa8e7d2-b65d-4424-8608-7fb96c670863:
+  uuid: afa8e7d2-b65d-4424-8608-7fb96c670863
+  title: Pantry team notes
+  type: topic
+  langcode: en
+  uid: 04acd06d-676b-4257-9d09-cffb5a774f24
+  created: now|00:00
+  body: |-
+    <p><strong>Day -3</strong></p>
+    <p>Soraya will bring the product cards. Ulric will check the stock list. Willa and Piers will check the display together. Keep internal quantities and draft labels in this group; put shared-area questions in Market office.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: c01524c0-e954-4c78-a606-69e6d1deea38
+  field_content_visibility: group
+a4aa4173-bd55-46a2-957f-26b3f14c5871:
+  uuid: a4aa4173-bd55-46a2-957f-26b3f14c5871
+  title: Bread stall list
+  type: topic
+  langcode: en
+  uid: 9b950b0f-a4fc-448b-ba45-df8041514ebd
+  created: now|00:00
+  body: |-
+    <p>Our current stall list is a plain round loaf and a brown seeded loaf, each $4. Find us at M2 during the published market hours, while stock lasts. These are fictional demo products and prices, not an online order offer.</p>
+    <p>Ask the baker at the stall about a product.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: c4554bd1-e0ae-417e-bd6c-4c42acc68dd3
+  field_content_visibility: public
+a2f29728-f98c-4954-a17d-074cee3d385d:
+  uuid: a2f29728-f98c-4954-a17d-074cee3d385d
+  title: Returning empty honey jars
+  type: topic
+  langcode: en
+  uid: 909707d6-a179-4716-9d71-c3b7c07f29a0
+  created: now|00:00
+  body: |-
+    <p>Bring empty Amber Comb jars to stall M3 between 9 am and noon on a market day. Ask Mina at the stall to collect them. This collection is for our own jars, not other makers' containers.</p>
+    <p>You do not need to join the apiary group to use these shared instructions. They do not open its private batch notes.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: bff875a9-087a-410d-914f-3bcafa8f34c3
+  field_content_visibility: community
+3e1f6017-d066-4465-982c-e3c182b89174:
+  uuid: 3e1f6017-d066-4465-982c-e3c182b89174
+  title: Season opening checklist
+  type: topic
+  langcode: en
+  uid: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  created: now|00:00
+  body: |-
+    <p>Meet on day +3 at 10 am at the office marquee. Quentin brings the map; Maren checks the shared signs. Asha, Ewan, Lucio and Piers each check the route from the entrance to their stall. Check that tables are ready and the central path is clear.</p>
+    <p>The food-safety walk-through is the next day, +4 at 8:30 am. The first market opens at 9 am on day +5. Each vendor still prepares its own stall and handles its own product questions.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 52d3b1e5-6344-4ca3-a1b2-62449c09788c
+  field_content_visibility: community

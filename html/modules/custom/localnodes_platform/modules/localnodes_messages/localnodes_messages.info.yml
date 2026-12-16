@@ -1,0 +1,14 @@
+# Optional: a fresh install leaves direct messages off. A site that wants
+# them runs drush en localnodes_messages, which turns on private_message and
+# social_private_message together with this module's privacy guard.
+name: 'LocalNodes Messages'
+type: module
+description: 'Private messages between members, readable on the site only by the people in each conversation.'
+core_version_requirement: ^10
+package: 'LocalNodes'
+dependencies:
+  - private_message:private_message
+  - social:social_private_message
+  # Deletes a deleted message's own files with it, so a site copy keeps
+  # them out (localnodes_platform_private_message_predelete()).
+  - localnodes_platform:localnodes_platform

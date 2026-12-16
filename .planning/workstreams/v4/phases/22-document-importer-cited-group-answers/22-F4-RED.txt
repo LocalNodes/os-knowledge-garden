@@ -1,0 +1,67 @@
+# 22-F4 RED: FileContentExtractorTest before the F-4 fix
+# Command: bash scripts/run-phpunit.sh --log-junit repos/22-10/f4-red.junit.xml --filter FileContentExtractorTest html/modules/custom/social_ai_indexing
+# Run started (UTC): 2026-11-04T21:14:06Z   Exit status: 1
+# Code under test: HEAD a440cdd (FileContentExtractor.php unchanged: lines 157-158 call \Drupal::hasService('ai_file_to_text.extractor'), a service id that does not exist, so extractFileContent() returns NULL)
+# In the same run the test asserts the container has ai_file_to_text.extractor_manager and no ai_file_to_text.extractor, and the manager reads each phrase directly from the file's real private:// path: the fixtures and extractors work, the processor does not.
+# PDF extractor: smalot/pdfparser (the test image has no pdftotext/pdftohtml, so Poppler is unavailable; manifest.yml pins smalot).
+# Result: pdf, docx, doc, odt fail on the F-4 assertion (file_content empty). xlsx and truncated pdf pass (empty, no exception).
+# Classifier: gsd-tools check tdd-red-evidence .tdd-evidence/22-10-f4-red.json -> RED_EVIDENCE_OK (target_test_failed, target data set "pdf")
+
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/social_ai_indexing
+FFFF..                                                              6 / 6 (100%)
+
+Time: 00:40.977, Memory: 12.96 MB
+
+There were 4 failures:
+
+1) Drupal\Tests\social_ai_indexing\Kernel\FileContentExtractorTest::testAttachedFileTextReachesFileContent with data set "pdf" ('pdf-01-tool-share-rules.pdf', 'application/pdf', 'fixture-phrase heron-01')
+F-4: file_content for the Topic with pdf-01-tool-share-rules.pdf is missing its text 'fixture-phrase heron-01' (processor returned 0 value(s)).
+Failed asserting that '' contains "fixture-phrase heron-01".
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FileContentExtractorTest.php:159
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+2) Drupal\Tests\social_ai_indexing\Kernel\FileContentExtractorTest::testAttachedFileTextReachesFileContent with data set "docx" ('volunteer-rota.docx', 'application/vnd.openxmlformat...cument', 'fixture-phrase heron-14')
+F-4: file_content for the Topic with volunteer-rota.docx is missing its text 'fixture-phrase heron-14' (processor returned 0 value(s)).
+Failed asserting that '' contains "fixture-phrase heron-14".
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FileContentExtractorTest.php:159
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+3) Drupal\Tests\social_ai_indexing\Kernel\FileContentExtractorTest::testAttachedFileTextReachesFileContent with data set "doc" ('pond-cleanup-plan.doc', 'application/msword', 'fixture-phrase heron-20')
+F-4: file_content for the Topic with pond-cleanup-plan.doc is missing its text 'fixture-phrase heron-20' (processor returned 0 value(s)).
+Failed asserting that '' contains "fixture-phrase heron-20".
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FileContentExtractorTest.php:159
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+4) Drupal\Tests\social_ai_indexing\Kernel\FileContentExtractorTest::testAttachedFileTextReachesFileContent with data set "odt" ('shared-kitchen-guidelines.odt', 'application/vnd.oasis.opendoc...t.text', 'fixture-phrase heron-23')
+F-4: file_content for the Topic with shared-kitchen-guidelines.odt is missing its text 'fixture-phrase heron-23' (processor returned 0 value(s)).
+Failed asserting that '' contains "fixture-phrase heron-23".
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FileContentExtractorTest.php:159
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+FAILURES!
+Tests: 6, Assertions: 222, Failures: 4.
+
+Remaining self deprecation notices (12)
+
+  12x: Using a translatable string as a category for field type is deprecated in drupal:10.2.0 and is removed from drupal:11.0.0. See https://www.drupal.org/node/3375748
+    12x in FileContentExtractorTest::testAttachedFileTextReachesFileContent from Drupal\Tests\social_ai_indexing\Kernel
+
+Remaining indirect deprecation notices (6)
+
+  6x: The "group.membership_loader" service relies on the deprecated "Drupal\group\GroupMembershipLoader" class. It should either be deprecated or its implementation upgraded.
+    6x in FileContentExtractorTest::testAttachedFileTextReachesFileContent from Drupal\Tests\social_ai_indexing\Kernel
+

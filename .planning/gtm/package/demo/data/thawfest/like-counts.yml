@@ -1,0 +1,66 @@
+39901c4d-6005-400e-b928-78b8fe53a91b:
+  uuid: 39901c4d-6005-400e-b928-78b8fe53a91b
+  entity: 27cc711a-97b5-4885-b30a-28265e6a032f
+  entity_type: post
+  target_count: 3
+  actor_assignments: null
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 244
+    - 244
+6150f2c7-060d-4ded-92da-70b950865073:
+  uuid: 6150f2c7-060d-4ded-92da-70b950865073
+  entity: f7719c9a-feb2-495a-941b-f548de7942fd
+  entity_type: post
+  target_count: 2
+  actor_assignments: null
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 252
+    - 252
+fe8a740a-a774-489b-99c9-f3566175c3bf:
+  uuid: fe8a740a-a774-489b-99c9-f3566175c3bf
+  entity: 8c449052-2fe4-4990-8ae5-96efad6d42bc
+  entity_type: post
+  target_count: 2
+  actor_assignments: null
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 260
+    - 260
+c55c1687-3f96-4003-860d-f34264ed1419:
+  uuid: c55c1687-3f96-4003-860d-f34264ed1419
+  entity: 1860d14b-072b-4b54-ab9b-92c0fc1f0c1d
+  entity_type: post
+  target_count: 3
+  actor_assignments: null
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 268
+    - 268
+e5238f9b-5016-44bf-bb01-06c9facfa502:
+  uuid: e5238f9b-5016-44bf-bb01-06c9facfa502
+  entity: 5852659e-b92b-4f06-9c8d-95be8219fe45
+  entity_type: post
+  target_count: 4
+  actor_assignments: null
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 276
+    - 276
+ba854b38-dee0-4697-b509-53fced2a9c60:
+  uuid: ba854b38-dee0-4697-b509-53fced2a9c60
+  entity: 1f3bf9b7-008d-4daf-8158-f0bc039ba14b
+  entity_type: post
+  target_count: 2
+  actor_assignments: null
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 284
+    - 284

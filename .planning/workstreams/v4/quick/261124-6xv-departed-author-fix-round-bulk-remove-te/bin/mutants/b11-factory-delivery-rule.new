@@ -1,0 +1,1 @@
+|| $cleanup->allows($activity, (int) ($recipient['target_id'] ?? 0));

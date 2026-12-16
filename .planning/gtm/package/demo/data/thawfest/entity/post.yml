@@ -1,0 +1,65 @@
+27cc711a-97b5-4885-b30a-28265e6a032f:
+  uuid: 27cc711a-97b5-4885-b30a-28265e6a032f
+  langcode: en
+  type: post
+  uid: f752e26e-e66a-47ae-8511-d8946be556af
+  field_visibility: 1
+  created: +0 day|09:00
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  field_post: <p>Welcome to Thawfest. The schedule and venue guide are in our common-room library. The
+    track pages hold notes from our earlier taster, so you can see what we have tried before the gathering
+    begins. Say hello, find a session and check its calendar entry if you want to come.</p>
+f7719c9a-feb2-495a-941b-f548de7942fd:
+  uuid: f7719c9a-feb2-495a-941b-f548de7942fd
+  langcode: en
+  type: post
+  uid: 15cdee65-4bcc-4507-80e7-949d4534fe0e
+  field_visibility: 2
+  created: -1 day|09:00
+  group: 4d27b32a-dd8d-4a44-962a-5da96a67f8a9
+  field_post: <p>The soup note is ready for other tracks to use. Two serving points, a separate bread
+    table and an ingredient card for each pot worked better at the taster. Bring a correction if the note
+    misses something useful.</p>
+8c449052-2fe4-4990-8ae5-96efad6d42bc:
+  uuid: 8c449052-2fe4-4990-8ae5-96efad6d42bc
+  langcode: en
+  type: post
+  uid: 6aff92b4-8813-496b-8776-f3638adc20cb
+  field_visibility: 2
+  created: -2 day|09:00
+  group: 934219ed-7781-406c-851a-bd2fcd7e2149
+  field_post: <p>I'll bring the blank paper cost sheet to Sharing the cost of a meal. The note in Topics
+    lists the four fields we tried. This discussion uses a paper example; nobody is being charged through
+    the site.</p>
+1860d14b-072b-4b54-ab9b-92c0fc1f0c1d:
+  uuid: 1860d14b-072b-4b54-ab9b-92c0fc1f0c1d
+  langcode: en
+  type: post
+  uid: 552518e7-a843-48ed-b07e-c5a090375800
+  field_visibility: 2
+  created: -3 day|09:00
+  group: b41e84db-f0bc-4a7e-abf6-8cda5aa4dcb9
+  field_post: <p>Please read Borrowing a bench before moving shared kit in the Workshop. Ask the host,
+    agree where it goes and leave it clear when you finish. The doorway needs to stay clear too.</p>
+5852659e-b92b-4f06-9c8d-95be8219fe45:
+  uuid: 5852659e-b92b-4f06-9c8d-95be8219fe45
+  langcode: en
+  type: post
+  uid: d3427800-575f-40a7-a991-15c306d0f2bb
+  field_visibility: 2
+  created: -1 day|09:00
+  group: 901e2ae6-2fdf-43b0-9146-874814ffd052
+  field_post: <p>You can mend a torn tote by hand. Read our shared note before the session; there's no
+    need to join the hosts' group just to read it. Calendar sign-up is separate, and the taught session
+    ends at 11 am.</p>
+1f3bf9b7-008d-4daf-8158-f0bc039ba14b:
+  uuid: 1f3bf9b7-008d-4daf-8158-f0bc039ba14b
+  langcode: en
+  type: post
+  uid: c4b25bb2-7730-4717-9ba4-0eb11806b017
+  field_visibility: 2
+  created: -2 day|09:00
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  field_post: <p>Keep the gathering record is on day +9 at 6 pm in the Side room. Bring a note and an
+    open question. We can check who will keep each page useful after the gathering, and what its audience
+    should be.</p>

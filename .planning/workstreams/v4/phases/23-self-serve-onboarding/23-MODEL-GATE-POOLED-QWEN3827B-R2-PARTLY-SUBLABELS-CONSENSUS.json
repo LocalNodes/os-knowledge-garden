@@ -1,0 +1,55 @@
+{
+ "note": "Sub-labels for the consensus partly items of qwen/qwen3.8-27b pooled run 2 (23-MODEL-GATE-POOLED-run.jsonl lines 101-125); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 3,
+  "misattribution": 1,
+  "partly": 4,
+  "agreement": 3
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The sentence merges two unattributed definitions with added framing ('specifically', 'political borders'). Nothing is credited to anyone.",
+   "second_reason": "Combines the ecosystem definition with the watershed description and makes political borders an explicit example of administrative abstractions."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The excerpt says the companion entry extracts from Ramos's work, and the Reader is edited by the four named people. 'Credited with' only loosely restates this.",
+   "second_reason": "Overstates Ramos's connection to an entry extracting his work; the excerpts credit no alternative author, and the Reader's editor names match."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "misattribution",
+   "claude": "loose",
+   "second": "misattribution",
+   "claude_reason": "The Commons Transition page lists the Plan under Related P2P Transition Proposals and describes commons-based infrastructures beyond knowledge. The sentence ties these together a bit more loosely than the excerpt.",
+   "second_reason": "Assigns the infrastructure focus to the listed Plan; the excerpt describes Commons Transition generally before listing the Plan."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-05",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Skill-share circle details match the excerpt. The framing that this is the 'only mention' is added context.",
+   "second_reason": "Adds exclusivity and the interpretation 'seed-saving-adjacent'; the skill-share members and seed-tray example remain correctly identified."
+  }
+ ]
+}

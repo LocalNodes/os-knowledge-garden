@@ -1,0 +1,67 @@
+# 22-28 RED — check_copy_rules.test.sh before scripts/check_copy_rules.mjs exists
+# Command: bash scripts/tests/check_copy_rules.test.sh
+# Run started (UTC): 2026-11-06T22:20:25Z   Exit status: 1
+# Code under test: HEAD 9f08032 (scripts/check_copy_rules.mjs not written yet)
+
+TAP version 13
+1..11
+ok 1 - planted template: exit 1
+not ok 2 - planted template: "near you" flagged at bad.html.twig:1
+  ---
+  message: 'FAIL'
+  ...
+not ok 3 - planted template: lone "Submit" button flagged at bad.html.twig:2
+  ---
+  message: 'FAIL'
+  ...
+not ok 4 - PHP t() literal "your town" flagged
+  ---
+  message: 'FAIL'
+  ...
+not ok 5 - JS textContent "Indexing" flagged
+  ---
+  message: 'FAIL'
+  ...
+not ok 6 - JS Drupal.t() "queue" flagged
+  ---
+  message: 'FAIL'
+  ...
+not ok 7 - YAML lone "OK" label flagged
+  ---
+  message: 'FAIL'
+  ...
+not ok 8 - YAML message "Solr" flagged, machine id not
+  ---
+  message: 'FAIL'
+  ...
+not ok 9 - identifiers, comments and copy-allow lines are not flagged (exit 0)
+  ---
+  message: 'FAIL'
+  ...
+not ok 10 - lone "Try again" flagged, sentence with "Try again later." not
+  ---
+  message: 'FAIL'
+  ...
+# node:internal/modules/cjs/loader:1568
+#   throw err;
+#   ^
+# 
+# Error: Cannot find module '/Users/proofoftom/Code/os-decoupled/fresh3/scripts/check_copy_rules.mjs'
+#     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+#     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+#     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+#     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+#     at Module._load (node:internal/modules/cjs/loader:1341:5)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+#     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+#     at node:internal/main/run_main_module:33:47 {
+#   code: 'MODULE_NOT_FOUND',
+#   requireStack: []
+# }
+# 
+# Node.js v24.21.0
+not ok 11 - real Phase 22 sources: exit 0, no FLAG lines
+  ---
+  message: 'FAIL'
+  ...
+# pass 1, fail 10

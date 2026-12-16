@@ -1,0 +1,45 @@
+# 22-F3 GREEN: LeakMatrixRagTest, RagQueryOptionsTest, StaleIndexTest after the F-3 fix
+# Command: bash scripts/run-phpunit.sh --filter 'LeakMatrixRagTest|RagQueryOptionsTest|StaleIndexTest' html/modules/custom/social_ai_indexing
+# Run started (UTC): 2026-11-05T01:48:36Z   Exit status: 1 (deprecation notices only; read the OK line, see 22-09 deferred-items)
+# Code under test: working tree on HEAD d08f6b9 + PermissionAwareRagTool swapped in for ai_search:rag_search
+# Both stub modes: 'ignore' (safeguard 2 alone) and 'honour' (both safeguards) pass every leak cell.
+# Mutations caught (tool restored after each): no access check -> VISIBILITY/REGISTRY/STALE LEAK; no scope check -> SCOPE LEAK;
+#   no 12-source cap -> budget test fails; no fence stripping -> excerpt test fails.
+
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/social_ai_indexing
+..........                                                        10 / 10 (100%)
+
+Time: 00:48.009, Memory: 15.11 MB
+
+OK (10 tests, 451 assertions)
+
+Remaining self deprecation notices (63)
+
+  43x: FunctionCallBase::__construct() without the AiDataTypeConverterPluginManager argument is deprecated in ai:1.2.0 and will be required in ai:2.0.0. See https://www.drupal.org/project/ai/issues/3512100
+    16x in LeakMatrixRagTest::testToolOutputHoldsOnlyVisibleInScopeText from Drupal\Tests\social_ai_indexing\Kernel
+    10x in StaleIndexTest::testTightenedAndDeletedTopicsNeverReachOthers from Drupal\Tests\social_ai_indexing\Kernel
+    6x in LeakMatrixRagTest::testUnusableScopeReturnsNothing from Drupal\Tests\social_ai_indexing\Kernel
+    3x in LeakMatrixRagTest::testHiddenTopResultsNeverConsumeLabels from Drupal\Tests\social_ai_indexing\Kernel
+    3x in RagQueryOptionsTest::testTwelveSourceBudgetPerRequest from Drupal\Tests\social_ai_indexing\Kernel
+    ...
+
+  20x: Using a translatable string as a category for field type is deprecated in drupal:10.2.0 and is removed from drupal:11.0.0. See https://www.drupal.org/node/3375748
+    4x in LeakMatrixRagTest::testToolOutputHoldsOnlyVisibleInScopeText from Drupal\Tests\social_ai_indexing\Kernel
+    4x in StaleIndexTest::testTightenedAndDeletedTopicsNeverReachOthers from Drupal\Tests\social_ai_indexing\Kernel
+    2x in LeakMatrixRagTest::testHiddenTopResultsNeverConsumeLabels from Drupal\Tests\social_ai_indexing\Kernel
+    2x in LeakMatrixRagTest::testUnusableScopeReturnsNothing from Drupal\Tests\social_ai_indexing\Kernel
+    2x in RagQueryOptionsTest::testClassSwapAndQueryOptions from Drupal\Tests\social_ai_indexing\Kernel
+    ...
+
+Remaining indirect deprecation notices (10)
+
+  10x: The "group.membership_loader" service relies on the deprecated "Drupal\group\GroupMembershipLoader" class. It should either be deprecated or its implementation upgraded.
+    2x in LeakMatrixRagTest::testToolOutputHoldsOnlyVisibleInScopeText from Drupal\Tests\social_ai_indexing\Kernel
+    2x in StaleIndexTest::testTightenedAndDeletedTopicsNeverReachOthers from Drupal\Tests\social_ai_indexing\Kernel
+    1x in LeakMatrixRagTest::testHiddenTopResultsNeverConsumeLabels from Drupal\Tests\social_ai_indexing\Kernel
+    1x in LeakMatrixRagTest::testUnusableScopeReturnsNothing from Drupal\Tests\social_ai_indexing\Kernel
+    1x in RagQueryOptionsTest::testClassSwapAndQueryOptions from Drupal\Tests\social_ai_indexing\Kernel
+    ...
+

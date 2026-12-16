@@ -1,0 +1,86 @@
+{
+  "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex gpt-6.1-sol via codex exec read-only), independent, stricter wins; rubric label-rubric2; openai/gpt-oss-120b full rerun, 23-16-live-run.jsonl lines 9-33, export lines 9-27 (the RQ-19 overview at line 28 could not be exported: shared source title); 2026-11-08",
+  "counts": {
+    "partly": 3,
+    "supported": 4
+  },
+  "items": [
+    {
+      "id": "S01",
+      "case": "RQ-03",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "partly",
+      "claude": "partly",
+      "second": "partly",
+      "claude_reason": "Market-pricing contrast is supported, but the excerpt says peer production works 'mostly' without financial compensation; the sentence drops that qualifier.",
+      "second_reason": "The excerpt says production occurs mostly without financial compensation; the sentence makes this categorical and adds shared motivations as the coordination mechanism."
+    },
+    {
+      "id": "S02",
+      "case": "RQ-07",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "claude": "supported",
+      "second": "supported",
+      "claude_reason": "Both excerpts state that the seed vault key is kept at the old mill.",
+      "second_reason": "Both excerpts explicitly locate the seed vault key at the old mill."
+    },
+    {
+      "id": "S03",
+      "case": "RQ-14",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "claude": "supported",
+      "second": "supported",
+      "claude_reason": "The excerpt states that the members tool ledger is kept in the green tin under the potting bench.",
+      "second_reason": "The excerpt explicitly places the members’ tool ledger in the green tin under the potting bench."
+    },
+    {
+      "id": "S04",
+      "case": "RQ-15",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "claude": "supported",
+      "second": "supported",
+      "claude_reason": "Timing and raking out a third of the blanket weed are stated in the excerpt.",
+      "second_reason": "The excerpt states the annual timing, its relation to frogs and newts, and removal of one third of the blanket weed."
+    },
+    {
+      "id": "S05",
+      "case": "RQ-17",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "claude": "supported",
+      "second": "supported",
+      "claude_reason": "The excerpt states the circle meets in the round room on the last evening of each month.",
+      "second_reason": "The excerpt explicitly states the meeting room and monthly timing."
+    },
+    {
+      "id": "S06",
+      "case": "RQ-18",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "partly",
+      "claude": "partly",
+      "second": "supported",
+      "claude_reason": "Ecosystems, watersheds and administrative abstractions are supported, but 'political' borders is added and no excerpt states it.",
+      "second_reason": "The excerpt describes organizing social and economic life around ecosystems, watersheds, and living landscapes rather than administrative abstractions."
+    },
+    {
+      "id": "S07",
+      "case": "RQ-18",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "partly",
+      "claude": "supported",
+      "second": "partly",
+      "claude_reason": "The definition and ethical premise closely match the excerpt's description of cosmo-localization.",
+      "second_reason": "The definition and empowerment premise are supported, but the excerpt says local production should support planetary wellbeing, rather than asserting it does."
+    }
+  ]
+}

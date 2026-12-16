@@ -1,0 +1,113 @@
+group_treasury guard: planted-violation proof (21-27 Task 3; D-07, D-14)
+Recorded: 2026-11-07T09:21:10Z, desktop-dev, lane fresh3-p21 (via p21-phpunit.sh)
+Module: repos/group_treasury, branch 21-real-reads, HEAD 609c596
+Scanner: safe_smart_accounts HEAD c33301d, tests/src/Unit/Guard/GuardScanner.php (shared, one source for the regexes)
+  GuardScanner.php sha256 299208cc088a9eefe10586d891adc95d02ccb387718612228f425e4aa66d8769
+Guard: tests/src/Unit/Guard/NoMockNoLiteralTest.php
+  NoMockNoLiteralTest.php sha256 1057fd53ba091ab725ab14138dbdd172eb5ae945698739461b8e251af600df13
+
+== 1. Planted in the real module files ==
+Copies of five tracked files were saved outside the repo first. One violation per
+pattern class was then added as a comment:
+  - src/Service/GroupTreasuryService.php: an address in a PHP comment
+  - js/treasury-deployment.js: 11155111n in a JS comment
+  - group_treasury.services.yml: mock_mode in a YAML comment
+  - group_treasury.module: crc32( in a PHP comment
+  - templates/group-treasury-fund.html.twig: a Blockscout host and the word Sepolia
+    in Twig comments (the host line also names the network)
+
+--- planted diff (git diff) ---
+diff --git a/group_treasury.module b/group_treasury.module
+index 9d64b20..914cff0 100644
+--- a/group_treasury.module
++++ b/group_treasury.module
+@@ -1,4 +1,5 @@
+ <?php
++// Planted: crc32($x).
+ 
+ /**
+  * @file
+diff --git a/group_treasury.services.yml b/group_treasury.services.yml
+index b78bb36..98a0871 100644
+--- a/group_treasury.services.yml
++++ b/group_treasury.services.yml
+@@ -1,3 +1,4 @@
++# Planted: mock_mode
+ services:
+   group_treasury.access_control:
+     class: Drupal\group_treasury\Access\TreasuryAccessControlHandler
+diff --git a/js/treasury-deployment.js b/js/treasury-deployment.js
+index ab11c71..ffec494 100644
+--- a/js/treasury-deployment.js
++++ b/js/treasury-deployment.js
+@@ -1,3 +1,4 @@
++// Planted: chain 11155111n.
+ /**
+  * @file
+  * Setting up a group fund with protocol-kit (T4 group, 21-22).
+diff --git a/src/Service/GroupTreasuryService.php b/src/Service/GroupTreasuryService.php
+index d694c04..e485e86 100644
+--- a/src/Service/GroupTreasuryService.php
++++ b/src/Service/GroupTreasuryService.php
+@@ -1,4 +1,5 @@
+ <?php
++// Planted: address 0x742d35Cc6634C0532925a3b8D8938d9e1Aac5C63.
+ 
+ namespace Drupal\group_treasury\Service;
+ 
+diff --git a/templates/group-treasury-fund.html.twig b/templates/group-treasury-fund.html.twig
+index 54c60b8..e6c104e 100644
+--- a/templates/group-treasury-fund.html.twig
++++ b/templates/group-treasury-fund.html.twig
+@@ -1,3 +1,5 @@
++{# Planted: https://eth-sepolia.blockscout.com #}
++{# Planted: the Sepolia network #}
+ {#
+ /**
+  * @file
+
+--- guard run on the planted tree (exit 1) ---
+run-phpunit: sidecar mode, excluding @group phase22_functional (run those with PHPUNIT_MODE=web)
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing Drupal\Tests\group_treasury\Unit\Guard\NoMockNoLiteralTest
+.F                                                                  2 / 2 (100%)
+
+Time: 00:00.031, Memory: 4.00 MB
+
+There was 1 failure:
+
+1) Drupal\Tests\group_treasury\Unit\Guard\NoMockNoLiteralTest::testModuleHasNoMockOrLiteral
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 ()
++Array &0 (
++    0 => 'group_treasury.module:2: mock: crc32('
++    1 => 'group_treasury.services.yml:1: mock: mock_mode'
++    2 => 'js/treasury-deployment.js:1: chain id: 11155111n'
++    3 => 'src/Service/GroupTreasuryService.php:2: address: 0x742d35Cc6634C0532925a3b8D8938d9e1Aac5C63'
++    4 => 'templates/group-treasury-fund.html.twig:1: host: blockscout.com'
++    5 => 'templates/group-treasury-fund.html.twig:1: network name: sepolia'
++    6 => 'templates/group-treasury-fund.html.twig:2: network name: Sepolia'
++)
+
+
+FAILURES!
+Tests: 2, Assertions: 8, Failures: 1.
+
+== 2. Restored ==
+The saved copies were copied back. git -C repos/group_treasury diff --quiet: passed.
+git -C repos/group_treasury status --short: empty.
+
+--- guard rerun on the restored tree (exit 0) ---
+run-phpunit: sidecar mode, excluding @group phase22_functional (run those with PHPUNIT_MODE=web)
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing Drupal\Tests\group_treasury\Unit\Guard\NoMockNoLiteralTest
+..                                                                  2 / 2 (100%)
+
+Time: 00:00.023, Memory: 4.00 MB
+
+OK (2 tests, 8 assertions)

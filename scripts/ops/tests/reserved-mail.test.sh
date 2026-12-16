@@ -104,7 +104,7 @@ namespace {
     'x@foo.invalid', 'x@foo.localhost', 'x@localhost', 'x@example',
     'x@foo.example.', ' x@foo.example '];
   foreach ($reserved as $e) $check("reserved: '$e'", $F::isReserved($e) === TRUE);
-  $real = ['drupal.tom@gmail.com', 'a@localnodes.xyz', 'a@myexample.com',
+  $real = ['a.member@gmail.com', 'a@localnodes.xyz', 'a@myexample.com',
     'a@example.com.au', 'a@testing.org', 'a@example.co', 'a@notexample.org',
     'a@invalid.io', 'not-an-address', ''];
   foreach ($real as $e) $check("not reserved: '$e'", $F::isReserved($e) === FALSE);
@@ -124,12 +124,12 @@ namespace {
 
   // 2. Mixed To: real recipient kept, reserved one removed, mail still sent.
   Drupal::$logger = new TestLogger();
-  $m = new TestEmail(['drupal.tom@gmail.com', 'bob@localnodes.example'],
+  $m = new TestEmail(['a.member@gmail.com', 'bob@localnodes.example'],
     ['c@example.org', 'c@localnodes.xyz'], ['b@foo.test']);
   $threw = FALSE;
   try { $hook($m); } catch (\Throwable $e) { $threw = get_class($e) . ': ' . $e->getMessage(); }
   $check('mixed mail is not skipped', $threw === FALSE, (string) $threw);
-  $check('real To kept, reserved To dropped', $m->emails('to') === ['drupal.tom@gmail.com'], json_encode($m->emails('to')));
+  $check('real To kept, reserved To dropped', $m->emails('to') === ['a.member@gmail.com'], json_encode($m->emails('to')));
   $check('reserved Cc dropped', $m->emails('cc') === ['c@localnodes.xyz'], json_encode($m->emails('cc')));
   $check('reserved Bcc dropped', $m->emails('bcc') === [], json_encode($m->emails('bcc')));
   $check('To rewritten via the legacy (late) path', in_array(['to', TRUE], $m->setCalls, TRUE), json_encode($m->setCalls));
@@ -137,33 +137,33 @@ namespace {
 
   // 3. Real-only mail: untouched, nothing logged.
   Drupal::$logger = new TestLogger();
-  $m = new TestEmail(['drupal.tom@gmail.com'], ['a@localnodes.xyz']);
+  $m = new TestEmail(['a.member@gmail.com'], ['a@localnodes.xyz']);
   $hook($m);
-  $check('real-only mail untouched', $m->setCalls === [] && $m->emails('to') === ['drupal.tom@gmail.com'], json_encode($m->setCalls));
+  $check('real-only mail untouched', $m->setCalls === [] && $m->emails('to') === ['a.member@gmail.com'], json_encode($m->setCalls));
   $check('real-only mail logs nothing', Drupal::$logger->notices === []);
 
   // 4. Reserved only in Cc: Cc cleaned, real To still sent.
   Drupal::$logger = new TestLogger();
-  $m = new TestEmail(['drupal.tom@gmail.com'], ['c@example.com']);
+  $m = new TestEmail(['a.member@gmail.com'], ['c@example.com']);
   $hook($m);
-  $check('reserved Cc-only dropped, To kept', $m->emails('cc') === [] && $m->emails('to') === ['drupal.tom@gmail.com']);
+  $check('reserved Cc-only dropped, To kept', $m->emails('cc') === [] && $m->emails('to') === ['a.member@gmail.com']);
 
   // 5. Reserved To but a real Cc: still sent, to the Cc only (Codex review on #32).
   Drupal::$logger = new TestLogger();
-  $m = new TestEmail(['anna@localnodes.example'], ['drupal.tom@gmail.com']);
+  $m = new TestEmail(['anna@localnodes.example'], ['a.member@gmail.com']);
   $threw = FALSE;
   try { $hook($m); } catch (\Throwable $e) { $threw = get_class($e); }
   $check('reserved To + real Cc is not skipped', $threw === FALSE, (string) $threw);
-  $check('  ...To emptied, real Cc kept', $m->emails('to') === [] && $m->emails('cc') === ['drupal.tom@gmail.com'], json_encode([$m->emails('to'), $m->emails('cc')]));
+  $check('  ...To emptied, real Cc kept', $m->emails('to') === [] && $m->emails('cc') === ['a.member@gmail.com'], json_encode([$m->emails('to'), $m->emails('cc')]));
   $check('  ...drop logged once at notice', count(Drupal::$logger->notices) === 1);
 
   // 6. Reserved To but a real Bcc: still sent, to the Bcc only.
   Drupal::$logger = new TestLogger();
-  $m = new TestEmail(['anna@localnodes.example'], ['c@example.org'], ['drupal.tom@gmail.com']);
+  $m = new TestEmail(['anna@localnodes.example'], ['c@example.org'], ['a.member@gmail.com']);
   $threw = FALSE;
   try { $hook($m); } catch (\Throwable $e) { $threw = get_class($e); }
   $check('reserved To + reserved Cc + real Bcc is not skipped', $threw === FALSE, (string) $threw);
-  $check('  ...To and Cc emptied, real Bcc kept', $m->emails('to') === [] && $m->emails('cc') === [] && $m->emails('bcc') === ['drupal.tom@gmail.com'], json_encode([$m->emails('to'), $m->emails('cc'), $m->emails('bcc')]));
+  $check('  ...To and Cc emptied, real Bcc kept', $m->emails('to') === [] && $m->emails('cc') === [] && $m->emails('bcc') === ['a.member@gmail.com'], json_encode([$m->emails('to'), $m->emails('cc'), $m->emails('bcc')]));
 
   // 7. Everything reserved across To, Cc and Bcc: skipped.
   Drupal::$logger = new TestLogger();

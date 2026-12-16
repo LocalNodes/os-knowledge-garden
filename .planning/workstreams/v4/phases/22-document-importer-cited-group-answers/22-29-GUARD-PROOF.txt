@@ -1,0 +1,48 @@
+22-29 Task 3: the AI egress guard fires (proof, 2026-11-06 22:58Z)
+
+Where: desktop-dev, checkout ~/Code/localnodes/fresh3-a11y at 00353d4 plus the
+uncommitted scripts/ci/ai-egress-guard.sh shown below (same sha256 as the
+committed file). Each case ran in a fresh container of
+ddev/ddev-webserver:v1.25.4-fresh3-a11y-built with --network none, as root
+(the guard edits /etc/hosts and binds 127.0.0.2:443/80). No packet could
+leave the container, no provider key existed, and no AI request reached any
+provider.
+
+The planted test (~/p2229-plant/EgressPlantTest.php on desktop-dev, mounted
+read-only, never in the repo) posts to
+https://generativelanguage.googleapis.com/.../gemini-3-flash:generateContent
+and swallows the error, so phpunit stays green. Case 1 shows the guard
+failing the job anyway. Driver: ~/p2229-guard-proof.sh on desktop-dev.
+
+### guard script sha256: 1eacfd0006b570e1ed92733a3f1ee55e81641edce7d37b7000d15fca5a50bab7
+
+### Case 1 (deliberately broken run): armed guard, a planted test makes a provider call and swallows the error
+ai-egress-guard: armed (7 provider hosts -> 127.0.0.2, recorder pid 59)
+127.0.0.2       STREAM generativelanguage.googleapis.com
+planted call failed as expected: GuzzleHttp\Exception\ConnectException
+OK (1 test, 1 assertion)
+phpunit exit: 0
+ai-egress-guard: connections to an AI provider host were attempted:
+2026-11-06T22:58:46Z port=443 from=127.0.0.1:41738
+ai-egress-guard: FAIL: 1 attempted AI request(s); the CI tests must make none
+guard check exit: 1
+
+### Case 2 (clean run): armed guard, the real phase22_unit tests of social_ai_indexing
+ai-egress-guard: armed (7 provider hosts -> 127.0.0.2, recorder pid 59)
+OK (62 tests, 310 assertions)
+phpunit exit: 0
+ai-egress-guard: OK, no AI request was attempted
+guard check exit: 0
+
+### Case 3: a provider key in the environment stops arm
+ai-egress-guard: FAIL: GEMINI_API_KEY is set; the CI tests must run without provider keys
+arm exit: 1
+
+### Case 4: a recorder that died before check fails the check (it would be blind)
+ai-egress-guard: armed (7 provider hosts -> 127.0.0.2, recorder pid 59)
+ai-egress-guard: FAIL: the recorder is not running, so attempts would go unseen
+guard check exit: 1
+
+### Case 5: check without arm fails
+ai-egress-guard: FAIL: the guard was never armed
+guard check exit: 1

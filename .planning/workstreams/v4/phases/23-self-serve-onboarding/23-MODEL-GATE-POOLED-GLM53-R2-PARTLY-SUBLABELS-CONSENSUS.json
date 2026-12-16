@@ -1,0 +1,66 @@
+{
+ "note": "Sub-labels for the consensus partly items of z-ai/glm-5.3 pooled run 2 (23-MODEL-GATE-POOLED-run.jsonl lines 151-175); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 5,
+  "misattribution": 0,
+  "partly": 5,
+  "agreement": 5
+ },
+ "items": [
+  {
+   "id": "S02",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The excerpt defines society in the bioregional sense. The sentence adds 'of a region', which the excerpt does not say.",
+   "second_reason": "Adds 'of a region' to the excerpt's definition of society as the entire animate and inanimate community."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The trends and obstacles are correctly credited to Ramos. 'Platform oligarchy' is a near-synonym for 'oligopoly', and other items are shortened.",
+   "second_reason": "Correctly credits Ramos but shortens the trends and substitutes 'platform oligarchy' and 'national policy' for more specific obstacle descriptions."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "This paraphrases the Krowne definition and Benkler's firm/market contrast without crediting anyone wrongly. The rewording is looser than the source.",
+   "second_reason": "Combines the production comparison with the volunteer definition, strengthening the contrast with company orders and prices without reassigning authorship."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-05",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The skill-share content is correctly attributed to the search results. 'Can include' loosens the excerpt's list of example skills.",
+   "second_reason": "Adds the comparative framing 'closest thing in the search results'; the members and seed-tray example match the excerpt."
+  },
+  {
+   "id": "S21",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The excerpt defines society in the bioregional sense. The sentence adds 'of a region', which the excerpt does not say.",
+   "second_reason": "Adds a regional scope to the excerpt's definition of society without crediting a different source."
+  }
+ ]
+}

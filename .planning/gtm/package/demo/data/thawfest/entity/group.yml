@@ -1,0 +1,140 @@
+e557a02d-66a1-4c1b-8e20-66088183f6e4:
+  uuid: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: f752e26e-e66a-47ae-8511-d8946be556af
+  created: now|00:00
+  label: Gathering common room
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: direct
+  field_group_allowed_visibility:
+  - public
+  - community
+  description: '<p>Welcome to Thawfest, a fictional gathering in Bellfern. This is the shared room for
+    everyone attending: the schedule, useful notes, events and everyday conversation. Read the public
+    pages, or join the common room on this demo. Mara and Oren can help you find your way.</p>'
+  members:
+  - f752e26e-e66a-47ae-8511-d8946be556af
+  - c4b25bb2-7730-4717-9ba4-0eb11806b017
+  - e289495e-d94b-4356-9d54-bd009e46aaf7
+  - 15cdee65-4bcc-4507-80e7-949d4534fe0e
+  - 6aff92b4-8813-496b-8776-f3638adc20cb
+  - 64c08f75-a2f7-4983-8d48-9857ff721acc
+  - 552518e7-a843-48ed-b07e-c5a090375800
+  - 803035b4-7bf5-48af-93b7-c6faa0f5cbf4
+  - d3427800-575f-40a7-a991-15c306d0f2bb
+  managers:
+  - f752e26e-e66a-47ae-8511-d8946be556af
+4d27b32a-dd8d-4a44-962a-5da96a67f8a9:
+  uuid: 4d27b32a-dd8d-4a44-962a-5da96a67f8a9
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: e289495e-d94b-4356-9d54-bd009e46aaf7
+  created: now|00:00
+  label: Food close to home
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: direct
+  field_group_allowed_visibility:
+  - public
+  - community
+  description: <p>Soup, seed packets and things we learn by sharing a table. Tavi and Lena keep the food-track
+    notes. Our seed note is public; our soup note is shared with signed-in gathering members. Join this
+    track on the demo if you want to take part.</p>
+  members:
+  - e289495e-d94b-4356-9d54-bd009e46aaf7
+  - 15cdee65-4bcc-4507-80e7-949d4534fe0e
+  managers:
+  - e289495e-d94b-4356-9d54-bd009e46aaf7
+934219ed-7781-406c-851a-bd2fcd7e2149:
+  uuid: 934219ed-7781-406c-851a-bd2fcd7e2149
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: 6aff92b4-8813-496b-8776-f3638adc20cb
+  created: now|00:00
+  label: Neighbourhood money and help
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: request
+  field_group_allowed_visibility:
+  - community
+  description: <p>We compare simple cost sheets and ways neighbours ask one another for help. Ivo and
+    Suri keep the track's notes. Signed-in gathering members can read them without joining this track.
+    Request to join if you want to take part in the group.</p>
+  members:
+  - 6aff92b4-8813-496b-8776-f3638adc20cb
+  - 64c08f75-a2f7-4983-8d48-9857ff721acc
+  managers:
+  - 6aff92b4-8813-496b-8776-f3638adc20cb
+b41e84db-f0bc-4a7e-abf6-8cda5aa4dcb9:
+  uuid: b41e84db-f0bc-4a7e-abf6-8cda5aa4dcb9
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: 552518e7-a843-48ed-b07e-c5a090375800
+  created: now|00:00
+  label: Make and mend
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: direct
+  field_group_allowed_visibility:
+  - community
+  description: <p>Neri, Bram and Pia look after the making track. We share notes about borrowing a bench
+    and leaving records another person can use. Join on the demo to take part. The notes are in Topics.</p>
+  members:
+  - 552518e7-a843-48ed-b07e-c5a090375800
+  - 803035b4-7bf5-48af-93b7-c6faa0f5cbf4
+  - d3427800-575f-40a7-a991-15c306d0f2bb
+  managers:
+  - 552518e7-a843-48ed-b07e-c5a090375800
+12750f5b-3787-463f-ab06-74e80136720b:
+  uuid: 12750f5b-3787-463f-ab06-74e80136720b
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: f752e26e-e66a-47ae-8511-d8946be556af
+  created: now|00:00
+  label: Gathering organizers
+  type: flexible_group
+  field_flexible_group_visibility: members
+  field_group_allowed_join_method: added
+  field_group_allowed_visibility:
+  - group
+  description: <p>Mara and Oren keep the gathering's working records here. Membership is by invitation.
+    Shared programme and access information belongs in Gathering common room.</p>
+  members:
+  - f752e26e-e66a-47ae-8511-d8946be556af
+  - c4b25bb2-7730-4717-9ba4-0eb11806b017
+  managers:
+  - f752e26e-e66a-47ae-8511-d8946be556af
+901e2ae6-2fdf-43b0-9146-874814ffd052:
+  uuid: 901e2ae6-2fdf-43b0-9146-874814ffd052
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: d3427800-575f-40a7-a991-15c306d0f2bb
+  created: now|00:00
+  label: Pia's mending session
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: added
+  field_group_allowed_visibility:
+  - community
+  description: <p>Pia hosts the torn-tote session with Lena. Our hand-stitching note is shared with signed-in
+    gathering members, so you can read it without joining the hosts' group. Ask Pia about helping host
+    a future session; membership here is by invitation.</p>
+  members:
+  - d3427800-575f-40a7-a991-15c306d0f2bb
+  - 15cdee65-4bcc-4507-80e7-949d4534fe0e
+  managers:
+  - d3427800-575f-40a7-a991-15c306d0f2bb

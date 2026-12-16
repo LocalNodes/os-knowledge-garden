@@ -1,4 +1,4 @@
-Status: draft, not posted (D-09); the orchestrator posts it after the Codex review
+Status: draft, not posted. Nothing is posted upstream without approval; this one is posted after review.
 
 Before posting, search the AI issue queue ("AgentRunner end history", "runAsAgent JOB_NOT_SOLVABLE", "failed chat call tool output") and add to an existing issue if there is one.
 

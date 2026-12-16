@@ -1,4 +1,4 @@
-Status: draft, not posted; waits for Tom (D-09)
+Status: draft, not posted. Nothing is posted upstream without approval.
 
 # socialbase: profile teaser puts two focusable links inside aria-hidden
 

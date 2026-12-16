@@ -1,0 +1,32 @@
+# 22-26 cron_limit RED: AiIndexCronLimitTest before the YAML cap
+# Command: bash scripts/run-phpunit.sh --filter AiIndexCronLimitTest html/modules/custom/localnodes_platform
+# Code under test: HEAD b8efce6 (social_posts and social_comments both ship options.cron_limit: 50)
+# Result: 1 failure naming both AI-server indexes at 50; the discovery floors (an AI server exists, social_posts and social_comments found) pass
+
+run-phpunit: sidecar mode, excluding @group phase22_functional (run those with PHPUNIT_MODE=web)
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/localnodes_platform
+F                                                                   1 / 1 (100%)
+
+Time: 00:00.100, Memory: 4.00 MB
+
+There was 1 failure:
+
+1) Drupal\Tests\localnodes_platform\Unit\AiIndexCronLimitTest::testAiIndexesCapCronLimit
+modules/custom/localnodes_platform/config/install/search_api.index.social_comments.yml: options.cron_limit is 50, expected 1 to 8
+modules/custom/localnodes_platform/config/install/search_api.index.social_posts.yml: options.cron_limit is 50, expected 1 to 8
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 ()
++Array &0 (
++    0 => 'modules/custom/localnodes_platform/config/install/search_api.index.social_comments.yml: options.cron_limit is 50, expected 1 to 8'
++    1 => 'modules/custom/localnodes_platform/config/install/search_api.index.social_posts.yml: options.cron_limit is 50, expected 1 to 8'
++)
+
+/var/www/html/html/modules/custom/localnodes_platform/tests/src/Unit/AiIndexCronLimitTest.php:74
+
+FAILURES!
+Tests: 1, Assertions: 4, Failures: 1.

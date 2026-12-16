@@ -1,0 +1,15 @@
+{
+  "plan": "22-22",
+  "task": 3,
+  "kind": "mutation",
+  "mutation": "AiOverviewController::cacheId() returns CID_PREFIX . sha256(query) only (the permitted-source-set hash removed, i.e. a query-only key)",
+  "command": "bash scripts/run-phpunit.sh --log-junit /var/www/html/.planning/workstreams/v4/phases/22-document-importer-cited-group-answers/.tdd-evidence/22-22-t3-mutation-junit.xml --filter OverviewCacheLeakTest html/modules/custom/social_ai_indexing",
+  "window": {
+    "applied": "2026-11-05T13:49:06Z",
+    "reverted": "2026-11-05T13:51:19Z",
+    "revert": "git checkout -- html/modules/custom/social_ai_indexing/src/Controller/AiOverviewController.php"
+  },
+  "result": "FAILURES! Tests: 1, Assertions: 28, Failures: 1 \u2014 testNoCrossUserCache: 'P-MEM: G-MO is a source (positive control). Failed asserting that an array contains /node/3' (P-MEM was served P-NON's cached entry)",
+  "green": "OK (2 tests, 89 assertions) for OverviewCacheLeakTest|OverviewSanitiseTest with the real key",
+  "junit": ".planning/workstreams/v4/phases/22-document-importer-cited-group-answers/.tdd-evidence/22-22-t3-mutation-junit.xml"
+}

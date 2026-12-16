@@ -1,0 +1,69 @@
+c39f7252-07cd-46d7-8f77-c66218a57ed4:
+  uuid: c39f7252-07cd-46d7-8f77-c66218a57ed4
+  langcode: en
+  type: post
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  field_visibility: 1
+  created: +0 day|09:00
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_post: |-
+    <p><strong>Mallow Bend Farmers' Market — monthly shoppers' update</strong></p>
+    <p>Four stalls are getting ready: vegetables from Moss Basket, bread from Crumb &amp; Crust, honey from Amber Comb and preserves from Clay Cup. Our first four market days are day +5, +12, +19 and +26, all 9 am to 1 pm. The public map shows where to find everyone.</p>
+    <p>The bakery has shared its current loaf list. Signed-in market members can also read Amber Comb's jar-return page. Meet one person from each stall at the office marquee at 11 am on day +19.</p>
+    <p>Nadia can explain our paper market-token exercise at the booth. It uses practice money only. The site does not sell or redeem tokens or settle vendors' takings. This demo offers no real purchase or dollar-redemption claim. Our separate office operating pot also uses practice money; its $976 remaining is for shared supplies and paper updates.</p>
+    <p>Read this update here without signing in, or pick up a paper copy at the office marquee. We will post the next update here when it is ready. The opening-hours poll now open to members is about a future schedule; our four published dates stay 9 am to 1 pm.</p>
+20348b75-6e6d-4f8f-b779-cf88d9ce1232:
+  uuid: 20348b75-6e6d-4f8f-b779-cf88d9ce1232
+  langcode: en
+  type: post
+  uid: 909707d6-a179-4716-9d71-c3b7c07f29a0
+  field_visibility: 2
+  created: -1 day|09:00
+  group: bff875a9-087a-410d-914f-3bcafa8f34c3
+  field_post: <p>Our jar-return page is shared with signed-in market members. Bring our empty jars to
+    M3 from 9 am to noon on a market day and ask for me. You don't need to join our private vendor group
+    to read the instructions.</p>
+ba58b1ce-79fd-4b56-a736-ef433c696b23:
+  uuid: ba58b1ce-79fd-4b56-a736-ef433c696b23
+  langcode: en
+  type: post
+  uid: 8c4a10e0-2a3b-4909-888e-4cc582f94b50
+  field_visibility: 2
+  created: -2 day|09:00
+  group: 52d3b1e5-6344-4ca3-a1b2-62449c09788c
+  field_post: <p>Shared setup is day +3 at 10 am. Please read the checklist. The stall positions stay
+    the same all month; the setup and pack-down lead changes each market day. Bring swaps to the vendor
+    meeting on day +2.</p>
+12be2ace-80e7-4178-b642-17727f7cac68:
+  uuid: 12be2ace-80e7-4178-b642-17727f7cac68
+  langcode: en
+  type: post
+  uid: 9b950b0f-a4fc-448b-ba45-df8041514ebd
+  field_visibility: 1
+  created: -2 day|09:00
+  group: c4554bd1-e0ae-417e-bd6c-4c42acc68dd3
+  field_post: '<p>The public Bread stall list is ready: a plain round loaf and a brown seeded loaf, each
+    $4 in this fictional demo. Find us at M2 during the published market hours. This is a stall list,
+    not an online order page.</p>'
+79312be4-5cea-4d0a-814a-c4372df317e5:
+  uuid: 79312be4-5cea-4d0a-814a-c4372df317e5
+  langcode: en
+  type: post
+  uid: 2bf95024-bc89-41d0-958d-20ab96204342
+  field_visibility: 2
+  created: -3 day|09:00
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_post: <p>The shared signs are bought. Willa and I approved the $24 payment after the office decision.
+    The operating pot is now $976 in practice money, with nothing pending. The Budget has the remaining
+    allocations. The paper token exercise is practice only and does not use this pot.</p>
+9a3316a1-f3b3-4e7a-aad6-74bd76f55d28:
+  uuid: 9a3316a1-f3b3-4e7a-aad6-74bd76f55d28
+  langcode: en
+  type: post
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  field_visibility: 2
+  created: -6 day|09:00
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+  field_post: <p>Thanks for the opening-hours poll. We will use 9 am to 1 pm for the first four market
+    days. The dates are on the calendar. Please add the vendor meeting on day +2 to your plans; Quentin
+    will bring the map and rota.</p>

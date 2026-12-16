@@ -1,0 +1,2 @@
+      || !in_array($entity->getEntityTypeId(), ['node', 'post'], TRUE)
+      || !$this->policy->isPrivate($entity)) return;

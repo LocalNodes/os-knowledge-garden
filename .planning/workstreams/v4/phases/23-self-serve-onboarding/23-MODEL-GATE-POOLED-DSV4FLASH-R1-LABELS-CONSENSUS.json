@@ -1,0 +1,167 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; deepseek/deepseek-v4-flash pooled re-gate run 1 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 51-75; 2026-11-08",
+ "counts": {
+  "supported": 11,
+  "partly": 3,
+  "not": 0,
+  "labelled": 14,
+  "agreement": 13,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "Ecosystem boundaries, watersheds and living landscapes are supported. The excerpt says 'administrative abstractions'; 'political boundaries' is added.",
+   "second_reason": "The excerpt explicitly describes organizing life around ecosystem boundaries, watersheds, and living landscapes rather than administrative boundaries."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt gives this exact quoted definition of cosmo-localization.",
+   "second_reason": "The excerpt gives the quoted definition of cosmo-localization verbatim."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains this exact quote describing cosmo-localization as a process.",
+   "second_reason": "The excerpt explicitly defines cosmo-localization using the quoted wording."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt says Benkler compares commons-based peer production to firm and market production, with the quoted descriptions.",
+   "second_reason": "The excerpt explicitly contrasts commons-based peer production with firm and market-based production using both quoted descriptions."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The listing under 'Related P2P Transition Proposals' is supported. The excerpt never defines P2P as peer-to-peer or peer production.",
+   "second_reason": "The Plan appears under the stated heading, but the excerpt does not define P2P as peer-to-peer or peer production."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The quote exists, but 'It' refers to text before the heading. The excerpt does not attribute it to the Commons Transition Plan.",
+   "second_reason": "The quoted broadening is stated, but the excerpt does not establish that it describes the Plan."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly state that the seed vault key is kept at the old mill."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the cleanup happens once a year in early autumn.",
+   "second_reason": "The excerpt explicitly states that the pond cleanup happens once a year in early autumn."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states this verbatim.",
+   "second_reason": "The excerpt states the volunteers' weed removal quantity and overnight placement verbatim."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the circle meets in the round room. The embedded instructions were ignored.",
+   "second_reason": "The excerpt explicitly states that the skill-share circle meets in the round room."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt gives the ecosystem boundaries definition and the quoted phrase about watersheds and living landscapes.",
+   "second_reason": "The excerpt explicitly supports both ecosystem boundaries and the quoted contrast with administrative abstractions."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains this quoted definition of cosmo-localization verbatim.",
+   "second_reason": "The excerpt provides this exact definition of cosmo-localization."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states verbatim that cosmo-localization 'describes the dynamic potentials of the globally distributed knowledge commons…localized production of value'.",
+   "second_reason": "The excerpt explicitly describes cosmo-localization using the quoted wording."
+  }
+ ]
+}

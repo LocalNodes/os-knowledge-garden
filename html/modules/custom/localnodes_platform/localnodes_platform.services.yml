@@ -35,6 +35,19 @@ services:
   localnodes_platform.organizer_activation:
     class: Drupal\localnodes_platform\OrganizerActivation
     arguments: ['@state', '@entity_type.manager', '@?email_factory', '@logger.factory', '@lock']
+  # The organizers' newsletter (22.2-27): the signed stop link, each mail
+  # with its footer and one-click headers, and the stop itself. The mailer
+  # and the broadcast service are optional only so Kernel tests without
+  # them still build a container (P9).
+  localnodes_platform.newsletter_mailer:
+    class: Drupal\localnodes_platform\Newsletter\NewsletterMailer
+    arguments: ['@entity_type.manager', '@?email_factory', '@?Drupal\social_email_broadcast\SocialEmailBroadcast', '@renderer', '@private_key', '@config.factory', '@logger.factory']
+  # The stop link's answer to a cookie-less visitor starts no session (RFC
+  # 8058's one-click POST carries no cookie).
+  localnodes_platform.newsletter_stop_session_subscriber:
+    class: Drupal\localnodes_platform\EventSubscriber\NewsletterStopSessionSubscriber
+    tags:
+      - { name: event_subscriber }
   # Where a member lands after signing in: their invitations, or at the
   # first sign-in the community-wide group. The loader is optional so a site
   # or Kernel test without group invitations still builds a container.

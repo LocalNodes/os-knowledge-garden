@@ -1,0 +1,37 @@
+<?php
+
+/**
+ * @file
+ * Gives every new group its starting content.
+ *
+ * Each new group gets its starting content once, when the group is first
+ * saved: today that is a welcome discussion. A seed that failed when the group
+ * was made is tried again, at most three times, when the group is saved later.
+ * A later piece of starting content is added by writing a class that
+ * implements GroupSeedInterface and tagging its service with
+ * localnodes_group_seed; nothing here changes.
+ */
+
+declare(strict_types=1);
+
+use Drupal\group\Entity\GroupInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for group entities.
+ *
+ * Only a brand-new group lands here: saving an existing group again is an
+ * update, and nothing runs when a group is deleted.
+ */
+function localnodes_group_seeds_group_insert(GroupInterface $group): void {
+  \Drupal::service('localnodes_group_seeds.seeder')->seedGroup($group);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for group entities.
+ *
+ * Tries again a seed that failed when the group was made. A group whose seeds
+ * all ran, or that was never attempted, is left as it is.
+ */
+function localnodes_group_seeds_group_update(GroupInterface $group): void {
+  \Drupal::service('localnodes_group_seeds.seeder')->retryGroup($group);
+}

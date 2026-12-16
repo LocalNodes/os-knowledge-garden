@@ -1,0 +1,33 @@
+# Pages the meetup set-up cut adds or changes. In plain words, this cut adds: a
+# welcome discussion ("Say Hello") in every new group; event sign-up, places,
+# and reports switched on for a new meetup site; and daily
+# email as the starting choice for most kinds of email.
+#
+# A page line: <walkers> <path> [<neighbour path>]. {group} is the walked
+# group's id. No page here has an approved screen (these are stock pages with
+# new content on them), so there is no canvas line and each page says
+# "no approved screen" and is compared with its neighbour only. A page that
+# needs an id the walk does not provide (an event, a topic, a profile) is read
+# with drush instead.
+#
+# On a site moved from the cut before, the recipe is not applied (a redeploy
+# never applies one), so the group pages open as they did and the search page
+# opens with no result for the welcome; every line only says the page opens.
+
+# The group's stream, where the welcome shows up first.
+member /group/{group}/stream /group/{group}/events
+  expect open
+organizer /group/{group}/stream /group/{group}/events
+  expect open
+
+# The group's events tab, where event sign-up and places now show.
+member /group/{group}/events /group/{group}/stream
+  expect open
+
+# The group's about page.
+member /group/{group}/about /group/{group}/events
+  expect open
+
+# The site's search page for the welcome's word.
+member /search/content/Hello
+  expect open

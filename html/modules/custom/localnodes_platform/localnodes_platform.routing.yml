@@ -56,6 +56,34 @@ localnodes_platform.activate:
   options:
     no_cache: TRUE
 
+# The newsletter's one-click stop link (22.2-27, newsletter D6 and D13).
+# Anonymous by design: a mail client's RFC 8058 POST carries no cookie; the
+# signed hash in the path is the only credential. A GET only asks. Never
+# cached.
+localnodes_platform.newsletter_stop:
+  path: '/newsletters/stop/{uid}/{hash}'
+  defaults:
+    _controller: '\Drupal\localnodes_platform\Controller\NewsletterStopController::page'
+    _title: 'Stop newsletters'
+  methods: [GET, POST]
+  requirements:
+    _access: 'TRUE'
+    uid: '\d+'
+    hash: '[A-Za-z0-9_-]+'
+  options:
+    no_cache: TRUE
+
+# The newsletter help page (22.2-27, newsletter D11): signed-in only, as
+# /guide. The people list's Send email form links it; /guide does not (P6).
+localnodes_platform.newsletter_guide:
+  path: '/guide/newsletter'
+  defaults:
+    _controller: '\Drupal\localnodes_platform\Controller\NewsletterGuideController::page'
+    _title: 'How to send a newsletter'
+  requirements:
+    _permission: 'access content'
+    _user_is_logged_in: 'TRUE'
+
 localnodes_platform.site_export:
   path: '/admin/config/system/site-export'
   defaults:

@@ -1,0 +1,41 @@
+31fa718e-32c3-47bd-9532-e08469de1a70:
+  uuid: 31fa718e-32c3-47bd-9532-e08469de1a70
+  uid: c4b25bb2-7730-4717-9ba4-0eb11806b017
+  type: post_comment
+  langcode: en
+  body: <p>The access guide includes the side entrance and Quiet room. Ask me if you'd like someone to
+    meet you.</p>
+  entity_id: 27cc711a-97b5-4885-b30a-28265e6a032f
+  entity_type: post
+  field_name: field_post_comments
+  created: +0 day|10:00
+492b62dc-45db-4972-a31e-3d8886cda80b:
+  uuid: 492b62dc-45db-4972-a31e-3d8886cda80b
+  uid: 64c08f75-a2f7-4983-8d48-9857ff721acc
+  type: post_comment
+  langcode: en
+  body: <p>Two serving points will help with our shared lunch.</p>
+  entity_id: f7719c9a-feb2-495a-941b-f548de7942fd
+  entity_type: post
+  field_name: field_post_comments
+  created: -1 day|10:00
+763df638-b8b3-48cf-aa07-efed3dd19a5e:
+  uuid: 763df638-b8b3-48cf-aa07-efed3dd19a5e
+  uid: d3427800-575f-40a7-a991-15c306d0f2bb
+  type: post_comment
+  langcode: en
+  body: <p>I'll return the bench clear after the mending session.</p>
+  entity_id: 1860d14b-072b-4b54-ab9b-92c0fc1f0c1d
+  entity_type: post
+  field_name: field_post_comments
+  created: -3 day|10:00
+9b65d7e0-1aa3-44ad-9633-f4f9a8b095b8:
+  uuid: 9b65d7e0-1aa3-44ad-9633-f4f9a8b095b8
+  uid: 15cdee65-4bcc-4507-80e7-949d4534fe0e
+  type: post_comment
+  langcode: en
+  body: <p>I'll bring the scrap fabric.</p>
+  entity_id: 5852659e-b92b-4f06-9c8d-95be8219fe45
+  entity_type: post
+  field_name: field_post_comments
+  created: -1 day|10:00

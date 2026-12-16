@@ -1,0 +1,6 @@
+# Citations name the author: two LOW findings from the Gemini read of 8c21353b
+
+From the cross-model read of the citation-author fix round (Gemini through agy, 2026-11-24). Below HIGH, so a todo, not a fix round (register H3).
+
+1. **The leak matrix reads the raw answer.** `html/modules/custom/social_ai_indexing/tests/src/Kernel/AgentLeakMatrixTest.php` (door 3, about line 153) checks `$run['answer']` with `str_contains()`. The Sources link text is encoded for markdown (`_` becomes `&#95;`), so a future canary or title with `_`, `&`, `*`, `<`, `>`, backtick, `~` or backslash would be missed. Today's canaries are hyphenated and still found. Fix: also check `CitedAnswer::displayText($run['answer'])`. (The pack check and the live verifier were fixed in the same round, under Codex's HIGH 2.)
+2. **A name static can be left filled after an error.** `RetrievedSource::authorName()` clears Open Social's display-name and hidden-field statics before and after `getDisplayName()`. If another name-alter hook throws, the `catch` skips the clearing after. The next citation still clears before it reads, so citations are safe; other code in the same long-running process could see the left-over name. Fix: move the second `resetNameStatics()` into a `finally`.

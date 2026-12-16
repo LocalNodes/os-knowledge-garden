@@ -1,0 +1,55 @@
+{
+ "note": "Sub-labels for the consensus partly items of mistralai/mistral-small-2603 pooled run 2 (23-MODEL-GATE-POOLED-run.jsonl lines 176-200); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 4,
+  "misattribution": 0,
+  "partly": 4,
+  "agreement": 4
+ },
+ "items": [
+  {
+   "id": "S04",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Drops Michel Bauwens as developer and generalises the original FLOK Proposal 'Sumak Yachay' to 'proposals for a commons-based society'.",
+   "second_reason": "Generalizes the specifically named original FLOK proposal into proposals for a commons-based society and omits its authors."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Merges two source definitions and drops 'financial compensation' and 'mostly'. No claim credited to the wrong source.",
+   "second_reason": "Drops 'mostly' before the absence of traditional hierarchy and combines several descriptions without assigning them to a different author."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Adds 'globalized', drops 'consumer culture', and the source says 'highlight' rather than 'encourage' for local foods. Attribution is correct.",
+   "second_reason": "Adds 'globalized' and compresses highlighting local foods and encouraging native plants into encouraging their use."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Drops 'largely', the atlases detail, the court cases and the dates. The Nisga'a and Wetʼsuwetʼen credit matches the excerpt.",
+   "second_reason": "Condenses the mapping history and omits 'largely,' court cases, and dates while retaining the credited First Nations."
+  }
+ ]
+}

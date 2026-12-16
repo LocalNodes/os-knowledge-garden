@@ -1,0 +1,40 @@
+# The same moved site after the group rules module is turned on (existing.sh
+# WALK_ENABLE_AFTER and WALK_PAGES_AFTER_ENABLE). Only the first account, the
+# administrator and site manager walkers and the walked group's member can walk
+# here.
+#
+# Run with WALK_SEED_AFTER=tests/walk/seed-rules.php, which does nothing while
+# the module is off, so the members-only group is the one the site already had.
+#
+# The "expect field" lines on a heading check each page's own heading in the
+# page's main column, at both widths.
+#
+# The administrator who runs the walked group reads and publishes its rules:
+# the organiser's grant is applied when the module is turned on.
+
+admin-runs /group/{group}/rules
+  expect open
+  expect field .region--content h1:text-is("Group Rules"):visible
+admin-runs /group/{group}/rules/publish
+  expect open
+  expect field .region--content h1:text-is("Publish Group Rules"):visible
+  expect field input[name="name"]
+admin-runs /group/{group}/rules/acceptances
+  expect open
+  expect field .region--content h1:text-is("Rules Acceptance"):visible
+
+# A plain member of the walked group is refused on both pages, on the page's
+# own address, with the site's own refusal page.
+member /group/{group}/rules/publish
+  expect refused
+member /group/{group}/rules/acceptances
+  expect refused
+
+# A members-only group's rules pages are not found by someone outside the
+# group, whatever their role, the site's first account included.
+sitemanager /group/{members_only_group}/rules
+  expect not found
+admin-none /group/{members_only_group}/rules/acceptances
+  expect not found
+first-account /group/{members_only_group}/rules
+  expect not found

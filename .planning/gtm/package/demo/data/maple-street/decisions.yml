@@ -1,0 +1,485 @@
+f7635bea-117b-4c59-8330-783586aa1719:
+  uuid: f7635bea-117b-4c59-8330-783586aa1719
+  title: buy a reusable cup set for the gathering
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  raised_by: a77010da-231c-4d78-8d48-ae667f0e3e51
+  opened_day: -10
+  closes_day: -3
+  state: agreed
+  proposal: Buy one reusable cup set for $36 from the shared gathering allocation. Keep it in the community-room
+    party box and wash it after use. Our shared pot has $1,000 before this purchase and will have $964
+    left. This pot uses practice money on the demo.
+  opening_roster:
+  - 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  - 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  - a77010da-231c-4d78-8d48-ae667f0e3e51
+  - 87526fdb-b259-4bdd-bff0-5c8084222177
+  - 3fb45950-57f4-44ab-9134-9491c2880f7a
+  - cde533a6-36cf-4e4e-ba4f-61184a21d267
+  - daca3322-d5a9-4800-9cb9-7dd00466ee04
+  - caf63e99-d50d-4c1c-9b2f-53db934b416d
+  - ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  - fe5b592e-8437-4f51-a170-992666c22d8b
+  - 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+  - 1f332163-4043-49b3-ad4c-04f17914e749
+  - dee3aa36-6330-469a-840c-66c37fc01e09
+  - 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+  - d666fb1c-775b-4400-8151-70d7cebda343
+  - 9e636b07-0049-4c30-abae-f3d859911448
+  - 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+  - 91a87845-43ea-47c2-81ef-13c050a3a6ee
+  - 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+  - 025b74f0-629b-41a6-936f-3199eb8c5a50
+  minimum_responses: 14
+  responses:
+  - uuid: 0ab8f30b-e79f-422d-8427-3d67a546abc3
+    person: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 85a07a2f-21e3-45a0-8e1f-164a4904dbf6
+    person: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: feedaf71-c635-477e-8ff3-477277b3564e
+    person: a77010da-231c-4d78-8d48-ae667f0e3e51
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: a2692b7f-fa44-43ab-a808-f54e395dc374
+    person: 87526fdb-b259-4bdd-bff0-5c8084222177
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 19e443f3-d6dc-4d32-bfa1-c0bead5b54f0
+    person: 3fb45950-57f4-44ab-9134-9491c2880f7a
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 152068a9-6d50-4422-b985-82ce527acd49
+    person: cde533a6-36cf-4e4e-ba4f-61184a21d267
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 9f62692c-95ca-48a0-9a07-914fa0aee8f9
+    person: daca3322-d5a9-4800-9cb9-7dd00466ee04
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: bb1f0574-9de0-4c09-bbb1-35ae07a5d89e
+    person: caf63e99-d50d-4c1c-9b2f-53db934b416d
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: c12c9864-607a-4030-a061-247ec4332580
+    person: ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: acb71660-60e6-4d80-a3b7-d7fab7c140b6
+    person: 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 88e38000-171f-4e46-9e35-835d7ba1c964
+    person: dee3aa36-6330-469a-840c-66c37fc01e09
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 35bd38ce-719f-4f8d-bfa9-be25d6bfe441
+    person: 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 7ad4e225-7a79-49d7-bee5-23ec22271e0d
+    person: 025b74f0-629b-41a6-936f-3199eb8c5a50
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 2c0bde04-f257-45ef-b881-c12b086cd9dc
+    person: 1f332163-4043-49b3-ad4c-04f17914e749
+    choice: stand_aside
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 413
+      - 413
+  - uuid: d43c0623-b7ca-4f5c-8367-33f975a06bb4
+    person: 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+    choice: stand_aside
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 413
+      - 413
+  - uuid: 1c15aa97-26b4-4734-a3a3-484ee723a535
+    person: fe5b592e-8437-4f51-a170-992666c22d8b
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: ee07bce4-7596-4967-96af-86440c39bf6c
+    person: 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: 1074f226-3bdd-4545-9115-60424737cf5f
+    person: d666fb1c-775b-4400-8151-70d7cebda343
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: 476cd97c-ae68-4c3c-a97e-b90f9eedae52
+    person: 9e636b07-0049-4c30-abae-f3d859911448
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: 64fa249b-a7e9-489f-ad96-ba174e4deb7c
+    person: 91a87845-43ea-47c2-81ef-13c050a3a6ee
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 398
+    - 417
+ad228b8b-6ab7-4b7d-a76a-19a1f996e00e:
+  uuid: ad228b8b-6ab7-4b7d-a76a-19a1f996e00e
+  title: Put shared events on the calendar before paper notices
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  raised_by: a77010da-231c-4d78-8d48-ae667f0e3e51
+  opened_day: -2
+  closes_day: 5
+  state: open
+  proposal: For future shared events, put the time, place and named contact on the calendar before putting
+    up a paper notice. If details change, update the calendar entry and add a correction beneath the original
+    announcement.
+  opening_roster:
+  - 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  - 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  - a77010da-231c-4d78-8d48-ae667f0e3e51
+  - 87526fdb-b259-4bdd-bff0-5c8084222177
+  - 3fb45950-57f4-44ab-9134-9491c2880f7a
+  - cde533a6-36cf-4e4e-ba4f-61184a21d267
+  - daca3322-d5a9-4800-9cb9-7dd00466ee04
+  - caf63e99-d50d-4c1c-9b2f-53db934b416d
+  - ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  - fe5b592e-8437-4f51-a170-992666c22d8b
+  - 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+  - 1f332163-4043-49b3-ad4c-04f17914e749
+  - dee3aa36-6330-469a-840c-66c37fc01e09
+  - 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+  - d666fb1c-775b-4400-8151-70d7cebda343
+  - 9e636b07-0049-4c30-abae-f3d859911448
+  - 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+  - 91a87845-43ea-47c2-81ef-13c050a3a6ee
+  - 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+  - 025b74f0-629b-41a6-936f-3199eb8c5a50
+  minimum_responses: 14
+  responses:
+  - uuid: 3794625f-a6fa-4b98-9499-fa6b10033d62
+    person: a77010da-231c-4d78-8d48-ae667f0e3e51
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 505
+      - 505
+  - uuid: c4b4f73a-84b8-48b1-b881-329f350be6c7
+    person: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 506
+      - 506
+  - uuid: 64785196-8d68-4360-bbe3-4df6a48c69d4
+    person: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 507
+      - 507
+  - uuid: 63530ca9-d2ca-48d3-9c10-ab23362d6589
+    person: daca3322-d5a9-4800-9cb9-7dd00466ee04
+    choice: stand_aside
+    note: Some neighbours only see the paper notice, so please replace old paper copies when an event
+      changes.
+    note_kind: response
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 508
+      - 508
+  - uuid: 569cd2dc-af4e-409d-ac51-b6517774ac0a
+    person: 87526fdb-b259-4bdd-bff0-5c8084222177
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 0121c1a0-a1ef-4563-bb55-f6af1eb19fbf
+    person: 3fb45950-57f4-44ab-9134-9491c2880f7a
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 7b5e8594-53bb-45a0-a49b-21c08d811c26
+    person: cde533a6-36cf-4e4e-ba4f-61184a21d267
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 34cbf624-549c-4d1a-b72d-dc593735b5f5
+    person: caf63e99-d50d-4c1c-9b2f-53db934b416d
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: f5be7c8f-ce6e-4fa7-be39-7a828c3430a3
+    person: ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: df1f6e6b-8241-4931-96f9-9d2557e2e4bb
+    person: fe5b592e-8437-4f51-a170-992666c22d8b
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 184f122d-b280-4f13-aca9-99c753ba1a7b
+    person: 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 55e81fc3-add4-472a-8337-144f57f2d800
+    person: 1f332163-4043-49b3-ad4c-04f17914e749
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 0127695e-511b-406b-a206-3bf12e079204
+    person: dee3aa36-6330-469a-840c-66c37fc01e09
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 30d8c3d0-a7a5-4218-894d-20dc11ad0dcb
+    person: 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: f8e953f8-ffaf-4673-b929-288acbe470ed
+    person: d666fb1c-775b-4400-8151-70d7cebda343
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 4d8129d5-4e49-4002-a937-6767fd30e7fc
+    person: 9e636b07-0049-4c30-abae-f3d859911448
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: f674bf0d-a5fa-4675-aff9-82ed7ec1120b
+    person: 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 2177bfa8-b6d2-40c3-9753-43f43c2d05b2
+    person: 91a87845-43ea-47c2-81ef-13c050a3a6ee
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 17cdabe0-9de4-4a65-b2b8-bb0f2df5aeb5
+    person: 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  - uuid: 19876024-d024-4439-8b9c-e327d5010f0d
+    person: 025b74f0-629b-41a6-936f-3199eb8c5a50
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 509
+      - 509
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 489
+    - 511

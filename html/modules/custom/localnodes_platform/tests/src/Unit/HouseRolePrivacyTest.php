@@ -25,6 +25,13 @@ final class HouseRolePrivacyTest extends UnitTestCase {
     parent::tearDown();
   }
 
+  private const SITE_MANAGER_REMOVAL_AND_REPORTS = [
+    'delete any topic content', 'delete any event content', 'delete any post entities',
+    'edit any page content', 'edit any landing_page content',
+    'remove items outside members-only groups',
+    'view inappropriate reports', 'close inappropriate reports',
+  ];
+
   /** @dataProvider permissions */
   public function testPermissionPolicy(string $permission, array $definition, bool $remove): void {
     $this->assertSame($remove, _localnodes_platform_house_permission_is_broad($permission, $definition));
@@ -32,8 +39,10 @@ final class HouseRolePrivacyTest extends UnitTestCase {
   public static function permissions(): array {
     $unsafe = [
       'bypass node access', 'manage all groups', 'administer nodes', 'administer comments',
-      'administer post entities', 'edit any post entities', 'delete any post entities',
-      'edit any topic content', 'delete any event content', 'view all revisions',
+      'administer post entities', 'edit any post entities',
+      'edit any topic content', 'edit any event content', 'view all revisions',
+      'delete all comments', 'administer flaggings', 'administer flags',
+      'administer social_content_report settings',
       'view topic revisions', 'revert event revisions', 'delete all revisions',
       'view any unpublished content', 'view unpublished post entities',
       'view node.topic.field_content_visibility:group content',
@@ -41,7 +50,7 @@ final class HouseRolePrivacyTest extends UnitTestCase {
       'access content overview', 'access group overview', 'edit group types',
       'set social group settings', 'access cross-group posting', 'administer activity entities',
       'view all published activity entities', 'view unpublished activity entities',
-      'view inappropriate reports', 'close inappropriate reports', 'administer polls',
+      'administer polls',
       'administer users', 'administer permissions', 'administer views', 'access site reports',
       'assign roles', 'assign all roles', 'assign administrator role', 'assign sitemanager role', 'assign verified role',
       'use text format full_html', 'manage everything enrollments', 'manage all enrollments',
@@ -54,12 +63,24 @@ final class HouseRolePrivacyTest extends UnitTestCase {
     foreach (['access content', 'view public posts', 'view community posts', 'edit own topic content', 'create flexible_group group', 'view members flexible_group group', 'view community flexible_group group', 'use text format imported_html', 'view network fee account', 'export localnodes site'] as $permission) {
       $cases[$permission] = [$permission, [], FALSE];
     }
+    // Removing items and reading reports are the site manager's; inside a
+    // members-only group the access rule and the report filter refuse them.
+    foreach (self::SITE_MANAGER_REMOVAL_AND_REPORTS as $permission) {
+      $cases['the site manager keeps: ' . $permission] = [$permission, [], FALSE];
+    }
     $cases['export remains explicit'] = ['export localnodes site', ['restrict access' => TRUE], FALSE];
     $cases['direct messages belong to their own policy'] = ['administer private_message entities', ['restrict access' => TRUE], FALSE];
     foreach (['view users', 'block users', 'view blocked user'] as $permission) {
       $cases['scoped member management: ' . $permission] = [$permission, ['restrict access' => TRUE], FALSE];
     }
     return $cases;
+  }
+
+  public function testRemovalAndReportsAreTheSiteManagersOnly(): void {
+    foreach (self::SITE_MANAGER_REMOVAL_AND_REPORTS as $permission) {
+      $this->assertFalse(_localnodes_platform_house_permission_is_broad($permission, [], 'sitemanager'), $permission);
+      $this->assertTrue(_localnodes_platform_house_permission_is_broad($permission, [], 'contentmanager'), $permission);
+    }
   }
 
   public function testContentManagerCannotInheritSiteOwnerCapabilities(): void {

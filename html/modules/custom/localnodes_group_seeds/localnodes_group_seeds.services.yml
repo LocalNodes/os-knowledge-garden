@@ -1,0 +1,16 @@
+services:
+  logger.channel.localnodes_group_seeds:
+    parent: logger.channel_base
+    arguments: ['localnodes_group_seeds']
+
+  localnodes_group_seeds.seeder:
+    class: Drupal\localnodes_group_seeds\GroupSeeder
+    arguments: ['@keyvalue', '@logger.channel.localnodes_group_seeds']
+    tags:
+      - { name: service_collector, tag: localnodes_group_seed, call: addSeed }
+
+  localnodes_group_seeds.welcome:
+    class: Drupal\localnodes_group_seeds\Seed\WelcomeSeed
+    arguments: ['@entity_type.manager', '@config.factory', '@keyvalue', '@uuid']
+    tags:
+      - { name: localnodes_group_seed }

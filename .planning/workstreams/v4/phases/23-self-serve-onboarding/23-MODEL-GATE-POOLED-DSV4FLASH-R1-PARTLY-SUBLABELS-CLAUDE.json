@@ -1,0 +1,17 @@
+[
+ {
+  "id": "S01",
+  "sublabel": "loose",
+  "reason": "This merges two excerpt definitions and adds 'political' to 'administrative abstractions'. No attribution is involved."
+ },
+ {
+  "id": "S05",
+  "sublabel": "loose",
+  "reason": "The listing is accurate. The gloss of P2P as peer-to-peer or peer production is context the excerpt does not give."
+ },
+ {
+  "id": "S06",
+  "sublabel": "misattribution",
+  "reason": "The sentence credits 'The Plan' with broadening the call. The excerpt credits an unnamed 'It' in text that comes before the Commons Transition Plan is listed."
+ }
+]

@@ -1,0 +1,3 @@
+# The sponsored set-up form says 'practice fund' on a real network (LOW)
+
+From phase 38 (research open question 2). `TreasuryCreateForm` uses its sponsored intro ("Set up the practice fund…") whenever sponsorship is required, a site-wide setting not tied to a test network, so on a non-test network it would sit beside the before-real-money notice. It cannot show today: F16 allows no non-test network until the owner picks the launch network, and sponsored creation refuses non-test networks (C16). Gate: fix before any non-test network is registered. Next step: word the sponsored intro from the offered networks' isTestnet() flags.

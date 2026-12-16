@@ -1,0 +1,7 @@
+      // Someone else ending this membership is a removal, whichever screen
+      // or bulk action did it. Leaving on one's own is not. A removal alone
+      // never closes reading; only the organizer's explicit safety choice does.
+      $actor = (int) \Drupal::currentUser()->id();
+      if ($actor > 0 && $actor !== (int) $relationship->getEntityId()) {
+        \Drupal::service('localnodes_platform.group_notice_cleanup')->recordRemoval((int) $relationship->getEntityId(), (int) $relationship->getGroupId());
+      }

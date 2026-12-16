@@ -1,0 +1,155 @@
+05d42c57-5fcb-4220-a98f-3878d1e3d8ff:
+  uuid: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  created: now|00:00
+  label: Neighborhood common room
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: direct
+  field_group_allowed_visibility:
+  - public
+  - community
+  description: '<p>Welcome to Maple Street Neighbors. This is the shared room for our two blocks: a calendar,
+    a library, quick polls and the monthly update. Anyone may join this made-up association on the demo.
+    Read the public pages before joining, or sign in for the community pages and events. Our small shared
+    pot uses practice money.</p>'
+  members:
+  - 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  - 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  - a77010da-231c-4d78-8d48-ae667f0e3e51
+  - 87526fdb-b259-4bdd-bff0-5c8084222177
+  - 3fb45950-57f4-44ab-9134-9491c2880f7a
+  - cde533a6-36cf-4e4e-ba4f-61184a21d267
+  - daca3322-d5a9-4800-9cb9-7dd00466ee04
+  - caf63e99-d50d-4c1c-9b2f-53db934b416d
+  - ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  - fe5b592e-8437-4f51-a170-992666c22d8b
+  - 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+  - 1f332163-4043-49b3-ad4c-04f17914e749
+  - dee3aa36-6330-469a-840c-66c37fc01e09
+  - 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+  - d666fb1c-775b-4400-8151-70d7cebda343
+  - 9e636b07-0049-4c30-abae-f3d859911448
+  - 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+  - 91a87845-43ea-47c2-81ef-13c050a3a6ee
+  - 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+  - 025b74f0-629b-41a6-936f-3199eb8c5a50
+  managers:
+  - 621ebce7-8dd5-4066-ad5f-5d524cfff931
+d4301fc6-0ff9-46f3-b309-6a274366a0c5:
+  uuid: d4301fc6-0ff9-46f3-b309-6a274366a0c5
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  created: now|00:00
+  label: Maple Block
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: added
+  field_group_allowed_visibility:
+  - group
+  description: <p>A place for neighbours on the Maple block to keep block notes and help one another.
+    Membership is by invitation. The association calendar and shared library are in Neighborhood common
+    room; our block notes stay here. Ask Felix about joining. This demo contains no home addresses.</p>
+  members:
+  - 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  - 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  - a77010da-231c-4d78-8d48-ae667f0e3e51
+  - 87526fdb-b259-4bdd-bff0-5c8084222177
+  - 3fb45950-57f4-44ab-9134-9491c2880f7a
+  - cde533a6-36cf-4e4e-ba4f-61184a21d267
+  - daca3322-d5a9-4800-9cb9-7dd00466ee04
+  - caf63e99-d50d-4c1c-9b2f-53db934b416d
+  - ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  - fe5b592e-8437-4f51-a170-992666c22d8b
+  managers:
+  - 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+4c850081-3920-4fda-8c2a-95acf4ec418d:
+  uuid: 4c850081-3920-4fda-8c2a-95acf4ec418d
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+  created: now|00:00
+  label: Cedar Block
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: added
+  field_group_allowed_visibility:
+  - group
+  description: <p>A place for neighbours on the Cedar block to keep block notes and welcome new people.
+    Membership is by invitation. Our records are for our block members. Ask Rina about joining. You can
+    read association-wide pages without joining Cedar.</p>
+  members:
+  - 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+  - 1f332163-4043-49b3-ad4c-04f17914e749
+  - dee3aa36-6330-469a-840c-66c37fc01e09
+  - 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+  - d666fb1c-775b-4400-8151-70d7cebda343
+  - 9e636b07-0049-4c30-abae-f3d859911448
+  - 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+  - 91a87845-43ea-47c2-81ef-13c050a3a6ee
+  - 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+  - 025b74f0-629b-41a6-936f-3199eb8c5a50
+  managers:
+  - 4e18213f-71f5-466a-b1b8-b4cbdc74b88a
+f7366b3b-41b3-46e5-a69b-7b199e10a78f:
+  uuid: f7366b3b-41b3-46e5-a69b-7b199e10a78f
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: a77010da-231c-4d78-8d48-ae667f0e3e51
+  created: now|00:00
+  label: Block party team
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: direct
+  field_group_allowed_visibility:
+  - community
+  description: <p>We arrange the neighbourhood's gathering in the shared garden. Our checklist and planning
+    event are shared with signed-in neighbours. Anyone may join the team on the demo. Ask Priya or Bea
+    what needs doing. The team does not have its own fund.</p>
+  members:
+  - a77010da-231c-4d78-8d48-ae667f0e3e51
+  - 3fb45950-57f4-44ab-9134-9491c2880f7a
+  - ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  - 1f332163-4043-49b3-ad4c-04f17914e749
+  - dee3aa36-6330-469a-840c-66c37fc01e09
+  - 0bb257fb-5bad-4d6b-9630-0484bd4cbf88
+  managers:
+  - a77010da-231c-4d78-8d48-ae667f0e3e51
+a529511b-9658-4466-a38e-44a4c88b021b:
+  uuid: a529511b-9658-4466-a38e-44a4c88b021b
+  langcode: en
+  image: null
+  image_alt: ''
+  files: []
+  uid: cde533a6-36cf-4e4e-ba4f-61184a21d267
+  created: now|00:00
+  label: Tool share
+  type: flexible_group
+  field_flexible_group_visibility: public
+  field_group_allowed_join_method: direct
+  field_group_allowed_visibility:
+  - public
+  - community
+  description: <p>We look after the association's shared kit. Our lending rules are public so you can
+    see how borrowing works. Association members can borrow; you do not need to join this team to ask
+    for an item. Join the team on the demo if you want to help look after the kit. Ask Mateo or Niko to
+    arrange a loan.</p>
+  members:
+  - cde533a6-36cf-4e4e-ba4f-61184a21d267
+  - fe5b592e-8437-4f51-a170-992666c22d8b
+  - 1d8ac3a9-f109-4f1b-b392-e24ceab81e66
+  - 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+  - 025b74f0-629b-41a6-936f-3199eb8c5a50
+  managers:
+  - cde533a6-36cf-4e4e-ba4f-61184a21d267

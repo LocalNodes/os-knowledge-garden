@@ -42,10 +42,15 @@ dependencies:
   - social:social_tagging
   - social:social_group_default_route
   - social:social_event_addtocal
+  # The newsletter's setting and mail type (22.2-27, P9); already on every
+  # fresh install through flexible groups and search.
+  - social:social_email_broadcast
   # Month calendar of the events each visitor may see.
   - localnodes_platform:localnodes_events_calendar
   # Events: who reaches an event's attendee list.
   - localnodes_platform:localnodes_events
+  # Reports, and removing items outside members-only groups.
+  - localnodes_platform:localnodes_moderation
   # Informal quick questions in a group, for its members only.
   - localnodes_platform:localnodes_quick_poll
   # Group set-up and decision records, enabled on fresh install.

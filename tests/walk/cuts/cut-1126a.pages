@@ -1,0 +1,113 @@
+# Pages cut 1126a adds or changes (an existing site gets the decision records
+# and group set-up modules on its first start on this cut).
+#
+# A page line: <walkers> <path> [<neighbour path>]. Walkers are member,
+# organizer or both (comma-separated); {group} is the group's id. The neighbour
+# is a page of the same kind (a group tab against the Fund tab).
+#
+# Indented lines under a page (the approved canvas is the acceptance test):
+#   canvas <desktop screen> [<phone screen>]  the approved screen, under the
+#            lead-handoff folder or the repository: a PNG, or an HTML canvas
+#            with its route (#name or ?query), drawn at 1280 and 390 px
+#   state <words>            the state the screen shows; the walk's page must be in it
+#   word <text>              a word a visitor reads on the screen (one per line)
+#   control <label> [-> /path]  a link or button; with ->, the link must lead there
+#   named <word or control> -- <reason>  a NAMED CHANGE: left out or changed on purpose
+# A page with no canvas line says "no approved screen" and is compared with
+# its neighbour only. The canvas list: lead-handoff/chief/APPROVED-CANVASES-1126.md.
+
+# Decisions in Every Group, screen 2 (approved 11-26). The words are the
+# canvas's NOTES.md, screen 2.
+member /group/{group}/decisions /group/{group}/treasury
+  canvas decisions-every-group-canvas/02-member-desktop.png decisions-every-group-canvas/02-member-phone.png
+  state a group anyone can join, no decisions yet, nobody chosen to decide; seen by a member
+  word No decisions yet
+  word A decision is something this group agrees on together, such as a rule, a plan or how to spend money. One of the people who decide proposes it, and the others respond.
+  word In this group, the organizer chooses who decides. Nobody has been chosen yet.
+  word You can read every decision shared with this group.
+  control Decisions -> /group/{group}/decisions
+
+# Decisions in Every Group, screen 3: the organizer's first screen.
+organizer /group/{group}/decisions /group/{group}/treasury
+  canvas decisions-every-group-canvas/03-organizer-desktop.png decisions-every-group-canvas/03-organizer-phone.png
+  state a group anyone can join, no decisions yet, nobody chosen to decide; seen by its organizer
+  word No decisions yet
+  word A decision is something this group agrees on together, such as a rule, a plan or how to spend money. One of the people who decide proposes it, and the others respond.
+  word Anyone can join this group, so you choose who decides. Add them below; then any of them can propose a decision.
+  word Add the people who decide
+  word You stay ticked unless someone else is. Later changes to this list ask for a reason.
+  word Changing them is itself a decision.
+  control Decisions -> /group/{group}/decisions
+  control Show all
+  control Decision rules
+
+# House canvas words are as drawn for a house (25.3, approved 11-12). Lines
+# that name the group, a member or a count are left out (they change with the
+# site). On a general group the kind's own words replace "house" (Decisions in
+# Every Group, approved 11-26): each such difference is a NAMED CHANGE.
+member,organizer /decision-notices
+  canvas .planning/workstreams/v4/phases/25.3-group-templates/25.3-CANVAS.html#notices
+  state a member's decision notices: a round opened, a block, a round withdrawn or replaced, a round closed
+  word Your notices
+  word Notices link to the record. They do not include proposal text or response counts.
+  word A decision round has opened
+  word A block was recorded
+  word A round was withdrawn or replaced
+  word A decision round has closed
+  word Notices follow your existing preferences while you belong to the house. After you leave or are removed, its notices stop, even where you can still read a page you wrote.
+  control Open decision
+
+# One Door canvas screen 2, "Propose a decision" (approved 11-25). An existing
+# group's roster is empty, so this is a redirect for both on this cut, and
+# the line says the page could not be compared.
+member,organizer /group/{group}/decisions/new
+  canvas p44-canvas/index.html#s2
+  state someone who decides proposes a decision
+
+organizer /group/{group}/decisions/roster /group/{group}/treasury
+  canvas .planning/workstreams/v4/phases/25.3-group-templates/25.3-CANVAS.html#roster
+  state the group's list of the people who decide, seen by its organizer
+  word House roster
+  word Every house member can read house-only items, whether or not they are on this roster. The opening roster and required response count stay with each round.
+  word Each decision, document and topic starts on This house only. Its author can choose Whole community. Only people on a decision's saved roster can respond either way.
+  word Change the roster
+  word Removing someone from an open round's roster withdraws that round. Its responses stay in the history. Start a new round for the current roster.
+  word Member
+  word Action
+  word Reason
+  control Record roster change
+  control Who can change this?
+  control Leave this house
+  control Remove a member
+  control Read roster history
+organizer /group/{group}/decisions/meeting /group/{group}/treasury
+  canvas .planning/workstreams/v4/phases/25.3-group-templates/25.3-CANVAS.html#meeting
+  state recording a decision made at a meeting, by the organizer
+  word Record a meeting decision
+  word Save an attributed report of a decision made in a meeting. This does not create online responses.
+  word Decision title
+  word Meeting date
+  word Who made the decision?
+  word Decision method
+  word Source or minutes
+  word What was decided?
+  word Confirmed by
+  word Human-confirmed meeting report · no online responses collected
+  word This records a decision. It does not authorize or send a payment.
+  control I confirm this is an accurate report of the meeting record.
+  control Save meeting report
+organizer /group/{group}/setup /group/{group}/treasury
+  canvas .planning/workstreams/v4/phases/25.3-group-templates/25.3-CANVAS.html#setup
+  state a house's first set-up, by its organizer. Decisions in Every Group (approved later) has no set-up step after the creation form; if the fix cut follows it, this page is a NAMED CHANGE or leaves the list.
+  word Start your house
+  word A shared place for your documents and decisions, shaped around your house's rules.
+  word Housing group
+  word A library, a house roster, a way to record consensus and a fund the house controls.
+  word House rules, meeting notes, maintenance and shared-spending documents.
+  word Agree, stand aside or block, under the house's rules.
+  word Practice money with no value. The organizer starts as its only approver and can add people. Every payment links to a decision. LocalNodes does not hold the house's money.
+  word How do people join?
+  word New documents, topics and decisions start on This house only. Existing documents keep their current audience.
+  control By invitation
+  control Request to join, with organizer approval
+  control Choose house rules

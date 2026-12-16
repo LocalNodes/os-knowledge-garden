@@ -165,6 +165,11 @@ case "$cmd" in
       touch "$SITE/or_enabled"
     fi ;;
   updatedb) [ "${FAIL_UPDB:-0}" = 1 ] && exit 1 ;;
+  # The recipe step: FAIL_RECIPE=1 makes drush recipe fail; FAIL_RECIPE_NAME=<name> fails it
+  # only for the recipe folder of that name (the last part of the path it is given).
+  recipe)
+    [ "${FAIL_RECIPE:-0}" = 1 ] && exit 1
+    [ -n "${FAIL_RECIPE_NAME:-}" ] && [ "${1##*/}" = "$FAIL_RECIPE_NAME" ] && exit 1 ;;
   cr) [ "${FAIL_FINAL_CR:-0}" = 1 ] && [ -f "$SITE/state/localnodes.install_complete" ] && exit 1 ;;
   state:get)
     [ "${FAIL_STATE:-0}" = 1 ] && exit 1
@@ -175,6 +180,13 @@ case "$cmd" in
   php:eval)
     case "$1" in
       *'"node"'*) [ "${FAIL_NODE_COUNT:-0}" = 1 ] && exit 1; cat "$SITE/nodes" 2>/dev/null || echo 0 ;;
+      # The recipe step reads the install list of $RECIPE_DIR/recipe.yml (STUB_RECIPE_BAD_LIST=1
+      # answers something that is not module names), then reads the listed modules back and
+      # prints the ones that are off (nothing; STUB_RECIPE_NOT_ON=1 prints social_content_report).
+      *recipe.yml*)
+        if [ "${STUB_RECIPE_BAD_LIST:-0}" = 1 ]; then echo 'bad;name'; exit 0; fi
+        awk '/^install:/{f=1;next} f&&/^[^ ]/{f=0} f&&/^  - /{printf "%s%s",(n++?" ":""),substr($0,5)} END{print ""}' "$RECIPE_DIR/recipe.yml" ;;
+      *RECIPE_MODULES*) [ "${STUB_RECIPE_NOT_ON:-0}" = 1 ] && echo social_content_report; exit 0 ;;
       # 23-40 provider flip guard: the module state (1 when $SITE/or_enabled exists)
       # and the vector index item count ($SITE/indexed; INDEXED_OUT overrides it).
       # The redeploy fix: the modules our installed modules require ($SITE/mods_req, one per
@@ -216,6 +228,12 @@ case "$cmd" in
     # address) on stdout; otherwise one fixed line on stderr and exit 1.
     if [ -f "$SITE/w3_ok" ]; then echo "${W3_OUT:-0x00000000000000000000000000000000000000A1}"; exit 0; fi
     echo "Web3 check failed: sponsor_not_set_up" >&2; exit 1 ;;
+  localnodes-web3:enrol)
+    # 45-05 (D-23): the site enrols with its fee service. It is recorded in calls like every
+    # command, and the stub answers like the real step: one fixed sentence. FAIL_ENROL=1 is the
+    # step's soft failure sentence on stderr with exit 1 (the entrypoint must shrug it off).
+    if [ "${FAIL_ENROL:-0}" = 1 ]; then echo "The fee service could not be reached. Cron will try again." >&2; exit 1; fi
+    echo "This site is now enrolled with the fee service."; exit 0 ;;
   localnodes:topic-types) [ "${FAIL_TOPIC:-0}" = 1 ] && exit 1; echo "Added 0 page types." ;;
   localnodes:seed-community)
     # Mirrors 23-34's command: fixed sentences only, never the value or a text; a
@@ -250,7 +268,7 @@ DRUSH
 
 run_ep() {  # run_ep DIR [VAR=value ...] -> exit code; output in DIR/out
   local t="$1"; shift
-  env -i PATH="$t/bin:/usr/bin:/bin" HOME="$t" SITE="$t" LOCALNODES_DRUSH="$t/bin/drush" \
+  env -i PATH="$t/bin:/usr/bin:/bin" HOME="$t" SITE="$t" LOCALNODES_DRUSH="$t/bin/drush" LOCALNODES_RECIPES_DIR="$ROOT/recipes" \
     DRUPAL_HASH_SALT=test DEMO_MODULE=localnodes_demo "$@" \
     /bin/bash "$ENTRYPOINT" > "$t/out" 2>&1
   echo $?
@@ -258,7 +276,7 @@ run_ep() {  # run_ep DIR [VAR=value ...] -> exit code; output in DIR/out
 
 run_ep_unset() {  # run_ep_unset DIR [VAR=value ...]: as run_ep, with DEMO_MODULE not in the environment
   local t="$1"; shift
-  env -i PATH="$t/bin:/usr/bin:/bin" HOME="$t" SITE="$t" LOCALNODES_DRUSH="$t/bin/drush" \
+  env -i PATH="$t/bin:/usr/bin:/bin" HOME="$t" SITE="$t" LOCALNODES_DRUSH="$t/bin/drush" LOCALNODES_RECIPES_DIR="$ROOT/recipes" \
     DRUPAL_HASH_SALT=test "$@" \
     /bin/bash "$ENTRYPOINT" > "$t/out" 2>&1
   echo $?
@@ -360,7 +378,7 @@ t="$(new_site)"; touch "$t/installed"
 rc="$(run_ep "$t" FAIL_NODE_COUNT=1)"
 check "count failure: stops (non-zero)" yes "$([ "$rc" != 0 ] && echo yes || echo no)"
 check "count failure: no demo load" 0 "$(calls "$t" "social-demo:add")"
-check "count failure: nothing marked" 0 "$(ls "$t/state" | wc -l | tr -d ' ')"
+check "count failure: nothing marked (the recipe step, which comes first, may be)" 0 "$(ls "$t/state" | grep -vc '^localnodes.install_step.recipe_' || true)"
 check "count failure: error logged" yes "$(has "$t/out" "ERROR: counting nodes failed")"
 
 # 4c. A state read fails: stop, do not treat it as "no marker" and reload/resend.
@@ -536,7 +554,7 @@ gsite() {  # gsite [INDEXED] -> a redeploy fixture holding INDEXED (default 40) 
   echo "${1:-40}" > "$t/indexed"; printf '%s' "$QINFO40" > "$t/qdrant_info"; echo "$t"
 }
 clears() { grep -c '^drush search-api:server-clear ai_knowledge_garden$' "$1/seq" 2>/dev/null || true; }   # clears DIR
-guard_reads() { grep -cE '^drush php:eval .*(moduleExists|getIndexedItemsCount)' "$1/seq" 2>/dev/null || true; }
+guard_reads() { grep -E '^drush php:eval .*(moduleExists|getIndexedItemsCount)' "$1/seq" 2>/dev/null | grep -vc RECIPE_MODULES || true; }   # the recipe step's own read-back is not a guard read
 refused() { grep -c '^REFUSED: AI_PROVIDER=openrouter' "$1/out" 2>/dev/null || true; }     # refused DIR
 errors() { grep -c '^ERROR' "$1/out" 2>/dev/null || true; }                                # errors DIR
 indexes() { calls "$1" "search-api:index"; }                                               # indexes DIR
@@ -881,7 +899,7 @@ check "manual run with web3 on: no drush call names gas_sponsor" 0 "$(names "$t"
 # bound fail this check instead of hanging the test.
 t="$(new_site)"
 start=$(date +%s)
-rc="$(t_out="$t/out"; timeout -k 5 90 env -i PATH="$t/bin:/usr/bin:/bin" HOME="$t" SITE="$t" LOCALNODES_DRUSH="$t/bin/drush" \
+rc="$(t_out="$t/out"; timeout -k 5 90 env -i PATH="$t/bin:/usr/bin:/bin" HOME="$t" SITE="$t" LOCALNODES_DRUSH="$t/bin/drush" LOCALNODES_RECIPES_DIR="$ROOT/recipes" \
   DRUPAL_HASH_SALT=test DEMO_MODULE=none HANG_INDEX=1 INSTALL_INDEX_TIMEOUT=2 \
   /bin/bash "$ENTRYPOINT" > "$t_out" 2>&1; echo $?)"
 took=$(( $(date +%s) - start ))
@@ -912,6 +930,77 @@ if [ -n "${IMAGE:-}" ]; then
 else
   echo "SKIP image checks (set IMAGE to run them)"
 fi
+
+# 13. The site enrols with its fee service (45-05, D-23): drush localnodes-web3:enrol runs once
+#     on every start with WEB3_ENABLED=true (fresh, resume, redeploy), after the readiness check
+#     and before the install marker, outside the sign-up-only gates, and never decides the exit
+#     status, the callbacks or the marker. The stub above has an explicit arm for it, because an
+#     unknown drush command exits 0 and a missing call would otherwise go unseen.
+enrols() { n="$(calls "$1" "localnodes-web3:enrol")"; echo "${n:-0}"; }                 # enrols DIR
+ENROL_WARN="Warning: the fee service enrolment step did not finish; cron will try again."
+outcome() {  # outcome DIR RC -> "<rc> <callback statuses> <marker>", what a failed enrolment must not change
+  echo "$2 $(cb_statuses "$1") $([ -s "$1/state/localnodes.install_complete" ] && echo yes || echo no)"
+}
+resumesite() {  # resumesite -> a site whose install stopped part-way (installed, nodes, no marker)
+  local t; t="$(new_site)"; touch "$t/installed"; echo 18 > "$t/nodes"; echo "$t"
+}
+# 13a. Fresh sign-up practice site: one call, after the check, before the marker; ready as before.
+t="$(new_site)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3)"
+check "enrol, fresh practice: exit 0, creating_user then ready, one enrol call" "0 creating_user,ready 1" "$rc $(cb_statuses "$t") $(enrols "$t")"
+check "enrol, fresh practice: after the check, before the install marker" "yes yes" "$(before "$t" "drush localnodes-web3:check" "drush localnodes-web3:enrol") $(before "$t" "drush localnodes-web3:enrol" "drush state:set localnodes.install_complete")"
+check "enrol, fresh practice: the step's sentence is in the output" yes "$(has "$t/out" "This site is now enrolled with the fee service.")"
+# 13b. Fresh manual run with web3 on (no callback variables, no check): still one call.
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $W3)"
+check "enrol, fresh manual run: exit 0, one enrol call, no check, no callback" "0 1 0 0" "$rc $(enrols "$t") $(w3_checks "$t") $(cbs "$t")"
+check "enrol, fresh manual run: before the install marker" yes "$(before "$t" "drush localnodes-web3:enrol" "drush state:set localnodes.install_complete")"
+# 13c. Resume: a failing check stops the run before the enrol step; the run that passes enrols once.
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $CB $W3 WEB3_CHECK_TRIES=2)"
+check "enrol, check still failing: non-zero, no enrol call yet" "yes 0" "$(nonzero "$rc") $(enrols "$t")"
+touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3)"
+check "enrol, resume after a failed check: exit 0, RESUMING INSTALL, one enrol call in all" "0 yes 1" "$rc $(has "$t/out" "RESUMING INSTALL") $(enrols "$t")"
+t="$(resumesite)"; rc="$(run_ep "$t" $ORG $W3)"
+check "enrol, resume of a manual run: exit 0, RESUMING INSTALL, one enrol call" "0 yes 1" "$rc $(has "$t/out" "RESUMING INSTALL") $(enrols "$t")"
+# 13d. Redeploy: one call, after the module enable and the ready callback, before the demo module step.
+t="$(rsite)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3)"
+check "enrol, practice redeploy: exit 0, ready sent, one enrol call" "0 ready 1" "$rc $(cb_statuses "$t") $(enrols "$t")"
+check "enrol, practice redeploy: after the enable and ready, before the demo module step" "yes yes yes" "$(before "$t" "drush en localnodes_web3" "drush localnodes-web3:enrol") $(before "$t" "callback ready" "drush localnodes-web3:enrol") $(before "$t" "drush localnodes-web3:enrol" "drush en localnodes_demo")"
+t="$(rsite)"; printf now > "$t/state/localnodes.organizer_activated"; rc="$(run_ep "$t" $ORG $CB $W3)"
+check "enrol, activated redeploy: no check, no callback, still one enrol call" "0 0 0 1" "$rc $(w3_checks "$t") $(cbs "$t") $(enrols "$t")"
+t="$(rsite)"; rc="$(run_ep "$t" $ORG $W3)"
+check "enrol, manual redeploy with web3 on: exit 0, one enrol call" "0 1" "$rc $(enrols "$t")"
+# 13e. Web3 off, unset or false: never.
+t="$(new_site)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB)"
+check "enrol, web3 unset, fresh: no enrol call" "0 0" "$rc $(enrols "$t")"
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $CB WEB3_ENABLED=false)"
+check "enrol, web3 false, fresh: no enrol call" "0 0" "$rc $(enrols "$t")"
+t="$(resumesite)"; rc="$(run_ep "$t" $ORG)"
+check "enrol, web3 unset, resume: no enrol call" "0 0" "$rc $(enrols "$t")"
+t="$(rsite)"; rc="$(run_ep "$t" $ORG $CB)"
+check "enrol, web3 unset, redeploy: no enrol call" "0 0" "$rc $(enrols "$t")"
+t="$(rsite)"; rc="$(run_ep "$t" $ORG $CB WEB3_ENABLED=false)"
+check "enrol, web3 false, redeploy: no enrol call" "0 0" "$rc $(enrols "$t")"
+# 13f. A redeploy whose localnodes_web3 enable failed never asks: the command does not exist there.
+t="$(rsite)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3 FAIL_EN_W3=1)"
+check "enrol, redeploy whose enable fails: exit 0, no enrol call" "0 0" "$rc $(enrols "$t")"
+t="$(rsite)"; rc="$(run_ep "$t" $ORG $W3 FAIL_EN_W3=1)"
+check "enrol, manual redeploy whose enable fails: exit 0, no enrol call" "0 0" "$rc $(enrols "$t")"
+# 13g. A failing step changes nothing but one warning line: exit status, callbacks and marker
+#      are those of the same run without the failure.
+t="$(new_site)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3)"; base_fresh="$(outcome "$t" "$rc")"
+t="$(new_site)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3 FAIL_ENROL=1)"
+check "enrol fails, fresh practice: same exit, callbacks and marker as without" "$base_fresh" "$(outcome "$t" "$rc")"
+check "enrol fails, fresh practice: asked once, warning line printed, run completes" "1 yes yes" "$(enrols "$t") $(has "$t/out" "$ENROL_WARN") $(has "$t/out" "=== FRESH INSTALL COMPLETE ===")"
+check "enrol fails, fresh practice: the ready callback still carries the address" "\"$W3ADDR\"" "$(cb_get "$t" 2 relayer_address)"
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $W3 FAIL_ENROL=1)"
+check "enrol fails, fresh manual run: exit 0, marker written, warning printed" "0 yes yes" "$rc $([ -s "$t/state/localnodes.install_complete" ] && echo yes || echo no) $(has "$t/out" "$ENROL_WARN")"
+t="$(resumesite)"; rc="$(run_ep "$t" $ORG $W3 FAIL_ENROL=1)"
+check "enrol fails, resume: exit 0, marker written, warning printed" "0 yes yes" "$rc $([ -s "$t/state/localnodes.install_complete" ] && echo yes || echo no) $(has "$t/out" "$ENROL_WARN")"
+t="$(rsite)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3)"; base_redeploy="$(outcome "$t" "$rc")"
+t="$(rsite)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3 FAIL_ENROL=1)"
+check "enrol fails, redeploy: same exit, callbacks and marker as without" "$base_redeploy" "$(outcome "$t" "$rc")"
+check "enrol fails, redeploy: asked once, warning printed, EXISTING INSTALL READY" "1 yes yes" "$(enrols "$t") $(has "$t/out" "$ENROL_WARN") $(has "$t/out" "=== EXISTING INSTALL READY ===")"
+# 13h. The entrypoint's own words: the helper writes no configuration (CLAUDE.md).
+check "enrol: the helper is the only new drush call and sets no configuration" "1 0" "$(grep -c 'DRUSH localnodes-web3:enrol' "$ENTRYPOINT") $(grep -c 'config:set' "$ENTRYPOINT")"
 
 # 14. A redeploy turns on the modules our installed modules newly require. On the published
 #     image a redeploy ran `drush en localnodes_web3` and the demo module; both were already on,
@@ -956,6 +1045,105 @@ check "required-module read hangs: ended, exit 0, apache started, says so" "0 ye
 # The read back fails: the line still names what was turned on.
 t="$(reqsite)"; rc="$(run_ep "$t" $ORG FAIL_REQ_READBACK=1)"
 check "required-module read back fails: exit 0, the line names the modules" "0 yes" "$rc $(has "$t/out" "ERROR: could not read the module list back after turning on: localnodes_consensus localnodes_group_setup localnodes_proposal_feed.")"
+# 15. A fresh install applies the meetup recipe through one helper. The helper turns the recipe's
+#     own modules on with an ordinary drush en (a recipe's own install skips a module's config
+#     entities and optional config), reads them back, runs drush recipe for the config actions,
+#     and marks the step only after all of that. A redeploy never applies a recipe.
+RECIPE_FILE="$ROOT/recipes/localnodes_meetup/recipe.yml"
+recipe_list() { awk '/^install:/{f=1;next} f&&/^[^ ]/{f=0} f&&/^  - /{printf "%s%s",(n++?" ":""),substr($0,5)} END{print ""}' "$1"; }   # the install list, in file order
+RECIPE_EN="drush en $(recipe_list "$RECIPE_FILE") -y"
+recipe_runs() { grep -c '^drush recipe ' "$1/seq" 2>/dev/null || true; }                                                          # recipe_runs DIR
+recipe_order() {  # recipe_order DIR: yes if platform en < the recipe's en < drush recipe < step marker < first cache rebuild
+  local a b c d e
+  a="$(line_of "$1" 'drush en localnodes_platform -y')"; b="$(line_of "$1" "$RECIPE_EN")"; c="$(line_of "$1" "drush recipe $ROOT/recipes/localnodes_meetup")"
+  d="$(line_of "$1" 'drush state:set localnodes.install_step.recipe_localnodes_meetup ')"; e="$(line_of "$1" 'drush cr')"
+  [ -n "$a" ] && [ -n "$b" ] && [ -n "$c" ] && [ -n "$d" ] && [ -n "$e" ] && [ "$a" -lt "$b" ] && [ "$b" -lt "$c" ] && [ "$c" -lt "$d" ] && [ "$d" -lt "$e" ] && echo yes || echo no
+}
+# 15a, 15b. Fresh install: the steps in order, the recipe applied once, the step marked.
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $CB)"
+check "recipe fresh: exit 0, install complete" "0 yes" "$rc $(has "$t/out" "=== FRESH INSTALL COMPLETE ===")"
+check "recipe fresh: platform en, recipe modules en, drush recipe, step marker, first cache rebuild (in that order)" yes "$(recipe_order "$t")"
+check "recipe fresh: the recipe runs once, the step is marked, the helper said so" "1 yes yes" "$(recipe_runs "$t") $(marked "$t" recipe_localnodes_meetup) $(has "$t/out" "Applying recipe localnodes_meetup...")"
+check "recipe fresh: the modules are named in one drush en, the list is read back once" "1 1" "$(grep -cxF "$RECIPE_EN" "$t/seq") $(grep -c '^drush php:eval .*RECIPE_MODULES' "$t/seq")"
+# 15c. A resume with the step already done: no second recipe run, and it says why.
+t="$(new_site)"; touch "$t/installed"; echo 18 > "$t/nodes"; printf '%s' now > "$t/state/localnodes.install_step.recipe_localnodes_meetup"
+rc="$(run_ep "$t" $ORG $CB)"
+check "recipe resume, step done: exit 0, no drush recipe, no module enable for it, skip line printed" "0 0 0 yes" "$rc $(recipe_runs "$t") $(grep -cxF "$RECIPE_EN" "$t/seq") $(has "$t/out" "Recipe localnodes_meetup already applied; skipping.")"
+# 15d. drush recipe fails: the closed reason, the step marker unset, no install marker.
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $CB FAIL_RECIPE=1)"
+check "recipe fails: stops, one failed callback with platform_enable_failed" "yes 1 \"platform_enable_failed\"" "$(nonzero "$rc") $(failed_count "$t") $(cb_get "$t" 1 reason)"
+check "recipe fails: step marker unset, no install marker, no page types" "no no 0" "$(marked "$t" recipe_localnodes_meetup) $([ -s "$t/state/localnodes.install_complete" ] && echo yes || echo no) $(calls "$t" "localnodes:topic-types")"
+# 15e. A listed module is not on after the enable: the same reason, drush recipe never runs.
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $CB STUB_RECIPE_NOT_ON=1)"
+check "recipe module not on: stops, platform_enable_failed, no drush recipe, step marker unset" "yes \"platform_enable_failed\" 0 no" "$(nonzero "$rc") $(cb_get "$t" 1 reason) $(recipe_runs "$t") $(marked "$t" recipe_localnodes_meetup)"
+check "recipe module not on: the line names the module" yes "$(has "$t/out" "ERROR: recipe localnodes_meetup: modules not on after enabling: social_content_report")"
+# 15f. The list read answers something that is not module names: nothing is named to drush en.
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $CB STUB_RECIPE_BAD_LIST=1)"
+check "recipe bad list: stops, no second drush en, no drush recipe, says so" "yes 0 0 yes" "$(nonzero "$rc") $(grep -cxF "$RECIPE_EN" "$t/seq") $(recipe_runs "$t") $(has "$t/out" "ERROR: the module list of recipe localnodes_meetup could not be read.")"
+check "recipe bad list: nothing of the bad answer reached drush" 0 "$(grep -c 'bad' "$t/seq")"
+# 15g. A redeploy never applies a recipe.
+t="$(new_site)"; touch "$t/installed"; echo 18 > "$t/nodes"; echo x > "$t/state/localnodes.install_complete"
+rc="$(run_ep "$t" $ORG $CB)"
+check "recipe redeploy: ready, no drush recipe, no recipe step marker" "0 yes 0 no" "$rc $(has "$t/out" "=== EXISTING INSTALL READY ===") $(recipe_runs "$t") $(marked "$t" recipe_localnodes_meetup)"
+check "recipe: the entrypoint sets no configuration itself" "0 0" "$(grep -c 'config:set' "$ENTRYPOINT") $(grep -cE '\$DRUSH (config:import|cim|deploy)' "$ENTRYPOINT")"
+
+# 16. A fresh install with WEB3_ENABLED=true turns the practice stack on through the practice-fund
+#     recipe: the same helper, run after the meetup recipe, inside the web3 branch only. The helper
+#     enables localnodes_web3 with an ordinary drush en, reads it back, runs drush recipe, and marks
+#     the step. A stop at any of these reports web3_enable_failed with the step unmarked. Web3 off,
+#     unset or false gets no practice step, and a redeploy applies no recipe.
+PRACTICE_STEP=recipe_localnodes_practice_fund
+practice_order() {  # practice_order DIR: yes if meetup recipe < web3 en < practice drush recipe < practice step marker
+  local m e r k
+  m="$(line_of "$1" "drush recipe $ROOT/recipes/localnodes_meetup")"; e="$(line_of "$1" 'drush en localnodes_web3 -y')"
+  r="$(line_of "$1" "drush recipe $ROOT/recipes/localnodes_practice_fund")"; k="$(line_of "$1" "drush state:set localnodes.install_step.$PRACTICE_STEP ")"
+  [ -n "$m" ] && [ -n "$e" ] && [ -n "$r" ] && [ -n "$k" ] && [ "$m" -lt "$e" ] && [ "$e" -lt "$r" ] && [ "$r" -lt "$k" ] && echo yes || echo no
+}
+practice_lines() { grep -c 'localnodes_practice_fund' "$1/seq" 2>/dev/null || true; }   # practice_lines DIR
+# 16a. Fresh practice install: the steps in order, the recipe applied once, the step marked.
+t="$(new_site)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3)"
+check "practice recipe fresh: exit 0, ready sent, install complete" "0 creating_user,ready yes" "$rc $(cb_statuses "$t") $(has "$t/out" "=== FRESH INSTALL COMPLETE ===")"
+check "practice recipe fresh: meetup recipe, web3 en, practice drush recipe, step marker (in that order)" yes "$(practice_order "$t")"
+check "practice recipe fresh: web3 enabled once, practice recipe run once, step marked, helper said so" "1 yes yes" "$(enabled "$t" localnodes_web3) $(marked "$t" $PRACTICE_STEP) $(has "$t/out" "Applying recipe localnodes_practice_fund...")"
+check "practice recipe fresh: the meetup recipe ran once as well, so two recipe runs in all" 2 "$(recipe_runs "$t")"
+# 16b. The web3 enable fails: web3_enable_failed, the step unmarked, no practice recipe run.
+t="$(new_site)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3 FAIL_EN_W3=1)"
+check "practice recipe, web3 enable fails: stops, web3_enable_failed, step unmarked, no practice drush recipe" "yes \"web3_enable_failed\" no 0" "$(nonzero "$rc") $(cb_get "$t" "$(cbs "$t")" reason) $(marked "$t" $PRACTICE_STEP) $(grep -c "^drush recipe $ROOT/recipes/localnodes_practice_fund" "$t/seq")"
+check "practice recipe, web3 enable fails: no install marker, no check, no ready" "no 0 0" "$([ -s "$t/state/localnodes.install_complete" ] && echo yes || echo no) $(w3_checks "$t") $(grep -c '"status":"ready"' "$t/callbacks")"
+# 16c. drush recipe fails for the practice recipe only: web3_enable_failed, meetup step kept, practice step unmarked.
+t="$(new_site)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3 FAIL_RECIPE_NAME=localnodes_practice_fund)"
+check "practice recipe fails: stops, web3_enable_failed, meetup step marked, practice step unmarked" "yes \"web3_enable_failed\" yes no" "$(nonzero "$rc") $(cb_get "$t" "$(cbs "$t")" reason) $(marked "$t" recipe_localnodes_meetup) $(marked "$t" $PRACTICE_STEP)"
+check "practice recipe fails: no install marker, no check, no ready" "no 0 0" "$([ -s "$t/state/localnodes.install_complete" ] && echo yes || echo no) $(w3_checks "$t") $(grep -c '"status":"ready"' "$t/callbacks")"
+# 16d. A resume with both steps already done: no drush recipe line at all, and it says why.
+t="$(new_site)"; touch "$t/installed" "$t/w3_ok"; echo 18 > "$t/nodes"
+printf now > "$t/state/localnodes.install_step.recipe_localnodes_meetup"; printf now > "$t/state/localnodes.install_step.$PRACTICE_STEP"
+rc="$(run_ep "$t" $ORG $CB $W3)"
+check "practice recipe resume, both steps done: exit 0, no drush recipe, skip line printed, finished" "0 0 yes yes" "$rc $(recipe_runs "$t") $(has "$t/out" "Recipe localnodes_practice_fund already applied; skipping.") $([ -s "$t/state/localnodes.install_complete" ] && echo yes || echo no)"
+# 16e. Web3 off, unset or false: no line of the run names the practice recipe, and the install is otherwise as before.
+for W3MODE in off unset false; do
+  t="$(new_site)"; touch "$t/w3_ok"
+  case "$W3MODE" in
+    off)   rc="$(run_ep "$t" $ORG $CB WEB3_ENABLED=)" ;;
+    unset) rc="$(run_ep "$t" $ORG $CB)" ;;
+    false) rc="$(run_ep "$t" $ORG $CB WEB3_ENABLED=false)" ;;
+  esac
+  check "practice recipe, web3 $W3MODE: exit 0, complete, one recipe run (the meetup one), no line names the practice recipe, step unmarked" "0 yes 1 0 no" "$rc $(has "$t/out" "=== FRESH INSTALL COMPLETE ===") $(recipe_runs "$t") $(practice_lines "$t") $(marked "$t" $PRACTICE_STEP)"
+done
+# 16f. A redeploy with web3 on: the module is named once, no recipe runs, no practice step marker.
+t="$(rsite)"; touch "$t/w3_ok"; rc="$(run_ep "$t" $ORG $CB $W3)"
+check "practice recipe, redeploy with web3 on: exit 0, ready, web3 en once, no drush recipe, no practice line" "0 yes 1 0 0" "$rc $(has "$t/out" "=== EXISTING INSTALL READY ===") $(enabled "$t" localnodes_web3) $(recipe_runs "$t") $(practice_lines "$t")"
+t="$(rsite)"; rc="$(run_ep "$t" $ORG $CB $W3 FAIL_EN_W3=1)"
+check "practice recipe, redeploy with a failing web3 enable: exit 0, the same warning line, no recipe" "0 yes 0" "$rc $(has "$t/out" "Warning: localnodes_web3 could not be enabled on this redeploy; group funds and decisions are off.") $(recipe_runs "$t")"
+# 16g, 16h. The organiser's set-up calls run with direct indexing off (as the demo load and the seed
+#     do): the first group's welcome saves a topic, and an embedding quota error in post-request
+#     indexing must not end the command non-zero. Every other organiser-path command stays undeferred.
+t="$(new_site)"; rc="$(run_ep "$t" $ORG $CB)"
+check "organizer-setup path: exit 0, the setup command runs once with direct indexing off, the welcome command not at all" "0 1 0" "$rc $(grep -c '^localnodes:organizer-setup DEFER=1$' "$t/calls") $(calls "$t" "localnodes:organizer-welcome")"
+check "organizer-setup path: the command is called once in all, and the page types command is not deferred" "1 0" "$(grep -c '^localnodes:organizer-setup ' "$t/calls") $(grep -c '^localnodes:topic-types DEFER=1$' "$t/calls")"
+t="$(new_site)"; rc="$(run_ep "$t" $ORG)"
+check "organizer-welcome path: exit 0, the welcome command runs once with direct indexing off, the setup command not at all" "0 1 0" "$rc $(grep -c '^localnodes:organizer-welcome DEFER=1$' "$t/calls") $(calls "$t" "localnodes:organizer-setup")"
+check "organizer calls: the entrypoint prefixes both with the deferral" "1 1" "$(grep -c 'LOCALNODES_DEFER_INDEXING=1 \$DRUSH localnodes:organizer-setup$' "$ENTRYPOINT") $(grep -c 'LOCALNODES_DEFER_INDEXING=1 \$DRUSH localnodes:organizer-welcome$' "$ENTRYPOINT")"
+
 # The entrypoint's own words: the step writes no configuration (CLAUDE.md).
 check "required modules: no config:set, no config import, no deploy in the entrypoint" "0 0" "$(grep -c 'config:set' "$ENTRYPOINT") $(grep -cE '\$DRUSH (config:import|cim|deploy)' "$ENTRYPOINT")"
 

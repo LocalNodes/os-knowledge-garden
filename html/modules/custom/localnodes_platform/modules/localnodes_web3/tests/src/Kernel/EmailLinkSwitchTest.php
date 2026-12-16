@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\localnodes_web3\Kernel;
 
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Cache\CacheableResponseInterface;
+use Drupal\Core\Http\Exception\CacheableNotFoundHttpException;
 use Drupal\Core\Serialization\Yaml;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -23,7 +25,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * The emailed sign-in link ships switched off.
+ * The emailed sign-in link ships switched on; a site can switch it off.
  *
  * Off: /user/email-link, /user/email-link/sign-in and
  * /user/email-link/{uid}/{timestamp}/{hash} answer "not found", for a
@@ -78,16 +80,16 @@ final class EmailLinkSwitchTest extends KernelTestBase {
   }
 
   /**
-   * The installed setting is off, and schema-valid.
+   * The installed setting is on, and schema-valid.
    */
-  public function testInstalledOff(): void {
+  public function testInstalledOn(): void {
     $path = $this->container->get('extension.list.module')->getPath('localnodes_web3');
     $installed = Yaml::decode((string) file_get_contents($path . '/config/install/' . EmailLink::SETTINGS . '.yml'));
-    $this->assertSame(['email_link' => FALSE], $installed);
+    $this->assertSame(['email_link' => TRUE], $installed);
     $this->assertConfigSchema($this->container->get('config.typed'), EmailLink::SETTINGS, $installed);
 
     $this->config(EmailLink::SETTINGS)->setData($installed)->save();
-    $this->assertFalse(EmailLink::switchedOn());
+    $this->assertTrue(EmailLink::switchedOn());
     // A site with no setting at all is off too.
     $this->config(EmailLink::SETTINGS)->delete();
     $this->assertFalse(EmailLink::switchedOn());
@@ -141,6 +143,9 @@ final class EmailLinkSwitchTest extends KernelTestBase {
 
   /**
    * Off, the pages refuse on their own too, however they are reached.
+   *
+   * Each "not found" carries the setting's cache tag, so a cached copy goes
+   * when the link is switched on.
    */
   public function testOffPagesRefuseThemselves(): void {
     $this->switchLink(FALSE);
@@ -148,23 +153,33 @@ final class EmailLinkSwitchTest extends KernelTestBase {
     $request->setSession(new Session(new MockArraySessionStorage()));
     $this->container->get('request_stack')->push($request);
 
-    $refusals = 0;
+    $refusals = [];
     foreach ([EmailLinkRequestForm::class, EmailLinkSignInForm::class] as $form) {
       try {
         $form_state = new FormState();
         $this->container->get('form_builder')->buildForm($form, $form_state);
       }
-      catch (NotFoundHttpException) {
-        $refusals++;
+      catch (NotFoundHttpException $e) {
+        $refusals[] = $e;
       }
     }
     try {
       EmailLinkController::create($this->container)->open($request, 2, 1700000000, 'not-a-hash');
     }
-    catch (NotFoundHttpException) {
-      $refusals++;
+    catch (NotFoundHttpException $e) {
+      $refusals[] = $e;
     }
-    $this->assertSame(3, $refusals);
+    $this->assertCount(3, $refusals);
+    foreach ($refusals as $refusal) {
+      $this->assertInstanceOf(CacheableNotFoundHttpException::class, $refusal);
+      $this->assertContains('config:' . EmailLink::SETTINGS, $refusal->getCacheTags());
+    }
+
+    // The check before routing answers the same way.
+    $response = $this->container->get('http_kernel')->handle(Request::create('/user/email-link'));
+    $this->assertSame(404, $response->getStatusCode());
+    $this->assertInstanceOf(CacheableResponseInterface::class, $response);
+    $this->assertContains('config:' . EmailLink::SETTINGS, $response->getCacheableMetadata()->getCacheTags());
   }
 
   /**

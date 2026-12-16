@@ -1,0 +1,66 @@
+{
+ "note": "Sub-labels for the consensus partly items of qwen/qwen3.8-27b pooled run 3 (23-MODEL-GATE-POOLED-run.jsonl lines 251-275); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 4,
+  "misattribution": 1,
+  "partly": 5,
+  "agreement": 4
+ },
+ "items": [
+  {
+   "id": "S06",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Ramos is correctly credited with the trends and obstacles. The sentence drops qualifiers such as 'netarchical capital' and 'eco integrity' and paraphrases slightly.",
+   "second_reason": "Correctly credits Ramos but adds 'mainly' and compresses the sixth trend by omitting ecological integrity."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Accurately paraphrases the commons accumulation cycle versus capital accumulation, but compresses 'open input, participatory process' into 'process'.",
+   "second_reason": "Calls both process and output commons-oriented, whereas the excerpt specifically calls the process participatory and the output commons-oriented."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Combines the Wikipedia/Benkler description with the shared inputs and outputs. It drops 'freely or conditionally' and 'meaningful projects'; no wrong crediting.",
+   "second_reason": "Combines several definitions and shortens the final formulation by omitting maintenance of existing commons without changing attribution."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "misattribution",
+   "claude": "loose",
+   "second": "misattribution",
+   "claude_reason": "The page does list the Plan among P2P proposals and mentions commons infrastructures. The CBPP page's shared-resources wording is paraphrased loosely.",
+   "second_reason": "Assigns the infrastructure focus to the Plan through the page's description; the excerpt assigns that focus to Commons Transition generally."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-05",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Skill-Share Circle details match the excerpt. The claim that this is the group's 'only mention' of seed saving is added framing.",
+   "second_reason": "Adds 'only' and interprets keeping a seed tray damp as seed saving; the skill-share activity remains attributed to the same members."
+  }
+ ]
+}

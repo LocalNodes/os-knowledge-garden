@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * @file
+ * Install-time settings for private messages.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function localnodes_messages_install(): void {
+  _localnodes_messages_configure();
+}
+
+/**
+ * Settings for private messages between members.
+ *
+ * The settings belong to the private_message module, which is installed
+ * first as a dependency, so they are changed here rather than shipped as
+ * YAML. Open Social's own install has already turned the base module's
+ * mail off; this keeps it off whatever order the hooks ran in.
+ */
+function _localnodes_messages_configure(): void {
+  $settings = \Drupal::configFactory()->getEditable('private_message.settings');
+  if ($settings->isNew()) {
+    return;
+  }
+  $settings
+    // A blocked person cannot send at all, rather than sending into a
+    // conversation the other person no longer sees.
+    ->set('ban_mode', 'active')
+    ->set('ban_message', 'This person is not taking messages from you.')
+    ->set('ban_label', 'Block')
+    ->set('unban_label', 'Unblock')
+    ->set('ban_page_label', 'Blocked people')
+    ->set('create_message_label', 'Write a message')
+    ->set('save_message_label', 'Send')
+    ->set('enable_notifications', FALSE)
+    ->set('notify_by_default', FALSE)
+    ->save();
+  $template = \Drupal::configFactory()->getEditable('message.template.private_message_notification');
+  if (!$template->isNew()) {
+    $template->set('status', FALSE)->save();
+  }
+}

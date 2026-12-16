@@ -1,0 +1,17 @@
+---
+status: incomplete
+---
+
+# Job 37 build; runtime pending
+
+2026-11-11. Removed hasContentAccessBypass() and its early return from remove(). Only a MessageInterface referenced by field_activity_message whose bundle is exactly content_reported can receive a leaver exemption, and only when that account currently has view inappropriate reports. No permission to read/manage content exempts ordinary notices. Missing message or another bundle fails closed. Normal never-member behavior, permanent legacy timestamp markers and rejoin clearing stay unchanged. Stored digest pruning keeps only reports the leaver stays eligible for, plus existing eligible other-group cases; queue bytes/text/templates unchanged.
+
+Source checked 2026-11-11: installed social_content_report/config/install/message.template.content_reported.yml names one template for the report_node/report_post/report_comment flaggings. ContentReportActivityContext::getRolesWithPermission() and social_content_report_flagging_access() use view inappropriate reports. close inappropriate reports is the separate closing action and is not the recipient/view gate. activity_creator/ActivityFactory::getFieldMessage() persists field_activity_message from mid. Core queue ActivitySendEmailWorker:191, Advanced Queue ActivitySendEmailJobType:212 and ActivityDigestWorker:138 load that field's target; therefore classification is available at both guard points. Drupal message Entity/Message.php defines bundle=template and getTemplate() uses bundle(). Primary immutable upstream root: https://github.com/goalgorilla/open_social/tree/c78f55395b3b6615451eed7e6a92f8d100939f27 (Open Social 13.1.0); Message is locked 8.x-1.8. All paths were read in the lock-matched installed sources, no upstream edits.
+
+Tests first: required 30-row matrix (mention post, comment post, new node, like, report x node-bypass leaver, group-management leaver, report-permission leaver, plain leaver, never-member manager, rejoined member) failed 11 rows on the broad guard. New code passes those and two missing/wrong-message rows, checking both allows() and filterDigest(). Old two broad-exemption cases are replaced, not left to assert the revoked behavior. Unit cleanup suite 48 tests / 101 assertions passes.
+
+Kernel NoticeDepartureAccessTest has real MessageTemplate/Message records for content_reported and create_mention_post, stored activity references, and mixed report/ordinary digest rows. Three permission data sets (manage all groups, bypass node access, view inappropriate reports) must keep only the report handler's report row after leaving. Ordinary notices are denied even to content bypasses; never-member behavior, permission loss and rejoin remain checked. Existing GroupNoticeCleanupTest keeps both deletion paths, nine-day queue/digest checks and unchanged queue snapshots. Both kernel module/schema lists explicitly include message/filter/text; fixture message field references real storage. No entity interface mocks.
+
+Local focused checks and PHP syntax/whitespace pass. Complete platform units and runner result are recorded in the inbox after the run. Kernel SQL cannot run locally (no PDO driver); no SMTP/report-producer or full browser pass claimed. Public mail text/config/templates, entrypoint, lock and upstream sources are unchanged. Independent Claude review remains external.
+
+Complete local platform-unit result before commit: OK (424 tests, 5302 assertions). Focused cleanup result: OK (48 tests, 101 assertions). Runner kernel still pending.

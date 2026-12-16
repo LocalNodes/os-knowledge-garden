@@ -1,0 +1,127 @@
+[
+ {
+  "id": "S01",
+  "verdict": "supported",
+  "reason": "Both quoted descriptions appear verbatim in the bioregionalism excerpt."
+ },
+ {
+  "id": "S02",
+  "verdict": "partly",
+  "reason": "The excerpt defines society as the entire animate and inanimate community but does not add 'of a region'."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "The ethical premise drawn from cosmopolitanism is stated nearly verbatim in the Cosmo-Local Reader quote."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "The definition matches the excerpt's description almost word for word."
+ },
+ {
+  "id": "S05",
+  "verdict": "partly",
+  "reason": "The six trends match, but the excerpt says 'platform oligopoly', not 'oligarchy', and 'adjudication of national policy'."
+ },
+ {
+  "id": "S06",
+  "verdict": "supported",
+  "reason": "The excerpt cites a chapter in the Cosmolocal Reader with these four editors."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "The excerpt states Benkler's comparison to firm and market production in these terms."
+ },
+ {
+  "id": "S08",
+  "verdict": "supported",
+  "reason": "Krowne's definition of volunteers contributing components combined into a unified work is in the excerpt, alongside Benkler's contrast."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "The quote about intrinsic and self-interested reasons and passion is present."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "Benkler's asymmetric exclusion point and the commons-accumulation cycle are both in the excerpt."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "The excerpt states the plan's non-region adaptation, the FLOK origin and Sumak Yachay, within a policy-papers context."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "The excerpt describes the positive feedback loop and commons-based infrastructures beyond knowledge."
+ },
+ {
+  "id": "S13",
+  "verdict": "supported",
+  "reason": "Excerpt quotes Wikipedia: Benkler-coined term, many people coordinated via internet into large projects, mostly without hierarchy or compensation."
+ },
+ {
+  "id": "S14",
+  "verdict": "supported",
+  "reason": "Excerpt says members take turns teaching small things, such as keeping a seed tray damp."
+ },
+ {
+  "id": "S15",
+  "verdict": "supported",
+  "reason": "Both excerpts state the seed vault key is kept at the old mill."
+ },
+ {
+  "id": "S16",
+  "verdict": "supported",
+  "reason": "Excerpt states the members tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "S17",
+  "verdict": "supported",
+  "reason": "Excerpt states this nearly verbatim."
+ },
+ {
+  "id": "S18",
+  "verdict": "supported",
+  "reason": "Excerpt says volunteers rake out a third, leave it overnight, letting small creatures crawl back."
+ },
+ {
+  "id": "S19",
+  "verdict": "supported",
+  "reason": "Excerpt states it meets in the round room on the last evening of each month."
+ },
+ {
+  "id": "S20",
+  "verdict": "supported",
+  "reason": "Both quoted definitions appear in the excerpt."
+ },
+ {
+  "id": "S21",
+  "verdict": "partly",
+  "reason": "Excerpt defines society as the entire animate and inanimate community; 'of a region' is an added qualifier not stated."
+ },
+ {
+  "id": "S22",
+  "verdict": "supported",
+  "reason": "Quote appears verbatim in the Cosmo-Local Reader excerpt."
+ },
+ {
+  "id": "S23",
+  "verdict": "supported",
+  "reason": "Accurate paraphrase of the ethical premise drawn from cosmopolitanism in the excerpt."
+ },
+ {
+  "id": "S24",
+  "verdict": "supported",
+  "reason": "[2] has Ramos quote; [3] describes inversion: IP/designs available globally, local production for local markets."
+ },
+ {
+  "id": "S25",
+  "verdict": "supported",
+  "reason": "The excerpt states the definition nearly verbatim: reorganizing social and economic life around the natural boundaries of ecosystems that host and sustain us."
+ }
+]

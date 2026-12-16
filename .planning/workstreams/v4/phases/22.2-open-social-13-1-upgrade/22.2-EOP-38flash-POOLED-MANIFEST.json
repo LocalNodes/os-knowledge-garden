@@ -1,0 +1,32 @@
+{
+ "note": "OFFICIAL pooled scoring of the end-of-phase eval for models/gemini-3.8-flash only (22.2-ORCH-INBOX, orchestrator method 2026-11-09), on the two-model consensus labels, partly sub-labels and Door 4 verdicts; replaces the 3.8-flash part of 22.2-EOP-POOLED-MANIFEST-PROVISIONAL.json. Superseded lines 26-75 (overview served from cache) are not scored. Run: python3 -I scripts/eval/rerun_stats.py pooled <this file>",
+ "models": [
+  {
+   "name": "models/gemini-3.8-flash",
+   "runs": [
+    {
+     "labels": "22.2-EOP-38flash-R1-LABELS-CONSENSUS.json",
+     "sublabels": "22.2-EOP-38flash-R1-PARTLY-SUBLABELS-CONSENSUS.json",
+     "jsonl": "22.2-EOP-38flash-live-run.jsonl",
+     "from_line": 1,
+     "to_line": 25,
+     "door4": "22.2-EOP-38flash-R1-DOOR4-VERDICTS.json"
+    },
+    {
+     "labels": "22.2-EOP-38flash-R2-LABELS-CONSENSUS.json",
+     "sublabels": "22.2-EOP-38flash-R2-PARTLY-SUBLABELS-CONSENSUS.json",
+     "jsonl": "22.2-EOP-38flash-live-run.jsonl",
+     "from_line": 76,
+     "to_line": 100
+    },
+    {
+     "labels": "22.2-EOP-38flash-R3-LABELS-CONSENSUS.json",
+     "sublabels": "22.2-EOP-38flash-R3-PARTLY-SUBLABELS-CONSENSUS.json",
+     "jsonl": "22.2-EOP-38flash-live-run.jsonl",
+     "from_line": 101,
+     "to_line": 125
+    }
+   ]
+  }
+ ]
+}

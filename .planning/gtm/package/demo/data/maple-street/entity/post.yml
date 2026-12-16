@@ -1,0 +1,90 @@
+a357e617-b1eb-4602-b706-1eeb61a5bce7:
+  uuid: a357e617-b1eb-4602-b706-1eeb61a5bce7
+  langcode: en
+  type: post
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  field_visibility: 2
+  created: +0 day|09:00
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_post: |-
+    <p><strong>Maple Street Neighbors — monthly update</strong></p>
+    <p>Welcome to this month's round-up. The next few weeks are on the calendar: tools, garden preparation, a walk, the spring meeting and our neighbourhood gathering. Add your name to the events you plan to attend.</p>
+    <p>The tool tryout is on day +2 at 2 pm. Eleven of us chose that time in the poll; eight have signed up for the event so far. Mateo and Niko will be at the shed. Garden preparation is on day +5, and the seedling swap is on day +18. We still need to settle the water question at the spring meeting on day +14, so no planting date has been confirmed.</p>
+    <p>Our gathering is on day +21, from 3 pm to 6 pm in the shared garden. The food-format poll closes on day +3. Fifteen people have answered so far; please add your preference if you have not. Priya and Bea have shared the party checklist from their team group. Tool share has also shared its lending rules, which you can read without joining the team.</p>
+    <p>The small shared pot uses practice money on this demo. It has $964 left after the $36 cup-set purchase. The Budget shows what is set aside for the garden, gathering and paper copies.</p>
+    <p>Read this update here, or pick up a paper copy in the community room. Zora and Jasper will help fold copies on day +1 at 5 pm. If you have something for the next update, tell me at the month-end catch-up on day +27. Please keep private block arrangements in their block groups.</p>
+148a9106-9ef9-4872-baf2-44a2f76d7cd3:
+  uuid: 148a9106-9ef9-4872-baf2-44a2f76d7cd3
+  langcode: en
+  type: post
+  uid: cde533a6-36cf-4e4e-ba4f-61184a21d267
+  field_visibility: 2
+  created: -1 day|09:00
+  group: a529511b-9658-4466-a38e-44a4c88b021b
+  field_post: <p>Tool tryout is set for 2 pm on day +2. Thanks for choosing a time. Add your name to the
+    calendar event if you're coming; the poll did not sign anyone up. The handcart is due back before
+    we start. I'll also look at the sticky latch.</p>
+f4fb0a76-697f-4965-9185-5d4aff683453:
+  uuid: f4fb0a76-697f-4965-9185-5d4aff683453
+  langcode: en
+  type: post
+  uid: 87526fdb-b259-4bdd-bff0-5c8084222177
+  field_visibility: 2
+  created: -1 day|09:00
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_post: <p>The reusable cup set is bought and in the community-room party box. The $36 payment had
+    approval from Pavel and me after the association decision. Our one shared pot is now $964. This is
+    all practice money on the demo; nobody is being charged.</p>
+a9c2c8c8-f202-4326-adad-338fd7231d88:
+  uuid: a9c2c8c8-f202-4326-adad-338fd7231d88
+  langcode: en
+  type: post
+  uid: a77010da-231c-4d78-8d48-ae667f0e3e51
+  field_visibility: 2
+  created: -1 day|09:00
+  group: f7366b3b-41b3-46e5-a69b-7b199e10a78f
+  field_post: <p>The food-format poll is open in Neighborhood common room until day +3. Please choose
+    what would work for you. We are keeping it separate from the gathering signup, so you can answer even
+    if you are not sure you can come. The party checklist is shared in our library.</p>
+2ecd930e-6946-4f62-81b6-78030c99534e:
+  uuid: 2ecd930e-6946-4f62-81b6-78030c99534e
+  langcode: en
+  type: post
+  uid: 3fb45950-57f4-44ab-9134-9491c2880f7a
+  field_visibility: 2
+  created: -2 day|09:00
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_post: <p>Garden preparation on day +5 is for pots and soil, not planting. Water is still a question
+    for the spring meeting. If you have spare labelled seedlings, save them for the swap on day +18.</p>
+a432c3df-c896-46a2-9454-92616223ff31:
+  uuid: a432c3df-c896-46a2-9454-92616223ff31
+  langcode: en
+  type: post
+  uid: ba3fb244-12d9-4af6-8654-dcb0044a3b4a
+  field_visibility: 2
+  created: -5 day|09:00
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_post: <p>I've added the City services contact sheet. It points to the official service listings
+    rather than old phone numbers. Ask me if you need help finding the right waste-collection contact.
+    Please leave home addresses out of the shared stream.</p>
+33d15e68-2bfa-49a4-89d3-9dc54a568c9a:
+  uuid: 33d15e68-2bfa-49a4-89d3-9dc54a568c9a
+  langcode: en
+  type: post
+  uid: 0a100b4b-6507-4c6b-996d-ec97e87a5e98
+  field_visibility: 2
+  created: -9 day|09:00
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_post: <p>Today's work day notes are in the library. Thanks for sorting the pots and washing the
+    cart. The shed latch still needs looking at; Mateo has it on his list for the tool tryout.</p>
+1096dec6-f5a5-4171-aace-b771614b7b07:
+  uuid: 1096dec6-f5a5-4171-aace-b771614b7b07
+  langcode: en
+  type: post
+  uid: 5ecaa67a-5cb2-4390-9581-d74b111aa01d
+  field_visibility: 2
+  created: -11 day|09:00
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  field_post: '<p>New labels are on the shared kit: two tables, a cart and a bulb planter. Please tell
+    Mateo or Niko before borrowing, even if the shelf looks full. The lending list will show future bookings
+    as well as things out today.</p>'

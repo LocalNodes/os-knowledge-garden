@@ -1,0 +1,27 @@
+name: 'LocalNodes meetup'
+description: 'A meetup site: events with sign-up and places, reports, daily email by default.'
+type: 'LocalNodes'
+recipes:
+  - localnodes_base
+install:
+  - social_event_an_enroll
+  - social_event_max_enroll
+  - social_content_report
+  - localnodes_group_seeds
+  - group_agreements
+config:
+  actions:
+    social_swiftmail.settings:
+      simpleConfigUpdate:
+        template_frequencies.create_post_profile: daily
+        template_frequencies.create_comment_reply: daily
+        template_frequencies.create_comment_post_profile: daily
+        template_frequencies.create_like_node_or_post: daily
+        template_frequencies.member_added_by_event_organiser: daily
+        template_frequencies.create_comment_author_node_post: daily
+        template_frequencies.join_to_group: daily
+        template_frequencies.request_event_enrollment: daily
+        template_frequencies.activity_on_events_im_organizing: daily
+        template_frequencies.request_to_join_a_group: daily
+        template_frequencies.create_comment_following_node: daily
+        template_frequencies.create_content_in_joined_group: daily

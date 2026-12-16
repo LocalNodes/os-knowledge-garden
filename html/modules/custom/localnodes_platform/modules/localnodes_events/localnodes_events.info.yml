@@ -6,3 +6,4 @@ package: 'LocalNodes'
 dependencies:
   - social:social_event
   - social:social_event_managers
+  - social:social_event_addtocal

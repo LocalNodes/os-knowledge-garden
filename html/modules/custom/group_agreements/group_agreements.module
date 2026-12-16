@@ -1,0 +1,96 @@
+<?php
+
+/**
+ * @file
+ * A group's rules and the record of who accepted them.
+ *
+ * The code here is the clean-up when an account or a group is deleted, and the
+ * landing on the rules after the stock join form. Nothing runs when a member
+ * leaves a group: their acceptances stay stored, so the record of who accepted
+ * what holds.
+ */
+
+declare(strict_types=1);
+
+use Drupal\block\Entity\Block;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\group\Entity\GroupInterface;
+use Drupal\group_agreements\Form\JoinRedirect;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_user_delete().
+ *
+ * Deletes every acceptance the account made, in every group. The revisions the
+ * account published stay: they are the group's, not the person's.
+ */
+function group_agreements_user_delete(UserInterface $account): void {
+  $storage = \Drupal::entityTypeManager()->getStorage('group_agreements_acceptance');
+  $storage->delete($storage->loadByProperties(['uid' => $account->id()]));
+}
+
+/**
+ * Implements hook_group_delete().
+ *
+ * Deletes the group's acceptances first and then its rules revisions. Both go
+ * through the entity storage, not through access-checked operations.
+ */
+function group_agreements_group_delete(GroupInterface $group): void {
+  $entities = \Drupal::entityTypeManager();
+  foreach (['group_agreements_acceptance', 'group_agreements_rules'] as $type) {
+    $storage = $entities->getStorage($type);
+    $storage->delete($storage->loadByProperties(['gid' => $group->id()]));
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * On the stock join form, adds a step that runs after every other form alter,
+ * so the redirect to the rules is set after Open Social's own redirect.
+ */
+function group_agreements_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  if (str_ends_with($form_id, '-group_membership_group-join_form')) {
+    $form['#after_build'][] = [JoinRedirect::class, 'afterBuild'];
+  }
+}
+
+/**
+ * Implements hook_menu_local_tasks_alter().
+ *
+ * The publish page and the acceptance list are part of the group's rules, so
+ * they show the group's own tab strip with "Rules" marked active, the strip
+ * the rules page shows. The tabs come from core's builder for the rules route,
+ * which checks each tab's access for the viewer; no tab and no second row is
+ * added.
+ */
+function group_agreements_menu_local_tasks_alter(array &$data, string $route_name, RefinableCacheableDependencyInterface &$cacheability): void {
+  if (!in_array($route_name, ['group_agreements.publish', 'group_agreements.acceptances'], TRUE)) {
+    return;
+  }
+  $rules = \Drupal::service('plugin.manager.menu.local_task')->getLocalTasks('group_agreements.rules', 0);
+  if (!empty($rules['tabs'])) {
+    $data['tabs'][0] = $rules['tabs'];
+    $cacheability->addCacheableDependency($rules['cacheability']);
+  }
+}
+
+/**
+ * Implements hook_block_access().
+ *
+ * On the module's own pages the stock title region sits under the side column
+ * on a wide screen, so each page prints its own heading at the top of its own
+ * content and the stock title block stays off these routes. Every other page
+ * keeps it, including the error pages, which run on core's own routes.
+ */
+function group_agreements_block_access(Block $block, string $operation, AccountInterface $account): AccessResult {
+  if ($operation !== 'view' || $block->getPluginId() !== 'social_page_title_block') {
+    return AccessResult::neutral();
+  }
+  $route_name = (string) \Drupal::routeMatch()->getRouteName();
+  $own = str_starts_with($route_name, 'group_agreements.');
+  return ($own ? AccessResult::forbidden() : AccessResult::neutral())->addCacheContexts(['route.name']);
+}

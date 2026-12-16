@@ -1,0 +1,7 @@
+# Inline plan check
+
+2026-11-11. The owner source is localnodes.organizer_uid, written by existing OrganizerCommands. The orchestrator explicitly accepted this account plus active sitemanager role and restricted permission, including no-owner/blocked-owner explanatory access for other site managers. There is no administrative bypass or owner list. Existing Drush state:set can record the UID; no new ownership command is needed.
+
+The snapshot step now has one implementation, BackupCapture, shared with SiteBackupCommands. Its backup/worker locks, pause ownership, deadline and drain remain the existing design. The outside-reader finding that the twenty-second drain does not join already-running requests belongs to the backup lane; it is recorded rather than duplicated here. User-facing capture is CLI-only, not ordinary cron. SQL leaves the new request table empty; every archive and library excludes the reserved artifact subtree. POST form-token protection plus a fresh current-password check on every submitted download avoid a bearer credential or reusable proof.
+
+Symfony Mailer's caught transport errors log raw text through logger.factory. Export notice sends therefore use a bounded logger-factory filter and anonymous caller; generic transport errors remain retryable without exposing addresses or document text. Normal logger behavior is unchanged outside that operation. Independent Claude review is still required; this check is build analysis only.

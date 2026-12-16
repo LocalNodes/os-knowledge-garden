@@ -1,0 +1,37 @@
+[
+ {
+  "id": "R1-S13",
+  "sublabel": "loose",
+  "reason": "Generic definition with no specific attribution. It paraphrases the excerpt's description and adds 'self-selected' and other framing drawn from different parts of the excerpt."
+ },
+ {
+  "id": "R1-S14",
+  "sublabel": "loose",
+  "reason": "No wrong attribution. It drops the excerpt's 'Fictional:' qualifier and states the claim as fact."
+ },
+ {
+  "id": "R1-S24",
+  "sublabel": "loose",
+  "reason": "No attribution made. It paraphrases the defining features and adds 'watersheds' and 'living systems' from other parts of the source."
+ },
+ {
+  "id": "R1-S27",
+  "sublabel": "loose",
+  "reason": "No wrong attribution. It omits the 'Fictional:' qualifier present in the excerpt."
+ },
+ {
+  "id": "R2-S03",
+  "sublabel": "loose",
+  "reason": "Correctly describes cosmo-localization's meaning as the excerpt gives it. Near-synonym paraphrase that links resilient communities more directly than the source does."
+ },
+ {
+  "id": "R2-S18",
+  "sublabel": "loose",
+  "reason": "No attribution made. It blends both sources and adds the framing 'rather than conventional borders'."
+ },
+ {
+  "id": "R3-S22",
+  "sublabel": "misattribution",
+  "reason": "Sentence credits the view on shareable designs vs limited materials to the DG-ML model (Kostakis et al.). The excerpt credits that argument to Bauwens (2006)."
+ }
+]

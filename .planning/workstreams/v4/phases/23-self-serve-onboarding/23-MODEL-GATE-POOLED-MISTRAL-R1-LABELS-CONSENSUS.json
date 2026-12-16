@@ -1,0 +1,222 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; mistralai/mistral-small-2603 pooled re-gate run 1 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 1-25; 2026-11-08",
+ "counts": {
+  "supported": 17,
+  "partly": 2,
+  "not": 0,
+  "labelled": 19,
+  "agreement": 19,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt defines bioregionalism as organizing life around ecosystem boundaries, watersheds and living landscapes rather than administrative abstractions.",
+   "second_reason": "The excerpt explicitly describes organizing life around ecosystem boundaries, watersheds, and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Cosmo-Local Reader quote states this definition almost verbatim.",
+   "second_reason": "The excerpt defines cosmo-localization as combining globally distributed knowledge and design commons with localized production capacity."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts show Ramos describing dynamic potentials; [1] lists his six trends and three obstacles.",
+   "second_reason": "Both excerpts associate the concept with Jose Ramos; the first explicitly lists his trends and obstacles."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler compares CBPP to firm production and market-based production, defined exactly as stated.",
+   "second_reason": "The excerpt explicitly contrasts peer production with centralized firm decisions and market production coordinated through prices attached to jobs."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "Excerpt's 'It broadens and deepens' has an unclear referent; the excerpt does not attribute it to the Commons Transition Plan.",
+   "second_reason": "The broadening claim appears, but the excerpt does not explicitly identify the Commons Transition Plan as its subject."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt quote matches the description of open contribution, participatory governance and shared resources reused in iterations.",
+   "second_reason": "The excerpt explicitly states the economic model, open contributions, participatory governance, and shared resources available for subsequent iterations."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "These concepts appear under the Las Indias summary item; the excerpt does not say the Plan proposes them.",
+   "second_reason": "The institutions and strategies are listed, but the excerpt does not explicitly attribute them to the Plan or establish the claimed conceptual link."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt states the tool ledger is in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The excerpt states the annual early-autumn timing and its relationship to frogs leaving and newts settling for winter."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The excerpt states verbatim that volunteers remove a third of the blanket weed and leave it on the bank overnight."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt states the circle meets in the round room on the last evening of each month.",
+   "second_reason": "The excerpt explicitly states the meeting location and monthly timing."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines bioregionalism as organizing life around ecosystem boundaries, watersheds and living landscapes rather than administrative abstractions.",
+   "second_reason": "The excerpt explicitly describes ecosystem boundaries, watersheds, and living landscapes as organizing principles rather than administrative abstractions."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[2] gives the Cosmo-Local Reader definition nearly verbatim; [3] confirms the pairing of a global design commons with localized production.",
+   "second_reason": "The excerpts support combining global knowledge commons with local production; the first explicitly connects this to livelihoods, local problems, and planetary wellbeing."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The definition matches: reorganizing social and economic life around the natural boundaries of the ecosystems that sustain us.",
+   "second_reason": "The excerpt defines bioregionalism as organizing social and economic life around natural ecosystem boundaries and living within nature's laws."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Gaia Education says we live not only in cities, towns or the countryside but also in watersheds, ecosystems and eco-regions.",
+   "second_reason": "The excerpt explicitly acknowledges living in watersheds, ecosystems, and eco-regions alongside cities, towns, villages, and countryside."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Sale's scale rationale: individual effects are visible, and government and society remain recognizable and intimate.",
+   "second_reason": "The scale rationale emphasizes visible individual effects, recognizable government, comprehensible institutions, and intimate social relationships."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The economy section describes conserving resources and relationships rather than depending on continual growth and consumption.",
+   "second_reason": "The economy passage explicitly favors conserving nature, relationships, and systems over continual growth and constant consumption."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt lists local foods and local native plants, and says bioregionalism emphasizes local knowledge and solutions.",
+   "second_reason": "The excerpt emphasizes local knowledge and solutions, local foods, native plants, and the physical and environmental features defining each region."
+  }
+ ]
+}

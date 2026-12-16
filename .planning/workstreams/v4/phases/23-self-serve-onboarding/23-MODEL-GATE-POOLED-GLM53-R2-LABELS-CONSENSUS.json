@@ -1,0 +1,288 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; z-ai/glm-5.3 pooled re-gate run 2 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 151-175; 2026-11-08",
+ "counts": {
+  "supported": 20,
+  "partly": 5,
+  "not": 0,
+  "labelled": 25,
+  "agreement": 21,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both quoted descriptions appear verbatim in the bioregionalism excerpt.",
+   "second_reason": "Both quoted descriptions appear explicitly in the excerpt."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "The excerpt defines society as the entire animate and inanimate community but does not add 'of a region'.",
+   "second_reason": "The excerpt defines society as the entire animate and inanimate community in the bioregional context."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The ethical premise drawn from cosmopolitanism is stated nearly verbatim in the Cosmo-Local Reader quote.",
+   "second_reason": "The excerpt explicitly states the cosmopolitan ethical premise and reciprocal support for the planetary commons."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The definition matches the excerpt's description almost word for word.",
+   "second_reason": "The description directly matches the excerpt's definition."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The six trends match, but the excerpt says 'platform oligopoly', not 'oligarchy', and 'adjudication of national policy'.",
+   "second_reason": "Ramos and the lists are supported, but platform oligarchy replaces platform oligopoly, and national policy broadens adjudication of national policy."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt cites a chapter in the Cosmolocal Reader with these four editors.",
+   "second_reason": "The bibliographic passage identifies the Cosmolocal Reader and all four named editors."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states Benkler's comparison to firm and market production in these terms.",
+   "second_reason": "The excerpt explicitly attributes both production-model comparisons and their descriptions to Benkler."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "supported",
+   "second": "partly",
+   "claude_reason": "Krowne's definition of volunteers contributing components combined into a unified work is in the excerpt, alongside Benkler's contrast.",
+   "second_reason": "Volunteer contributions and integration are stated, but the sentence makes the absence of hierarchy or price coordination categorical, dropping mostly."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quote about intrinsic and self-interested reasons and passion is present.",
+   "second_reason": "The excerpt explicitly describes the range of motivations, passion for expertise, and enjoyment of creating improvements."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler's asymmetric exclusion point and the commons-accumulation cycle are both in the excerpt.",
+   "second_reason": "The excerpt states both the rejection of asymmetric exclusion and the creation or maintenance of commons rather than capital accumulation."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the plan's non-region adaptation, the FLOK origin and Sumak Yachay, within a policy-papers context.",
+   "second_reason": "The policy context, nonregional adaptation, Bauwens attribution, FLOK project, and earlier Sumak Yachay proposal are supported."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes the positive feedback loop and commons-based infrastructures beyond knowledge.",
+   "second_reason": "The excerpt explicitly describes reinforcing social changes and commons-based infrastructures beyond knowledge."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt quotes Wikipedia: Benkler-coined term, many people coordinated via internet into large projects, mostly without hierarchy or compensation.",
+   "second_reason": "The excerpt directly states Benkler's authorship and the production model, including its usually and mostly qualifications."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-05",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "supported",
+   "second": "partly",
+   "claude_reason": "Excerpt says members take turns teaching small things, such as keeping a seed tray damp.",
+   "second_reason": "Teaching small skills, including keeping a seed tray damp, is stated; being the closest search result is not established."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts state that the seed vault key is kept at the old mill in the fictional notes."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt states the members tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The fictional file explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt states this nearly verbatim.",
+   "second_reason": "The excerpt states the annual frequency, early autumn timing, and relationship to frogs and newts."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt says volunteers rake out a third, leave it overnight, letting small creatures crawl back.",
+   "second_reason": "The excerpt states the quantity removed, overnight placement, and purpose of allowing creatures to return to the water."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt states it meets in the round room on the last evening of each month.",
+   "second_reason": "The meeting location and monthly timing are explicitly stated."
+  },
+  {
+   "id": "S20",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both quoted definitions appear in the excerpt.",
+   "second_reason": "Both definitions and the summary about natural boundaries are explicitly supported."
+  },
+  {
+   "id": "S21",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "Excerpt defines society as the entire animate and inanimate community; 'of a region' is an added qualifier not stated.",
+   "second_reason": "The excerpt defines society as the entire animate and inanimate community in the bioregional context."
+  },
+  {
+   "id": "S22",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Quote appears verbatim in the Cosmo-Local Reader excerpt.",
+   "second_reason": "The quoted definition appears directly in the excerpt."
+  },
+  {
+   "id": "S23",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Accurate paraphrase of the ethical premise drawn from cosmopolitanism in the excerpt.",
+   "second_reason": "The excerpt explicitly supports universal empowerment through shared ingenuity and reciprocal support for the planetary commons."
+  },
+  {
+   "id": "S24",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[2] has Ramos quote; [3] describes inversion: IP/designs available globally, local production for local markets.",
+   "second_reason": "The first excerpt supports Ramos's definition; the second supports the inversion involving global designs and local production."
+  },
+  {
+   "id": "S25",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the definition nearly verbatim: reorganizing social and economic life around the natural boundaries of ecosystems that host and sustain us.",
+   "second_reason": "The sentence directly reproduces the excerpt's definition of bioregionalism."
+  }
+ ]
+}

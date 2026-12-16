@@ -1,0 +1,27 @@
+<?php
+
+use Drupal\Core\Site\Settings;
+use Drupal\symfony_mailer\EmailInterface;
+use Drupal\symfony_mailer\Exception\SkipMailException;
+
+/** Implements hook_module_implements_alter(): bypass ONE filter in this test. */
+function site_email_checks_module_implements_alter(&$implementations, $hook) {
+  if (Settings::get('site_email_checks') && $hook === 'mailer_post_render') {
+    unset($implementations['localnodes_platform']);
+  }
+}
+
+/** Implements hook_mailer_post_render(): retain payloads; force local capture. */
+function site_email_checks_mailer_post_render(EmailInterface $email) {
+  if (!Settings::get('site_email_checks')) {
+    return;
+  }
+  foreach ([$email->getTo(), $email->getCc(), $email->getBcc()] as $addresses) {
+    foreach ($addresses as $address) {
+      if (!str_ends_with(strtolower($address->getEmail()), '@example.invalid')) {
+        throw new SkipMailException('Test harness rejected a non-synthetic recipient');
+      }
+    }
+  }
+  $email->setTransportDsn('smtp://mailpit:1025');
+}

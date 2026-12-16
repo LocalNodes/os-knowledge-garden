@@ -101,7 +101,7 @@ Choose a reason under **What's the problem?** Use **Details (optional)** to expl
 
 Your report goes to the site's organizers and the host. They can see the email address you include. Share only what they need to understand the problem.
 
-This link is on imported pages. For other content, ask your group's organizers. For a site or sign-in problem, use **Get help**.
+This link is on imported pages. For a post, reply, topic or event, open its menu and choose Report. For other content, ask your group's organizers. For a site or sign-in problem, use **Get help**.
 
 ### P10 — Get help
 

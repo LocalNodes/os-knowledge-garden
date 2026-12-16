@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\localnodes_web3\Kernel;
 
 use Drupal\Component\Render\MarkupInterface;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Form\EnforcedResponseException;
 use Drupal\Core\Form\FormState;
@@ -21,6 +22,7 @@ use Drupal\localnodes_web3\EmailLink;
 use Drupal\localnodes_web3\EmailLinkMailer;
 use Drupal\localnodes_web3\Form\EmailLinkRequestForm;
 use Drupal\localnodes_web3\Form\EmailLinkSignInForm;
+use Drupal\localnodes_web3\MailProbe;
 use Drupal\localnodes_web3\SignInEmail;
 use Drupal\siwe_login\Service\SiweHandoffStore;
 use Drupal\user\Entity\User;
@@ -30,6 +32,10 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
+use Symfony\Component\Mime\RawMessage;
 
 /**
  * The sign-in link by email, the email step after the button, the marker.
@@ -49,6 +55,10 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * - siwe_login's email form is worded for members; a blocked account's inbox
  *   is told when someone gives its address, and no account is made or merged.
  * - An account whose made-up address becomes real gets its event invitations.
+ * - While the mail service is not answering, the request page says so to
+ *   everyone; only the mail check, which sends nothing, decides that, so no
+ *   request for any address changes what the page shows.
+ * - The link's session is told the wallet step comes before funds and votes.
  *
  * localnodes_platform and localnodes_web3 are added with enableModules(), as
  * in SignInEntryTest: their .info.yml dependencies pull in Open Social.
@@ -68,6 +78,16 @@ final class EmailLinkTest extends KernelTestBase {
    * What the request page says, whatever the address.
    */
   private const SAME_ANSWER = 'If an account here uses that address, a sign-in link is on its way to it. Open the link on any device; it works once, for one day.';
+
+  /**
+   * What the request page says while sign-in mail cannot go out.
+   */
+  private const MAIL_DOWN = "We can't send sign-in emails right now. Please try again later.";
+
+  /**
+   * What a session from the link is told after "You are signed in.".
+   */
+  private const WALLET_STEP = "Before you use group funds or vote, you'll be asked to confirm it's you.";
 
   /**
    * The current request, with a session of its own.
@@ -96,7 +116,7 @@ final class EmailLinkTest extends KernelTestBase {
       'bundle' => 'user',
     ])->save();
     $this->enableModules(['localnodes_platform', 'localnodes_web3']);
-    // Switched off as installed; EmailLinkSwitchTest covers that.
+    // Switched on as installed; set here so these tests do not depend on it.
     $this->config(EmailLink::SETTINGS)->set('email_link', TRUE)->save();
     $this->container->get('router.builder')->rebuild();
     $this->container->get('module_handler')->loadInclude('localnodes_web3', 'install');
@@ -279,6 +299,8 @@ final class EmailLinkTest extends KernelTestBase {
     $this->assertSame([], $state->getErrors());
     $this->assertSame((int) $member->id(), (int) $this->container->get('current_user')->id());
     $this->assertSame('<front>', $this->redirectRoute($state), 'No invitations: the front page.');
+    $this->assertSame(['You are signed in.', self::WALLET_STEP], $this->takeStatus(), 'Told the wallet step comes before funds and votes.');
+    $this->assertFalse($this->container->get('localnodes_web3.signature_session')->isProven($this->container->get('current_user')), 'Not proven by the link.');
     $this->assertNull($this->request->getSession()->get(EmailLink::SESSION_KEY), 'The link is used up in this session.');
 
     $session = $this->request->getSession();
@@ -375,6 +397,130 @@ final class EmailLinkTest extends KernelTestBase {
     );
     $mailer->queue('ana@example.com');
     $mailer->destruct();
+  }
+
+  /**
+   * No link request, for any address, changes what the request page shows.
+   *
+   * Every send fails here, as for an address whose mail bounces at the
+   * service. A send happens only for an address with an account, so a page
+   * that changed after one would tell who has one. Only the mail check sets
+   * the notice, and then every visitor gets the same page.
+   */
+  public function testRequestsNeverChangeTheNotice(): void {
+    $this->member('ana', 'ana@example.com');
+    $mail = $this->createMock(MailManagerInterface::class);
+    $mail->expects($this->atLeastOnce())->method('mail')->willReturn(['result' => FALSE]);
+    $this->container->set('localnodes_web3.email_link_mailer', new EmailLinkMailer(
+      $this->container->get('localnodes_web3.flood_allowance'),
+      $this->container->get('config.factory'),
+      $mail,
+      $this->container->get('datetime.time'),
+      $this->container->get('logger.channel.localnodes_web3'),
+    ));
+    $request = function (): void {
+      foreach (['ana@example.com', 'nobody@example.com'] as $address) {
+        $state = (new FormState())->setValues(['mail' => $address, 'op' => 'Email me a link']);
+        $this->container->get('form_builder')->submitForm(EmailLinkRequestForm::class, $state);
+        $this->assertSame([self::SAME_ANSWER], $this->takeStatus(), $address);
+      }
+      $this->sendQueued();
+    };
+
+    $before = $this->requestPage();
+    $this->assertStringNotContainsString(self::MAIL_DOWN, $before);
+    $request();
+    $this->assertSame($before, $this->requestPage(), 'A failed send changes nothing any page shows.');
+
+    $this->probe(fn () => throw new \RuntimeException('down'))->check();
+    $down = $this->requestPage();
+    $this->assertStringContainsString(self::MAIL_DOWN, $down);
+    $this->assertSame($down, $this->requestPage(), 'The same page for every visitor.');
+    $request();
+    $this->assertSame($down, $this->requestPage(), 'Requests while it is down change nothing either.');
+
+    $this->probe(fn () => $this->fakeServer())->check();
+    $this->assertSame($before, $this->requestPage(), 'Answering again: the notice is gone.');
+  }
+
+  /**
+   * The mail check opens and closes the connection, and sends nothing.
+   */
+  public function testProbeSendsNoMessage(): void {
+    $this->member('ana', 'ana@example.com');
+    $server = $this->fakeServer();
+    $this->assertTrue($this->probe(fn () => $server)->check());
+    $this->assertSame(['start', 'stop'], $server->calls, 'Opened and closed; no message.');
+    $this->assertCount(0, $this->getMails());
+  }
+
+  /**
+   * What the check stores for each answer.
+   */
+  public function testProbeAnswers(): void {
+    $state = $this->container->get('state');
+    // A mail server that does not answer: nothing listens on this port.
+    $probe = new MailProbe(
+      $this->container->get('entity_type.manager'),
+      $state,
+      $this->container->get('datetime.time'),
+      $this->container->get('logger.channel.localnodes_web3'),
+      fn () => 'smtp://127.0.0.1:1',
+    );
+    $this->assertFalse($probe->check());
+    $this->assertTrue($probe->isDown());
+
+    // A transport that is not a mail server connection: unknown, kept.
+    $probe = new MailProbe(
+      $this->container->get('entity_type.manager'),
+      $state,
+      $this->container->get('datetime.time'),
+      $this->container->get('logger.channel.localnodes_web3'),
+      fn () => 'null://null',
+    );
+    $this->assertNull($probe->check());
+    $this->assertTrue($probe->isDown(), 'An unknown answer leaves the notice as it was.');
+
+    // The install's placeholder login, before the site's key is placed: not
+    // checked, and nothing is dialled.
+    $dialled = 0;
+    $probe = new MailProbe(
+      $this->container->get('entity_type.manager'),
+      $state,
+      $this->container->get('datetime.time'),
+      $this->container->get('logger.channel.localnodes_web3'),
+      fn () => 'smtps://resend:placeholder@smtp.resend.com:2465',
+      function () use (&$dialled) {
+        $dialled++;
+        return $this->fakeServer();
+      },
+    );
+    $this->assertNull($probe->check());
+    $this->assertSame(0, $dialled);
+
+    // No mail transport module at all: unknown too.
+    $this->assertNull($this->container->get('localnodes_web3.mail_probe')->check());
+
+    $this->assertTrue($this->probe(fn () => $this->fakeServer())->check());
+    $this->assertFalse($state->get(MailProbe::DOWN, FALSE));
+  }
+
+  /**
+   * From cron the check runs at most once per ten minutes.
+   */
+  public function testProbeFromCronAtMostEveryTenMinutes(): void {
+    $state = $this->container->get('state');
+    $opened = 0;
+    $probe = $this->probe(function () use (&$opened) {
+      $opened++;
+      return $this->fakeServer();
+    });
+    $probe->checkFromCron();
+    $probe->checkFromCron();
+    $this->assertSame(1, $opened);
+    $state->set(MailProbe::LAST_CHECK, $this->now() - MailProbe::INTERVAL);
+    $probe->checkFromCron();
+    $this->assertSame(2, $opened);
   }
 
   /**
@@ -877,6 +1023,71 @@ final class EmailLinkTest extends KernelTestBase {
       $this->container->get('datetime.time'),
       $this->container->get('logger.channel.localnodes_web3'),
     ));
+  }
+
+  /**
+   * The request page as a new signed-out visitor gets it.
+   *
+   * The form's build id is new on every build; it is blanked so two pages
+   * compare byte for byte.
+   */
+  private function requestPage(): string {
+    // Each page is a new request: element ids start afresh, as on a site.
+    Html::resetSeenIds();
+    $response = $this->container->get('http_kernel')->handle(Request::create('/user/email-link'));
+    $this->assertSame(200, $response->getStatusCode());
+    return (string) preg_replace('/form-[A-Za-z0-9_-]{20,}/', 'form-build-id', (string) $response->getContent());
+  }
+
+  /**
+   * A mail check whose connection comes from the given callback.
+   */
+  private function probe(\Closure $connect): MailProbe {
+    return new MailProbe(
+      $this->container->get('entity_type.manager'),
+      $this->container->get('state'),
+      $this->container->get('datetime.time'),
+      $this->container->get('logger.channel.localnodes_web3'),
+      fn () => 'smtp://mail.example.com:25',
+      $connect,
+    );
+  }
+
+  /**
+   * A mail server connection that answers, and records what it was asked.
+   */
+  private function fakeServer(): SmtpTransport {
+    return new class() extends SmtpTransport {
+
+      /**
+       * What was asked of the connection, in order.
+       *
+       * @var string[]
+       */
+      public array $calls = [];
+
+      /**
+       * {@inheritdoc}
+       */
+      public function start(): void {
+        $this->calls[] = 'start';
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      public function stop(): void {
+        $this->calls[] = 'stop';
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      public function send(RawMessage $message, ?Envelope $envelope = NULL): ?SentMessage {
+        throw new \LogicException('The mail check sent a message.');
+      }
+
+    };
   }
 
   /**

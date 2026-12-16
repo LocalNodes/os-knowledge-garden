@@ -1,0 +1,61 @@
+[
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/onboarding",
+    "line": 0,
+    "snippet": "\"later.\" alone on the last of 3 lines (12% of the measure)",
+    "advisory": true,
+    "selector": "div.w-full.mx-auto > p.text-base.text-muted"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/onboarding",
+    "line": 0,
+    "snippet": "\"Reference.\" alone on the last of 2 lines (22% of the measure)",
+    "advisory": true,
+    "selector": "section.flex.flex-col:nth-of-type(1) > p.text-sm.text-muted"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/onboarding",
+    "line": 0,
+    "snippet": "\"site.\" alone on the last of 2 lines (9% of the measure)",
+    "advisory": true,
+    "selector": "div.flex.items-start:nth-of-type(1) > div.w-full.ms-2 > p.text-muted"
+  },
+  {
+    "antipattern": "overused-font",
+    "name": "Overused font",
+    "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:3121/onboarding",
+    "line": 0,
+    "snippet": "Primary font: montserrat (100% of text)",
+    "selector": "body"
+  },
+  {
+    "antipattern": "bounce-easing",
+    "name": "Bounce or elastic easing",
+    "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing (ease-out-quart/quint/expo) instead.",
+    "severity": "advisory",
+    "category": "slop",
+    "file": "http://localhost:3121/onboarding",
+    "line": 0,
+    "snippet": "animation: elastic",
+    "advisory": true,
+    "selector": "body"
+  }
+]

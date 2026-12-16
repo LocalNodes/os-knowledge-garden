@@ -1,0 +1,54 @@
+5b0ab328-adfe-4d4d-8b82-33c6e3fd1eb5:
+  uuid: 5b0ab328-adfe-4d4d-8b82-33c6e3fd1eb5
+  title: Small shared pot — practice money
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  asset_name: Practice Money
+  symbol: PRACTICE
+  has_real_value: false
+  approvers:
+  - 87526fdb-b259-4bdd-bff0-5c8084222177
+  - caf63e99-d50d-4c1c-9b2f-53db934b416d
+  - 025b74f0-629b-41a6-936f-3199eb8c5a50
+  required_approvals: 2
+  history:
+  - uuid: 4f93679a-cd68-4e07-844a-1df6b0d426ab
+    day: -20
+    what_for: One-time creation grant
+    amount: 1000
+    decision: null
+    decision_title: null
+    status: opening
+    balance: 1000
+    approvals: []
+    decision_exception: null
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 540
+      - 540
+  - uuid: a6a99728-7865-4dc2-9afe-47989ae5c2d6
+    day: -1
+    what_for: Reusable cup set
+    amount: -36
+    decision: f7635bea-117b-4c59-8330-783586aa1719
+    decision_title: buy a reusable cup set for the gathering
+    status: paid
+    balance: 964
+    approvals:
+    - 87526fdb-b259-4bdd-bff0-5c8084222177
+    - 025b74f0-629b-41a6-936f-3199eb8c5a50
+    decision_exception: null
+    source:
+      pack: MAPLE-STREET-DEMO-CONTENT.md
+      lines:
+      - 542
+      - 542
+  ending_balance: 964
+  pending_if_paid_balance: null
+  feature_required: practice_fund
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 534
+    - 544

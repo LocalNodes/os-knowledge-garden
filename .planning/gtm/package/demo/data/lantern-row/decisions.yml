@@ -1,0 +1,599 @@
+119f1c13-53ea-4fb0-9c65-ac7695fd7b36:
+  uuid: 119f1c13-53ea-4fb0-9c65-ac7695fd7b36
+  title: Back steps, hire Hollis the joiner
+  group: 0e1ab3bf-8944-4d4c-832e-71c6cac308f6
+  visibility: group
+  raised_by: b8963366-a516-4bd2-b545-1cea263bc859
+  opened_day: -13
+  closes_day: -6
+  state: agreed
+  proposal: 'Hire Hollis the joiner to fix the back steps for $600, paid from the repair fund. That covers
+    two new hardwood treads, refixing the stringer and checking the rest. We got three quotes, as agreed
+    at the March meeting: Hollis the joiner $600, a decking firm $800, a second carpenter $900. Hollis
+    is the cheapest and the only one who includes taking the old treads away. He asks to be paid when
+    he is booked, because he buys the hardwood first. The fund is now $1,000, so this leaves $400, above
+    our $200 floor.'
+  opening_roster:
+  - b8963366-a516-4bd2-b545-1cea263bc859
+  - d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+  - 41bdd5a3-b183-4120-8d31-a2447c8757e1
+  - 9070d9de-6644-46ae-8c7e-50716e8dfd84
+  - a7f4cd7f-3076-425c-b052-28048648a454
+  - dfeab05a-4e26-4c70-a918-adbff3104d18
+  - 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+  - 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+  - b6fffa4d-bc95-4d1f-9d5a-8c2187feb455
+  - 339ec9f4-b107-4165-8e73-0edb9253bb2e
+  - 13d5ed06-1442-4613-8bcd-de213a0e0293
+  - ca7ebede-0f4c-4e60-a921-4dc94c203db3
+  minimum_responses: 8
+  responses:
+  - uuid: b4a27c7a-fd1c-4254-beba-beab1d7be016
+    person: b8963366-a516-4bd2-b545-1cea263bc859
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 583
+      - 583
+  - uuid: 219c96bd-b91e-44b1-92f9-bdb00a975ddb
+    person: d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+    choice: agree
+    note: Fund checked, fine.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 584
+      - 584
+  - uuid: c2fec279-0fe7-478f-99b3-0321c0bfc806
+    person: 41bdd5a3-b183-4120-8d31-a2447c8757e1
+    choice: agree
+    note: Please, before the frost.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 585
+      - 585
+  - uuid: ee79f6f3-bbda-4291-8fa0-c169e8c57a09
+    person: 9070d9de-6644-46ae-8c7e-50716e8dfd84
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 586
+      - 586
+  - uuid: 889c9994-7645-4359-82c1-ffa97e469696
+    person: a7f4cd7f-3076-425c-b052-28048648a454
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 587
+      - 587
+  - uuid: a3d6d9d1-907a-464f-a644-c230de92cc1b
+    person: 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+    choice: agree
+    note: His quote is fair for hardwood.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 588
+      - 588
+  - uuid: 84f61541-b40b-42b0-bee0-738fc8d72c36
+    person: 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 589
+      - 589
+  - uuid: 047fd844-88e7-4db6-adaa-154f4c1ad700
+    person: b6fffa4d-bc95-4d1f-9d5a-8c2187feb455
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 590
+      - 590
+  - uuid: 22bddc27-7dcd-4c9f-8777-33a7fef0e0a7
+    person: 339ec9f4-b107-4165-8e73-0edb9253bb2e
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 591
+      - 591
+  - uuid: 501b40c3-bc04-4c9c-bee3-abbdb83285ee
+    person: dfeab05a-4e26-4c70-a918-adbff3104d18
+    choice: stand_aside
+    note: I'd rather Marcus and I tried it first, but I won't hold it up.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 592
+      - 592
+  - uuid: 6d63eb01-b202-4dc9-9fd9-d49b1913abd3
+    person: 13d5ed06-1442-4613-8bcd-de213a0e0293
+    choice: stand_aside
+    note: Haven't had time to read the quotes properly. Happy to go with the house.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 593
+      - 593
+  - uuid: 88b687d3-eba0-4859-941d-747375241984
+    person: ca7ebede-0f4c-4e60-a921-4dc94c203db3
+    choice: no_response
+    note: (She was moving in that week.)
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 594
+      - 594
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 568
+    - 598
+89164150-9589-43f9-ac3c-584bbd6ea711:
+  uuid: 89164150-9589-43f9-ac3c-584bbd6ea711
+  title: Later quiet hours on Fridays and Saturdays (still open)
+  group: 0e1ab3bf-8944-4d4c-832e-71c6cac308f6
+  visibility: group
+  raised_by: 9070d9de-6644-46ae-8c7e-50716e8dfd84
+  opened_day: -9
+  closes_day: 5
+  state: open
+  proposal: Change quiet hours on Friday and Saturday nights to start at 11 pm instead of 10 pm. Every
+    other night stays 10 pm to 7 am. Most of us are up later at weekends anyway, and the front room is
+    the only place we can all sit together.
+  opening_roster:
+  - b8963366-a516-4bd2-b545-1cea263bc859
+  - d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+  - 41bdd5a3-b183-4120-8d31-a2447c8757e1
+  - 9070d9de-6644-46ae-8c7e-50716e8dfd84
+  - a7f4cd7f-3076-425c-b052-28048648a454
+  - dfeab05a-4e26-4c70-a918-adbff3104d18
+  - 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+  - 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+  - b6fffa4d-bc95-4d1f-9d5a-8c2187feb455
+  - 339ec9f4-b107-4165-8e73-0edb9253bb2e
+  - 13d5ed06-1442-4613-8bcd-de213a0e0293
+  - ca7ebede-0f4c-4e60-a921-4dc94c203db3
+  minimum_responses: 8
+  responses:
+  - uuid: d906503a-63a0-4d37-a3ff-0d46d357c67b
+    person: 9070d9de-6644-46ae-8c7e-50716e8dfd84
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 615
+      - 615
+  - uuid: 5378de91-fe84-478d-b7c1-155d243ebc11
+    person: a7f4cd7f-3076-425c-b052-28048648a454
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 616
+      - 616
+  - uuid: 84fcee5b-4b3a-4f70-9337-7dbfd2fbd7a3
+    person: 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 617
+      - 617
+  - uuid: a2ee6ff2-db3f-4669-8269-adbd73062e9f
+    person: dfeab05a-4e26-4c70-a918-adbff3104d18
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 618
+      - 618
+  - uuid: 5ece2e40-f46f-46ab-a668-45d290db73d3
+    person: ca7ebede-0f4c-4e60-a921-4dc94c203db3
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 619
+      - 619
+  - uuid: e56f0649-6660-49c0-a12e-a2eae9ead402
+    person: b6fffa4d-bc95-4d1f-9d5a-8c2187feb455
+    choice: stand_aside
+    note: My room is over the front room, so I'll hear it. I won't stand in the way, and I'll keep earplugs
+      for Fridays.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 620
+      - 620
+  - uuid: b6fa599e-d18f-4955-a01a-4ea86aafab26
+    person: b8963366-a516-4bd2-b545-1cea263bc859
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 621
+      - 621
+  - uuid: 92c75dec-5f4e-4cd8-8df1-517a8bff3efa
+    person: d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 621
+      - 621
+  - uuid: 9b0a8182-7bd7-408c-9cb0-cd8983a631de
+    person: 41bdd5a3-b183-4120-8d31-a2447c8757e1
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 621
+      - 621
+  - uuid: 6509c21e-1314-4acc-b924-5e006392113f
+    person: 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 621
+      - 621
+  - uuid: 7ccf97cd-2e3a-46cb-9dc9-c7f8860db448
+    person: 339ec9f4-b107-4165-8e73-0edb9253bb2e
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 621
+      - 621
+  - uuid: 1b55c679-a375-417e-9bf9-cd4541c08545
+    person: 13d5ed06-1442-4613-8bcd-de213a0e0293
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 621
+      - 621
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 600
+    - 625
+db7be806-e6f1-450e-b480-d43ac86a9214:
+  uuid: db7be806-e6f1-450e-b480-d43ac86a9214
+  title: Guests can stay up to 14 nights (did not pass)
+  group: 0e1ab3bf-8944-4d4c-832e-71c6cac308f6
+  visibility: group
+  raised_by: 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+  opened_day: -90
+  closes_day: -76
+  state: not_agreed
+  proposal: Change the guest rule so a guest can stay up to 14 nights in a row without a house decision.
+    My sister wants to visit for two weeks in the summer and I'd rather we had a clear rule than ask every
+    time.
+  opening_roster:
+  - b8963366-a516-4bd2-b545-1cea263bc859
+  - d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+  - 41bdd5a3-b183-4120-8d31-a2447c8757e1
+  - 9070d9de-6644-46ae-8c7e-50716e8dfd84
+  - a7f4cd7f-3076-425c-b052-28048648a454
+  - dfeab05a-4e26-4c70-a918-adbff3104d18
+  - 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+  - 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+  - b6fffa4d-bc95-4d1f-9d5a-8c2187feb455
+  - 339ec9f4-b107-4165-8e73-0edb9253bb2e
+  - 13d5ed06-1442-4613-8bcd-de213a0e0293
+  minimum_responses: 8
+  responses:
+  - uuid: bd1d85e7-a02e-44f5-bbe4-1acfd3517ea4
+    person: 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 642
+      - 642
+  - uuid: 722605f7-ac35-4d75-a77e-ed9ba1927981
+    person: 9070d9de-6644-46ae-8c7e-50716e8dfd84
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 643
+      - 643
+  - uuid: c850d674-322a-40d3-832d-d442602308ec
+    person: a7f4cd7f-3076-425c-b052-28048648a454
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 644
+      - 644
+  - uuid: cc6310d6-3f12-4466-8c10-be52cf503515
+    person: 339ec9f4-b107-4165-8e73-0edb9253bb2e
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 645
+      - 645
+  - uuid: a42a037e-de1d-458e-8a30-993cae3af4d7
+    person: 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 646
+      - 646
+  - uuid: 33a14e4b-c02e-4d29-b03e-aa3a18b50737
+    person: dfeab05a-4e26-4c70-a918-adbff3104d18
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 647
+      - 647
+  - uuid: 6be25395-1781-41a6-9972-d183339fa904
+    person: 41bdd5a3-b183-4120-8d31-a2447c8757e1
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 648
+      - 648
+  - uuid: 9e7ab628-fe0c-46d2-ac06-c4a0bd8175f4
+    person: b6fffa4d-bc95-4d1f-9d5a-8c2187feb455
+    choice: stand_aside
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 649
+      - 649
+  - uuid: fa6688cb-192f-4888-9a59-0b6adb9a3d50
+    person: d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+    choice: stand_aside
+    note: Fine by me, but it should say who pays for the extra gas and water.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 650
+      - 650
+  - uuid: 1e7b8673-dea6-450b-beb8-f90c3359ad8f
+    person: 13d5ed06-1442-4613-8bcd-de213a0e0293
+    choice: block
+    note: Fourteen nights in a row is a housemate who isn't on the chore rota or the bills. I'd agree
+      to 7 nights, and longer if the house says yes for that guest.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 651
+      - 651
+  - uuid: 8b3bc539-28e8-412d-8ec2-a6cb4d4d896f
+    person: b8963366-a516-4bd2-b545-1cea263bc859
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 652
+      - 652
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 627
+    - 656
+a007011c-c241-4dcb-821c-8501b8b1448c:
+  uuid: a007011c-c241-4dcb-821c-8501b8b1448c
+  title: Guests can stay up to 7 nights (revised, passed)
+  group: 0e1ab3bf-8944-4d4c-832e-71c6cac308f6
+  visibility: group
+  raised_by: 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+  opened_day: -72
+  closes_day: -58
+  state: agreed
+  proposal: Revised after Owen's block. A guest can stay up to 7 nights in a row. Post in the stream if
+    a guest is staying more than one night. Longer stays need a house decision for that guest. (I'll ask
+    for my sister's two weeks separately.)
+  opening_roster:
+  - b8963366-a516-4bd2-b545-1cea263bc859
+  - d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+  - 41bdd5a3-b183-4120-8d31-a2447c8757e1
+  - 9070d9de-6644-46ae-8c7e-50716e8dfd84
+  - a7f4cd7f-3076-425c-b052-28048648a454
+  - dfeab05a-4e26-4c70-a918-adbff3104d18
+  - 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+  - 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+  - b6fffa4d-bc95-4d1f-9d5a-8c2187feb455
+  - 339ec9f4-b107-4165-8e73-0edb9253bb2e
+  - 13d5ed06-1442-4613-8bcd-de213a0e0293
+  minimum_responses: 8
+  responses:
+  - uuid: 5d109a7d-c920-4125-b252-b24156c14a11
+    person: 8c6e17aa-5bb6-4f5c-8d23-a33e9d9c635f
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 673
+      - 673
+  - uuid: 16856cbb-4236-4b38-9e55-f2b8d04ddfac
+    person: 13d5ed06-1442-4613-8bcd-de213a0e0293
+    choice: agree
+    note: Thanks Grace, this works.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 674
+      - 674
+  - uuid: 05639ca7-96c7-46d4-b9b8-c97aa75d9758
+    person: 9070d9de-6644-46ae-8c7e-50716e8dfd84
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 675
+      - 675
+  - uuid: bca3ff99-0eba-4d62-9296-b6a25c564dcc
+    person: a7f4cd7f-3076-425c-b052-28048648a454
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 676
+      - 676
+  - uuid: eb9df716-633a-40dd-a2af-3514e638d983
+    person: 339ec9f4-b107-4165-8e73-0edb9253bb2e
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 677
+      - 677
+  - uuid: 736f562e-466c-446c-b02f-b2763d80978d
+    person: 139298ed-4f8e-49ab-994c-2c5fb6117f5f
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 678
+      - 678
+  - uuid: e7eabfca-f2e6-49aa-a273-b73aae5bd18a
+    person: dfeab05a-4e26-4c70-a918-adbff3104d18
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 679
+      - 679
+  - uuid: e6177817-7284-4ead-894c-b7092beff5cf
+    person: 41bdd5a3-b183-4120-8d31-a2447c8757e1
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 680
+      - 680
+  - uuid: dedc5974-490a-40f0-9b08-b9914d617563
+    person: b8963366-a516-4bd2-b545-1cea263bc859
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 681
+      - 681
+  - uuid: 15b343df-1531-420f-907d-9b5274a857e0
+    person: b6fffa4d-bc95-4d1f-9d5a-8c2187feb455
+    choice: stand_aside
+    note: I'd have liked 10 nights, but 7 is fine.
+    note_kind: response
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 682
+      - 682
+  - uuid: 1fb42f15-0746-4294-b919-0533ca892097
+    person: d8a836bc-0d1a-41ab-a42e-110fbbb5ee5c
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: WILLOW-HOUSE-DEMO-CONTENT.md
+      lines:
+      - 683
+      - 683
+  replaces: db7be806-e6f1-450e-b480-d43ac86a9214
+  feature_required: house_consensus
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 658
+    - 689

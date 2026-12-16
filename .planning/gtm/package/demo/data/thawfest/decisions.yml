@@ -1,0 +1,243 @@
+7a77fa66-9a67-4b1c-92c5-531eb909e5a0:
+  uuid: 7a77fa66-9a67-4b1c-92c5-531eb909e5a0
+  title: a practice grant for the seed-label table
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  raised_by: e289495e-d94b-4356-9d54-bd009e46aaf7
+  opened_day: -10
+  closes_day: -3
+  state: agreed
+  proposal: Approve a $24 practice grant to Lena for paper labels and envelopes at the seed table. The
+    shared pot has $1,000 in practice money before this grant and would have $976 left. All figures are
+    practice money with no real value; nobody is being charged. Record the agreement here, then handle
+    the practice payment separately through the fund's actual approval steps.
+  opening_roster:
+  - f752e26e-e66a-47ae-8511-d8946be556af
+  - c4b25bb2-7730-4717-9ba4-0eb11806b017
+  - e289495e-d94b-4356-9d54-bd009e46aaf7
+  - 15cdee65-4bcc-4507-80e7-949d4534fe0e
+  - 6aff92b4-8813-496b-8776-f3638adc20cb
+  - 64c08f75-a2f7-4983-8d48-9857ff721acc
+  - 552518e7-a843-48ed-b07e-c5a090375800
+  - 803035b4-7bf5-48af-93b7-c6faa0f5cbf4
+  - d3427800-575f-40a7-a991-15c306d0f2bb
+  minimum_responses: 6
+  responses:
+  - uuid: da33e11a-f821-4ccc-a62e-889d714474f6
+    person: f752e26e-e66a-47ae-8511-d8946be556af
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 358
+      - 358
+  - uuid: 4711cf91-b199-4c90-a8a7-da7ed7cc2f5d
+    person: e289495e-d94b-4356-9d54-bd009e46aaf7
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 358
+      - 358
+  - uuid: 0f5acc7e-4f5e-4fbf-8a72-0465b072a4ed
+    person: 6aff92b4-8813-496b-8776-f3638adc20cb
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 358
+      - 358
+  - uuid: 19bfa0a7-0cbc-4976-ad6b-9448f127a0fc
+    person: 552518e7-a843-48ed-b07e-c5a090375800
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 358
+      - 358
+  - uuid: e312f0f2-82e1-4933-8bdc-876bc6d10d2b
+    person: 15cdee65-4bcc-4507-80e7-949d4534fe0e
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 358
+      - 358
+  - uuid: 1b8cdb9e-4748-493f-bf44-dc22cdb2e2de
+    person: d3427800-575f-40a7-a991-15c306d0f2bb
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 358
+      - 358
+  - uuid: fed62137-f26e-4358-857e-e5e6fafefd72
+    person: 803035b4-7bf5-48af-93b7-c6faa0f5cbf4
+    choice: stand_aside
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 359
+      - 359
+  - uuid: 69a6a46c-65c3-4930-b199-bf7f74b797a8
+    person: c4b25bb2-7730-4717-9ba4-0eb11806b017
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 361
+      - 361
+  - uuid: a3a5870d-3236-4af2-bc11-acd0650dde44
+    person: 64c08f75-a2f7-4983-8d48-9857ff721acc
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 361
+      - 361
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 348
+    - 363
+80c9cd70-c94f-457d-a5f9-79fddd4e69eb:
+  uuid: 80c9cd70-c94f-457d-a5f9-79fddd4e69eb
+  title: Keep session notes in their track libraries
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  visibility: community
+  raised_by: 552518e7-a843-48ed-b07e-c5a090375800
+  opened_day: -2
+  closes_day: 5
+  state: open
+  proposal: After each future gathering session, ask its host to put a short note in that track's library
+    within two days. The host chooses what is suitable to share, names a keeper and leaves personal stories
+    out unless the people involved agree.
+  opening_roster:
+  - f752e26e-e66a-47ae-8511-d8946be556af
+  - c4b25bb2-7730-4717-9ba4-0eb11806b017
+  - e289495e-d94b-4356-9d54-bd009e46aaf7
+  - 15cdee65-4bcc-4507-80e7-949d4534fe0e
+  - 6aff92b4-8813-496b-8776-f3638adc20cb
+  - 64c08f75-a2f7-4983-8d48-9857ff721acc
+  - 552518e7-a843-48ed-b07e-c5a090375800
+  - 803035b4-7bf5-48af-93b7-c6faa0f5cbf4
+  - d3427800-575f-40a7-a991-15c306d0f2bb
+  minimum_responses: 6
+  responses:
+  - uuid: 1a818611-6ce3-498b-b25f-b80560077b5c
+    person: 552518e7-a843-48ed-b07e-c5a090375800
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 412
+      - 412
+  - uuid: 25d5711a-467d-4318-8630-c7ae02562477
+    person: f752e26e-e66a-47ae-8511-d8946be556af
+    choice: agree
+    note: ''
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 413
+      - 413
+  - uuid: 4cf14f39-73a6-417a-a4a3-60257db1b8a1
+    person: 64c08f75-a2f7-4983-8d48-9857ff721acc
+    choice: stand_aside
+    note: Two days may be tight for hosts doing cleanup; please ask whether they need more time.
+    note_kind: response
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 414
+      - 414
+  - uuid: 443127e2-4f28-47f8-927f-5d80fb6470c8
+    person: c4b25bb2-7730-4717-9ba4-0eb11806b017
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: 9d95b838-f2f2-4ef3-ab19-63ef26db0c32
+    person: e289495e-d94b-4356-9d54-bd009e46aaf7
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: 82f4bfc5-9050-455d-9e99-34964b1adf67
+    person: 15cdee65-4bcc-4507-80e7-949d4534fe0e
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: add4412c-30fa-45bf-9510-105249ecea37
+    person: 6aff92b4-8813-496b-8776-f3638adc20cb
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: df4e320c-f66c-4d9b-b1ee-301b7a5d0fc3
+    person: 803035b4-7bf5-48af-93b7-c6faa0f5cbf4
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  - uuid: 45e4d5f2-e3b7-4be7-8ade-7048d2ddfab5
+    person: d3427800-575f-40a7-a991-15c306d0f2bb
+    choice: no_response
+    note: ''
+    note_kind: context
+    source:
+      pack: GATHERING-DEMO-CONTENT.md
+      lines:
+      - 415
+      - 415
+  replaces: null
+  feature_required: house_consensus
+  source:
+    pack: GATHERING-DEMO-CONTENT.md
+    lines:
+    - 396
+    - 417

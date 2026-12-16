@@ -563,7 +563,7 @@ and triggers search re-indexing."
 
 These contain plaintext API keys that should NOT be in version control:
 - `config/sync/key.key.gemini_api_key.yml` — contains `REMOVED_LEAKED_KEY`
-- `config/sync/key.key.deepseek_api_key.yml` — contains `sk-62f0904d7aa646ac96fdd5f0f6fd47c1`
+- `config/sync/key.key.deepseek_api_key.yml` — contains `sk-<redacted>`
 
 **Step 2: Remove unused provider configs**
 

@@ -1,7 +1,8 @@
 /**
  * @file
- * The sign-in button above the password form, and in the welcome block,
- * with the quiet "Email me a sign-in link" line.
+ * The sign-in choices on the log-in and sign-up pages and in the welcome
+ * block: the sign-in button, then quiet "Use a browser wallet", "Email me a
+ * sign-in link" and "Manager sign-in" lines.
  *
  * See \Drupal\localnodes_web3\SignIn. Spacing and colour come from --ln-*
  * tokens only.
@@ -9,6 +10,29 @@
 
 .ln-signin-entry {
   margin-bottom: var(--ln-space-lg);
+}
+
+/* The log-in page: its form, the card of choices (and on the manager view
+   the password card under it), centred on the page with its title. The
+   empty side column goes. The sign-up page keeps its column, where the
+   card lines up with Open Social's "Sign up with email" card. */
+.layout--with-complementary:has(.social-user-login-form > .ln-signin-entry, .user-login-form > .ln-signin-entry) > .region--complementary {
+  display: none;
+}
+
+.layout--with-complementary:has(.social-user-login-form > .ln-signin-entry, .user-login-form > .ln-signin-entry) > .region--content {
+  flex-basis: 100%;
+  max-width: 100%;
+}
+
+.layout--with-complementary:has(.social-user-login-form > .ln-signin-entry, .user-login-form > .ln-signin-entry) > .region--title {
+  text-align: center;
+}
+
+.social-user-login-form:has(> .ln-signin-entry),
+.user-login-form:has(> .ln-signin-entry) {
+  max-width: 30rem;
+  margin-inline: auto;
 }
 
 .ln-signin[hidden] {
@@ -20,9 +44,15 @@
   width: 100%;
 }
 
-.ln-signin .ln-safety-help-link {
-  margin-top: var(--ln-space-sm);
+/* "Hacked or phished? Get help": small, at the foot of the card. */
+.ln-signin-entry .ln-signin__help {
+  margin-top: var(--ln-space-md);
+  font-size: 0.875em;
   text-align: center;
+}
+
+.ln-signin-entry .ln-signin__help a {
+  color: var(--ln-color-text-muted);
 }
 
 .ln-signin-entry .ln-signin__email {
@@ -32,19 +62,51 @@
 
 /* Text links a thumb can hit: 44px tall, as the importer's controls are. */
 .ln-signin-entry .ln-signin__email a,
-.hero-cta-wrapper.ln-signin-hero .ln-signin-hero__password,
+.ln-signin-entry .ln-signin__manager a,
+.hero-cta-wrapper.ln-signin-hero .ln-signin-hero__manager,
 .hero-cta-wrapper.ln-signin-hero .ln-signin-hero__email {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
 
-.ln-signin-entry .ln-signin__or {
-  margin: var(--ln-space-lg) 0 0;
-  padding-top: var(--ln-space-md);
-  border-top: 1px solid var(--ln-color-border-control);
-  color: var(--ln-color-text-muted);
+/* "Sign-in didn't open here…": empty, and taking no room, until the script
+   writes it in. Then the emailed link under it is the way in, in bold. */
+.ln-signin__failed:empty {
+  display: none;
+}
+
+.ln-signin__failed:not(:empty) {
+  margin-top: var(--ln-space-md);
+  font-weight: 600;
   text-align: center;
+}
+
+[data-ln-signin-state] .ln-signin__email a,
+[data-ln-signin-state] .ln-signin-hero__email {
+  font-weight: 600;
+}
+
+/* In the welcome block the line takes its own row, above the link. */
+.hero-cta-wrapper.ln-signin-hero .ln-signin__failed {
+  flex-basis: 100%;
+  margin-top: 0;
+  text-align: left;
+}
+
+/* "Manager sign-in": set apart at the foot and muted, so members read it
+   as not theirs. */
+.ln-signin-entry .ln-signin__manager {
+  margin: var(--ln-space-lg) 0 0;
+  padding-top: var(--ln-space-sm);
+  border: 0;
+  border-top: 1px solid var(--ln-color-border-control);
+  border-radius: 0;
+  text-align: center;
+}
+
+.ln-signin-entry .ln-signin__manager a {
+  color: var(--ln-color-text-muted);
 }
 
 /* The welcome block: one button, then quiet text links beside it. When they
@@ -60,7 +122,7 @@
   margin-bottom: var(--ln-space-md);
 }
 
-.hero-cta-wrapper.ln-signin-hero .ln-signin-hero__password,
+.hero-cta-wrapper.ln-signin-hero .ln-signin-hero__manager,
 .hero-cta-wrapper.ln-signin-hero .ln-signin-hero__email {
   color: inherit;
   text-decoration: underline;

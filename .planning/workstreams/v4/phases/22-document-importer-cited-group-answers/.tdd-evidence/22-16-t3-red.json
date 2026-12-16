@@ -1,0 +1,14 @@
+{
+ "command": "bash scripts/run-phpunit.sh --log-junit /var/www/html/.planning/workstreams/v4/phases/22-document-importer-cited-group-answers/.tdd-evidence/22-16-t3-red-junit.xml --filter GuardRunnerTest::testMaxLoopsExitDoesNotPoisonTheThread html/modules/custom/social_ai_indexing",
+ "exitCode": 1,
+ "output": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<testsuites>\n  <testsuite name=\"/var/www/html/html/modules/custom/social_ai_indexing\" tests=\"1\" assertions=\"35\" errors=\"0\" warnings=\"0\" failures=\"1\" skipped=\"0\" time=\"4.715798\">\n    <testsuite name=\"Drupal\\Tests\\social_ai_indexing\\Kernel\\GuardRunnerTest\" file=\"/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/GuardRunnerTest.php\" tests=\"1\" assertions=\"35\" errors=\"0\" warnings=\"0\" failures=\"1\" skipped=\"0\" time=\"4.715798\">\n      <testcase name=\"testMaxLoopsExitDoesNotPoisonTheThread\" class=\"Drupal\\Tests\\social_ai_indexing\\Kernel\\GuardRunnerTest\" classname=\"Drupal.Tests.social_ai_indexing.Kernel.GuardRunnerTest\" file=\"/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/GuardRunnerTest.php\" line=\"80\" assertions=\"35\" time=\"4.715798\">\n        <failure type=\"PHPUnit\\Framework\\ExpectationFailedException\">Drupal\\Tests\\social_ai_indexing\\Kernel\\GuardRunnerTest::testMaxLoopsExitDoesNotPoisonTheThread\nThe next question runs a fresh agent loop.\nFailed asserting that actual size 0 matches expected size 3.\n\n/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122\n/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56\n/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/GuardRunnerTest.php:87\n/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729</failure>\n      </testcase>\n    </testsuite>\n  </testsuite>\n</testsuites>\n",
+ "format": "junit",
+ "targetTest": "Drupal.Tests.social_ai_indexing.Kernel.GuardRunnerTest#testMaxLoopsExitDoesNotPoisonTheThread",
+ "targetFile": "html/modules/custom/social_ai_indexing/tests/src/Kernel/GuardRunnerTest.php",
+ "expected": "the next question on the thread runs 3 model calls and is rewritten",
+ "actual": "0 model calls: the agent stored after the max_loops exit (looped=6) is reloaded and is past the cap",
+ "reportPath": ".planning/workstreams/v4/phases/22-document-importer-cited-group-answers/.tdd-evidence/22-16-t3-red-junit.xml",
+ "runStartedAt": "2026-11-05T04:47:25.000Z",
+ "reportModifiedAt": "2026-11-05T04:47:33.001Z",
+ "semanticAssessment": "Target failed on its planned assertion (assertCount 3 vs 0): the stale unfinished agent in ai_assistant_threads is reloaded. No load, fixture or runner fault."
+}

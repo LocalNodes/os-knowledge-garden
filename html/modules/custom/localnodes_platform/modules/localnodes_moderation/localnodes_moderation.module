@@ -1,0 +1,313 @@
+<?php
+
+/**
+ * @file
+ * Reports and removing items.
+ */
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Database\Query\AlterableInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\flag\FlagInterface;
+use Drupal\flag\FlaggingInterface;
+use Drupal\group\Entity\GroupRelationshipInterface;
+use Drupal\localnodes_moderation\Access\OpenGroupRemovalCalculator;
+use Drupal\localnodes_moderation\Plugin\ActivityContext\GroupAwareReportActivityContext;
+use Drupal\localnodes_moderation\Report\ReportListFilter;
+use Drupal\localnodes_moderation\Report\ReportNotices;
+use Drupal\localnodes_moderation\Report\ReportScope;
+use Drupal\localnodes_platform\Access\MembersOnlyScope;
+use Drupal\node\NodeInterface;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_comment_access().
+ *
+ * A holder of "remove items outside members-only groups" may remove (only
+ * remove, never edit) a reply whose parent is not inside a members-only
+ * group. Inside one, and without the platform's rule, this says nothing.
+ */
+function localnodes_moderation_comment_access(EntityInterface $comment, $operation, AccountInterface $account) {
+  $result = AccessResult::neutral()->addCacheContexts(['user.permissions'])
+    ->addCacheTags(['group_content_list', 'group_list'])
+    ->addCacheableDependency($comment);
+  if ($operation !== 'delete' || !$account->hasPermission(OpenGroupRemovalCalculator::PERMISSION) || !class_exists(MembersOnlyScope::class)) {
+    return $result;
+  }
+  $parent = $comment instanceof \Drupal\comment\CommentInterface ? $comment->getCommentedEntity() : NULL;
+  if ($parent === NULL || MembersOnlyScope::isMembersOnly($comment)) {
+    return $result;
+  }
+  return AccessResult::allowed()->addCacheableDependency($result)->addCacheableDependency($parent);
+}
+
+/**
+ * Implements hook_module_implements_alter().
+ *
+ * Our changes to the report form and to a page's Report link come after
+ * Open Social's reporting module has made them.
+ */
+function localnodes_moderation_module_implements_alter(array &$implementations, $hook): void {
+  if (in_array($hook, ['form_alter', 'node_links_alter'], TRUE) && isset($implementations['localnodes_moderation'])) {
+    $ours = $implementations['localnodes_moderation'];
+    unset($implementations['localnodes_moderation']);
+    $implementations['localnodes_moderation'] = $ours;
+  }
+}
+
+/**
+ * Implements hook_query_TAG_alter() for every list query.
+ */
+function localnodes_moderation_query_views_alter(AlterableInterface $query): void {
+  ReportListFilter::alterQuery($query);
+}
+
+/**
+ * Implements hook_views_post_execute().
+ */
+function localnodes_moderation_views_post_execute(ViewExecutable $view): void {
+  ReportListFilter::postExecute($view);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for a report's own record.
+ *
+ * An organizer of the item's group may open it. Nobody else may open, change
+ * or remove the record of a report on a members-only item; account 1 is
+ * unchanged. Other reports keep Open Social's rule.
+ */
+function localnodes_moderation_flagging_access(FlaggingInterface $flagging, string $operation, AccountInterface $account) {
+  if (!ReportScope::isReport($flagging)) {
+    return AccessResult::neutral();
+  }
+  $result = AccessResult::neutral()->addCacheContexts(['user'])
+    ->addCacheTags(['group_list', 'group_content_list'])
+    ->addCacheableDependency($flagging);
+  if ((int) $account->id() === 1) {
+    return $result;
+  }
+  if ($operation === 'view' && ReportScope::isOrganizerFor($flagging, $account)) {
+    return AccessResult::allowed()->addCacheableDependency($result);
+  }
+  if (ReportScope::isMembersOnly($flagging)) {
+    return AccessResult::forbidden('A report inside a members-only group is for its organizers.')->addCacheableDependency($result);
+  }
+  return $result;
+}
+
+/**
+ * Implements hook_flag_action_access().
+ *
+ * Only an item a person may view can be reported by them, whichever way the
+ * report is made.
+ */
+function localnodes_moderation_flag_action_access($action, FlagInterface $flag, AccountInterface $account, ?EntityInterface $flaggable = NULL) {
+  if ($action !== 'flag' || $flaggable === NULL || !in_array($flag->id(), ReportScope::FLAGS, TRUE)) {
+    return AccessResult::neutral();
+  }
+  $view = $flaggable->access('view', $account, TRUE);
+  return AccessResult::forbiddenIf(!$view->isAllowed(), 'Only an item a person may view can be reported.')
+    ->addCacheableDependency($view)->addCacheContexts(['user']);
+}
+
+/**
+ * Implements hook_activity_creator_activity_context_info_alter().
+ */
+function localnodes_moderation_activity_creator_activity_context_info_alter(array &$definitions): void {
+  if (isset($definitions['content_report_activity_context'])) {
+    $definitions['content_report_activity_context']['class'] = GroupAwareReportActivityContext::class;
+  }
+}
+
+/**
+ * Implements hook_activity_send_email_notifications_alter().
+ *
+ * A group's organizer chooses how report emails reach them, as the site's
+ * report readers do. This adds the choice only; it gives no permission.
+ */
+function localnodes_moderation_activity_send_email_notifications_alter(array &$items, array $email_message_templates): void {
+  if (!isset($email_message_templates['content_reported']) || in_array('content_reported', $items['message_to_me']['templates'] ?? [], TRUE)) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if (!$account->isAuthenticated() || !\Drupal::hasService('group.membership_loader')) {
+    return;
+  }
+  foreach (\Drupal::service('group.membership_loader')->loadByUser($account) as $membership) {
+    if (ReportScope::readsReportsIn($membership->getGroup(), $account)) {
+      $items['message_to_me']['templates'][] = 'content_reported';
+      return;
+    }
+  }
+}
+
+/**
+ * Implements hook_form_alter() for the report form.
+ *
+ * The help line says who will read the report, by where the item is. A
+ * reason that asks for words must have them, in our words. Nothing is
+ * reported twice. The message after a report is Open Social's own.
+ */
+function localnodes_moderation_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+  $forms = [];
+  foreach (ReportScope::FLAGS as $flag) {
+    $forms[] = 'flagging_' . $flag . '_add_form';
+  }
+  if (!in_array($form_id, $forms, TRUE)) {
+    return;
+  }
+  $report = $form_state->getFormObject()->getEntity();
+  if (!$report instanceof FlaggingInterface) {
+    return;
+  }
+  if (isset($form['field_other_reason']['widget'][0]['value'])) {
+    $form['field_other_reason']['widget'][0]['value']['#description'] = _localnodes_moderation_report_help($report);
+    unset($form['field_other_reason']['widget'][0]['#description'], $form['field_other_reason']['widget']['#description']);
+  }
+  $form['#cache']['tags'] = array_merge($form['#cache']['tags'] ?? [], ['group_list', 'group_content_list']);
+  $form['#validate'] = array_values(array_diff($form['#validate'] ?? [], ['social_content_report_mandatory_reason_validate']));
+  $form['#validate'][] = '_localnodes_moderation_report_validate';
+}
+
+/** The help line under the box, by where the reported item is. */
+function _localnodes_moderation_report_help(FlaggingInterface $report) {
+  if (ReportScope::isMembersOnly($report)) {
+    return t("Please say what is wrong with it. Only this group's organizers will see your report.");
+  }
+  if (ReportScope::groups($report) !== []) {
+    return t("Please say what is wrong with it. Only the site's managers and this group's organizers will see your report.");
+  }
+  return t("Please say what is wrong with it. Only the site's managers will see your report.");
+}
+
+/** A reason that asks for words has them, and the item is not reported yet. */
+function _localnodes_moderation_report_validate(array $form, FormStateInterface $form_state): void {
+  $report = $form_state->getFormObject()->getEntity();
+  if ($report instanceof FlaggingInterface && $report->isNew()) {
+    $item = $report->getFlaggable();
+    if ($item !== NULL && $report->getFlag()->isFlagged($item, \Drupal::currentUser())) {
+      $form_state->setErrorByName('field_reason', t('You have already reported this.'));
+      return;
+    }
+  }
+  $config = \Drupal::config('social_content_report.settings');
+  if (!$config->get('mandatory_reason')) {
+    return;
+  }
+  $reason = $form_state->getValue('field_reason')[0]['target_id'] ?? NULL;
+  if (in_array($reason, (array) $config->get('reasons_with_text')) && trim((string) ($form_state->getValue('field_other_reason')[0]['value'] ?? '')) === '') {
+    $form_state->setErrorByName('field_other_reason', t('Please say what is wrong with it.'));
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the report settings.
+ */
+function localnodes_moderation_form_social_content_report_settings_form_alter(array &$form, FormStateInterface $form_state): void {
+  if (isset($form['unpublish_threshold'])) {
+    $form['unpublish_threshold']['#title'] = t('Hide a reported item at once');
+    $form['unpublish_threshold']['#description'] = t('A reported item is unpublished as soon as it is reported. It stays unpublished until a manager publishes it again; closing the report does not.');
+  }
+  if (isset($form['reasons_with_text'])) {
+    $form['reasons_with_text']['#title'] = t('Reasons that ask for more detail');
+    $form['reasons_with_text']['#description'] = t('Choosing one of these reasons shows a box where the person says more.');
+  }
+  if (isset($form['mandatory_reason'])) {
+    $form['mandatory_reason']['#title'] = t('A reason that asks for detail must have it');
+    $form['mandatory_reason']['#description'] = t('A report with one of those reasons cannot be sent while the box is empty.');
+  }
+}
+
+/**
+ * Implements hook_node_links_alter().
+ *
+ * An imported page has its own "Report a problem with this page", which also
+ * works for a visitor who is not signed in. It is the one way to report
+ * there, so the second link is not shown.
+ */
+function localnodes_moderation_node_links_alter(array &$links, NodeInterface $entity, array &$context): void {
+  if (isset($links['moderation']['#links']['report']) && \Drupal::hasService('localnodes_import.report_audience')
+    && \Drupal::service('localnodes_import.report_audience')->isImportedPage($entity)) {
+    unset($links['moderation']['#links']['report']);
+    if ($links['moderation']['#links'] === []) {
+      unset($links['moderation']);
+    }
+  }
+}
+
+/**
+ * Implements hook_entity_update().
+ *
+ * A group made members-only, or an item set for group members only: stored
+ * report notices of people who are not its organizers go.
+ */
+function localnodes_moderation_entity_update(EntityInterface $entity): void {
+  if (in_array($entity->getEntityTypeId(), ['group', 'node', 'post'], TRUE)) {
+    ReportNotices::sweep();
+  }
+}
+
+/**
+ * Implements hook_group_content_insert().
+ *
+ * An item added to a members-only group.
+ */
+function localnodes_moderation_group_content_insert(GroupRelationshipInterface $relationship): void {
+  if ($relationship->getPluginId() !== 'group_membership') {
+    ReportNotices::sweep();
+  }
+}
+
+/**
+ * Implements hook_group_content_delete().
+ *
+ * Someone who stops being an organizer no longer reads the group's reports.
+ */
+function localnodes_moderation_group_content_delete(GroupRelationshipInterface $relationship): void {
+  if ($relationship->getPluginId() === 'group_membership') {
+    ReportNotices::sweep();
+  }
+}
+
+/**
+ * Implements hook_group_content_update().
+ */
+function localnodes_moderation_group_content_update(GroupRelationshipInterface $relationship): void {
+  if ($relationship->getPluginId() === 'group_membership') {
+    ReportNotices::sweep();
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page.
+ *
+ * A group's Reports page shows the group's own header, so the theme's page
+ * title is left out there; the page's heading opens its content instead.
+ */
+function localnodes_moderation_preprocess_page(array &$variables): void {
+  if (\Drupal::routeMatch()->getRouteName() !== 'localnodes_moderation.group_reports') {
+    return;
+  }
+  unset($variables['page']['hero']['socialblue_pagetitleblock'], $variables['page']['title']['socialblue_pagetitleblock_content']);
+  if (isset($variables['page']['title']) && !\Drupal\Core\Render\Element::children($variables['page']['title'])) {
+    unset($variables['page']['title']);
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views_view_field.
+ *
+ * The Kind column of a list of reports says "Reply" where Open Social says
+ * "Comment", as the list's own filter does.
+ */
+function localnodes_moderation_preprocess_views_view_field(array &$variables): void {
+  if ($variables['field']->getPluginId() !== 'flagging_entity_bundle_type') {
+    return;
+  }
+  $report = $variables['field']->getEntity($variables['row']);
+  if ($report instanceof FlaggingInterface && $report->getFlaggableType() === 'comment') {
+    $variables['output'] = t('Reply');
+  }
+}

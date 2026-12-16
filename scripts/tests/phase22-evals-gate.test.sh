@@ -64,7 +64,7 @@ check "the script runs gate-a" 'grep -q "gate-a)" "$SCRIPT"'
 check "the script runs gate-b" 'grep -q "gate-b)" "$SCRIPT"'
 check "the workflow matrix runs gate-a and gate-b" 'grep -Eq "set: \[ *gate-a *, *gate-b *\]" "$WORKFLOW"'
 check "the workflow passes the set to the script" 'grep -q "PHASE22_EVALS_SET: \${{ matrix.set }}" "$WORKFLOW"'
-check "the build needs the gate job" 'grep -Eq "^    needs: phase22-evals$" "$WORKFLOW"'
+check "the build needs the gate job" 'grep -Eq "^    needs: \[(.+, )?phase22-evals(, .+)?\]$" "$WORKFLOW"'
 
 echo "1..$N"
 echo "# pass $PASS, fail $FAIL"

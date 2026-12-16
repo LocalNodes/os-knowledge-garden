@@ -86,13 +86,14 @@ on:
         required: false
         type: string
       web3:
-        description: 'Group funds and decisions: off, or practice (test network money only, Ethereum Sepolia). The sign-up app leaves it out until pilots turn it on'
+        description: 'Group funds and decisions: auto, off, or practice (test network money only, Ethereum Sepolia). auto means practice for a manual demo run (no provision_id) and off for a sign-up run; off or practice is used as given'
         required: false
         type: choice
         options:
+          - auto
           - 'off'
           - practice
-        default: 'off'
+        default: auto
 
 env:
   COOLIFY_API: https://coolify.localnodes.xyz/api/v1
@@ -117,6 +118,7 @@ jobs:
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
     steps:
       - name: Validate inputs
+        id: validate
         env:
           SUBDOMAIN_INPUT: ${{ inputs.subdomain }}
           IMAGE_TAG_INPUT: ${{ inputs.image_tag }}
@@ -186,16 +188,28 @@ jobs:
             echo "FAIL_REASON=invalid_request" >> "$GITHUB_ENV"
             exit 1
           fi
-          # Group funds and decisions: off (also when the input is left out) or practice. Anything
-          # else is refused before any Coolify mutation.
+          # Group funds and decisions: auto (also when the input is left out), off or practice. auto is
+          # resolved here, once: practice for a manual demo run (no provision_id), off for a sign-up run, so
+          # a sign-up run that leaves the input out never gets funds. Every later step reads the resolved
+          # value (steps.validate.outputs.web3), never the raw input. Anything else is refused before any
+          # Coolify mutation.
           case "$WEB3_INPUT" in
-            ''|off|practice) ;;
+            ''|auto)
+              if [ -z "$PROVISION_ID_INPUT" ]; then
+                WEB3_RESOLVED=practice
+              else
+                WEB3_RESOLVED=off
+              fi
+              ;;
+            off|practice) WEB3_RESOLVED="$WEB3_INPUT" ;;
             *)
-              echo "::error::Invalid web3. Use off or practice."
+              echo "::error::Invalid web3. Use auto, off or practice."
               echo "FAIL_REASON=invalid_request" >> "$GITHUB_ENV"
               exit 1
               ;;
           esac
+          echo "web3=$WEB3_RESOLVED" >> "$GITHUB_OUTPUT"
+          echo "Group funds and decisions: $WEB3_RESOLVED"
           # A demo pack is chosen as pack:<name>. The name becomes DEMO_PACK, and the container
           # builds a path from it (packs/<name>/), so it is held to the entrypoint's rule here,
           # before any Coolify mutation: lower-case letters, digits and underscores. Bash =~
@@ -481,7 +495,8 @@ jobs:
           PROVISION_ID_INPUT: ${{ inputs.provision_id }}
           ATTEMPT_INPUT: ${{ inputs.attempt }}
           RESEND_API_KEY_SECRET: ${{ secrets.RESEND_API_KEY }}
-          WEB3_INPUT: ${{ inputs.web3 }}
+          # The value Validate inputs resolved (practice or off), never the raw input.
+          WEB3_INPUT: ${{ steps.validate.outputs.web3 }}
           # The OpenRouter backup chat model (23-40, ONB-07). Must equal backup_chat_model in
           # localnodes_openrouter/config/install/localnodes_openrouter.settings.yml; change both
           # in the same commit. Empty means no backup (no gate-passing model). Checked by
@@ -1131,7 +1146,7 @@ jobs:
 
           # Group funds and decisions. practice turns the web3 stack on against Ethereum Sepolia,
           # test-network money only, through a public keyless RPC (no key to hold), and makes this
-          # site's fee wallet (turn_on_practice_funds). off, or the input left out, writes false and
+          # site's fee wallet (turn_on_practice_funds). off writes false and
           # FEE_WALLET_SCALE=0 and nothing else: no relayer key and no token, so a funds-off
           # site holds no sending key and its fee service is set not to run. A reused app that holds true, a
           # key, a token or a FEE_WALLET_SCALE other than 0 never gets here with off (refused above). Both services read

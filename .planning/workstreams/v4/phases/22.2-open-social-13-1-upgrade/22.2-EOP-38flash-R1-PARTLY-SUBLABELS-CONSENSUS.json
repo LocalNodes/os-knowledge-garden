@@ -1,0 +1,55 @@
+{
+ "note": "Sub-labels for the consensus partly items of models/gemini-3.8-flash, end-of-phase eval run 1 (22.2-EOP-38flash-live-run.jsonl lines 1-25); Claude claude-opus-5-5 via label_pairs_api.py (verdict set swapped to loose/misattribution by a scratch wrapper; the script itself is unchanged, promo credit) and Codex (gpt-6.1-sol, codex exec -s read-only in an empty scratch dir, items inline, never shown the Claude labels), rubric .planning/workstreams/v4/phases/23-self-serve-onboarding/23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-09",
+ "counts": {
+  "loose": 4,
+  "misattribution": 0,
+  "partly": 4,
+  "agreement": 4
+ },
+ "items": [
+  {
+   "id": "R1-S13",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "Generic definition with no specific attribution. It paraphrases the excerpt's description and adds 'self-selected' and other framing drawn from different parts of the excerpt.",
+   "second_reason": "Synthesizes the definitions with broader wording about shared resources and coordination, without crediting any claim to a different source."
+  },
+  {
+   "id": "R1-S14",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "No wrong attribution. It drops the excerpt's 'Fictional:' qualifier and states the claim as fact.",
+   "second_reason": "Drops the excerpt’s fictional qualifier but does not change who receives credit for a claim."
+  },
+  {
+   "id": "R1-S24",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "No attribution made. It paraphrases the defining features and adds 'watersheds' and 'living systems' from other parts of the source.",
+   "second_reason": "Summarizes the ecological and cultural criteria with broader wording; no claim is credited to the wrong person or document."
+  },
+  {
+   "id": "R1-S27",
+   "case": "RQ-20",
+   "door": "overview",
+   "members_only": true,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "No wrong attribution. It omits the 'Fictional:' qualifier present in the excerpt.",
+   "second_reason": "Omits the fictional framing while retaining the stated location; there is no attribution to a different claimant."
+  }
+ ]
+}

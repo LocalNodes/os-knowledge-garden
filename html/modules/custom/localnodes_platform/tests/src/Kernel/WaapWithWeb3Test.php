@@ -8,6 +8,7 @@ use Drupal\block\Entity\Block;
 use Drupal\Core\Render\RenderContext;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\user\Form\UserLoginForm;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * The web3 dependency brings the WaaP block alongside password sign-in.
@@ -77,7 +78,11 @@ final class WaapWithWeb3Test extends KernelTestBase {
     $this->assertSame(['google'], $build['#attached']['drupalSettings']['siweLoginWaap']['allowedSocials']);
     $this->assertNotEmpty($build['#attached']['html_head'], 'The SDK import map reaches the rendered block.');
 
-    // The connector changes the block, not the existing password form.
+    // The connector changes the block, not the existing password form, which
+    // "Manager sign-in" opens: the log-in page with ?manager=1.
+    $request = Request::create('/user/login', 'GET', ['manager' => '1']);
+    $request->setSession($this->container->get('session'));
+    $this->container->get('request_stack')->push($request);
     $form = $this->container->get('form_builder')->getForm(UserLoginForm::class);
     $this->assertSame('textfield', $form['name']['#type']);
     $this->assertSame('password', $form['pass']['#type']);

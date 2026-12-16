@@ -1,0 +1,23 @@
+Unchanged product source: 64415aee; new tests only.
+Exit: 1
+FAIL keyring TERM then SIGHUP: keyring or private work survived second signal
+FAIL keyring TERM then SIGINT: keyring or private work survived second signal
+FAIL keyring TERM then SIGTERM: keyring or private work survived second signal
+FAIL restore TERM then SIGHUP: keyring or private work survived second signal
+FAIL restore TERM then SIGINT: keyring or private work survived second signal
+FAIL restore TERM then SIGTERM: keyring or private work survived second signal
+FAIL host TERM then SIGHUP: host config/temp survived second signal
+PASS host TERM then SIGINT
+FAIL host TERM then SIGTERM: host config/temp survived second signal
+FAIL refusal TERM then SIGHUP: keyring or private work survived second signal
+FAIL refusal TERM then SIGINT: keyring or private work survived second signal
+FAIL refusal TERM then SIGTERM: keyring or private work survived second signal
+Traceback (most recent call last):
+  File "/home/dev/Code/localnodes/fresh3-sol1/.planning/gtm/package/checks/backup-drill/test-drill.py", line 636, in <module>
+    main()
+  File "/home/dev/Code/localnodes/fresh3-sol1/.planning/gtm/package/checks/backup-drill/test-drill.py", line 610, in main
+    getattr(checks,name)()
+  File "/home/dev/Code/localnodes/fresh3-sol1/.planning/gtm/package/checks/backup-drill/test-drill.py", line 449, in cleanup_signals
+    assert not failures, f'{len(failures)}/12 second-signal checks failed'
+           ^^^^^^^^^^^^
+AssertionError: 11/12 second-signal checks failed

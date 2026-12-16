@@ -1,0 +1,244 @@
+c9935b72-fd81-4004-9f0d-d44603675c23:
+  uuid: c9935b72-fd81-4004-9f0d-d44603675c23
+  title: Gathering schedule
+  type: topic
+  langcode: en
+  uid: f752e26e-e66a-47ae-8511-d8946be556af
+  created: now|00:00
+  body: |-
+    <p>Thawfest opens on day +7 at 9:30 am in the Main room at The Lantern Rooms, Bellfern. The first day ends at 4 pm. The mending morning is day +8, from 10 am to noon; its taught session ends at 11 am, with time afterwards to finish notes and pack away.</p>
+    <table>
+    <thead>
+    <tr>
+    <th>Day</th>
+    <th>Time</th>
+    <th>Session</th>
+    <th>Track or hosts</th>
+    <th>Room</th>
+    <th>Host</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>+7</td>
+    <td>10 am–11 am</td>
+    <td>Soup without a queue</td>
+    <td>Food close to home</td>
+    <td>Main room</td>
+    <td>Lena</td>
+    </tr>
+    <tr>
+    <td>+7</td>
+    <td>11:15 am–noon</td>
+    <td>Seed swaps that stay useful</td>
+    <td>Food close to home</td>
+    <td>Courtyard</td>
+    <td>Tavi</td>
+    </tr>
+    <tr>
+    <td>+7</td>
+    <td>1 pm–2 pm</td>
+    <td>Sharing the cost of a meal</td>
+    <td>Neighbourhood money and help</td>
+    <td>Side room</td>
+    <td>Ivo</td>
+    </tr>
+    <tr>
+    <td>+7</td>
+    <td>2:15 pm–3 pm</td>
+    <td>Asking for help</td>
+    <td>Neighbourhood money and help</td>
+    <td>Side room</td>
+    <td>Suri</td>
+    </tr>
+    <tr>
+    <td>+7</td>
+    <td>1 pm–2 pm</td>
+    <td>Borrowing a bench</td>
+    <td>Make and mend</td>
+    <td>Workshop</td>
+    <td>Neri</td>
+    </tr>
+    <tr>
+    <td>+7</td>
+    <td>2:15 pm–3 pm</td>
+    <td>Leaving useful notes</td>
+    <td>Make and mend</td>
+    <td>Workshop</td>
+    <td>Bram</td>
+    </tr>
+    <tr>
+    <td>+8</td>
+    <td>10 am–11 am</td>
+    <td>Mend a torn tote</td>
+    <td>Pia's mending session</td>
+    <td>Workshop</td>
+    <td>Pia</td>
+    </tr>
+    </tbody>
+    </table>
+    <p>Seed swaps that stay useful covers food growing; it is on day +7 at 11:15 am in the Courtyard. Lunch on the first day is noon to 1 pm. The final hour, 3 pm to 4 pm, is for comparing notes and tidying up.</p>
+    <p>The seven session notes in the track libraries come from the taster on day -14. Read those before the new sessions. The schedule lists sessions; the calendar separately holds the first day, the mending session and a later record-keeping meetup. Answering a poll does not sign you up for any event.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  field_content_visibility: public
+a4f96818-015f-4484-984d-471c34a49427:
+  uuid: a4f96818-015f-4484-984d-471c34a49427
+  title: Soup without a queue
+  type: topic
+  langcode: en
+  uid: 15cdee65-4bcc-4507-80e7-949d4534fe0e
+  created: now|00:00
+  body: |-
+    <p>Taster notes, day -14.</p>
+    <p>Use two serving points, each with a ladle, a tray and an ingredient card. Put bread on a separate table so people choosing bread do not block the soup line. Keep the route between the tables clear.</p>
+    <p>An ingredient card lists everything in that pot, including stock and toppings. Ask the person who made it if something is unclear; the card is not a guarantee that a food suits everyone. Lena will bring blank cards to the next session. Keep the taster's practical notes here so another track can use them for a shared meal.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 4d27b32a-dd8d-4a44-962a-5da96a67f8a9
+  field_content_visibility: community
+058ee7b3-3d2d-4ecb-89f0-cda280c41979:
+  uuid: 058ee7b3-3d2d-4ecb-89f0-cda280c41979
+  title: Seed swaps that stay useful
+  type: topic
+  langcode: en
+  uid: e289495e-d94b-4356-9d54-bd009e46aaf7
+  created: now|00:00
+  body: |-
+    <p>Taster notes, day -14.</p>
+    <p>Label each seed packet with the plant, the year collected and any growing notes you know. Leave a field blank if you do not know it; a guess is less useful than an honest gap. Keep packets dry in a tray while people browse.</p>
+    <p>Take only what you expect to sow and leave a note of what you tried. Tavi will bring paper envelopes to the next seed session. These are growing notes for an invented gathering, not a seed shop or an order form.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 4d27b32a-dd8d-4a44-962a-5da96a67f8a9
+  field_content_visibility: public
+1b952ab6-a3fb-4aa0-aee5-5d34f18aad6a:
+  uuid: 1b952ab6-a3fb-4aa0-aee5-5d34f18aad6a
+  title: Sharing the cost of a meal
+  type: topic
+  langcode: en
+  uid: 6aff92b4-8813-496b-8776-f3638adc20cb
+  created: now|00:00
+  body: |-
+    <p>Taster notes, day -14.</p>
+    <p>A shared-cost note records the purpose, the agreed limit, who paid and where the receipt is kept. At the taster we used a paper sheet to compare these fields; nobody was charged through the site.</p>
+    <p>Keep personal payment details out of a public recap. The person checking a receipt should compare it with the agreed purpose before recording a reimbursement. A note about a cost is not itself an instruction to pay anyone. Ivo will bring a blank paper sheet to the next discussion.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 934219ed-7781-406c-851a-bd2fcd7e2149
+  field_content_visibility: community
+e0257355-6fdc-494c-82f7-c1638c50fc10:
+  uuid: e0257355-6fdc-494c-82f7-c1638c50fc10
+  title: Asking for help
+  type: topic
+  langcode: en
+  uid: 64c08f75-a2f7-4983-8d48-9857ff721acc
+  created: now|00:00
+  body: |-
+    <p>Taster notes, day -14.</p>
+    <p>Ask for one clear task, the time needed and a meeting place. Say whether someone needs to bring anything. “Help me move two folding tables at 9 am; meet at the side entrance” is easier to answer than “help needed”.</p>
+    <p>An offer in the stream starts a conversation. The people involved confirm the arrangement themselves; the site does not match people or promise that help will arrive. Keep home addresses and private contact details out of the shared page. Suri keeps the example task cards.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 934219ed-7781-406c-851a-bd2fcd7e2149
+  field_content_visibility: community
+44051208-7b77-4a86-a737-1ff3baac1bca:
+  uuid: 44051208-7b77-4a86-a737-1ff3baac1bca
+  title: Borrowing a bench
+  type: topic
+  langcode: en
+  uid: 552518e7-a843-48ed-b07e-c5a090375800
+  created: now|00:00
+  body: |-
+    <p>Taster notes, day -14.</p>
+    <p>Ask the session host before moving a shared bench. Check that the person using it has finished, agree where it will go and return it clear at the end. Keep the Workshop doorway free.</p>
+    <p>Neri keeps a paper note of the arrangement during the session. That note is not an online reservation or a promise that equipment is available. Ask again if the time or place changes. Leave enough room for someone to pass without stepping over bags.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: b41e84db-f0bc-4a7e-abf6-8cda5aa4dcb9
+  field_content_visibility: community
+4b933966-d44e-43d2-9fbd-e407af0d7e76:
+  uuid: 4b933966-d44e-43d2-9fbd-e407af0d7e76
+  title: Leaving useful notes
+  type: topic
+  langcode: en
+  uid: 803035b4-7bf5-48af-93b7-c6faa0f5cbf4
+  created: now|00:00
+  body: |-
+    <p>Taster notes, day -14.</p>
+    <p>Write three things before you leave: what you tried, what happened and what the next person should check. Name a keeper who can correct the page. Keep an open question open instead of turning it into an agreement.</p>
+    <p>Ask before adding someone's words, image or recording to shared notes. The person keeping the page checks what may be shared and sets its audience. Bram will bring a short paper example to the next session. The assistant can help find a passage; people remain responsible for checking and correcting the record.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: b41e84db-f0bc-4a7e-abf6-8cda5aa4dcb9
+  field_content_visibility: community
+1467f4d9-8d1c-42b8-9944-8a36fd24c89a:
+  uuid: 1467f4d9-8d1c-42b8-9944-8a36fd24c89a
+  title: Mend a torn tote
+  type: topic
+  langcode: en
+  uid: d3427800-575f-40a7-a991-15c306d0f2bb
+  created: now|00:00
+  body: |-
+    <p>Taster notes, day -14.</p>
+    <p>No sewing machine is needed. Bring a clean torn tote; the hosts provide needles, thread and scrap fabric, and demonstrate hand stitching. Pia shows a running stitch and a small patch; Lena helps people practise.</p>
+    <p>Keep needles on the shared tray when not in use and ask for help before cutting. The taught session on day +8 is 10 am to 11 am in the Workshop. You can read this note without joining the hosts' group. Event sign-up is a separate choice.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 901e2ae6-2fdf-43b0-9146-874814ffd052
+  field_content_visibility: community
+4b0ff218-140b-4e9d-8104-008882beba52:
+  uuid: 4b0ff218-140b-4e9d-8104-008882beba52
+  title: Venue and access guide
+  type: topic
+  langcode: en
+  uid: c4b25bb2-7730-4717-9ba4-0eb11806b017
+  created: now|00:00
+  body: |-
+    <p>The Lantern Rooms is an imaginary venue in Bellfern. Use the side entrance for the step-free route. The Quiet room is beside the Main room and can be used for a break. Ask Oren if you want someone to meet you at the entrance.</p>
+    <p>The Side room and Workshop open from the same hallway; the Courtyard is at its far end. Do not leave bags in that hallway. Doors open at 9:15 am on day +7. This guide describes the fictional layout, not an inspected real venue. Tell Oren about an access need before a session so the people hosting it can plan with you.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  field_content_visibility: public
+cf305ec7-d349-47f5-abd4-9a6c56d9fe1d:
+  uuid: cf305ec7-d349-47f5-abd4-9a6c56d9fe1d
+  title: Code of conduct
+  type: topic
+  langcode: en
+  uid: f752e26e-e66a-47ae-8511-d8946be556af
+  created: now|00:00
+  body: |-
+    <p>Give people room to speak and to step out. Ask before photographing, recording or quoting someone. Do not post another person's private contact details. A disagreement about an idea is not permission to insult the person offering it.</p>
+    <p>If something makes you uncomfortable, speak to Mara or Oren; you can ask for a quiet conversation. If someone asks you to stop a behaviour, stop and listen. The organizers can pause a session while they work out what to do. This is the conduct page for a fictional gathering, not a claim about automatic moderation or a real event's policy.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: e557a02d-66a1-4c1b-8e20-66088183f6e4
+  field_content_visibility: public
+8ea8243a-83c5-4ed8-b470-70ce60af6a26:
+  uuid: 8ea8243a-83c5-4ed8-b470-70ce60af6a26
+  title: Organizers' budget note
+  type: topic
+  langcode: en
+  uid: f752e26e-e66a-47ae-8511-d8946be556af
+  created: now|00:00
+  body: |-
+    <p>Planning note, day -5.</p>
+    <p>Estimated display-card supplies: $18. Estimated spare clips: $12. Allowance for replacing damaged display boards: $83. Total planning estimate: $113.</p>
+    <p>These are working estimates, not a fund balance, a charge to attendees or an approved payment. Mara checks the estimates with Oren before changing them. Keep this working note in the organizers' group; shared programme and venue information belongs in the common room.</p>
+  field_topic_type: Reference
+  image: null
+  image_alt: ''
+  group: 12750f5b-3787-463f-ab06-74e80136720b
+  field_content_visibility: group

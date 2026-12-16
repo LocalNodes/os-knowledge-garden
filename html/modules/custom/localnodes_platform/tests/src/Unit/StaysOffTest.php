@@ -50,6 +50,11 @@ final class StaysOffTest extends UnitTestCase {
   private const MIN_INFO_FILES = 5;
 
   /**
+   * The fewest recipe files the recipe scan must read to count.
+   */
+  private const MIN_RECIPE_FILES = 2;
+
+  /**
    * No custom module (or test module) depends on a stays-off module.
    */
   public function testNoCustomModuleDependsOnThem(): void {
@@ -108,6 +113,86 @@ final class StaysOffTest extends UnitTestCase {
 
     $this->assertGreaterThan(0, $enable_lines, 'No drush en / pm:install line was found in docker/entrypoint.sh; the scan found nothing to check.');
     $this->assertSame([], $violations, implode("\n", $violations));
+  }
+
+  /**
+   * No recipe's install list names a stays-off module.
+   *
+   * The entrypoint scan above cannot see a recipe's install list, because the
+   * helper enables a recipe's modules from the file, so this reads every
+   * recipes/<name>/recipe.yml.
+   */
+  public function testRecipesNeverInstallThem(): void {
+    $directory = dirname($this->root) . '/recipes';
+    $this->assertDirectoryExists($directory, sprintf('The recipes folder was not found at %s.', $directory));
+
+    $read = 0;
+    $violations = $this->recipeViolations($directory, $read);
+
+    $this->assertGreaterThanOrEqual(self::MIN_RECIPE_FILES, $read, sprintf('Only %d recipe files were read under %s; the scan found too little to count.', $read, $directory));
+    $this->assertSame([], $violations, implode("\n", $violations));
+  }
+
+  /**
+   * The recipe scan fires on a stays-off module planted in a temporary copy.
+   *
+   * Permanent: the tracked recipe files are never edited to plant anything.
+   */
+  public function testRecipeScanFires(): void {
+    $source = dirname($this->root) . '/recipes';
+    $copy = sys_get_temp_dir() . '/recipes_staysoff_' . bin2hex(random_bytes(4));
+    try {
+      foreach (glob($source . '/*/recipe.yml') ?: [] as $file) {
+        $target = $copy . '/' . basename(dirname($file));
+        mkdir($target, 0777, TRUE);
+        copy($file, $target . '/recipe.yml');
+      }
+      $meetup = $copy . '/localnodes_meetup/recipe.yml';
+      $this->assertFileExists($meetup, 'The copy holds no meetup recipe to plant a violation in.');
+      $recipe = (array) Yaml::decode((string) file_get_contents($meetup));
+      $recipe['install'][] = 'social_eda';
+      file_put_contents($meetup, Yaml::encode($recipe));
+
+      $read = 0;
+      $violations = $this->recipeViolations($copy, $read);
+      $this->assertContains('recipes/localnodes_meetup/recipe.yml installs social_eda', $violations, "The recipe scan did not report social_eda planted in the meetup install list. It reported:\n" . (implode("\n", $violations) ?: '(nothing)'));
+    }
+    finally {
+      foreach (glob($copy . '/*/recipe.yml') ?: [] as $file) {
+        unlink($file);
+        rmdir(dirname($file));
+      }
+      if (is_dir($copy)) {
+        rmdir($copy);
+      }
+    }
+  }
+
+  /**
+   * The stays-off modules named in the install lists under a recipes folder.
+   *
+   * @param string $directory
+   *   A folder holding recipes/<name>/recipe.yml files.
+   * @param int $read
+   *   Set to the number of recipe files read.
+   *
+   * @return string[]
+   *   One line per violation, naming the file and the module.
+   */
+  private function recipeViolations(string $directory, int &$read): array {
+    $violations = [];
+    $files = glob($directory . '/*/recipe.yml') ?: [];
+    sort($files);
+    foreach ($files as $file) {
+      $recipe = (array) Yaml::decode((string) file_get_contents($file));
+      $read++;
+      foreach ((array) ($recipe['install'] ?? []) as $module) {
+        if (in_array($this->machineName((string) $module), self::OFF_MODULES, TRUE)) {
+          $violations[] = sprintf('recipes/%s/recipe.yml installs %s', basename(dirname($file)), $module);
+        }
+      }
+    }
+    return $violations;
   }
 
   /**

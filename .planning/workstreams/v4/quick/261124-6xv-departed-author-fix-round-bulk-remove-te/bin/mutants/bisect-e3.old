@@ -1,0 +1,1 @@
+    $storage = \Drupal::entityTypeManager()->getStorage($entity->getEntityTypeId());

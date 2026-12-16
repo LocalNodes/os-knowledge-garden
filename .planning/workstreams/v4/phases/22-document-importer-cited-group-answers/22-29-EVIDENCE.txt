@@ -1,0 +1,144 @@
+# 22-29 Tasks 2-3 evidence (desktop-dev, 2026-11-07 ~00:50Z, fresh3-a11y at 59a41a6)
+
+## Fresh install: si social + en localnodes_platform + cr (66 s); pm:list enabled -> dblog yes, syslog no
+
+## Report 1: fresh install, --since=1d (exit 0)
+AI health report, window 1d (since 2026-11-06 00:49 UTC, now 2026-11-07 00:49 UTC)
+FOLLOW-UP log coverage: oldest kept log row 2026-11-07 00:49 UTC, after the window start (row limit 1000); counts below cover less than the window [threshold: covers the window]
+
+-- Permissions and guards (same-day investigation) --
+OK        permission aborts: 0 [threshold: 0 (any abort means a missing index field or a broken filter)]
+OK        G4 guard fallbacks: 0 [threshold: 0 (an exit path the tests missed: add a test)]
+
+-- Answers (assistant path) --
+OK        answers: 0 [threshold: none (context for the rates)]
+OK        fallback rate: no answers in the window [threshold: 20% with at least 20 answers]
+OK        dropped-label rate: no answers in the window [threshold: no alert; any answer above 0 is a sampling signal]
+OK        assistant latency p50 / p95: no timed answers in the window [threshold: p95 15 s]
+OK        slowest single answer: no timed answers in the window [threshold: 60 s (proxy timeout risk)]
+
+-- Overviews --
+OK        overviews generated: 0 [threshold: none (context; cache hits log nothing)]
+OK        overview latency p50: no overviews in the window [threshold: p50 5 s]
+
+-- Cost --
+OK        tokens per answer (assistant): no answers in the window [threshold: mean input 17000, output 2800 (2x the 4b typical)]
+OK        tokens per answer (overview): no answers in the window [threshold: none (context)]
+OK        monthly cost estimate: $0.00 per node (window spend $0.0000 scaled to 30 days; chat only, at $0.50 in / $3.00 out per 1M) [threshold: $20 per node]
+   context: ai_usage_limits has no running totals
+
+-- Index and import health --
+OK        index social_posts: no pending items [threshold: oldest pending item 1 h]
+OK        index social_comments: no pending items [threshold: oldest pending item 1 h]
+OK        imports: no import runs finished in the window [threshold: none (context)]
+OK        oldest pending import item: none waiting [threshold: 1 h (follow-up)]
+
+-- Not instrumented --
+N/A       Gemini error rate: no event records provider exceptions or status codes [threshold: 5% of calls in a day; any 400 naming thought signatures]
+
+Result: no breach
+
+## Report 2: 4 planted answer_summary rows (3 assistant, one with an uncounted call; 1 overview at 6 s), exit 1
+Hand check: counted spend (40000*0.50 + 2400*3.00)/1e6 = 0.0272, x 3/2 answers = 0.0408, + overview (900*0.50 + 600*3.00)/1e6 = 0.00225 -> 0.0430; x30 = 1.29.
+AI health report, window 1d (since 2026-11-06 00:49 UTC, now 2026-11-07 00:49 UTC)
+FOLLOW-UP log coverage: oldest kept log row 2026-11-07 00:49 UTC, after the window start (row limit 1000); counts below cover less than the window [threshold: covers the window]
+
+-- Permissions and guards (same-day investigation) --
+OK        permission aborts: 0 [threshold: 0 (any abort means a missing index field or a broken filter)]
+OK        G4 guard fallbacks: 0 [threshold: 0 (an exit path the tests missed: add a test)]
+
+-- Answers (assistant path) --
+OK        answers: 3 (cited 3) [threshold: none (context for the rates)]
+OK        fallback rate: 0.0% (0 of 3); fewer than 20 answers, not judged [threshold: 20% with at least 20 answers]
+OK        dropped-label rate: 0 of 3 answers dropped a label; 0 of 6 labels dropped (0.0%) [threshold: no alert; any answer above 0 is a sampling signal]
+OK        assistant latency p50 / p95: 9.0 s / 9.0 s over 3 answers [threshold: p95 15 s]
+OK        slowest single answer: 9.0 s [threshold: 60 s (proxy timeout risk)]
+
+-- Overviews --
+OK        overviews generated: 1 (cited 1) [threshold: none (context; cache hits log nothing)]
+BREACH    overview latency p50: 6.0 s over 1 overviews (generation only) [threshold: p50 5 s]
+
+-- Cost --
+BREACH    tokens per answer (assistant): mean input 20000, output 1200 (reasoning 200) over 2 answers [threshold: mean input 17000, output 2800 (2x the 4b typical)]
+OK        tokens per answer (overview): mean input 900, output 600 (reasoning 0) over 1 answers [threshold: none (context; 4b typical input ~900, output ~600)]
+FOLLOW-UP uncounted token reports: assistant: 1 of 3 answers had a call with no token counts [threshold: none (the provider gave no usage; those answers are left out of the means)]
+OK        monthly cost estimate: $1.29 per node (window spend $0.0430 scaled to 30 days; chat only, at $0.50 in / $3.00 out per 1M) [threshold: $20 per node]
+   context: ai_usage_limits has no running totals
+
+-- Index and import health --
+OK        index social_posts: no pending items [threshold: oldest pending item 1 h]
+OK        index social_comments: no pending items [threshold: oldest pending item 1 h]
+OK        imports: no import runs finished in the window [threshold: none (context)]
+OK        oldest pending import item: none waiting [threshold: 1 h (follow-up)]
+
+-- Not instrumented --
+N/A       Gemini error rate: no event records provider exceptions or status codes [threshold: 5% of calls in a day; any 400 naming thought signatures]
+
+Result: 2 breach(es)
+ [warning] Drush command terminated abnormally.
+[31mFailed to run drush php-script html/modules/custom/social_ai_indexing/scripts/ai_health_report.php -- --since=1d: exit status 1[0m
+(planted rows deleted afterwards)
+
+## Report 3: after tests/a11y/seed.php + seed-status.php, exit 1 (expected backlog breach)
+AI health report, window 1d (since 2026-11-06 00:49 UTC, now 2026-11-07 00:49 UTC)
+FOLLOW-UP log coverage: oldest kept log row 2026-11-07 00:49 UTC, after the window start (row limit 1000); counts below cover less than the window [threshold: covers the window]
+
+-- Permissions and guards (same-day investigation) --
+OK        permission aborts: 0 [threshold: 0 (any abort means a missing index field or a broken filter)]
+OK        G4 guard fallbacks: 0 [threshold: 0 (an exit path the tests missed: add a test)]
+
+-- Answers (assistant path) --
+OK        answers: 0 [threshold: none (context for the rates)]
+OK        fallback rate: no answers in the window [threshold: 20% with at least 20 answers]
+OK        dropped-label rate: no answers in the window [threshold: no alert; any answer above 0 is a sampling signal]
+OK        assistant latency p50 / p95: no timed answers in the window [threshold: p95 15 s]
+OK        slowest single answer: no timed answers in the window [threshold: 60 s (proxy timeout risk)]
+
+-- Overviews --
+OK        overviews generated: 0 [threshold: none (context; cache hits log nothing)]
+OK        overview latency p50: no overviews in the window [threshold: p50 5 s]
+
+-- Cost --
+OK        tokens per answer (assistant): no answers in the window [threshold: mean input 17000, output 2800 (2x the 4b typical)]
+OK        tokens per answer (overview): no answers in the window [threshold: none (context)]
+OK        monthly cost estimate: $0.00 per node (window spend $0.0000 scaled to 30 days; chat only, at $0.50 in / $3.00 out per 1M) [threshold: $20 per node]
+   context: ai_usage_limits has no running totals
+
+-- Index and import health --
+BREACH    index social_posts: 3 pending, oldest 2h [threshold: oldest pending item 1 h]
+OK        index social_comments: no pending items [threshold: oldest pending item 1 h]
+OK        imports: no import runs finished in the window [threshold: none (context)]
+OK        oldest pending import item: none waiting [threshold: 1 h (follow-up)]
+
+-- Not instrumented --
+N/A       Gemini error rate: no event records provider exceptions or status codes [threshold: 5% of calls in a day; any 400 naming thought signatures]
+
+Result: 1 breach(es)
+ [warning] Drush command terminated abnormally.
+[31mFailed to run drush php-script html/modules/custom/social_ai_indexing/scripts/ai_health_report.php -- --since=1d: exit status 1[0m
+
+## CI runs (webserver image, --network none, SQLite on /dev/shm)
+Gate set, run 1:
+OK (62 tests, 310 assertions)
+phase22-evals: --group phase22_unit html/modules/custom/social_ai_indexing -> exit 0 in 0 s
+OK (120 tests, 365 assertions)
+phase22-evals: --group phase22_unit html/modules/custom/localnodes_import -> exit 0 in 0 s
+OK (1 test, 4 assertions)
+phase22-evals: --group phase22 html/modules/custom/localnodes_platform/tests -> exit 0 in 0 s
+OK (60 tests, 3191 assertions)
+phase22-evals: --group phase22 --exclude-group phase22_functional --filter <set> html/modules/custom/social_ai_indexing -> exit 0 in 131 s
+OK (15 tests, 550 assertions)
+phase22-evals: --group phase22 --exclude-group phase22_functional --filter <set> html/modules/custom/localnodes_import -> exit 0 in 19 s
+run1 150 s, run2 153 s, identical counts (258 tests, 4420 assertions).
+
+Full set (PHASE22_EVALS_SET=full, TIKTOKEN_CACHE_DIR pre-seeded), 647 s:
+OK, but incomplete, skipped, or risky tests!
+Tests: 191, Assertions: 6231, Skipped: 1.
+phase22-evals: --group phase22 --exclude-group phase22_functional html/modules/custom/social_ai_indexing -> exit 0 in 276 s
+OK (262 tests, 5977 assertions)
+phase22-evals: --group phase22 --exclude-group phase22_functional html/modules/custom/localnodes_import -> exit 0 in 371 s
+OK (1 test, 4 assertions)
+phase22-evals: --group phase22 html/modules/custom/localnodes_platform/tests -> exit 0 in 0 s
+
+social_ai_indexing phase22 with the token change: 193 tests, 6424 assertions, 1 skipped, 288 s.
+AiUsageCeilingTest alone, --network none, vocab seeded: OK (8 tests, 335 assertions), 32 s; without the vocab all 8 error (getaddrinfo for openaipublic.blob.core.windows.net).

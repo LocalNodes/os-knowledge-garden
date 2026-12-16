@@ -1,0 +1,159 @@
+# 22-F2 RED — LeakMatrixCommentsTest and FailClosedTest before the F-2 fix
+# Command: bash scripts/run-phpunit.sh --filter 'LeakMatrixCommentsTest|FailClosedTest' html/modules/custom/social_ai_indexing
+# Run started (UTC): 2026-11-04T20:47:45Z   Exit status: 1
+# Code under test: HEAD 39f524a (after the F-1 fix; shipped social_comments config unchanged)
+
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/social_ai_indexing
+FFFFFFFFF                                                           9 / 9 (100%)
+
+Time: 00:44.483, Memory: 15.09 MB
+
+There were 9 failures:
+
+1) Drupal\Tests\social_ai_indexing\Kernel\FailClosedTest::testMissingGroupIdAborts
+Fail-open: the query returned content instead of nothing (missing_group_id).
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 ()
++Array &0 (
++    0 => 'entity:node/1:en'
++    1 => 'entity:node/2:en'
++    2 => 'entity:node/5:en'
++)
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/IsIdentical.php:80
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FailClosedTest.php:145
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FailClosedTest.php:93
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+2) Drupal\Tests\social_ai_indexing\Kernel\FailClosedTest::testMissingContentVisibilityAborts
+Fail-open: the query returned content instead of nothing (missing_field_content_visibility).
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 ()
++Array &0 (
++    0 => 'entity:node/1:en'
++    1 => 'entity:node/2:en'
++    2 => 'entity:node/3:en'
++)
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/IsIdentical.php:80
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FailClosedTest.php:145
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FailClosedTest.php:101
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+3) Drupal\Tests\social_ai_indexing\Kernel\FailClosedTest::testThrowingFilterAborts
+Fail-open: the query returned content instead of nothing (filter_error).
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 ()
++Array &0 (
++    0 => 'entity:node/1:en'
++    1 => 'entity:node/2:en'
++    2 => 'entity:node/3:en'
++    3 => 'entity:node/4:en'
++    4 => 'entity:node/5:en'
++    5 => 'entity:node/6:en'
++)
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/IsIdentical.php:80
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FailClosedTest.php:145
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/FailClosedTest.php:111
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+4) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixCommentsTest::testCommentVisibility with data set "P-MEM in G" ('P-MEM', 'G', array('G-MO-COMMENT', 'G-PUB-COMMENT'))
+The shipped social_comments index declares field_content_visibility, so the condition is not dropped.
+Failed asserting that null is not null.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixCommentsTest.php:107
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+5) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixCommentsTest::testCommentVisibility with data set "P-MEMH in G" ('P-MEMH', 'G', array('G-MO-COMMENT', 'G-PUB-COMMENT'))
+The shipped social_comments index declares field_content_visibility, so the condition is not dropped.
+Failed asserting that null is not null.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixCommentsTest.php:107
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+6) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixCommentsTest::testCommentVisibility with data set "P-NON in G" ('P-NON', 'G', array('G-PUB-COMMENT'))
+LEAK: P-NON (hint G) received G-MO-COMMENT.
+Failed asserting that true is false.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixCommentsTest.php:96
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+7) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixCommentsTest::testCommentVisibility with data set "P-ANON in G" ('P-ANON', 'G', array('G-PUB-COMMENT'))
+LEAK: P-ANON (hint G) received G-MO-COMMENT.
+Failed asserting that true is false.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixCommentsTest.php:96
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+8) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixCommentsTest::testCommentVisibility with data set "P-NON site-wide" ('P-NON', null, array('G-PUB-COMMENT'))
+LEAK: P-NON (no hint) received G-MO-COMMENT.
+Failed asserting that true is false.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixCommentsTest.php:96
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+9) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixCommentsTest::testCommentVisibility with data set "P-ANON site-wide" ('P-ANON', null, array('G-PUB-COMMENT'))
+LEAK: P-ANON (no hint) received G-MO-COMMENT.
+Failed asserting that true is false.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixCommentsTest.php:96
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+FAILURES!
+Tests: 9, Assertions: 314, Failures: 9.
+
+Remaining self deprecation notices (18)
+
+  18x: Using a translatable string as a category for field type is deprecated in drupal:10.2.0 and is removed from drupal:11.0.0. See https://www.drupal.org/node/3375748
+    12x in LeakMatrixCommentsTest::testCommentVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    2x in FailClosedTest::testMissingGroupIdAborts from Drupal\Tests\social_ai_indexing\Kernel
+    2x in FailClosedTest::testMissingContentVisibilityAborts from Drupal\Tests\social_ai_indexing\Kernel
+    2x in FailClosedTest::testThrowingFilterAborts from Drupal\Tests\social_ai_indexing\Kernel
+
+Remaining indirect deprecation notices (9)
+
+  9x: The "group.membership_loader" service relies on the deprecated "Drupal\group\GroupMembershipLoader" class. It should either be deprecated or its implementation upgraded.
+    6x in LeakMatrixCommentsTest::testCommentVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    1x in FailClosedTest::testMissingGroupIdAborts from Drupal\Tests\social_ai_indexing\Kernel
+    1x in FailClosedTest::testMissingContentVisibilityAborts from Drupal\Tests\social_ai_indexing\Kernel
+    1x in FailClosedTest::testThrowingFilterAborts from Drupal\Tests\social_ai_indexing\Kernel
+
+
+# Evidence check: gsd-tools check tdd-red-evidence on the JUnit report of this run
+#   targetTest: LeakMatrixCommentsTest#testCommentVisibility with data set "P-NON in G"
+#   verdict: RED_EVIDENCE_OK (target_test_failed)
+# Semantic assessment: every failure is the leak or fail-open behaviour itself, not a runner or fixture error.
+#   - Comments: the F-1 visibility condition reaches the stub but is dropped, because social_comments has no
+#     field_content_visibility (the QdrantProvider rule). P-NON and P-ANON, with hint G and without a hint, receive
+#     the comment on members-only G-MO. P-MEM and P-MEMH get the right comments but fail the config assertion.
+#   - FailClosedTest: an index missing group_id, an index missing field_content_visibility, and a permission filter
+#     that throws (\RuntimeException) all let the query run and return content instead of aborting.
+#   - One fixture fix was made before this run and before any commit: the broken-index copy now drops the field in
+#     memory, because Open Social's locked social_*_query_alter processors re-add field_content_visibility on save.

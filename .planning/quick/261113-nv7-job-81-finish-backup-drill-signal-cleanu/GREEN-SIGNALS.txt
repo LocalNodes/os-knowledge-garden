@@ -1,0 +1,16 @@
+Reviewer patch applied in all four cleanup functions.
+Exit: 0
+PASS keyring TERM then SIGHUP
+PASS keyring TERM then SIGINT
+PASS keyring TERM then SIGTERM
+PASS restore TERM then SIGHUP
+PASS restore TERM then SIGINT
+PASS restore TERM then SIGTERM
+PASS host TERM then SIGHUP
+PASS host TERM then SIGINT
+PASS host TERM then SIGTERM
+PASS refusal TERM then SIGHUP
+PASS refusal TERM then SIGINT
+PASS refusal TERM then SIGTERM
+PASS cleanup_signals
+PASS 12 shell checks (stand-ins, disposable user namespace)

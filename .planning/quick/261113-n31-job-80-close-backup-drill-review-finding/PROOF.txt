@@ -1,0 +1,28 @@
+Job 80 verification 2026-11-13T23:56:04.977963+00:00
+PASS bash -n .planning/gtm/package/checks/backup-drill/drill-host.sh
+PASS bash -n .planning/gtm/package/checks/backup-drill/drill-refusal.sh
+PASS bash -n scripts/backup/backup-lib.sh
+PASS bash -n scripts/backup/restore-site.sh
+PASS shellcheck .planning/gtm/package/checks/backup-drill/drill-host.sh .planning/gtm/package/checks/backup-drill/drill-refusal.sh scripts/backup/backup-lib.sh
+PASS shellcheck -x -P scripts/backup -e SC2015,SC2016 scripts/backup/restore-site.sh
+PASS h1
+PASS h2
+PASS h3
+PASS h4
+PASS mediums
+PASS 87 shell checks (stand-ins, disposable user namespace)
+PASS mutation H1: regression rejects removed protection
+PASS mutation H2: regression rejects removed protection
+PASS mutation H3: regression rejects removed protection
+PASS mutation H4: regression rejects removed protection
+PASS git diff --check 9c90e727
+SHA256 ee79e6064744c878f9bf599b23d4507764fc1f658c3ecf58fee6a01d5e959cd6 .planning/gtm/package/checks/backup-drill/drill-host.sh
+SHA256 cea1064a9f34bcded4458ef862cab5e16720b6ac8fd764254c5a5bd5deffcecb .planning/gtm/package/checks/backup-drill/drill-refusal.sh
+SHA256 d9f9bf8c3032b325ba40477358b48d643d82b4c2b0f4167b088ffed9dae5cab0 .planning/gtm/package/checks/backup-drill/test-drill.py
+SHA256 3ca213af1f8a4cd93b55eb293612c24991ac8cc2f004840b029e38807516cecb scripts/backup/backup-lib.sh
+SHA256 13f8f84ced49d9dfae2fa5804f206a1a6c6c748af1afd0bf06e4b61b6deccad7 scripts/backup/restore-site.sh
+UNRUN real GPG roundtrip: gpg-agent cannot start (exit 2), both outside and inside the user namespace.
+UNRUN running container/site drill: lane prohibits Docker/DDEV; no container runtime used.
+UNVERIFIED real host daemon/storage/database isolation, installed revisions, systemd behavior, provider TLS, SSH host keys, and successful application restore.
+M10 deferred by instruction; nightly-backup.sh unchanged.
+PUSH BLOCKED: git push origin HEAD:refs/heads/lane/p23-drill-scripts returned exit 1; remote unpack failed: unable to create temporary object directory (unpacker error). No remote branch update.

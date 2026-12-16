@@ -8,6 +8,9 @@
 #
 # Lane rules (R-D): only anvil's well-known dev keys and mnemonic sign, and only on these
 # local chains. Nothing here signs on a real network.
+# LN_FORK_LOCAL_ONLY=1: a lane that must never contact a provider sets it on every call (down
+# included); every inherited LN_FORK_URL_* is dropped, the provider file is never opened, every
+# chain is local, and pin is refused.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -23,7 +26,11 @@ STATE="$STATE_DIR/forks-run.json"
 # is evaluated). The URL holds a provider key: it is never printed, logged or written to the
 # run state, and reaches the container only as an environment variable.
 ENV_FORK="$ROOT/tests/e2e/.env.fork"
-if [ -f "$ENV_FORK" ]; then
+if [ "${LN_FORK_LOCAL_ONLY:-}" = "1" ]; then
+  # Local only: drop what the caller inherited, and skip the provider file below entirely.
+  while IFS= read -r k; do unset "$k"; done < <(compgen -v LN_FORK_URL_ || true)
+  unset k
+elif [ -f "$ENV_FORK" ]; then
   while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in
       LN_FORK_URL_*=*)
@@ -402,6 +409,7 @@ cmd_reset() {
 # forks.json. The block moves only by a deliberate commit of forks.json.
 cmd_pin() {
   [ $# -eq 1 ] || usage
+  [ "${LN_FORK_LOCAL_ONLY:-}" != "1" ] || { echo "fork.sh: pin needs fork mode; LN_FORK_LOCAL_ONLY=1 is set" >&2; exit 2; }
   known_id "$1" || { echo "fork.sh: unknown network id: $1" >&2; exit 2; }
   [ "$(chain_mode "$1")" = "fork" ] || { echo "fork.sh: pin needs fork mode (LN_FORK_URL_$(upper "$1") unset)" >&2; exit 2; }
   local var="LN_FORK_URL_$(upper "$1")" head block tmp

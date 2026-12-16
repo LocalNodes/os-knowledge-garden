@@ -69,7 +69,7 @@ Based on research, suggested phase structure:
 ## Gaps to Address
 
 - **Stripe pricing model:** One-time payment vs subscription not fully decided. Subscription is recommended (SaaS standard) but adds complexity (renewal handling, failed payment grace periods, subscription cancellation -> instance teardown).
-- **SSH key for GitHub Actions:** The exact SSH key setup for the runner to access `root@localnodes.xyz` needs testing. The Coolify server's SSH key may need to be added as a GitHub repository secret.
+- **SSH key for GitHub Actions:** The exact SSH key setup for the runner to access `<old-ssh-login>` needs testing. The Coolify server's SSH key may need to be added as a GitHub repository secret.
 - **Container naming convention:** The `docker ps | grep $SUBDOMAIN | grep opensocial` pattern in the user creation step assumes Coolify names containers predictably. This needs validation against actual deployments.
 - **Capacity planning:** How many instances can the current Coolify server support? This determines when to implement the capacity gate (Pitfall 8). Need to measure actual per-instance resource usage.
 - **Nuxt 4 + Vercel KV vs Upstash:** STACK.md mentions Vercel KV; ARCHITECTURE.md recommends Upstash Redis directly. Vercel KV was sunset and replaced by Vercel Marketplace Redis (which is Upstash underneath). The specific Nitro storage driver for Upstash needs verification.

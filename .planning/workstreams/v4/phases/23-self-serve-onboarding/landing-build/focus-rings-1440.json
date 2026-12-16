@@ -1,0 +1,234 @@
+[
+  {
+    "name": "Skip to main content",
+    "tag": "a",
+    "ring": "outline 2px solid #b45309",
+    "ratio": 5.02,
+    "surface": "#ffffff",
+    "at": "8,8"
+  },
+  {
+    "name": "LocalNodes home",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "152,16"
+  },
+  {
+    "name": "How it works",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "826,16"
+  },
+  {
+    "name": "Open source",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "938,16"
+  },
+  {
+    "name": "Demo sites",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "1049,16"
+  },
+  {
+    "name": "Get early access",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "1154,16"
+  },
+  {
+    "name": "Get early access",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "274,144"
+  },
+  {
+    "name": "Get early access",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "136,557"
+  },
+  {
+    "name": "See how it works",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "302,557"
+  },
+  {
+    "name": "neighborhood group",
+    "tag": "button",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "136,716"
+  },
+  {
+    "name": "pop-up village",
+    "tag": "button",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "308,716"
+  },
+  {
+    "name": "housing co-op",
+    "tag": "button",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "438,716"
+  },
+  {
+    "name": "guild",
+    "tag": "button",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "567,716"
+  },
+  {
+    "name": "Pause",
+    "tag": "button",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "136,789"
+  },
+  {
+    "name": "Play again",
+    "tag": "button",
+    "ring": "outline 2px solid #b45309",
+    "ratio": 4.53,
+    "surface": "#f3f3f3",
+    "at": "136,1691"
+  },
+  {
+    "name": "Play again",
+    "tag": "button",
+    "ring": "outline 2px solid #b45309",
+    "ratio": 5.02,
+    "surface": "#ffffff",
+    "at": "799,2274"
+  },
+  {
+    "name": "Play again",
+    "tag": "button",
+    "ring": "outline 2px solid #b45309",
+    "ratio": 4.53,
+    "surface": "#f3f3f3",
+    "at": "136,2899"
+  },
+  {
+    "name": "you@example.org",
+    "tag": "input",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "136,3266"
+  },
+  {
+    "name": "v-0-2",
+    "tag": "input",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "136,3346"
+  },
+  {
+    "name": "Choose one",
+    "tag": "button",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "136,3426"
+  },
+  {
+    "name": "Get early access",
+    "tag": "button",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "136,3482"
+  },
+  {
+    "name": "How we handle your details",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "324,3579"
+  },
+  {
+    "name": "Look around the Boulder demo site (a demo) (opens in a new t",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "136,3616"
+  },
+  {
+    "name": "LocalNodes home",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "112,4209"
+  },
+  {
+    "name": "Cascadia demo (opens in a new tab)",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "829,4213"
+  },
+  {
+    "name": "Open source (opens in a new tab)",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "957,4213"
+  },
+  {
+    "name": "Privacy",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "1067,4213"
+  },
+  {
+    "name": "Get help",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "1137,4213"
+  },
+  {
+    "name": "Get early access",
+    "tag": "a",
+    "ring": "outline 2px solid #fbbf24",
+    "ratio": 11.92,
+    "surface": "#09090b",
+    "at": "1217,4213"
+  }
+]

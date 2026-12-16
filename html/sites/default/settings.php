@@ -318,6 +318,9 @@ if ($fqdn) {
 }
 $settings['trusted_host_patterns'][] = '^localhost$';
 
+// The site's https address for links in background mail (site-url.php).
+$settings['localnodes_site_url'] = require __DIR__ . '/site-url.php';
+
 // ---------------------------------------------------------------------------
 // AI link filter: allow the instance's own host.
 // drupal/ai >= 1.4 strips every Markdown link in an AI answer whose host is not

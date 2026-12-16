@@ -1,4 +1,4 @@
-Status: draft, not posted. Report privately, by the owner; details are not kept here.
+Status: draft, not posted. To be reported privately; details are not kept here.
 
 Attach `patches/social-group-choice-checks-access.patch` from our repository.
 

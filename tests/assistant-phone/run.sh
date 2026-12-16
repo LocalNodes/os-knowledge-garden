@@ -23,7 +23,7 @@ CID="$(docker ps -q --filter "label=com.docker.compose.project=$PROJECT" --filte
 [ -n "$CID" ] || { echo "no running opensocial container in $PROJECT" >&2; exit 2; }
 drush() { docker exec -u www-data "$CID" /var/www/html/vendor/bin/drush -r /var/www/html/html --uri="http://127.0.0.1:$PORT" "$@"; }
 
-# The state the check expects: the neighbours demo's first group (a header picture,
+# The reviewed state: the neighbours demo's first group (a header picture,
 # no decisions), with the walk's member as a member and its steward as the
 # group's organizer (this throwaway site only).
 PICK="$(drush php:eval '
@@ -40,7 +40,7 @@ $owner = \Drupal\node\Entity\Node::load((int) reset($ev))->getOwner()->getAccoun
 echo json_encode(["group" => (int) $g->id(), "decisions" => $rounds, "event" => (int) reset($ev), "long" => (int) $long, "owner" => $owner]);
 ' | tail -1)"
 echo "pages picked: $PICK"
-[ "$(echo "$PICK" | node -pe 'JSON.parse(require("fs").readFileSync(0)).decisions')" = "0" ] || { echo "group 1 has decisions; the state is not the one this check expects" >&2; exit 2; }
+[ "$(echo "$PICK" | node -pe 'JSON.parse(require("fs").readFileSync(0)).decisions')" = "0" ] || { echo "group 1 has decisions; the state is not the reviewed one" >&2; exit 2; }
 G="$(echo "$PICK" | node -pe 'JSON.parse(require("fs").readFileSync(0)).group')"
 EV="$(echo "$PICK" | node -pe 'JSON.parse(require("fs").readFileSync(0)).event')"
 OWNER="$(echo "$PICK" | node -pe 'JSON.parse(require("fs").readFileSync(0)).owner')"

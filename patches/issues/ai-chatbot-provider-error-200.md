@@ -1,8 +1,8 @@
 # drupal.org Issue: DeepChat API hides the assistant's error message behind HTTP 500
 
-Status: draft, not posted; waits for Tom (D-09)
+Status: draft, not posted. Nothing is posted upstream without approval.
 
-Patch file: `patches/ai-chatbot-provider-error-200.patch` (rerolled for drupal/ai 1.5.2 in plan 22.2-06, same file name as for 1.4.x).
+Patch file: `patches/ai-chatbot-provider-error-200.patch` (rerolled for drupal/ai 1.5.2, same file name as for 1.4.x).
 
 ## Issue Metadata
 

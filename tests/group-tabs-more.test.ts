@@ -136,3 +136,52 @@ describe.skipIf(!existsSync(SKY))('group tab bar "More" control', () => {
     expect(reachable).toBe(true);
   });
 });
+
+// Below 900px socialblue does not fold the tabs; the bar scrolls sideways and
+// group-tabs.js scrolls it to the current tab. The tabs change width after the
+// scripts start (the page's fonts come in), so the scroll has to happen again.
+describe('group tab bar on a phone: the current tab stays in view', () => {
+  let browser: Browser;
+  let page: Page;
+  const NAMES = ['Stream', 'About', 'Events', 'Quick polls', 'Fund', 'Topics', 'Votes', 'Decisions', 'Import', 'Set up', 'Members', 'Manage members', 'Membership requests', 'Invitations', 'Reports'];
+  const strip = `<nav class="navbar navbar-secondary" role="navigation"><div class="navbar-scrollable"><ul class="nav navbar-nav">${NAMES.map((n) => `<li${n === 'Reports' ? ' class="active"' : ''}><a href="#${n}"${n === 'Reports' ? ' class="is-active"' : ''}>${n}</a></li>`).join('')}</ul></div></nav>`;
+
+  beforeAll(async () => {
+    browser = await chromium.launch({ channel: process.env.LN_BROWSER_CHANNEL ?? 'chrome' });
+    page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    await page.setContent(`<!doctype html><html><head><style>
+      .navbar-scrollable { overflow-x: auto; width: 100%; }
+      .nav { display: flex; margin: 0; padding: 0; list-style: none; width: max-content; }
+      .nav li { flex: none; }
+      .nav a { display: block; padding: 12px 16px; white-space: nowrap; font: 16px sans-serif; }
+    </style></head><body>${strip}</body></html>`);
+    await page.addScriptTag({ content: `window.Drupal = {t: (s) => s, behaviors: {}};
+      window.once = (id, selector, context) => Array.from(context.querySelectorAll(selector));` });
+    await page.addScriptTag({ content: readFileSync(`${PLATFORM}/js/group-tabs.js`, 'utf8') });
+    await page.evaluate(() => (window as any).Drupal.behaviors.localnodesGroupTabs.attach(document));
+  });
+
+  afterAll(async () => {
+    await browser?.close();
+  });
+
+  const inView = () => page.evaluate(() => {
+    const box = document.querySelector('.navbar-scrollable')!.getBoundingClientRect();
+    const tab = document.querySelector('a.is-active')!.getBoundingClientRect();
+    return tab.left >= box.left - 1 && tab.right <= box.right + 1;
+  });
+
+  it('is in view when the script first runs', async () => {
+    await expect(inView()).resolves.toBe(true);
+  });
+
+  it('is in view again after the tabs change width, as when the fonts come in', async () => {
+    // Wider tabs ahead of the current one push it out of view at once.
+    await page.addStyleTag({ content: '.nav a { padding-left: 28px; padding-right: 28px; letter-spacing: 1px; }' });
+    await expect(page.waitForFunction(() => {
+      const box = document.querySelector('.navbar-scrollable')!.getBoundingClientRect();
+      const tab = document.querySelector('a.is-active')!.getBoundingClientRect();
+      return tab.left >= box.left - 1 && tab.right <= box.right + 1;
+    }, undefined, { timeout: 3000 }).then(() => true)).resolves.toBe(true);
+  });
+});

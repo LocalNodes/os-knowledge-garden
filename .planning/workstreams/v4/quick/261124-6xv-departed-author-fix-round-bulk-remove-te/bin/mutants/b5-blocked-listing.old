@@ -1,0 +1,1 @@
+    if (!$actor->isAuthenticated() || !$this->isActive($actor)) return [];

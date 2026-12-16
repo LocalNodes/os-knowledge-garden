@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>House Decisions Redrawn</title>
+<style>
+@font-face{font-family:Montserrat;font-weight:400;src:url(fonts/montserrat-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:500;src:url(fonts/montserrat-medium.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:600;src:url(fonts/montserrat-semibold.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:700;src:url(fonts/montserrat-bold.woff2) format('woff2')}
+:root{--primary:#0f766e;--secondary:#134e4a;--link:#115e59;--nav:#09090b;--bg:#f4f4f4;--text:#212121;--muted:#555;--line:#d9d9d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 Montserrat,system-ui,sans-serif}
+a{color:var(--link)}
+button,input,textarea{font:inherit}
+
+/* ---------- The canvas around the pictures ---------- */
+.cv-head{background:white;border-bottom:1px solid #e6e6e6}
+.cv-top{max-width:1240px;margin:auto;padding:18px 24px}
+.cv-brand{font-weight:600;font-size:20px}.cv-tag{font-size:14px;color:var(--muted)}
+.cv-wrap{max-width:1240px;margin:24px auto;padding:0 24px}
+.cv-lead{font-size:17px;margin:0 0 12px}
+.cv-key{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;margin:0 0 20px}
+.cv-screen{background:white;border:1px solid #e6e6e6;border-radius:8px;padding:24px;margin:0 0 24px}
+.cv-h{display:flex;gap:10px;align-items:center}.cv-h h2{margin:0;font-size:20px;font-weight:600}
+.cv-num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--secondary);color:white;font-weight:600;font-size:14px;flex-shrink:0}
+.cv-cap{font-size:17px;margin:10px 0}
+.cv-aside{background:#f2f8f7;border:1px solid #cfe3e0;border-radius:6px;padding:10px 14px;margin:12px 0 16px;font-size:15px}
+.cv-aside p{margin:4px 0}
+.cv-pics{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.cv-pics figure{margin:0}
+.cv-pics figcaption{font-size:13px;color:var(--muted);margin:0 0 6px}
+.cv-pics img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.cv-pics .ph img{border:6px solid #222;border-radius:22px}
+.cv-out{font-size:15px;border-collapse:collapse;width:100%}
+.cv-out td,.cv-out th{border-top:1px solid #e6e6e6;padding:6px 8px;text-align:left;vertical-align:top}
+.cv-foot{max-width:1240px;margin:0 auto 24px;padding:0 24px;font-size:14px;color:var(--muted)}
+@media(max-width:860px){.cv-pics{grid-template-columns:1fr}.cv-pics .ph{max-width:320px}}
+@media(max-width:600px){.cv-wrap,.cv-top,.cv-foot{padding-left:16px;padding-right:16px}.cv-screen{padding:16px}}
+
+/* ---------- Marks: what changed since the approved 11-12 canvas ---------- */
+.marks .chg{background:#fff1b8;box-shadow:0 0 0 1px #e9cf62;border-radius:2px}
+.marks .drf{background:#dbe9ff;box-shadow:0 0 0 1px #8fb3ea;border-radius:2px}
+.tag{display:none}
+.marks .tag{display:inline-block;font:600 10px/1.3 system-ui,sans-serif;color:#5b4500;background:#ffe27a;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:super;white-space:nowrap;letter-spacing:0}
+.marks .drf .tag,.marks .tag.d{color:#173f7a;background:#b9d3fb}
+.rm{display:none}
+.marks .rm{display:inline;color:#9a2a2a;text-decoration:line-through;font-size:14px}
+.marks .rm .tag{background:#f5c2c2;color:#6b1414;text-decoration:none}
+.marks div.rm,.marks p.rm{display:block}
+.marks .btn .chg,.marks .btn .drf,.marks .state .chg,.marks .state .drf{color:#212121}
+
+/* ---------- The site, as the theme draws it (from the approved canvas "Decisions in every group") ---------- */
+.nav{background:var(--nav);color:white;height:50px;display:flex;align-items:center;padding:0 8px;gap:28px}
+.nav .site{font-size:20px;font-weight:600}
+.nav .links{display:flex;gap:20px;font-size:15px}
+.nav .search{border:1px solid #bbb;border-radius:999px;padding:5px 14px 5px 12px;font-size:15px;display:flex;gap:8px;align-items:center;margin-left:20px}
+.nav .icons{margin-left:auto;display:flex;gap:22px;align-items:center;padding-right:16px}
+.ico{width:20px;height:20px;fill:white;display:block}
+.avatar{width:24px;height:24px;border-radius:50%;background:#ccc;border:2px solid #eee}
+.ghead{background:white;padding:22px 76px 82px}
+.ghead h1{font-size:26px;font-weight:600;margin:0 0 10px}
+.ghead .perm{display:flex;gap:8px;align-items:center;color:#444;font-weight:600;font-size:16px}
+.ghead .perm svg{width:22px;height:22px;fill:#555}
+.ghead .btns{display:flex;gap:8px;margin-top:22px}
+.btn{display:inline-block;padding:8px 13px;border-radius:4px;border:1px solid #999;background:white;color:var(--text);font-size:15px;line-height:1.4;margin:0 6px 6px 0}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:white}
+.btn.off{background:#eee;border-color:#ccc;color:#777}
+.btn.big{padding:10px 18px}
+.body{display:grid;grid-template-columns:362px minmax(0,1fr);gap:32px;padding:0 72px 40px;max-width:1280px}
+.body.top{padding-top:34px}
+.rail .card{background:white;border:1px solid #e3e3e3;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:28px 36px;text-align:center;margin-top:-42px}
+.stats{display:flex;justify-content:space-around}
+.stats b{display:block;font-size:30px;font-weight:700;line-height:1.1}
+.stats span{font-size:12px}
+.joined{border:2px solid var(--secondary);border-radius:4px;padding:8px;margin:18px 0 26px;font-size:17px;color:var(--secondary)}
+.rail a{color:var(--primary);text-decoration:none;font-size:15px}
+.ptitle{font-size:20px;font-weight:500;border-top:1px solid var(--line);padding-top:4px;margin:0}
+.tabs{background:white;display:flex;justify-content:center;margin-top:-42px;border-bottom:1px solid #e6e6e6;overflow-x:auto}
+.tabs span{padding:12px 20px;color:#555;font-size:16px;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs span.on{color:var(--text);font-weight:600;border-bottom-color:var(--text)}
+.main h2{font-size:30px;font-weight:500;margin:26px 0 10px}
+.main h3{font-size:19px;font-weight:600;margin:22px 0 8px}
+.panel{background:#f5f9fa;border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin:14px 0}
+.panel p{margin:6px 0}
+.card2{background:white;border:1px solid #e3e3e3;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:20px 24px;margin:14px 0}
+.lbl{display:block;font-weight:600;margin:14px 0 6px;font-size:15px}
+.lbl small{font-weight:400;color:var(--muted)}
+.inp{border:1px solid #aaa;border-radius:4px;padding:9px 12px;background:white;width:100%;min-height:42px}
+.inp.area{min-height:76px}
+.inp.sel::after{content:" ▾";float:right;color:#555}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px}
+.opt small{display:block;color:var(--muted);font-size:14px}
+.radio,.check{width:20px;height:20px;border:1.5px solid #666;border-radius:50%;background:white;flex-shrink:0;position:relative;margin-top:2px}
+.radio.on{border-color:var(--primary)}
+.radio.on::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--primary)}
+.check{border-radius:3px}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+.state{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid #bfd5e1;background:#f0f7fb;color:#125574;font-size:14px;margin:0 0 6px}
+.list{list-style:none;margin:10px 0;padding:0}
+.list li{border-top:1px solid #e6e6e6;padding:12px 0}
+.list li:first-child{border-top:0}
+.list .t{font-weight:600}
+.list p{margin:2px 0;font-size:15px;color:#444}
+.people{list-style:none;margin:10px 0;padding:0;background:white;border:1px solid var(--line);border-radius:4px}
+.people li{display:flex;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid #eee;font-size:15px}
+.people li:first-child{border-top:0}
+.people .role{margin-left:auto;font-size:13px;color:var(--muted)}
+.counts{font-size:15px;color:#333}
+.muted{color:var(--muted);font-size:15px}
+.links a{margin-right:16px}
+.nonauth{font-size:15px;color:#444;border-top:1px solid var(--line);padding-top:10px;margin-top:24px}
+dl.facts{display:grid;grid-template-columns:160px 1fr;gap:4px 16px;font-size:15px}
+dl.facts dt{font-weight:600}dl.facts dd{margin:0}
+table.ex{border-collapse:collapse;font-size:14px;width:100%}
+table.ex th,table.ex td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+details.sub{border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:14px 0;background:white}
+details.sub summary{font-weight:600}
+.timeline{list-style:none;padding:0;margin:10px 0}
+.timeline li{border-left:3px solid var(--line);padding:4px 0 10px 14px;font-size:15px}
+.timeline .when{font-size:13px;color:var(--muted)}
+.foot{background:var(--secondary);color:white;padding:44px 88px 70px;font-size:15px}
+.foot b{font-weight:600}.foot u{text-underline-offset:2px}
+
+/* Phone, as on the approved canvas: the rail is not shown, top links fold away, tabs scroll. */
+.phone .nav{gap:0;padding:0 12px}
+.phone .nav .links,.phone .nav .search{display:none}
+.phone .nav .icons{gap:18px;padding-right:0}
+.phone .ghead{padding:18px 16px 16px}
+.phone .ghead h1{font-size:22px}
+.phone .body{display:block;padding:0 0 24px}
+.phone .body.top{padding-top:0}
+.phone .rail{display:none}
+.phone .tabs{margin:0 -16px;justify-content:flex-start;max-width:100vw}
+.phone .tabs span{padding:12px 14px;font-size:15px}
+.phone .main{padding:0 16px}
+.phone .main h2{font-size:26px}
+.phone .ptitle{border:0;padding:18px 0 8px;font-size:22px}
+.phone .btn.big{display:block;text-align:center}
+.phone .foot{padding:28px 16px 40px;font-size:14px}
+.phone dl.facts{grid-template-columns:1fr}
+.phone .card2{padding:16px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+/* ======================================================================
+   Every word a visitor reads goes through one of these helpers, so the
+   marks on the pictures and the word list in NOTES.md come from the same
+   place.
+     A(text)                approved on 11-12, unchanged
+     C(text, rule, was)     changed by a ruling (rule names it)
+     D(text, was, why)      a draft: a word had to change, no ruling gives it
+     X(was, rule)           taken out by a ruling (drawn struck when marks are on)
+   ====================================================================== */
+const W=[];let CUR='';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const A=t=>{W.push({s:CUR,st:'approved 11-12',t});return esc(t)};
+const C=(t,r,was)=>{W.push({s:CUR,st:'changed',r,t,was});return `<span class="chg">${esc(t)}<span class="tag">${esc(r)}</span></span>`};
+const D=(t,was,why)=>{W.push({s:CUR,st:'draft',r:why||'',t,was});return `<span class="drf">${esc(t)}<span class="tag d">draft</span></span>`};
+const X=(was,r)=>{W.push({s:CUR,st:'removed',r,t:'',was});return `<span class="rm">${esc(was)}<span class="tag">${esc(r)}</span></span>`};
+/* A link that moved the 11-12 canvas between its own screens; not on a page (question 11). */
+const TL=was=>X(was,'canvas link, not on the page (working answer 11)');
+/* Sample content (names, titles, dates) that a site fills in. */
+const V=t=>esc(t);
+
+const G='Willow House';
+const LL='laptop lead 11-26';
+const T6='laptop lead 11-26 (47-02 t6)';
+const WA=n=>'laptop lead 11-26, working answer '+n;
+const I={
+ plus:'<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M11 6h2v5h5v2h-5v5h-2v-5H6v-2h5z" fill="#09090b"/></svg>',
+ people:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><circle cx="5" cy="9.5" r="2.4"/><circle cx="19" cy="9.5" r="2.4"/><path d="M5.5 19c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z"/></svg>',
+ bell:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a1.5 1.5 0 0 1 1.5 1.5v.7A6.5 6.5 0 0 1 18.5 10.5V16l2 2v1h-17v-1l2-2v-5.5A6.5 6.5 0 0 1 10.5 4.2v-.7A1.5 1.5 0 0 1 12 2zm-2 18h4a2 2 0 0 1-4 0z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>',
+ search:'<svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.6 5.6-1.4 1.4-5.6-5.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>'
+};
+const nav=()=>`<div class="nav"><span class="site">Northside Commons</span><span class="links"><span>Home</span><span>Explore ▾</span></span><span class="search">${I.search}Search or ask a question</span><span class="icons">${I.plus}${I.people}${I.bell}<span class="avatar"></span></span></div>`;
+const foot=()=>`<div class="foot"><b>Northside Commons</b> · a community on LocalNodes · <u>Open source</u> · <u>Site terms</u> · <u>Get help</u> · <u>Hacked or phished?</u></div>`;
+
+/* The group frame: header, left column, tabs with Decisions active (the
+   approved canvas "Decisions in every group", 11-26). The 11-12 house
+   canvas drew its own header and a side list of links instead. */
+function group(body){
+  const tabs=['Stream','About','Events','Quick polls','Fund','Topics','Decisions'].map(t=>`<span class="${t==='Decisions'?'on':''}">${t}</span>`).join('');
+  return `${nav()}<div class="ghead"><h1>${G}</h1><div class="perm">${I.gear}Access permissions</div><div class="btns"><span class="btn primary">New post</span><span class="btn">Invite</span></div></div>
+<div class="body"><div class="rail"><div class="card"><div class="stats"><div><b>12</b><span>members</span></div><div><b>0</b><span>events</span></div><div><b>5</b><span>topics</span></div></div><div class="joined">Joined ▾</div><a>See group information</a></div></div>
+<div class="main"><div class="tabs">${tabs}</div>${body}</div></div>${foot()}`;
+}
+/* A site page outside any group (the notices list, a refusal). */
+function site(title,body){
+  return `${nav()}<div class="body top"><div class="rail"><p class="ptitle">${title}</p></div><div class="main"><p class="ptitle" style="display:none" data-phone>${title}</p>${body}</div></div>${foot()}`;
+}
+const NONAUTH=()=>`<p class="nonauth">${A('This records a decision. It does not authorize or send a payment.')}</p>`;
+const readChoice=()=>`<span class="lbl">${A('Who can read this?')}</span><div class="inp sel">${C('This group only','R-03, R-12','This house only')}</div>
+<p class="hint">${X('Options: This house only · Whole community','R-03')}${C('Options: Public · Whole community · This group only (only what the group allows)','R-03, R-12','Options: This house only · Whole community')}</p>
+<p class="hint">${D('This-group-only items can be read by every member of the group. Whole-community items can be read by every signed-in member of the site. Public items can be read by anyone. Only the people who decide on it can respond.','House-only items can be read by every house member. Whole-community items can be read by every signed-in community member. Only the decision’s roster can respond.','R-03 gives the three choices; the sentence is mine')}</p>`;
+const counts=(r,n,a,s,b,x)=>`<p class="counts">${A(`Responded: ${r} of 12 · Needed: ${n} · Agreed: ${a} · Standing aside: ${s} · Blocking: ${b} · No response: ${x}`)}</p>`;
+const resultLinks=(pay)=>`<p class="links"><a>${A('View original text and history')}</a> <a>${D('Propose a linked decision','Start a linked round','no "round" ('+LL+')')}</a> ${pay?`<a>${X('See the linked payment in the Fund','D20')}</a>`:''} <a>${C('Back to Decisions','early-agreed screen (approved 11-12) words it so','Back to register')}</a></p>`;
+const closedLine=d=>`<p class="muted">${A(`Closed: ${d}`)}<br>${A(`Original deadline: ${d}`)} · ${D('people who decide on it: 12','opening roster: 12 people','47-02 t7 draft wording ('+LL+': no "roster")')}</p>`;
+
+/* ---------------- The screens ---------------- */
+const S=[];
+const scr=(o)=>S.push(o);
+
+scr({n:1,id:'register',title:'Decisions, with decisions in it',was:'#register',
+cap:'The group’s Decisions tab once decisions exist, as someone who decides sees it. (Before the first decision, the approved “Decisions in every group” screens 2 and 3 apply.)',
+aside:'<p>A decision that pays someone also shows its payment line and its state, as drawn on One Door screen 1 (D26). That line is not redrawn here.</p><p>“Record a meeting” shows to the group’s organizers only (the built page’s access; the canvas did not say).</p>',
+render:()=>group(`<h2>${A('Decisions')}</h2>
+<p>${D('Read what the group decided, with its original text and history.','Read what the house recorded, with its original text and history.','R-01 (group, not house); no "recorded" ('+LL+')')}</p>
+<p><span class="btn primary big">${C('Propose a decision','D32, One Door screen 1 (D26), '+LL,'Open a round')}</span><span class="btn">${A('Record a meeting')}</span></p>
+<p class="links">${X('House stream','R-07')} <a>${A('Deadline examples')}</a></p>
+<ul class="list">
+<li><span class="t">${V('Repair the back steps')}</span> <span class="state">${A('Open')}</span><p>${A('9 of 12 people have responded.')}</p></li>
+<li><span class="t">${V('Quiet room discussion')}</span> <span class="state">${A('Blocked · still open')}</span><p>${A('An active block prevents agreement. Responses can still change before closing.')}</p></li>
+<li><span class="t">${V('Laundry-room rota')}</span> <span class="state">${D('Ended · result being worked out','Ended · result being recorded','no "recorded" ('+LL+')')}</span></li>
+<li><span class="t">${V('Repaint the shared hallway')}</span> <span class="state">${A('Agreed')}</span><p>${A('7 agree · 2 stand aside · 0 blocks · 3 no response · 9 responded; 8 needed')}</p></li>
+<li><span class="t">${V('Use the quiet room as a guest room')}</span> <span class="state">${A('Closed with a block')}</span><p>${A('7 agree · 0 stand aside · 1 block · 4 no response')}</p></li>
+<li><span class="t">${V('Hold a weekend work party')}</span> <span class="state">${A('Closed without enough responses')}</span><p>${A('6 agree · 0 stand aside · 0 blocks · 6 no response · 6 responded; 8 needed')}</p></li>
+<li><span class="t">${V('Keep the current garden plan')}</span> <span class="state">${A('Closed without agreement')}</span><p>${A('0 agree · 8 stand aside · 0 blocks · 4 no response')}</p></li>
+<li><span class="t">${V('Change the bike storage')}</span> <span class="state">${A('Withdrawn')}</span><p>${A('5 agree · 1 stand aside · 1 block')}</p></li>
+<li><span class="t">${V('Use the quiet room as a guest room')}</span> <span class="state">${A('Replaced')}</span><p>${A('10 agree · 1 stand aside · 1 block')}</p></li>
+<li><span class="t">${V('Kitchen working group')}</span> <span class="state">${A('Meeting report')}</span></li>
+</ul>
+<p class="nonauth">${X('This records a decision. It does not authorize or send a payment.','D20, One Door screen 1 (D26)')}</p>`)});
+
+scr({n:2,id:'proposal',title:'Propose a decision',was:'#proposal',
+cap:'Someone who decides proposes a decision. Who must respond and for how long come from the group’s rules; the proposer cannot change them.',
+aside:'<p>“This decision pays someone” is One Door screen 2’s optional part (D26, D20), drawn closed. Opened, it is One Door screen 3; not redrawn here.</p><p><b>One kind question</b> (${WA(4)}): “Money decision” is no longer a kind. A decision that pays someone gets the rule for money decisions by itself: with “This decision pays someone” opened, the rule line reads “Rule for money decisions: …”.</p><p>One Door screen 2 has the shorter line “Members respond within 7 days, under the house rules.” The fuller rule from the house canvas is kept here (${WA(3)}).</p><p>“See who decides” leads to the list of the people who decide. Members may read that list; only organizers change it (${WA(6)}).</p>',
+render:()=>group(`<h2>${C('Propose a decision',LL+', One Door screen 2 (D26)','Open a decision round')}</h2>
+<p>${D('Describe the decision in your own words. Proposing it keeps this text, its rules and the current list of the people who decide together.','Describe the decision in your own words. Opening a round keeps this text, its rules and the current roster together.','47-02 t7 draft wording ('+LL+': no "round", no "roster")')}</p>
+<span class="lbl">${C('What should the group decide?','One Door screen 2 (D26); R-01','What are you proposing?')}</span><div class="inp">${V('Repair the back steps')}</div>
+<span class="lbl">${A('Details')}</span><div class="inp area">${V('Agree on a repair plan for the damaged back steps.')}</div>
+<span class="lbl">${A('Kind of decision')}</span><div class="inp sel">${A('Everyday decision')}</div>
+<p class="hint">${C('Options: Everyday decision · Changing the rules',WA(4)+'; One Door A6 (D26)','Options: Everyday decision · Money decision · Changing the rules')}</p>
+<details class="sub"><summary>${C('This decision pays someone','One Door screen 2 (D26), D20','(not on the 11-12 screen)')}</summary></details>
+<p class="hint">${C('Open this to name who gets paid and how much.','One Door screen 2 (D26)','(not on the 11-12 screen)')}</p>
+<span class="lbl">${A('Facilitator')}</span><div class="inp sel">${V('Avery')}</div><p class="hint">${V('Options: Avery · Maya')}</p>
+${readChoice()}
+<h3>${C('The group’s rule','R-01','House rule')}</h3>
+<p>${D('Rule for everyday decisions: at least 8 of the 12 people who decide must respond within 7 days. Someone must agree, and there must be no blocks. It closes early only if all 12 agree.','House rule for money decisions: at least 8 of the 12 people on this decision’s roster must respond within 7 days. Someone must agree, and there must be no blocks. It closes early only if all 12 agree.','R-01; "the people who decide" ('+LL+')')}</p>
+<p>${D('That is two-thirds of the people who decide, rounded up when the decision opens. Its required number stays the same if the list changes later.','That is two-thirds of the roster, rounded up when the decision opens. Its required number stays the same if the roster changes later.',LL+': no "roster"')}</p>
+<p>${A('Respond by: Nov 18, 2026 at 6:00 PM MST')}</p>
+<p class="links"><a>${C('Read the group’s rules','R-01','Read the house’s rules')}</a> <a>${D('See who decides','See who can respond','"the people who decide" ('+LL+')')}</a></p>
+<div class="opt"><span class="check"></span><span>${D('I confirm the text, the people who decide, the group’s rule and the closing time.','I confirm the text, roster, house rule and closing time.','R-01; '+LL+': no "roster"')}</span></div>
+<p><span class="btn primary big">${C('Propose decision','One Door screen 2 (D26)','Open round')}</span></p>
+<p class="nonauth">${X('This records a decision. It does not authorize or send a payment.','D20, One Door screen 2 (D26)')}</p>`)});
+
+scr({n:3,id:'rule-change',title:'Propose a change to the rules',was:'#rule-change',
+cap:'A change to the rules is itself a decision. “Decision rules” on the Decisions page opens this, with the rules filled in to edit (Decisions in every group, screen 3).',
+aside:'<p>The 11-12 screen links to an agreed example (“See an agreed rule-change example”). That link moved the canvas between screens; it is not on the page.</p>',
+render:()=>group(`<h2>${C('Change our group’s rules','R-01','Change our house’s rules')}</h2>
+<p>${A('Here are the rules we have now and the changes proposed. If this passes, the new rules apply to new decisions. Decisions already open keep their original rules.')}</p>
+<h3>${A('Now')}</h3>
+<p>${D('Everyday and money decisions — now: At least two-thirds of the people who decide on it must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.','Everyday and money decisions — now: At least two-thirds of the opening roster must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.',LL+': no "roster"')}</p>
+<p>${D('Changing the rules — now: At least two-thirds of the people who decide on it must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.','Changing the rules — now: At least two-thirds of the opening roster must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.',LL+': no "roster"')}</p>
+<h3>${A('Proposed')}</h3>
+<p>${D('Everyday and money decisions — proposed: Every one of the people who decide on it must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.','Everyday and money decisions — proposed: Everyone on the opening roster must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.','47-02 t7 draft wording')}</p>
+<p>${D('Changing the rules — proposed: Every one of the people who decide on it must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.','Changing the rules — proposed: Everyone on the opening roster must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.','47-02 t7 draft wording')}</p>
+<span class="lbl">${A('Why change these rules?')}</span><div class="inp area">${V('Give every person a chance to take part before a decision passes.')}</div>
+<p>${D('This change needs at least 8 of the 12 people who decide on it to respond within 14 days, with someone agreeing and no blocks. It closes early only if all 12 agree.','This change needs at least 8 of the 12 people on its roster to respond within 14 days, with someone agreeing and no blocks. It closes early only if all 12 agree.',LL+': no "roster"')}</p>
+<p>${A('Respond by: Nov 25, 2026 at 6:00 PM MST')} · <a>${D('See who decides','See who can respond','"the people who decide" ('+LL+')')}</a></p>
+${readChoice()}
+<p><span class="btn primary big">${A('Propose this change')}</span> ${TL('See an agreed rule-change example')}</p>
+${NONAUTH()}`)});
+
+scr({n:4,id:'respond',title:'An open decision: respond',was:'#respond',
+cap:'Someone who decides reads the open decision, responds and joins the discussion.',
+aside:'<p>A decision that pays someone also shows One Door screen 11’s box (“If agreed: pays $240.00 to Northside Repairs from the house fund.”), D26; not redrawn here. One Door screen 11 draws Agree, Stand aside and Block as buttons; its note says responding is unchanged from the house canvas, so the choices stay as drawn here.</p><p>The 11-12 screen links to an example (“Example: before the last person agrees”): that is screen 5 here, not a link on the page.</p><p>The discussion is read by members of the group only (D30).</p>',
+render:()=>group(`<h2>${V('Repair the back steps')}</h2>
+<p><span class="state">${A('Open · ends Nov 18 at 6:00 PM MST')}</span></p>
+<p>${V('Agree on a repair plan for the damaged back steps.')} ${X('Paying for it needs its own payment vote in the Fund.','D20 (sample text)')}</p>
+<p class="muted">${A('Facilitator:')} ${V('Avery')} · ${C('This group only','R-12','This house only')}</p>
+${counts(9,8,7,2,0,3)}
+<div class="card2"><span class="lbl" style="margin-top:0">${A('Your response')}</span>
+<div class="opt"><span class="radio"></span><span><b>${A('Agree')}</b><small>${A('I support this proposal.')}</small></span></div>
+<div class="opt"><span class="radio"></span><span><b>${A('Stand aside')}</b><small>${A('I can let it go ahead, without supporting it.')}</small></span></div>
+<div class="opt"><span class="radio on"></span><span><b>${A('Block')}</b><small>${A('This stops agreement while my block is active. I need to say why.')}</small></span></div>
+<span class="lbl">${A('Explain your response or suggest an alternative')} <small>${A('Optional')}</small></span><div class="inp area"></div>
+<p class="hint">${C('A block needs a reason, so the group knows what to work on. If the proposal goes against a group agreement, name it. A stand-aside counts as taking part, not agreement. No response is not consent.','R-01','A block needs a reason, so the house knows what to work on. If the proposal goes against a house agreement, name it. A stand-aside counts as taking part, not agreement. No response is not consent.')}</p>
+<p style="margin:14px 0 0"><span class="btn primary">${A('Record my response')}</span><span class="btn">${A('Change my response')}</span></p></div>
+<p>${D('Responses can change while the decision is open. It closes early only if everyone who decides on it agrees. Otherwise, it stays open until the deadline.','Responses can change while the decision is open. Only everyone on its opening roster agreeing closes it early. Otherwise, it stays open until the deadline.','47-02 t7 draft wording')}</p>
+<h3>${A('Discussion')}</h3>
+<p><b>${V('Maya')}</b> ${V('Can we keep the side entrance clear while the steps are being repaired?')}</p>
+<span class="lbl">${A('Add to the discussion')}</span><div class="inp area"></div>
+<p style="margin-top:10px"><span class="btn">${A('Post comment')}</span></p>
+<p class="links"><a>${A('Replace or withdraw')}</a> <a>${A('View history')}</a> ${TL('Example: before the last person agrees')}</p>
+${NONAUTH()}`)});
+
+scr({n:5,id:'last-response',title:'Before the last person agrees',was:'#last-response',
+cap:'Everyone else who decides has agreed. The page says, before the last person answers, that agreeing closes the decision.',
+aside:'<p>The 11-12 screen’s own heading, “Before the last person agrees”, named the example; the page’s heading is the decision’s title, as on screen 4 (laptop lead 11-26, working answer 7).</p>',
+render:()=>group(`<h2>${V('Repair the back steps')}</h2><p>${X('Before the last person agrees','the 11-12 heading named the example; the page shows the decision’s title (working answer 7)')}</p>
+<p>${D('11 of the 12 people who decide on it have agreed. You have not responded yet.','11 of the 12 people on the opening roster have agreed. You have not responded yet.',LL+': no "roster"')}</p>
+<div class="card2"><span class="lbl" style="margin-top:0">${A('Your response')}</span>
+<div class="opt"><span class="radio"></span><b>${A('Agree')}</b></div><div class="opt"><span class="radio"></span><b>${A('Stand aside')}</b></div><div class="opt"><span class="radio"></span><b>${A('Block')}</b></div>
+<p><b>${D('Everyone else who decides on it has agreed. If you agree, it will close and everyone’s responses will be final.','Everyone else on this decision’s roster has agreed. If you agree, it will close and everyone’s responses will be final.','47-02 t7 draft wording')}</b></p>
+<span class="lbl">${A('Explain your response or suggest an alternative')}</span><div class="inp area"></div>
+<p style="margin:14px 0 0"><span class="btn primary">${A('Record my response')}</span></p></div>
+${NONAUTH()}`)});
+
+scr({n:6,id:'live-blocked',title:'Blocked, still open',was:'#live-blocked',
+cap:'An active block stops agreement while the decision stays open.',aside:'',
+render:()=>group(`<h2>${V('Quiet room discussion')}</h2>
+<p><span class="state">${A('Blocked · still open')}</span></p>
+<p>${D('One active block prevents agreement. The decision stays open until Nov 18 at 6:00 PM MST.','One active block prevents agreement. The round stays open until Nov 18 at 6:00 PM MST.','no "round" ('+LL+')')}</p>
+<p class="counts">${A('10 agree · 0 stand aside · 1 block · 1 awaiting response')}</p>
+<p><b>${V('Jamie')}:</b> ${V('“Please keep a quiet space on the ground floor.”')}</p>
+<p class="links"><a>${A('Work on a replacement')}</a> <a>${A('Respond or change response')}</a></p>
+${NONAUTH()}`)});
+
+/* Results. */
+const result=(o)=>group(`<h2>${V(o.title)}</h2>
+<p><span class="state">${o.state}</span></p>
+<p>${o.why}</p>
+${o.counts}
+${o.closed}
+${resultLinks(o.pay)}
+${o.nonauth||NONAUTH()}`);
+scr({n:7,id:'agreed',title:'Agreed at the deadline',was:'#agreed',
+cap:'The result: the outcome, its reason, the counts and the deadline (D8).',
+aside:'<p>A decision that pays someone shows its payment as One Door screens 12 and 16 draw it (D20, D26): the payment already exists, so “A payment for this decision needs separate approval in the Fund” and its link go. Drawn here for a decision that pays nobody.</p>',
+render:()=>result({title:'Repaint the shared hallway',state:A('Agreed'),why:A('At the deadline, 9 people had responded: someone agreed and no block remained. Three people did not respond.'),counts:counts(9,8,7,2,0,3),closed:closedLine('Nov 18, 2026 at 6:00 PM MST'),pay:true,
+ nonauth:`<p class="nonauth">${A('This records a decision. It does not authorize or send a payment.')} ${X('A payment for this decision needs separate approval in the Fund.','D20')}</p>`})});
+scr({n:8,id:'closed_blocked',title:'Closed with a block',was:'#closed_blocked',cap:'Not agreed: a block remained.',aside:'',
+render:()=>result({title:'Use the quiet room as a guest room',state:A('Closed with a block'),why:A('Not agreed. A block remained, although enough people responded.'),counts:counts(8,8,7,0,1,4),closed:closedLine('Nov 18, 2026 at 6:00 PM MST')})});
+scr({n:9,id:'closed_participation',title:'Closed without enough responses',was:'#closed_participation',cap:'Not agreed: too few people responded.',aside:'',
+render:()=>result({title:'Hold a weekend work party',state:A('Closed without enough responses'),why:A('Not agreed. Only 6 people responded; 8 were needed.'),counts:counts(6,8,6,0,0,6),closed:closedLine('Nov 18, 2026 at 6:00 PM MST')})});
+scr({n:10,id:'closed_no_agree',title:'Closed without agreement',was:'#closed_no_agree',cap:'Not agreed: nobody agreed.',aside:'',
+render:()=>result({title:'Keep the current garden plan',state:A('Closed without agreement'),why:A('Not agreed. Enough people responded, but no one agreed. Standing aside is not agreement.'),counts:counts(8,8,0,8,0,4),closed:closedLine('Nov 18, 2026 at 6:00 PM MST')})});
+scr({n:11,id:'withdrawn',title:'Withdrawn',was:'#withdrawn',cap:'Someone who decided on it stopped deciding while it was open, so it was withdrawn.',aside:'',
+render:()=>result({title:'Change the bike storage',state:A('Withdrawn'),why:D('Jamie stopped deciding while the decision was open. The decision was withdrawn; Jamie’s block remains in its history.','Jamie left the roster while the round was open. The round was withdrawn; Jamie’s block remains in its history.',LL+': no "roster", no "round"'),counts:`<p class="counts">${A('5 agree · 1 stand aside · 1 block')}</p>`,closed:`<p class="muted">${A('Closed Nov 18, 2026 at 6:00 PM MST')} · ${D('people who decide on it: 12','opening roster: 12 people','47-02 t7 draft wording')}</p>`})});
+scr({n:12,id:'replaced',title:'Replaced',was:'#replaced',cap:'New text means a new linked decision; the old text and its block stay.',aside:'',
+render:()=>result({title:'Use the quiet room as a guest room',state:A('Replaced'),why:D('New text needs a new decision with fresh responses. The old text and block stay here.','New text needs a new round with fresh responses. The old text and block stay here.','no "round" ('+LL+')'),counts:`<p class="counts">${A('10 agree · 1 stand aside · 1 block')}</p>`,closed:`<p class="muted">${A('Closed Nov 18, 2026 at 6:00 PM MST')} · ${D('people who decide on it: 12','opening roster: 12 people','47-02 t7 draft wording')}</p>`})});
+scr({n:13,id:'ended_pending',title:'Ended, result on its way',was:'#ended_pending',cap:'The deadline has passed and the result is not saved yet. This is not a final result.',aside:'',
+render:()=>group(`<h2>${V('Laundry-room rota')}</h2>
+<p><span class="state">${D('Ended · result being worked out','Ended · result being recorded','no "recorded" ('+LL+')')}</span></p>
+<p>${D('The deadline has passed. Responses are closed while the result is worked out.','The deadline has passed. Responses are closed while the result is recorded.','no "recorded" ('+LL+')')}</p>
+<p><span class="btn off">${A('Responses closed')}</span></p>
+<p>${A('This is not a final result. Check this page again shortly.')}</p>
+<p class="links"><a>${C('Back to Decisions','early-agreed screen (approved 11-12) words it so','Back to register')}</a></p>
+${NONAUTH()}`)});
+scr({n:14,id:'early-agreed',title:'Agreed early: everyone agreed',was:'#early-agreed',cap:'The last Agree closes it at once; responses are final.',aside:'<p>The 11-12 heading “Agreed — everyone agreed” named the example; the page shows the decision’s title with its state under it, as on screen 7 (laptop lead 11-26, working answer 7).</p>',
+render:()=>group(`<h2>${V('Repair the back steps')}</h2>
+<p><span class="state">${C('Agreed',WA(7),'Agreed — everyone agreed')}</span></p>
+<p>${D('All 12 people who decide on it agreed. The decision closed when the last Agree was saved. Its responses are final.','All 12 people on the opening roster agreed. The decision closed when the last Agree was saved. Its responses are final.','47-02 t7 draft wording')}</p>
+${counts(12,8,12,0,0,0)}
+<p class="muted">${A('Closed: Nov 16, 2026 at 2:10 PM MST')}<br>${A('Original deadline: Nov 18, 2026 at 6:00 PM MST')}</p>
+<p class="links"><a>${A('Back to Decisions')}</a></p>
+${NONAUTH()}`)});
+scr({n:15,id:'rules-changed',title:'Agreed: the group’s rules changed',was:'#rules-changed',cap:'A rule change that passed; new rules apply to decisions proposed from then on.',
+aside:'<p>The 11-12 screen carried the tag “Fictional result example”, a canvas label, not page text.</p>',
+render:()=>group(`<h2>${C('Agreed — group rules changed','R-01','Agreed — house rules changed')}</h2><p>${TL('Fictional result example')}</p>
+<p>${D('From today, everyday and money decisions need every one of the people who decide on them to respond within 7 days, and changing the rules allows 14 days with everyone responding. Each decision needs someone agreeing and no blocks, and closes early only if everyone agrees. Decisions already open keep the rules they started with.','From today, everyday and money decisions need everyone on their opening roster to respond within 7 days, and changing the rules allows 14 days with everyone responding. Each decision needs someone agreeing and no blocks, and closes early only if everyone agrees. Decisions already open keep the rules they started with.','47-02 t7 draft wording')}</p>
+${counts(9,8,7,2,0,3)}
+<p class="muted">${A('Closed: Nov 25, 2026 at 6:00 PM MST')}<br>${A('Original deadline: Nov 25, 2026 at 6:00 PM MST')}</p>
+<p class="links"><a>${A('Read the proposal and its original rules')}</a></p>
+${NONAUTH()}`)});
+
+scr({n:16,id:'replace',title:'Replace or withdraw',was:'#replace',cap:'Only the proposer or the facilitator replaces or withdraws an open decision. New text starts a new linked decision.',aside:'',
+render:()=>group(`<h2>${D('Replace or withdraw a decision','Replace or withdraw a round','no "round" ('+LL+')')}</h2>
+<p>${D('A new text starts a new decision. The earlier text and every response stay in the history.','A new text starts a new round. The earlier text and every response stay in the history.','no "round" ('+LL+')')}</p>
+<span class="lbl">${A('New proposal text')}</span><div class="inp area">${V('Keep the quiet room available to everyone and use the upstairs spare room for guests.')}</div>
+<span class="lbl">${A('Reason for replacing')}</span><div class="inp area">${V('Address the access concern raised in the block.')}</div>
+<p style="margin-top:12px"><span class="btn primary">${D('Propose a linked decision','Start a linked round','no "round" ('+LL+')')}</span></p>
+<h3>${D('Withdraw this decision','Withdraw this round','no "round" ('+LL+')')}</h3>
+<span class="lbl">${A('Reason')}</span><div class="inp area"></div>
+<p style="margin-top:12px"><span class="btn">${D('Withdraw decision','Withdraw round','no "round" ('+LL+')')}</span></p>
+<p>${D('Only the proposer or facilitator can replace or withdraw an open decision. Nobody can remove someone else’s response or declare agreement by hand.','Only the proposer or facilitator can replace or withdraw an open round. Nobody can remove someone else’s response or declare agreement by hand.','no "round" ('+LL+')')}</p>
+${NONAUTH()}`)});
+
+scr({n:17,id:'history',title:'Original text and history',was:'#history',cap:'Every step of a decision, with who, when and the earlier text.',aside:'',
+render:()=>group(`<h2>${A('Original text and history')}</h2>
+<p><b>${V('Use the quiet room as a guest room')}</b></p>
+<ul class="timeline">
+<li><span class="when">${V('Nov 11, 2026 · 6:00 PM MST')}</span><br>${D('Jordan proposed the decision with 12 people deciding. Avery was named facilitator.','Jordan opened the round with 12 people on the roster. Avery was named facilitator.',LL+': no "round", no "roster"')}</li>
+<li><span class="when">${V('Nov 12 · 9:30 AM MST')}</span><br>${A('Jamie blocked: “Keep a quiet space available on the ground floor.”')}</li>
+<li><span class="when">${V('Nov 12 · 10:00 AM MST')}</span><br>${A('Maya changed from stand aside to agree. The earlier response is retained.')}</li>
+<li><span class="when">${V('Nov 13 · 7:00 PM MST')}</span><br>${D('Jordan replaced the text with a linked new decision. The block and old text were retained.','Jordan replaced the text with a linked new round. The block and old text were retained.','no "round" ('+LL+')')}</li>
+</ul>
+<p class="links"><a>${D('View linked decision','View linked round','no "round" ('+LL+')')}</a> <a>${C('Back to Decisions','early-agreed screen (approved 11-12) words it so','Back to register')}</a></p>
+${NONAUTH()}`)});
+
+scr({n:'17b',id:'history-ends',draft:true,title:'Original text and history: how a decision ends',was:'(new, N5)',cap:'The history entries screen 17 did not draw: a person who stopped deciding, then (below the dashed line, one per decision, drawn together to save space) a withdrawal and each way a decision closes.',aside:'<p><b>Not yet approved.</b> Drawn on 11-26 so the owner can see it; every word on it is a draft until the owner answers.</p>',
+render:()=>group(`<h2>${A('Original text and history')}</h2>
+<p><b>${V('Repaint the shared hallway')}</b></p>
+<ul class="timeline">
+<li><span class="when">${V('Nov 3, 2026 · 6:00 PM MST')}</span><br>${D('Sam proposed the decision with 12 people deciding. Avery was named facilitator.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+<li><span class="when">${V('Nov 4 · 8:15 AM MST')}</span><br>${D('Jamie blocked: “We agreed to wait for the landlord’s answer.”','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+<li><span class="when">${V('Nov 6 · 7:40 PM MST')}</span><br>${D('Jamie stopped deciding while the decision was open, so the decision was withdrawn. Jamie’s block stays in this history.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+</ul>
+<hr style="border:0;border-top:1px dashed #bbb;margin:18px 0">
+<ul class="timeline">
+<li><span class="when">${V('Nov 7 · 9:00 AM MST')}</span><br>${D('Sam withdrew the decision. Reason given: “We found a volunteer, so no decision is needed.”','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+<li><span class="when">${V('Nov 10 · 6:00 PM MST')}</span><br>${D('The decision closed. Agreed: 9 of 12 responded and no block remained.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+<li><span class="when">${V('Nov 10 · 6:00 PM MST')}</span><br>${D('The decision closed. Not agreed: only 6 of 12 responded; 8 were needed.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+<li><span class="when">${V('Nov 10 · 6:00 PM MST')}</span><br>${D('The decision closed. Not agreed: a block remained.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+<li><span class="when">${V('Nov 8 · 1:20 PM MST')}</span><br>${D('All 12 people who decide on it agreed, so the decision closed early.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+</ul>
+<p class="links"><a>${C('Back to Decisions','early-agreed screen (approved 11-12) words it so','Back to register')}</a></p>
+${NONAUTH()}`)});
+
+scr({n:'17c',id:'history-empty',draft:true,title:'Original text and history: no responses yet',was:'(new, N5)',cap:'A decision nobody has responded to yet: its history has only its first entry.',aside:'<p><b>Not yet approved.</b> Drawn on 11-26 so the owner can see it; every word on it is a draft until the owner answers.</p>',
+render:()=>group(`<h2>${A('Original text and history')}</h2>
+<p><b>${V('Buy a second compost bin')}</b></p>
+<ul class="timeline">
+<li><span class="when">${V('Nov 14, 2026 · 6:00 PM MST')}</span><br>${D('Riley proposed the decision with 12 people deciding. Avery was named facilitator.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</li>
+</ul>
+<p class="muted">${D('No one has responded yet. Each response and each change will appear here.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</p>
+<p class="links"><a>${C('Back to Decisions','early-agreed screen (approved 11-12) words it so','Back to register')}</a></p>
+${NONAUTH()}`)});
+
+scr({n:18,id:'meeting',title:'Record a meeting decision',was:'#meeting',cap:'An organizer saves a decision a meeting made: who decided, how, the minutes and who confirmed it (D10). No online responses.',
+aside:'<p>“Who can read this?” is added: every record carries the normal reading choice (R-03).</p>',
+render:()=>group(`<h2>${A('Record a meeting decision')}</h2>
+<p>${A('Save an attributed report of a decision made in a meeting. This does not create online responses.')}</p>
+<span class="lbl">${A('Decision title')}</span><div class="inp">${V('Kitchen working group')}</div>
+<span class="lbl">${A('Meeting date')}</span><div class="inp">${V('2026-11-10')}</div>
+<span class="lbl">${A('Who made the decision?')}</span><div class="inp">${V('Willow House members present')}</div>
+<span class="lbl">${A('Decision method')}</span><div class="inp">${V('Consensus at the meeting')}</div>
+<span class="lbl">${A('Source or minutes')}</span><div class="inp">${V('Meeting notes, Nov 10')}</div>
+<span class="lbl">${A('What was decided?')}</span><div class="inp area">${V('Form a working group to bring back a kitchen maintenance plan.')}</div>
+<span class="lbl">${A('Confirmed by')}</span><div class="inp sel">${V('Avery')} · ${A('facilitator')}</div>
+<p class="hint">${A('Options: Avery · facilitator · Maya · recorder named by the organizer')}</p>
+<span class="lbl">${C('Who can read this?','R-03','(not on the 11-12 screen)')}</span><div class="inp sel">${C('This group only','R-03, R-12','(not on the 11-12 screen)')}</div>
+<div class="opt" style="margin-top:14px"><span class="check"></span><span>${A('I confirm this is an accurate report of the meeting record.')}</span></div>
+<p><span class="btn primary big">${A('Save meeting report')}</span></p>
+<p class="muted">${A('Human-confirmed meeting report · no online responses collected')}</p>
+${NONAUTH()}`)});
+
+scr({n:19,id:'notices',title:'Your notices',was:'#notices',cap:'Each member’s decision notices: short, a link only, no proposal text or counts (D12).',
+aside:'<p>A site page, not a group page: no group header. The 11-12 screen’s link “Example: access has changed” moved the canvas to screen 21; it is not on the page.</p>',
+render:()=>site(A('Your notices'),`<p>${A('Notices link to the record. They do not include proposal text or response counts.')}</p>
+<ul class="list">
+<li><b>${D('A decision was proposed','A decision round has opened','no "round" ('+LL+')')}</b><p>${D('There is a new decision to read in Willow House.','There is a new round to read in Willow House.','no "round" ('+LL+')')}</p><a>${A('Open decision')}</a></li>
+<li><b>${D('Someone blocked a decision','A block was recorded','no "recorded" ('+LL+')')}</b><p>${D('A decision needs your attention in Willow House.','A round needs your attention in Willow House.','no "round" ('+LL+')')}</p><a>${A('Open decision')}</a></li>
+<li><b>${D('A decision was withdrawn or replaced','A round was withdrawn or replaced','no "round" ('+LL+')')}</b><p>${D('A decision has changed in Willow House.','A round has changed in Willow House.','no "round" ('+LL+')')}</p><a>${A('Open decision')}</a></li>
+<li><b>${D('A decision has closed','A decision round has closed','no "round" ('+LL+')')}</b><p>${D('Its result is ready to read in Willow House.','A recorded result is ready to read in Willow House.','no "recorded" ('+LL+')')}</p><a>${A('Open decision')}</a></li>
+</ul>
+<p>${TL('Example: access has changed')}</p><p>${C('Notices follow your existing preferences while you belong to the group. After you leave or are removed, its notices stop, even where you can still read a page you wrote.','R-01','Notices follow your existing preferences while you belong to the house. After you leave or are removed, its notices stop, even where you can still read a page you wrote.')}</p>`)});
+
+scr({n:20,id:'people',title:'The people who decide',was:'#roster',
+cap:'The organizer’s list of the people who decide, and the one place to change it later. Every change asks for a reason and is kept with who and when.',
+aside:'<p>The words the laptop lead ruled for this page on 11-26 are in plan 47-02 task 6 and are used here word for word. Where the 11-12 sentence says more than those, the rest is a draft.</p><p>The first list is made on the Decisions page without a reason (Decisions in every group, screen 3); this page is for later changes.</p><p>“Organizer” and “House member” are the house kind’s own words (R-01 keeps a kind’s words; question 8).</p>',
+render:()=>group(`<h2>${C('The people who decide',T6,'House roster')}</h2>
+<p>${D('Twelve people decide in this group.','Twelve people are approved to respond to house decisions.',LL+': no "roster"; R-01')} ${C('Every member of the group can read This-group-only items, whether or not they are among the people who decide.',T6+'; R-12','Every house member can read house-only items, whether or not they are on this roster.')} ${D('The people who decide on a decision and its required response count stay with it as proposed.','The opening roster and required response count stay with each round.',LL+': no "roster", no "round"')}</p>
+<p>${D('Each decision, document and topic starts on the group’s usual reading choice. Its author can choose another the group allows. Only the people who decide on a decision can respond, whoever can read it.','Each decision, document and topic starts on This house only. Its author can choose Whole community. Only people on a decision’s saved roster can respond either way.','R-03 (three reading choices, the group’s default); the sentence is mine')}</p>
+<ul class="people">${['Avery|Organizer','Maya|House member','Sam|House member','Jordan|House member','Riley|House member','Noor|House member','Eli|House member','Casey|House member','Alex|House member','Robin|House member','Quinn|House member','Jamie|House member'].map((p,i)=>{const [n,r]=p.split('|');return `<li><span>${V(n)}</span><span class="role">${i<2?A(r):V(r)}</span></li>`}).join('')}</ul>
+<div class="card2"><h3 style="margin-top:0">${C('Change who decides',T6,'Change the roster')}</h3>
+<span class="lbl">${A('Member')}</span><div class="inp sel">${V('Jamie')}</div>
+<span class="lbl">${A('Action')}</span><div class="inp sel">${C('Stop this person deciding',T6,'Remove from the roster')}</div>
+<p class="hint">${A('Options:')} ${C('Stop this person deciding',T6,'Remove from the roster')} · ${A('Record an eligibility dispute')} · ${A('Approve a new member')}</p>
+<span class="lbl">${A('Reason')}</span><div class="inp area">${D('Jamie has moved out.','Jamie has left the house.','sample text; R-01')}</div>
+<p class="hint">${C('Removing someone while a decision they are part of is open withdraws that decision; its responses stay in the history.',T6,'Removing someone from an open round’s roster withdraws that round. Its responses stay in the history.')} ${D('Propose it again for the people who decide now.','Start a new round for the current roster.',LL+': no "round", no "roster"')}</p>
+<p style="margin:14px 0 0"><span class="btn primary">${C('Save this change',T6,'Record roster change')}</span></p></div>
+<details class="sub" open><summary>${A('Who can change this?')}</summary><p>${D('A current member of the group with the organizer role can change who decides. Each change records who made it, when and why. Changing who decides does not silently lower an open decision’s saved response requirement.','A current house member with the organizer role can change the roster. Each change records who made it, when and why. Changing the roster does not silently lower an open decision’s saved response requirement.','R-01; '+LL+': no "roster"')}</p></details>
+<p><span class="btn">${C('Leave this group','R-01','Leave this house')}</span><span class="btn">${A('Remove a member')}</span> <a>${D('Read the history of this list','Read roster history',LL+': no "roster"')}</a></p>`)});
+
+scr({n:'20b',id:'people-member',draft:true,title:'The people who decide, as a member reads it',was:'(new, gap 3)',cap:'A member who is not an organizer opens the list (working answer 6: members may read it, only organizers change it). No change card, no organizer links.',aside:'<p><b>Not yet approved.</b> Drawn on 11-26 so the owner can see it; every word on it is a draft until the owner answers.</p><p>The words that are also on screen 20 keep their marks there; on this screen they are drafts too, because the screen is new.</p>',
+render:()=>group(`<h2>${D('The people who decide','(not drawn)','not yet approved: drawn 11-26 for the owner (gap 3, working answer 6)')}</h2>
+<p>${D('Twelve people decide in this group. Every member of the group can read This-group-only items, whether or not they are among the people who decide.','(not drawn)','not yet approved: drawn 11-26 for the owner (gap 3, working answer 6)')}</p>
+<ul class="people">${['Avery|Organizer','Maya|House member','Sam|House member','Jordan|House member','Riley|House member','Noor|House member','Eli|House member','Casey|House member','Alex|House member','Robin|House member','Quinn|House member','Jamie|House member'].map(p=>{const [n,r]=p.split('|');return `<li><span>${V(n)}</span><span class="role">${V(r)}</span></li>`}).join('')}</ul>
+<p>${D('Only an organizer of the group can change who decides. Each change is kept with who made it, when and why.','(not drawn)','not yet approved: drawn 11-26 for the owner (gap 3, working answer 6)')}</p>
+<p><span class="btn">${D('Leave this group','(not drawn)','not yet approved: drawn 11-26 for the owner (gap 3, working answer 6)')}</span></p>`)});
+
+scr({n:'20c',id:'people-confirm-stop',draft:true,title:'Confirm: stop this person deciding',was:'(new, confirm step)',cap:'After “Save this change” with “Stop this person deciding”, one confirm step before it is saved (the laptop lead, 11-26).',aside:'<p><b>Not yet approved.</b> Drawn on 11-26 so the owner can see it; every word on it is a draft until the owner answers.</p>',
+render:()=>group(`<h2>${D('Stop Jamie deciding?','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</h2>
+<p>${D('Jamie will no longer decide in this group. Jamie stays a member and can still read what members read.','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</p>
+<p>${D('One open decision includes Jamie, so it will be withdrawn: “Repaint the shared hallway”. Its responses stay in its history.','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</p>
+<dl class="facts"><dt>${A('Reason')}</dt><dd>${V('Jamie has moved out.')}</dd></dl>
+<p><span class="btn primary">${D('Stop Jamie deciding','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</span><span class="btn">${D('Go back','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</span></p>`)});
+
+scr({n:'20d',id:'people-confirm-remove',draft:true,title:'Confirm: remove a member',was:'(new, confirm step)',cap:'An organizer removes someone from the group: one confirm step before it happens (the laptop lead, 11-26).',aside:'<p><b>Not yet approved.</b> Drawn on 11-26 so the owner can see it; every word on it is a draft until the owner answers.</p><p>Removing a member is the site’s own group step; this is its confirm page in the group’s frame.</p>',
+render:()=>group(`<h2>${D('Remove Jamie from Willow House?','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</h2>
+<p>${D('Jamie will leave the group: no longer a member, no longer one of the people who decide, and no more notices from it.','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</p>
+<p>${D('One open decision includes Jamie, so it will be withdrawn: “Repaint the shared hallway”. Its responses stay in its history.','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</p>
+<span class="lbl">${A('Reason')}</span><div class="inp area">${V('Jamie has moved out.')}</div>
+<p><span class="btn primary">${D('Remove Jamie','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</span><span class="btn">${D('Go back','(not drawn)','not yet approved: drawn 11-26 for the owner (the laptop lead: one confirm step)')}</span></p>`)});
+
+scr({n:21,id:'people-history',title:'History of the people who decide',was:'#roster-audit',cap:'Each change to the list keeps who made it, when and why.',aside:'',
+render:()=>group(`<h2>${D('History of the people who decide','Roster history',LL+': no "roster"')}</h2>
+<h3>${C('Jamie no longer decides',T6+' ("no longer decides")','Jamie removed from the roster')}</h3>
+<dl class="facts"><dt>${A('Changed by')}</dt><dd>${V('Avery')} · ${C('organizer','R-01','house organizer')}</dd>
+<dt>${D('Saved','Recorded','no "recorded" ('+LL+')')}</dt><dd>${V('Nov 13, 2026 at 7:00 PM MST')}</dd>
+<dt>${A('Reason')}</dt><dd>${D('Jamie has moved out.','Jamie has left the house.','sample text; R-01')}</dd>
+<dt>${A('Before / after')}</dt><dd>${D('Decides / no longer decides','Approved / removed',T6+' gives "no longer decides"; the pair is mine')}</dd></dl>
+<p>${D('The open bike-storage decision was withdrawn. Jamie’s earlier block remains in its history.','The open bike-storage round was withdrawn. Jamie’s earlier block remains in its history.','no "round" ('+LL+')')}</p>
+<p class="links"><a>${D('Read the withdrawn decision','Read withdrawn round','no "round" ('+LL+')')}</a> <a>${D('Back to the people who decide','Back to roster',LL+': no "roster"')}</a></p>`)});
+
+scr({n:'21b',id:'people-history-more',draft:true,title:'History of the people who decide: other changes',was:'(new, N5)',cap:'The kinds of change screen 21 did not draw: someone approved, a dispute recorded, someone removed from the group.',aside:'<p><b>Not yet approved.</b> Drawn on 11-26 so the owner can see it; every word on it is a draft until the owner answers.</p>',
+render:()=>group(`<h2>${D('History of the people who decide','Roster history','no "roster" (laptop lead 11-26)')}</h2>
+<h3>${D('Sam now decides','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</h3>
+<dl class="facts"><dt>${A('Changed by')}</dt><dd>${V('Avery')} · ${C('organizer','R-01','house organizer')}</dd>
+<dt>${D('Saved','Recorded','no "recorded" (laptop lead 11-26)')}</dt><dd>${V('Nov 2, 2026 at 5:10 PM MST')}</dd>
+<dt>${A('Reason')}</dt><dd>${V('Sam moved in on Nov 1.')}</dd>
+<dt>${A('Before / after')}</dt><dd>${D('Does not decide / decides','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</dd></dl>
+<h3>${D('A dispute about whether Noor decides','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</h3>
+<dl class="facts"><dt>${A('Changed by')}</dt><dd>${V('Avery')} · ${C('organizer','R-01','house organizer')}</dd>
+<dt>${D('Saved','Recorded','no "recorded" (laptop lead 11-26)')}</dt><dd>${V('Nov 5, 2026 at 8:00 PM MST')}</dd>
+<dt>${A('Reason')}</dt><dd>${V('Noor has been away since September.')}</dd>
+<dt>${A('Before / after')}</dt><dd>${D('Decides / decides; the dispute is kept here','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</dd></dl>
+<h3>${D('Riley was removed from the group and no longer decides','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</h3>
+<dl class="facts"><dt>${A('Changed by')}</dt><dd>${V('Avery')} · ${C('organizer','R-01','house organizer')}</dd>
+<dt>${D('Saved','Recorded','no "recorded" (laptop lead 11-26)')}</dt><dd>${V('Nov 9, 2026 at 9:30 AM MST')}</dd>
+<dt>${A('Reason')}</dt><dd>${V('Riley asked to be removed.')}</dd>
+<dt>${A('Before / after')}</dt><dd>${D('Decides / no longer decides','Approved / removed','laptop lead 11-26 (47-02 t6) gives "no longer decides"; the pair is mine')}</dd></dl>
+<p class="links"><a>${D('Back to the people who decide','Back to roster','no "roster" (laptop lead 11-26)')}</a></p>`)});
+
+scr({n:'21c',id:'people-history-empty',draft:true,title:'History of the people who decide: no changes yet',was:'(new, N5)',cap:'The list has not changed since it was first made.',aside:'<p><b>Not yet approved.</b> Drawn on 11-26 so the owner can see it; every word on it is a draft until the owner answers.</p>',
+render:()=>group(`<h2>${D('History of the people who decide','Roster history','no "roster" (laptop lead 11-26)')}</h2>
+<p>${D('No changes yet. Avery made the first list on Oct 30, 2026; every later change will appear here with who made it, when and why.','(not drawn)','not yet approved: drawn 11-26 for the owner (N5)')}</p>
+<p class="links"><a>${D('Back to the people who decide','Back to roster','no "roster" (laptop lead 11-26)')}</a></p>`)});
+
+scr({n:22,id:'rules-current',title:'The group’s rules',was:'#rules-current',cap:'The rules in force now, in plain sentences, and the way to change them: a decision.',
+aside:'<p>Kept, read-only, with one button (laptop lead 11-26, working answer 9). It is reached from “Read the group’s rules” on screen 2; on the Decisions page, “Decision rules” opens a proposed rule change directly (Decisions in every group, screen 3).</p>',
+render:()=>group(`<h2>${C('Your group’s rules','R-01','Your house’s rules')}</h2>
+<p>${D('Everyday and money decisions need at least two-thirds of the people who decide to respond within 7 days.','Everyday and money decisions need at least two-thirds of the roster to respond within 7 days.','47-02 t7 draft wording')}</p>
+<p>${A('Changing the rules allows 14 days, with the same share.')}</p>
+<p>${A('Someone must agree; there must be no blocks. A block needs a written reason.')}</p>
+<p>${A('Responses can change until closing. Only everyone agreeing closes it early.')}</p>
+<p>${A('Each decision shows how many people need to respond.')}</p>
+<p><span class="btn primary big">${C('Propose a change to the rules',WA(9),'Propose a change')}</span></p>
+<p class="links"><a>${A('See deadline examples')}</a></p>
+<p>${A('New rules do not change decisions that are already open.')}</p>`)});
+
+scr({n:23,id:'deadline-examples',title:'How the deadline works',was:'#deadline-examples',cap:'Worked examples of the deadline and early closing.',aside:'',
+render:()=>group(`<h2>${A('How the deadline works')}</h2>
+<p>${D('Fictional examples · 12 people decide · at least 8 must respond.','Fictional examples · 12 people on the opening roster · at least 8 must respond.',LL+': no "roster"')}</p>
+<table class="ex"><tr><th>${A('Latest responses')}</th><th>${A('At the deadline')}</th><th>${A('Before the deadline')}</th></tr>
+<tr><td>${A('4 Agree, 4 Stand aside, 4 no response')}</td><td>${A('Agreed: 8 responded, someone agreed, no blocks.')}</td><td>${A('Stays open.')}</td></tr>
+<tr><td>${A('8 Agree, 4 no response')}</td><td>${A('Agreed.')}</td><td>${A('Stays open: not all 12 agreed.')}</td></tr>
+<tr><td>${A('7 Agree, 5 no response')}</td><td>${A('Not agreed: only 7 responded.')}</td><td>${A('Stays open.')}</td></tr>
+<tr><td>${A('8 Stand aside, 4 no response')}</td><td>${A('Not agreed: no one agreed.')}</td><td>${A('Stays open.')}</td></tr>
+<tr><td>${A('7 Agree, 1 Block, 4 no response')}</td><td>${A('Not agreed: a block remains, although 8 responded.')}</td><td>${A('Stays open; responses may change.')}</td></tr>
+<tr><td>${A('All 12 Agree')}</td><td>${A('Already closed as agreed when the last Agree was saved.')}</td><td>${A('Closes immediately.')}</td></tr></table>
+<p>${A('Silence is no response; it is neither agreement nor an automatic stand-aside.')}</p>
+<p>${A('A new decision with 13 people needs at least 9 responses. The earlier 8-of-12 decision keeps its saved count.')}</p>
+<p class="links"><a>${A('9 responded: agreed at the deadline')}</a> <a>${A('6 responded: not agreed')}</a></p>
+${NONAUTH()}`)});
+
+scr({n:24,id:'denied',title:'You can’t read this record',was:'#denied',cap:'Someone opens a decision they may not read. The page names nothing from it.',
+aside:'<p>A site page: the person is not in the group, so no group header. The 11-12 screen’s link “View the roster example” moved the canvas; it is not on the page.</p>',
+render:()=>site(A('You can’t read this record'),`<p>${C('This item is shared with Willow House members. Ask an organizer of the group to check your membership.','R-01','This item is shared with Willow House members. Ask a house organizer to check your membership.')}</p>
+<p>${D('The people who decide on a decision are the ones who respond; that does not limit reading by current members of the group.','A decision’s roster controls who can respond; it does not restrict reading by current house members.','R-01; '+LL+': no "roster"')}</p><p>${TL('View the roster example')}</p>`)});
+
+scr({n:25,id:'error',title:'Your response wasn’t saved',was:'#error',cap:'Saving a response failed; nothing changed.',aside:'',
+render:()=>group(`<h2>${A('Your response wasn’t saved')}</h2>
+<p>${D('Something went wrong. Your saved response has not changed.','Something went wrong. Your recorded response has not changed.','no "recorded" ('+LL+')')}</p>
+<p>${D('Try again before the closing time, or return to the decision to check its status.','Try again before the closing time, or return to the round to check its status.','no "round" ('+LL+')')}</p>
+<p class="links"><a>${D('Return to the decision','Return to round','no "round" ('+LL+')')}</a></p>`)});
+
+scr({n:26,id:'loading',title:'Loading the decision',was:'#loading',cap:'While the record loads, no result is shown.',aside:'',
+render:()=>group(`<h2>${A('Loading the decision')}</h2>
+<p>${A('Loading the record. No result is available yet.')}</p>
+<p><span class="btn off">${A('Loading…')}</span> <a>${C('Back to Decisions','early-agreed screen (approved 11-12) words it so','Back to register')}</a></p>`)});
+
+/* The 11-12 screens not redrawn, each with the ruling that takes it out. */
+const OUT=[
+ ['#setup, #setup-preview, #house-rules, #rules-advanced, #confirm','No set-up step: Save on the creation form is the only confirm, and /group/{id}/setup redirects to Decisions.','D32; 47-03 t6 (Q14); NOTES of “Decisions in every group”, screen 1'],
+ ['#empty','The empty Decisions page is drawn by “Decisions in every group”, screens 2 and 3.','D32'],
+ ['#stream','Stream entries dropped; one feed item per decision belongs to the activity feed.','R-07; D19'],
+ ['#fund, #fund-approvers, #payment','The fund screens are out of 25.3; paying from a decision is One Door.','R-09; D20, D26'],
+ ['#leave, #left, #remove, #removed, #removed-safety, #retained-page, #retained-removed, #retained-member, #safety-denied, #comment-only-denied, #community','Leaver reading is out of 25.3 (G4 is another lane’s).','R-09'],
+ ['#library, #assistant-form, #assistant-question, #missing-source, #assistant-answer','Not decision pages (the library and its assistant).','R-09 (L6); not in this canvas’s scope'],
+ ['#document-new, #topic-new','Not decision pages; their reading choice follows R-03.','R-03; not in this canvas’s scope'],
+ ['#voting-design','Says on its own face “Design example · not available in the first consensus build”. Not drawn; question 10.','(no ruling; question)'],
+];
+
+/* ---------------- Drawing ---------------- */
+const q=new URLSearchParams(location.search),shot=q.get('shot');
+const root=document.getElementById('root');
+if(q.get('marks')!=='0')document.body.classList.add('marks');
+window.__screens=()=>S.map(s=>({n:s.n,id:s.id,title:s.title,was:s.was,draft:!!s.draft}));
+window.__words=()=>{W.length=0;for(const s of S){CUR=s.id;s.render();}return W.slice();};
+window.__out=()=>OUT;
+if(shot){
+  const s=S.find(x=>x.id===shot);
+  CUR=s.id;root.innerHTML=s.render();
+  if(q.get('frame')==='phone'){document.body.classList.add('phone');root.querySelectorAll('[data-phone]').forEach(e=>e.style.display='block');root.querySelectorAll('.tabs').forEach(t=>{[...t.children].slice(0,3).forEach(c=>c.remove());t.insertAdjacentHTML('afterbegin','<span style="padding:12px 6px;color:#999">‹</span>')})}
+} else {
+  let h=`<header class="cv-head"><div class="cv-top"><div class="cv-brand">House decisions, redrawn as they stand on 11-26</div><div class="cv-tag">Design canvas for review · a fictional group · nothing here is built · the approved 11-12 house canvas with the rulings since applied</div></div></header><div class="cv-wrap">
+<p class="cv-lead">Every decision screen of the house canvas the owner approved on 11-12 that still stands, drawn in the site’s own look inside the group’s frame. Each change since 11-12 is marked on the picture with the ruling that made it.</p>
+<div class="cv-key marks"><span><span class="chg">changed<span class="tag">ruling</span></span> a ruling changed it (the tag names it)</span><span><span class="drf">drafted<span class="tag d">draft</span></span> it had to change, no ruling gives the new word (a question)</span><span><span class="rm" style="display:inline">taken out<span class="tag">ruling</span></span> a ruling took it out</span><span>unmarked: as approved on 11-12</span></div>`;
+  for(const s of S){
+    const f=`${String(s.n).padStart(2,'0')}-${s.id}`;
+    h+=`<section class="cv-screen" id="${s.id}"><div class="cv-h"><span class="cv-num">${s.n}</span><h2>${s.title}${s.draft?' <span class="cv-tag">not yet approved</span>':''}</h2></div><p class="cv-cap">${s.cap} <span class="cv-tag">(11-12 screen ${s.was})</span></p>${s.aside?`<div class="cv-aside">${s.aside}</div>`:''}
+<div class="cv-pics"><figure><figcaption>Desktop</figcaption><img src="${f}-desktop.png" alt="Screen ${s.n}, desktop: ${s.title}"></figure><figure class="ph"><figcaption>Phone</figcaption><img src="${f}-phone.png" alt="Screen ${s.n}, phone: ${s.title}"></figure></div></section>`;
+  }
+  h+=`<section class="cv-screen" id="not-redrawn"><div class="cv-h"><span class="cv-num">–</span><h2>11-12 screens not redrawn</h2></div><table class="cv-out"><tr><th>11-12 screens</th><th>Why</th><th>Ruling</th></tr>${OUT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></section>`;
+  h+=`</div><p class="cv-foot">Each screen has a number so you can say “screen 4: change X”. Live drawing: index.html?shot=&lt;id&gt;&amp;frame=&lt;desktop|phone&gt;; add &amp;marks=0 for the page as a visitor would read it. The group and people are fictional.</p>`;
+  root.innerHTML=h;
+}
+})();
+</script>
+</body>
+</html>

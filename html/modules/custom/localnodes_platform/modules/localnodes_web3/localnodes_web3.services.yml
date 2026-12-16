@@ -40,6 +40,11 @@ services:
     arguments: ['@entity_type.manager', !service_closure '@?jsonapi.resource_type.repository']
     tags:
       - { name: event_subscriber }
+  # The log-in page is called "Sign in", as its button is.
+  localnodes_web3.sign_in_title:
+    class: Drupal\localnodes_web3\Routing\SignInTitle
+    tags:
+      - { name: event_subscriber }
   localnodes_web3.flood_allowance:
     class: Drupal\localnodes_web3\FloodAllowance
     arguments: ['@flood', '@lock', '@request_stack']
@@ -47,6 +52,11 @@ services:
     class: Drupal\localnodes_web3\EventSubscriber\EmailLinkSwitch
     tags:
       - { name: event_subscriber }
+  # Whether the mail service is taking mail, for the emailed-link page's
+  # notice; checked from cron, without sending anything.
+  localnodes_web3.mail_probe:
+    class: Drupal\localnodes_web3\MailProbe
+    arguments: ['@entity_type.manager', '@state', '@datetime.time', '@logger.channel.localnodes_web3']
   localnodes_web3.email_link_mailer:
     class: Drupal\localnodes_web3\EmailLinkMailer
     arguments: ['@localnodes_web3.flood_allowance', '@config.factory', '@plugin.manager.mail', '@datetime.time', '@logger.channel.localnodes_web3']

@@ -1,0 +1,332 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; z-ai/glm-5.3 pooled re-gate run 3 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 201-225; 2026-11-08",
+ "counts": {
+  "supported": 27,
+  "partly": 2,
+  "not": 0,
+  "labelled": 29,
+  "agreement": 28,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of the ecosystems that host and sustain us.",
+   "second_reason": "The excerpt explicitly defines bioregionalism as organizing social and economic life around ecosystem boundaries."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt contains this description nearly verbatim.",
+   "second_reason": "The excerpt directly describes organizing human life around watersheds and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quoted definition appears verbatim in the excerpt.",
+   "second_reason": "The quoted definition appears explicitly in the excerpt."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Cosmo-Local Reader quote in the excerpt matches the description and the ethical premise closely.",
+   "second_reason": "The excerpt states the production process, cosmopolitan ethical premise, local empowerment, and reciprocal support for planetary commons."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the inversion of production logic, globally available IP, and distributed local production for local markets.",
+   "second_reason": "The excerpt explicitly describes the inversion of production logic, globally available intellectual property, and distributed manufacturing for local markets."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt attributes the description to Ramos and lists the six trends and three obstacles exactly.",
+   "second_reason": "The excerpt attributes the description to Jose Ramos and explicitly lists all six trends and three obstacles."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt cites a chapter in the Cosmolocal Reader edited by Ramos, Bauwens, Ede, and Wong.",
+   "second_reason": "The excerpt cites a chapter on cosmolocalism in the Cosmolocal Reader and identifies Ramos, Bauwens, Ede, and Wong as editors."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes firm production and market-based production in matching terms.",
+   "second_reason": "The excerpt explicitly contrasts centralized task assignment in firms with price incentives in market production."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt quote states intrinsic and self-interested reasons, passion for expertise, and reveling in creating.",
+   "second_reason": "The excerpt directly states the motivations, passion for expertise, and enjoyment of creating something new or better."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt says it broadens the call to commons-based infrastructures beyond knowledge to other activities.",
+   "second_reason": "The excerpt explicitly broadens commons-based infrastructures beyond knowledge to other social and productive activities."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Wikipedia quote in the excerpt matches the sentence nearly verbatim.",
+   "second_reason": "The excerpt explicitly provides Benkler's affiliation, attribution, production model, internet coordination, and qualifications concerning hierarchy and compensation."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states shared value, shared resources reused in new iterations, and commons versus capital accumulation.",
+   "second_reason": "The excerpt directly describes shared value, open contribution, reusable shared resources, and commons accumulation contrasted with capital accumulation."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The excerpt lists the Commons Transition Plan under P2P transition proposals but never mentions commons-based peer production, so the 'both listed' claim is unsupported.",
+   "second_reason": "The excerpt lists the Commons Transition Plan, but not commons-based peer production; it cannot establish what all pages omit."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly locate the seed vault key at the old mill."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the members' tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly locates the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The sentence matches the excerpt's wording on timing, frogs and newts.",
+   "second_reason": "The excerpt states the annual early-autumn cleanup and its timing relative to frogs and newts."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the raking of a third of the weed, leaving it overnight, and the benefit to small creatures.",
+   "second_reason": "The excerpt explicitly states the amount removed, overnight placement, and benefit to small creatures returning to the water."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the circle meets in the round room on the last evening of each month.",
+   "second_reason": "The excerpt explicitly states the meeting location and monthly timing."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt gives the natural-boundaries definition and the watersheds/living landscapes versus administrative abstractions description.",
+   "second_reason": "The excerpt explicitly supplies both the ecosystem-boundary definition and the watersheds-versus-administrative-abstractions description."
+  },
+  {
+   "id": "S20",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt gives the Berg quote and says people living there identify with and organize around the bioregion.",
+   "second_reason": "The excerpt explicitly describes residents identifying with and organizing around bioregions, and quotes the terrain description."
+  },
+  {
+   "id": "S21",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The sentence quotes the Cosmo-Local Reader definition nearly verbatim.",
+   "second_reason": "The excerpt directly defines cosmo-localization as combining global knowledge and design commons with localized production capacity."
+  },
+  {
+   "id": "S22",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The sentence closely paraphrases the excerpt's ethical premise from cosmopolitanism.",
+   "second_reason": "The excerpt explicitly states the cosmopolitan premise, universal empowerment, local livelihoods and problem-solving, and reciprocal planetary responsibility."
+  },
+  {
+   "id": "S23",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes the inversion, globally available IP, and local distributed production for local markets and specialized purposes.",
+   "second_reason": "The excerpt directly describes inverted production logic, globally available intellectual property, and local manufacturing for local markets and specialized purposes."
+  },
+  {
+   "id": "S24",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the definition verbatim.",
+   "second_reason": "The sentence reproduces the excerpt's explicit definition of bioregionalism."
+  },
+  {
+   "id": "S25",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Gaia Education quote states both the definition and that the essence has long been common sense for native people living close to the land.",
+   "second_reason": "The excerpt explicitly describes sustainable, respectful habitation and the concept's longstanding familiarity among native people living close to land."
+  },
+  {
+   "id": "S26",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes the philosophy, ecoregions, definition by physical and environmental features, and its emphasis on local populations, knowledge and solutions.",
+   "second_reason": "The heading and body together support ecological organization of culture and governance, sustainability, fairness, physical features, and local knowledge and solutions."
+  },
+  {
+   "id": "S27",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt says bioregions are defined along hydrological boundaries, with hard lines like topography and soft lines including ecosystems, food, language and indigenous cultures.",
+   "second_reason": "The excerpt explicitly describes hydrological boundaries and the listed hard and soft bioregional layers."
+  },
+  {
+   "id": "S28",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Wahl quote gives Sale's four dimensions, the economy maintaining the natural world, and polity decentralization with nothing done higher than necessary.",
+   "second_reason": "The excerpt attributes all four dimensions to Sale and explicitly describes maintaining nature and decentralizing authority."
+  },
+  {
+   "id": "S29",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "The excerpt says mapping 'largely' grew from the Nisga'a and Wetʼsuwetʼen; the sentence drops 'largely' and recasts bioregionalism's Indigenous mapping roots.",
+   "second_reason": "The excerpt explicitly identifies Indigenous mapping roots, both First Nations, early bioregional atlases, sovereignty litigation, and the stated decades."
+  }
+ ]
+}

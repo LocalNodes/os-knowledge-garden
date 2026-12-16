@@ -1,0 +1,195 @@
+d6847b03-0460-4fbf-b356-d064dd7058e2:
+  uuid: d6847b03-0460-4fbf-b356-d064dd7058e2
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  everyone_flag: null
+  rule_pages:
+  - 407fbedc-377e-487f-ba04-a3bb6bf74bb8
+  rules_text:
+  - page: 407fbedc-377e-487f-ba04-a3bb6bf74bb8
+    title: 'Shared tools: borrowing and returns'
+    body_html: |-
+      <p>Our shared cordless drill, socket set and pipe wrench live in the courtyard tool cupboard. Co-op members can borrow them for up to 48 hours (two days). Put your name, the item and its return time on the sheet inside the cupboard. Return everything clean, with all its parts, and cross your name off.</p>
+      <p>Ask Jo or Ari to arrange access. Tell them about a broken or missing part before the next person borrows it. This page is public so a visitor can see how our tool library works; borrowing is for co-op members.</p>
+  joining: direct
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 60
+    - 71
+3f1fadfa-5262-4b30-8a70-b33df1cf5056:
+  uuid: 3f1fadfa-5262-4b30-8a70-b33df1cf5056
+  group: 0e1ab3bf-8944-4d4c-832e-71c6cac308f6
+  everyone_flag: null
+  rule_pages:
+  - d294588d-0fc4-4df4-8eb8-c50caa4f1406
+  - 2aae2f0d-34f3-46cd-9410-7bed95189877
+  - 6603bc81-d8d6-43ca-bb65-c4301a44f93f
+  rules_text:
+  - page: d294588d-0fc4-4df4-8eb8-c50caa4f1406
+    title: Bylaws
+    body_html: |-
+      <p><strong>Bylaws of Willow House, Lantern Row Housing Co-op</strong></p>
+      <ol>
+      <li>
+      <p>Name and purpose. Willow House is one house in Lantern Row Housing Co-op. These bylaws apply to Willow House. The members run the house together and live in it. The house has 12 rooms and up to 12 members. Rowan House has its own house records.</p>
+      </li>
+      <li>
+      <p>Members. A member is someone who lives in the house, has paid the $500 member share, and has been agreed by a house decision. The share is paid back within 60 days of leaving, less anything owed. Each member has one voice in decisions.</p>
+      </li>
+      <li>
+      <p>House charge. Each member pays a monthly house charge, set in the yearly budget. It is due by the 5th of the month. If you are going to be late, tell the treasurer before the 5th, not after.</p>
+      </li>
+      <li>
+      <p>Officers. Each January the house picks a treasurer, a minutes-taker, a keeper of the repair log and three fund approvers. One person can do more than one job. Any of these can be changed by a house decision at any time.</p>
+      </li>
+      <li>
+      <p>House decisions. Most decisions are made on the house site. Any member can propose one. A proposal says what will happen, what it costs if anything, and when it closes.</p>
+      </li>
+      </ol>
+      <p>Each member responds in one of three ways:</p>
+      <ul>
+      <li>Agree.</li>
+      <li>Stand aside. You won't stop it, but you have doubts or don't want to take part. A reason is welcome but not needed.</li>
+      <li>Block. You think this would harm the house and should not go ahead. You cannot Block without writing a reason.</li>
+      </ul>
+      <p>A decision passes when, by the deadline, at least two-thirds of the house has responded (8 of 12 when the house is full), at least one member has agreed, and nobody has blocked.</p>
+      <p>Deadlines: 7 days for everyday decisions and money decisions. 14 days for changing these bylaws or the house rules.</p>
+      <p>If a decision does not pass, the person who proposed it can change it and bring it back as a new decision. If someone blocks, talk to them first. Most blocks point at something that can be fixed.</p>
+      <ol start="6">
+      <li>
+      <p>The repair fund. The demo fund receives 1,000 PRACTICE once at creation; house charges and spare household money never top it up. Any payment from the fund needs approval from two of the three fund approvers. A payment over 300 PRACTICE also needs a house decision first. The fund should not go below 200 PRACTICE except in an emergency, meaning roof, heating, water, or anything unsafe.</p>
+      </li>
+      <li>
+      <p>Meetings. The house meets once a month. Minutes go in the library. Small things can be agreed at a meeting if two-thirds of the house is there and nobody blocks. Anything else goes on the site.</p>
+      </li>
+      <li>
+      <p>Leaving. Give one month's notice to the treasurer and the house.</p>
+      </li>
+      <li>
+      <p>Changing these bylaws. By house decision, open for 14 days.</p>
+      </li>
+      </ol>
+  - page: 2aae2f0d-34f3-46cd-9410-7bed95189877
+    title: House rules
+    body_html: |-
+      <p>These are the rules we have agreed. They change by house decision, open for 14 days. The guest rule was last changed that way.</p>
+      <p><strong>Quiet hours.</strong> 10 pm to 7 am, every night. Keep music and calls in your room, doors closed. Owen sleeps late after shifts, so go easy on the stairs in the mornings.</p>
+      <p><strong>Kitchen and fridge.</strong> Wash up the same day. Each person has a labelled fridge shelf; don't move someone else's food to make room. The shelf in the door is shared (milk, butter, sauces). Anything unlabelled on the bottom shelf after a week goes on the side with a note, then out.</p>
+      <p><strong>Guests.</strong> A guest can stay up to 7 nights in a row. Post in the stream if a guest is staying more than one night. Longer stays need a house decision. Guests follow quiet hours and wash their own dishes.</p>
+      <p><strong>Bikes.</strong> Bikes go in the bike shed, not the hall. The hall has to stay clear.</p>
+      <p><strong>Shared rooms.</strong> The front room is for everyone. If you book it for something, post in the stream at least two days ahead.</p>
+      <p><strong>Smoking.</strong> Not inside. Outside, away from the windows, and take your ends with you.</p>
+      <p><strong>Pets.</strong> No new pets without a house decision.</p>
+      <p><strong>Repairs.</strong> Report anything broken to Ana or add it to the Repair log. Under $300, Willow's members of Co-op Repairs can just get it done. Over $300 needs three quotes and a house decision. Payments from the repair fund need two of the three fund approvers.</p>
+      <p><strong>How we decide.</strong> House decisions are made by consensus on the site. Each member responds Agree, Stand aside, or Block. A Block needs a written reason. A decision passes when at least two-thirds of the house has responded by the deadline, someone agrees and nobody blocks. Everyday and money decisions are open for 7 days. Changing these rules or the bylaws is open for 14 days.</p>
+      <p><strong>Bins.</strong> Bins out on Tuesday night. See the chore rota for whose turn it is.</p>
+      <p><strong>Be decent.</strong> If something bothers you, talk to the person first. If that doesn't work, bring it to the monthly meeting.</p>
+  - page: 6603bc81-d8d6-43ca-bb65-c4301a44f93f
+    title: Handbook
+    body_html: |-
+      <p><strong>Welcome to Willow House.</strong> Farah keeps this handbook. If something here is out of date, tell her.</p>
+      <p><strong>Moving in</strong></p>
+      <p>Farah will meet you on moving day with your keys: front door, back door, your room, and the bike shed. If you lose a key, tell Farah. She holds the spares. Before you move in you pay the $500 member share (you get it back when you leave) and your first month's house charge of $725 to Jo.</p>
+      <p>Your room should be clean and empty when you arrive. If anything is broken, tell Ana and it goes in the Repair log, so nobody blames you later.</p>
+      <p>You get a labelled shelf in the fridge and a cupboard in the kitchen. Ask Farah which ones are free. The top left fridge shelf is Pete's. It has been Pete's for years.</p>
+      <p><strong>Chores</strong></p>
+      <p>Liam runs the chore rota. It's on the fridge and changes every Monday. Jobs are: kitchen, bathrooms, hall and stairs, bins, front room. New members start on the rota in their second week.</p>
+      <p>Bins go out on Tuesday night. Recycling (blue lid) goes out every other week. The rota says which week. If you can't do your turn, swap with someone and tell Liam.</p>
+      <p><strong>Guests</strong></p>
+      <p>Guests are welcome. A guest can stay up to 7 nights in a row. If someone is staying more than one night, post it in the stream. Longer stays need a house decision.</p>
+      <p><strong>Quiet hours</strong></p>
+      <p>10 pm to 7 am, every night. Owen works late shifts and sleeps in, so please go easy on the stairs in the mornings.</p>
+      <p><strong>Meetings and decisions</strong></p>
+      <p>The house meets once a month in the front room. Sam chairs, Mei takes minutes. Bigger things are decided on the house site: you'll get a notice, and you respond Agree, Stand aside, or Block. If you Block, you write why.</p>
+      <p><strong>Who to ask</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>For</th>
+      <th>Ask</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>Keys, moving in, your room</td>
+      <td>Farah</td>
+      </tr>
+      <tr>
+      <td>Something broken</td>
+      <td>Ana, or add it to the Repair log</td>
+      </tr>
+      <tr>
+      <td>House charge, receipts, the fund</td>
+      <td>Jo</td>
+      </tr>
+      <tr>
+      <td>Chore rota and swaps</td>
+      <td>Liam</td>
+      </tr>
+      <tr>
+      <td>The garden</td>
+      <td>Grace</td>
+      </tr>
+      <tr>
+      <td>Bikes and the bike shed</td>
+      <td>Pete</td>
+      </tr>
+      <tr>
+      <td>Meetings, the house site</td>
+      <td>Sam</td>
+      </tr>
+      <tr>
+      <td>Old minutes</td>
+      <td>Mei</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>If you're not sure, ask Rosa. She has lived here longest and usually knows.</p>
+  joining: direct
+  sample_decisions:
+  - 119f1c13-53ea-4fb0-9c65-ac7695fd7b36
+  - 89164150-9589-43f9-ac3c-584bbd6ea711
+  - db7be806-e6f1-450e-b480-d43ac86a9214
+  - a007011c-c241-4dcb-821c-8501b8b1448c
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 61
+    - 75
+4cf3ab67-abe3-4279-8275-800885725e85:
+  uuid: 4cf3ab67-abe3-4279-8275-800885725e85
+  group: 4995fa17-ec83-4b34-936e-03e0e559815b
+  everyone_flag: null
+  rule_pages:
+  - 54eb5317-2acc-4c64-b440-8a63d242f3a7
+  rules_text:
+  - page: 54eb5317-2acc-4c64-b440-8a63d242f3a7
+    title: Rowan House handbook
+    body_html: |-
+      <p>Welcome to Rowan House. Omar will show you the house, arrange your keys and help you find your cupboard and fridge shelf. Ask Kit about the chore rota. Nell keeps the minutes; Tessa keeps budget notes and receipts. Tell Ben about anything that needs fixing. Ari helps with shared tools. Leah keeps our boiler replacement notes.</p>
+      <p>Put house questions in this group. Use the Co-op common room for notices useful to both houses. Read Shared tools: borrowing and returns before taking a co-op tool. Rowan's house records stay members-only unless we choose a particular page to share.</p>
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 62
+    - 79
+8d4496f9-10cc-46ed-a645-8e5233474d42:
+  uuid: 8d4496f9-10cc-46ed-a645-8e5233474d42
+  group: fd3a5994-616b-42e9-b06c-d429f7ce6080
+  everyone_flag: null
+  rule_pages: []
+  rules_text: []
+  joining: added
+  sample_decisions: []
+  apply_sample_decisions_as_defaults: false
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 63
+    - 83

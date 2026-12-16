@@ -1,0 +1,26 @@
+# 21-47 dry run, 2026-11-07T22:17:52Z, fresh3-work HEAD bbff15f, php8.3 in ddev/ddev-webserver:v1.25.4-fresh3-p21-built
+# CMP update drupal/safe_smart_accounts drupal/group_treasury --no-install --no-plugins --dry-run --no-interaction
+Loading composer repositories with package information
+Updating dependencies
+Lock file operations: 0 installs, 2 updates, 0 removals
+  - Upgrading drupal/group_treasury (dev-1.0.x 80ee45e => dev-1.0.x 3d4fa12)
+  - Upgrading drupal/safe_smart_accounts (dev-1.0.x f5593a6 => dev-1.0.x 4a3ee3f)
+Package goalgorilla/open_social_upgrade_patches is abandoned, you should avoid using it. No replacement was suggested.
+Package oomphinc/composer-installers-extender is abandoned, you should avoid using it. No replacement was suggested.
+Found 2 ignored security vulnerability advisories affecting 2 packages.
+Run "composer audit" for a full list of advisories.
+DRYRUN_EXIT 0
+
+# --- Second run, after the orchestrator's alpha ruling (2026-11-07): composer.json requires ^1.0@alpha for both modules
+# 2026-11-07T23:22:05Z, fresh3-work HEAD 1865ba9 (lock at dev-1.0.x 4a3ee3f / 3d4fa12 from 1657a1c)
+# CMP update drupal/safe_smart_accounts drupal/group_treasury --no-install --no-plugins --dry-run --no-interaction
+Loading composer repositories with package information
+Updating dependencies
+Lock file operations: 0 installs, 2 updates, 0 removals
+  - Upgrading drupal/group_treasury (dev-1.0.x 3d4fa12 => 1.0.0-alpha1)
+  - Upgrading drupal/safe_smart_accounts (dev-1.0.x 4a3ee3f => 1.0.0-alpha1)
+Package goalgorilla/open_social_upgrade_patches is abandoned, you should avoid using it. No replacement was suggested.
+Package oomphinc/composer-installers-extender is abandoned, you should avoid using it. No replacement was suggested.
+Found 2 ignored security vulnerability advisories affecting 2 packages.
+Run "composer audit" for a full list of advisories.
+DRYRUN_EXIT 0

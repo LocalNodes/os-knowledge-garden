@@ -1,0 +1,125 @@
+e1b39671-39c6-48ee-8ae9-228b04cd4658:
+  uuid: e1b39671-39c6-48ee-8ae9-228b04cd4658
+  title: Vendor meeting
+  type: event
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  body: ''
+  field_event_address: {}
+  field_event_date: +2 day|18:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Office marquee
+  field_content_visibility: community
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+a3f88094-9077-4900-8263-a82e51795e73:
+  uuid: a3f88094-9077-4900-8263-a82e51795e73
+  title: Shared setup
+  type: event
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  body: ''
+  field_event_address: {}
+  field_event_date: +3 day|10:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Office marquee
+  field_content_visibility: community
+  group: 52d3b1e5-6344-4ca3-a1b2-62449c09788c
+4247633c-0a6e-4487-af96-7dc96b907b15:
+  uuid: 4247633c-0a6e-4487-af96-7dc96b907b15
+  title: Food-safety walk-through
+  type: event
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  body: ''
+  field_event_address: {}
+  field_event_date: +4 day|08:30
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Office marquee
+  field_content_visibility: community
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+3904f5f2-b017-4bb5-b546-cd4afae881c0:
+  uuid: 3904f5f2-b017-4bb5-b546-cd4afae881c0
+  title: Opening market day
+  type: event
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  body: <p>Four vendors, one shared market area. Open 9 am to 1 pm. The map shows stalls M1 to M4 and
+    the office at O. These are fictional demo events and products; there is no online order offer.</p>
+  field_event_address: {}
+  field_event_date: +5 day|09:00
+  field_event_date_end: +5 day|13:00
+  image: null
+  image_alt: ''
+  field_event_location: Shared market area
+  field_content_visibility: public
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+a0a53567-c44d-4495-a58f-f371e9cd5d0a:
+  uuid: a0a53567-c44d-4495-a58f-f371e9cd5d0a
+  title: Market day
+  type: event
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  body: <p>Four vendors, one shared market area. Open 9 am to 1 pm. The map shows stalls M1 to M4 and
+    the office at O. These are fictional demo events and products; there is no online order offer.</p>
+  field_event_address: {}
+  field_event_date: +12 day|09:00
+  field_event_date_end: +12 day|13:00
+  image: null
+  image_alt: ''
+  field_event_location: Shared market area
+  field_content_visibility: public
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+f60c77cf-7dfd-494d-85b9-65a02ed6d8d9:
+  uuid: f60c77cf-7dfd-494d-85b9-65a02ed6d8d9
+  title: Market day
+  type: event
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  body: <p>Four vendors, one shared market area. Open 9 am to 1 pm. The map shows stalls M1 to M4 and
+    the office at O. These are fictional demo events and products; there is no online order offer.</p>
+  field_event_address: {}
+  field_event_date: +19 day|09:00
+  field_event_date_end: +19 day|13:00
+  image: null
+  image_alt: ''
+  field_event_location: Shared market area
+  field_content_visibility: public
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf
+cbf9be17-a2ee-40c2-b21d-7b6ec3900937:
+  uuid: cbf9be17-a2ee-40c2-b21d-7b6ec3900937
+  title: Meet the makers
+  type: event
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  body: <p>Meet one person from each vendor and ask about what they make. The stall teams keep their stalls
+    staffed while their representatives join us. Read the public vendor pages and bring questions.</p>
+  field_event_address: {}
+  field_event_date: +19 day|11:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Office marquee
+  field_content_visibility: public
+  group: 52d3b1e5-6344-4ca3-a1b2-62449c09788c
+0cbef615-51e4-4ad8-a963-0c35a677623f:
+  uuid: 0cbef615-51e4-4ad8-a963-0c35a677623f
+  title: Market day
+  type: event
+  langcode: en
+  uid: a9cced36-9d93-45ed-b50e-29a40ca1d6f4
+  body: <p>Four vendors, one shared market area. Open 9 am to 1 pm. The map shows stalls M1 to M4 and
+    the office at O. These are fictional demo events and products; there is no online order offer.</p>
+  field_event_address: {}
+  field_event_date: +26 day|09:00
+  field_event_date_end: +26 day|13:00
+  image: null
+  image_alt: ''
+  field_event_location: Shared market area
+  field_content_visibility: public
+  group: f9e8e5cb-0642-4895-9187-d620d0afabbf

@@ -1,0 +1,33 @@
+{
+ "note": "Sub-labels for the consensus partly items of mistralai/mistral-small-2603 pooled run 1 (23-MODEL-GATE-POOLED-run.jsonl lines 1-25); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 0,
+  "misattribution": 2,
+  "partly": 2,
+  "agreement": 1
+ },
+ "items": [
+  {
+   "id": "S05",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "misattribution",
+   "claude": "loose",
+   "second": "misattribution",
+   "claude_reason": "The excerpt's 'It' broadens and deepens the call; the sentence credits the Plan and pluralises to 'calls'. No clear credit to a different entity.",
+   "second_reason": "Credits the Commons Transition Plan with broadening the call; the excerpt describes Commons Transition generally, then lists the Plan separately."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "misattribution",
+   "claude": "misattribution",
+   "second": "misattribution",
+   "claude_reason": "The sentence credits the Plan with proposing Partner State, Public-Commons Partnerships and Alliances of the Commons. The excerpt credits these to Las Indias' summary of p2p thinking.",
+   "second_reason": "Credits the Plan with institutional concepts and local strategies that the excerpt presents within Las Indias's summary of P2P thinking."
+  }
+ ]
+}

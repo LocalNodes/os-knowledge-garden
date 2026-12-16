@@ -1,0 +1,131 @@
+# 22-F1 RED — LeakMatrixPostsTest before the F-1 fix
+# Command: bash scripts/run-phpunit.sh --filter LeakMatrixPostsTest html/modules/custom/social_ai_indexing
+# Run started (UTC): 2026-11-04T20:36:43Z   Exit status: 1
+# Code under test: HEAD 57389ea (PermissionFilterService and SearchQuerySubscriber unchanged)
+
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/social_ai_indexing
+FFFF...FFFFFF                                                     13 / 13 (100%)
+
+Time: 04:15.510, Memory: 15.09 MB
+
+There were 10 failures:
+
+1) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testScopedVisibility with data set "P-MEM in G" ('P-MEM', 'G', array('G-PUB', 'G-COM', 'G-MO'), array('public', 'community', 'group'))
+P-MEM (hint G): a field_content_visibility condition reached the backend.
+Failed asserting that an array is not empty.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:120
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+2) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testScopedVisibility with data set "P-MEMH in G" ('P-MEMH', 'G', array('G-PUB', 'G-COM', 'G-MO'), array('public', 'community', 'group'))
+P-MEMH (hint G): a field_content_visibility condition reached the backend.
+Failed asserting that an array is not empty.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:120
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+3) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testScopedVisibility with data set "P-NON in G" ('P-NON', 'G', array('G-PUB', 'G-COM'), array('public', 'community'))
+LEAK: P-NON (hint G) received G-MO.
+Failed asserting that true is false.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:105
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+4) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testScopedVisibility with data set "P-ANON in G" ('P-ANON', 'G', array('G-PUB'), array('public'))
+LEAK: P-ANON (hint G) received H-PUB.
+Failed asserting that true is false.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:105
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+5) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testScopedVisibility with data set "P-ANON site-wide" ('P-ANON', null, array('G-PUB', 'H-PUB'), array('public'))
+P-ANON (no hint): field_content_visibility IN (public).
+Failed asserting that false is true.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:131
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+6) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testUnusableHintAborts with data set "P-NON forges secret group S" ('P-NON', 'S')
+LEAK: P-NON (hint S) received S-MO.
+Failed asserting that an array does not contain 'entity:node/6:en'.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:163
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+7) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testUnusableHintAborts with data set "P-ANON forges secret group S" ('P-ANON', 'S')
+LEAK: P-ANON (hint S) received G-PUB.
+Failed asserting that an array does not contain 'entity:node/1:en'.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:163
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+8) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testUnusableHintAborts with data set "P-NON forges 999999" ('P-NON', '999999')
+P-NON (hint 999999): the query is aborted.
+Failed asserting that false is true.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:165
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+9) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testUnusableHintAborts with data set "P-NON forges abc" ('P-NON', 'abc')
+P-NON (hint abc): the query is aborted.
+Failed asserting that false is true.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:165
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+10) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixPostsTest::testUnusableHintAborts with data set "P-NON forges 0" ('P-NON', '0')
+P-NON (hint 0): the query is aborted.
+Failed asserting that false is true.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixPostsTest.php:165
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+FAILURES!
+Tests: 13, Assertions: 518, Failures: 10.
+
+Remaining self deprecation notices (26)
+
+  26x: Using a translatable string as a category for field type is deprecated in drupal:10.2.0 and is removed from drupal:11.0.0. See https://www.drupal.org/node/3375748
+    16x in LeakMatrixPostsTest::testScopedVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    10x in LeakMatrixPostsTest::testUnusableHintAborts from Drupal\Tests\social_ai_indexing\Kernel
+
+Remaining indirect deprecation notices (13)
+
+  13x: The "group.membership_loader" service relies on the deprecated "Drupal\group\GroupMembershipLoader" class. It should either be deprecated or its implementation upgraded.
+    8x in LeakMatrixPostsTest::testScopedVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    5x in LeakMatrixPostsTest::testUnusableHintAborts from Drupal\Tests\social_ai_indexing\Kernel
+
+
+# Evidence check: gsd-tools check tdd-red-evidence on the JUnit report of this run
+#   targetTest: LeakMatrixPostsTest#testScopedVisibility with data set "P-NON in G"
+#   verdict: RED_EVIDENCE_OK (target_test_failed)
+# Semantic assessment: the run reached the stub backend and failed on leak assertions,
+# not on a missing class or a runner error. Leaks at the filter level:
+#   - P-NON (hint G) received G-MO: a logged-in user with a hint got only group_id = G, no visibility filter
+#   - P-ANON (hint G) received H-PUB: the anonymous path ignored the scope hint
+#   - P-NON (hint S) received S-MO, P-ANON (hint S) received G-PUB: a forged secret-group hint was honoured
+#   - hints 999999, abc and 0 ran instead of aborting
+#   - no field_content_visibility condition for scoped logged-in queries (P-MEM, P-MEMH)
+#   - P-ANON site-wide sent "= public" rather than the matrix's IN list (a form failure; the result set was right)

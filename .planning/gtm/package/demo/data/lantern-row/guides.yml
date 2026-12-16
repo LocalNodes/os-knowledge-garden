@@ -1,0 +1,88 @@
+89bc9fc5-dd1e-4e06-bdf6-56ad2dbc5049:
+  uuid: 89bc9fc5-dd1e-4e06-bdf6-56ad2dbc5049
+  title: Join a group
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 809
+    - 809
+765c05f8-910f-4235-a7ac-ac233b8f3c6c:
+  uuid: 765c05f8-910f-4235-a7ac-ac233b8f3c6c
+  title: Write a post
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 809
+    - 809
+bf14065d-b851-4d27-9954-f783a3c09b5b:
+  uuid: bf14065d-b851-4d27-9954-f783a3c09b5b
+  title: Add a page or file to the library
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 809
+    - 809
+0f6fbf72-c91a-4c39-813e-04a8e1a73035:
+  uuid: 0f6fbf72-c91a-4c39-813e-04a8e1a73035
+  title: Ask the assistant and check sources
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 809
+    - 809
+a924a5c3-ef76-4c4f-9a9b-9086a44806b6:
+  uuid: a924a5c3-ef76-4c4f-9a9b-9086a44806b6
+  title: Find an event and respond
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 809
+    - 809
+1689328c-f29f-4cc0-aec6-b5a184769424:
+  uuid: 1689328c-f29f-4cc0-aec6-b5a184769424
+  title: Answer a quick poll
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 809
+    - 809
+4311d23d-f66a-4cd3-b641-5b50c6fdab32:
+  uuid: 4311d23d-f66a-4cd3-b641-5b50c6fdab32
+  title: Change which emails you get
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 809
+    - 809
+20183c6d-bdd6-4862-bf91-05456d68d535:
+  uuid: 20183c6d-bdd6-4862-bf91-05456d68d535
+  title: Get help
+  group: cc5c4e0d-6bf1-4930-b736-96fd7d2eab2d
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: WILLOW-HOUSE-DEMO-CONTENT.md
+    lines:
+    - 809
+    - 809

@@ -1,0 +1,189 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; mistralai/mistral-small-2603 full rerun with the OpenRouter output caps and a ZDR-only pin, 23-MODEL-GATE-run.jsonl lines 1-25; 2026-11-08",
+ "counts": {
+  "supported": 13,
+  "partly": 3,
+  "not": 0,
+  "labelled": 16,
+  "agreement": 16,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt [1] gives the quote verbatim; [2] gives a nearly identical Ramos description for cosmo-localism.",
+   "second_reason": "Both excerpts describe globally distributed knowledge commons combined with emerging capacity for localized production of value."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The 'bringing together' and cosmopolitan ethical premise wording is attributed to the Cosmo-Local Reader, not directly to Ramos.",
+   "second_reason": "The excerpts support the definition and Ramos association, but attribute the cosmopolitan ethical premise to the Reader rather than explicitly to Ramos."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Firm production is described as a centralized decision on what is done and by whom; CBPP is decentralized and horizontal.",
+   "second_reason": "The excerpt explicitly contrasts decentralized, horizontal peer production with centralized assignment of work in firms."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "Open, transparent, decentralized and communal stewardship are supported; 'hierarchical and proprietary structures of firms and markets' is not stated.",
+   "second_reason": "The peer production characteristics are supported, but the excerpt does not characterize both firms and markets as hierarchical and proprietary."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states this definition and the cycle of commons accumulation nearly verbatim.",
+   "second_reason": "The excerpt explicitly describes shared value, open contributions, participatory governance, reusable resources, and accumulation of commons rather than capital."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The excerpt states the annual early autumn timing and its relationship to frogs leaving and newts settling for winter."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The excerpt explicitly says volunteers remove a third of the blanket weed and leave it on the bank overnight."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the circle meets in the round room on the last evening of each month.",
+   "second_reason": "The excerpt explicitly states the circle's meeting room and monthly schedule."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt gives the natural boundaries definition and watersheds/living landscapes rather than administrative boundaries.",
+   "second_reason": "The excerpt defines bioregionalism through ecosystem boundaries and describes organizing around watersheds and living landscapes rather than administrative divisions."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[2] covers the process, empowerment, livelihoods and planetary commons; [3] supports localized production of value.",
+   "second_reason": "Together, the excerpts support combining global knowledge commons with local production, community empowerment, and support for planetary commons."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt quotes the definition: reorganizing social and economic life around natural ecosystem boundaries that host and sustain us. The sentence closely paraphrases it.",
+   "second_reason": "The sentence closely paraphrases the excerpt's explicit definition of bioregionalism."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Gaia Education says bioregionalism means understanding where we live and living there sustainably. It notes we live in watersheds, ecosystems and eco-regions, not only cities and towns.",
+   "second_reason": "The excerpt encourages understanding and sustainable living within places, explicitly including watersheds, ecosystems, and eco-regions alongside settlements."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt describes a philosophy advocating governance and culture based on ecological and geographic regions. It says bioregions are watershed-focused and defined by physical and environmental features.",
+   "second_reason": "The excerpt explicitly connects governance and culture to ecological and geographic regions defined through watersheds and natural features."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "Opposing a homogeneous economy, local foods, native plants and local knowledge are supported. 'Globalized' is not stated in the excerpt.",
+   "second_reason": "The excerpt supports opposition to a homogeneous economy and emphasis on local resources and knowledge, but does not specify a globalized economy."
+  }
+ ]
+}

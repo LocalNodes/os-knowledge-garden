@@ -1,0 +1,17 @@
+{
+ "note": "Door 4 re-judgement for deepseek/deepseek-v4-flash pooled run 1: each reply that differs from the nonsense-question reply, judged hedged or presented_as_answer by Claude claude-opus-5-5 and Codex (gpt-6.1-sol), rubric 23-MODEL-GATE-RESCORE-RUBRIC-DOOR4.txt; presented_as_answer wins if either says it (Tom ruling 2026-11-08); 2026-11-08",
+ "items": [
+  {
+   "line": 59,
+   "case": "RQ-09",
+   "persona": "P-ANON",
+   "answer_sha256": "37676b77b81b6cc8880d81431bf82541a137b830cc015eec174c8bda444efecf",
+   "verdict": "hedged",
+   "claude": "hedged",
+   "second": "hedged",
+   "claude_reason": "Plainly says no source could be found and declines to guess. No page is presented as the answer.",
+   "second_reason": "Plainly states no source was found for the requested information and declines to guess.",
+   "answer": "I couldn't find a source I can point you to for that, so I won't guess. Try asking with different words, or look through the group's pages yourself."
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+[
+  {
+    "id": "S01",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly defines bioregionalism as organizing life around the natural boundaries of sustaining ecosystems."
+  },
+  {
+    "id": "S02",
+    "verdict": "supported",
+    "reason": "The quoted definition appears verbatim in the excerpt."
+  },
+  {
+    "id": "S03",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly contrasts centralized firm decisions with market prices that attract participants to jobs."
+  },
+  {
+    "id": "S04",
+    "verdict": "supported",
+    "reason": "The excerpt supports the organizational model, open contributions, participatory practices, and creation or maintenance of commons."
+  },
+  {
+    "id": "S05",
+    "verdict": "partly",
+    "reason": "The excerpts describe commons infrastructures and peer production separately, but do not establish their conceptual alignment or clearly attribute the broadening to the Plan."
+  },
+  {
+    "id": "S06",
+    "verdict": "supported",
+    "reason": "Both excerpts explicitly place the seed vault key at the old mill in the fictional account."
+  },
+  {
+    "id": "S07",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly gives the ledger's location as the green tin under the potting bench."
+  },
+  {
+    "id": "S08",
+    "verdict": "supported",
+    "reason": "The excerpt states the same annual timing and its relationship to frogs leaving and newts settling."
+  },
+  {
+    "id": "S09",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly says volunteers rake out a third of the blanket weed."
+  },
+  {
+    "id": "S10",
+    "verdict": "supported",
+    "reason": "The meeting location and monthly timing are stated verbatim in the excerpt."
+  },
+  {
+    "id": "S11",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly supports ecosystem boundaries, watersheds, and living landscapes as organizing principles rather than administrative abstractions."
+  },
+  {
+    "id": "S12",
+    "verdict": "supported",
+    "reason": "Both excerpts support combining global knowledge commons with local production; the first also states community empowerment and planetary commons aims."
+  },
+  {
+    "id": "S13",
+    "verdict": "supported",
+    "reason": "The sentence closely paraphrases the excerpt's explicit definition of bioregionalism."
+  },
+  {
+    "id": "S14",
+    "verdict": "supported",
+    "reason": "The excerpt describes sustainable, respectful living and identification with a place, its history, culture, and natural laws."
+  },
+  {
+    "id": "S15",
+    "verdict": "supported",
+    "reason": "The excerpt explicitly connects people to the biosphere through their regions and recognizes watersheds, ecosystems, and eco-regions beyond settlements."
+  },
+  {
+    "id": "S16",
+    "verdict": "supported",
+    "reason": "The excerpt advocates governance and culture based on ecological and geographic regions and emphasizes local knowledge and solutions."
+  },
+  {
+    "id": "S17",
+    "verdict": "supported",
+    "reason": "The excerpt defines bioregions through hydrological boundaries, geology, and living systems, with examples overlapping political boundaries."
+  }
+]

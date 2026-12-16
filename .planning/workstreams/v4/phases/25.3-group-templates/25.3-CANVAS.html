@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Willow House</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f3f3f3;color:#343434;font:400 16px/1.6 Montserrat,system-ui,sans-serif}::selection{background:#cde7f2;color:#143e52}a{color:#176c93;text-underline-offset:3px}button,input,select,textarea{font:inherit}button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:1px solid #8a8a8a;border-radius:6px;background:white;color:#343434;text-decoration:none;cursor:pointer}button:hover,.button:hover{background:#edf6fa}.primary{background:#176c93;color:#fff;border-color:#176c93}.primary:hover{background:#125574;color:white}button:disabled{opacity:.65;cursor:default}input,select,textarea{width:100%;padding:10px 12px;border:1px solid #8a8a8a;border-radius:6px;background:white;color:#343434;caret-color:#176c93}textarea{min-height:100px;resize:vertical}input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:#176c93;flex-shrink:0}label{display:block;margin:16px 0 8px}label>input,label>select,label>textarea{display:block;margin-top:6px}.choice{display:flex;gap:12px;align-items:flex-start}.choice input{margin-top:4px}.number{display:inline!important;width:75px;margin:0!important}fieldset{border:0;padding:0;margin:24px 0}legend{font-weight:600}h1{font-size:28px;line-height:1.25;margin:0 0 16px;font-weight:600;text-wrap:balance}h2{font-size:20px;line-height:1.4;margin:28px 0 10px;font-weight:600}p{margin:8px 0 16px}header{background:white;border-bottom:1px solid #e6e6e6}.top{max-width:1180px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;gap:16px;align-items:center}.brand{font-weight:600;font-size:20px}.tag{font-size:14px;color:#555}.review-toggle{font-size:14px;margin:0;display:flex;align-items:center;gap:8px}.layout{max-width:1180px;margin:32px auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:0 24px}nav{display:flex;flex-direction:column;gap:4px}nav a{padding:12px;border-radius:6px;text-decoration:none;color:#343434}nav a[aria-current=page]{background:#e5f0f6;color:#125574;font-weight:600}main{background:white;border:1px solid #e6e6e6;border-radius:8px;padding:32px;min-width:0;max-width:850px}section{max-width:72ch}.heading{display:flex;gap:12px;align-items:flex-start}.lead{font-size:16px;line-height:1.7;color:#555}.panel{background:#f5fafc;padding:24px;border:1px solid #d8e7ee;border-radius:8px;margin:24px 0}.panel h2{margin-top:0}dl{display:grid;grid-template-columns:140px 1fr;gap:12px}dt{font-weight:600}dd{margin:0}.badge{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid #bfd5e1;background:#f0f7fb;color:#125574;font-size:14px;margin:4px 8px 8px 0}.muted{color:#555;font-size:14px}.document-list,.roster{list-style:none;padding:0}.document-list>li{padding:20px 0;border-bottom:1px solid #e6e6e6}.document-list>li:first-child{padding-top:0}.document-list p{margin-bottom:8px}.roster li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #e6e6e6}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.privacy,.authority{padding:16px;background:#f3f7f9;border-radius:6px;font-size:14px}.authority{margin-top:32px}.notice{padding:12px 0 24px;border-bottom:1px solid #e6e6e6}.notice h2{margin-top:12px}.history{padding-left:24px}.history li{padding:12px 0}blockquote{margin:16px 0;padding:0 0 0 16px;border-left:1px solid #8a8a8a}details{margin:20px 0}summary{cursor:pointer;min-height:44px;padding:8px 0;color:#176c93}footer{max-width:1180px;margin:32px auto;padding:16px 24px;color:#555;font-size:14px}.review-chip,.review-note{display:none}.review-on .review-chip{display:inline-flex;background:#fffbeb;color:#6a4800;border-color:#b68e31;min-width:28px;min-height:28px;padding:0 7px;font-size:14px}.review-on .review-note:not([hidden]){display:block;background:#fffbeb;border:1px solid #d6bc7c;border-radius:6px;padding:16px;margin-bottom:24px}.review-note p{margin-bottom:0}[hidden]{display:none!important}:focus-visible{outline:3px solid #176c93;outline-offset:3px}#flash{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(90%,650px);padding:16px;background:#143e52;color:white;border-radius:8px;z-index:4}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:white;padding:12px;z-index:5}@media(max-width:720px){.top{padding:16px;flex-wrap:wrap}.layout{display:block;margin:16px auto;padding:0 12px}nav{flex-direction:row;flex-wrap:wrap;margin-bottom:16px;gap:4px}nav a{padding:8px 10px;font-size:14px}main{padding:24px 18px}h1{font-size:28px}dl{display:block}dt{margin-top:16px}.panel{padding:18px}.choice{flex-wrap:wrap}.actions .button{flex:1 1 auto}footer{padding:16px}.roster li{gap:8px}.review-toggle{margin-left:0}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}fieldset[data-rule]{border-top:1px solid #e6e6e6;padding-top:20px}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #d8e7ee;padding:12px}th{color:#143e52}th:first-child{min-width:170px}.fund-amount{font-size:28px;font-weight:600;margin:0 0 8px;font-variant-numeric:tabular-nums}#rules-error{color:#922b21}p{overflow-wrap:break-word}</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header data-ask="TA-01">
+<div class="top">
+<div>
+<div class="brand">Willow House</div>
+<span class="tag">Fictional example · 12 house members</span>
+</div>
+<label class="review-toggle">
+<input type="checkbox" id="review"> Show review notes</label>
+</div>
+</header>
+<div class="layout">
+<nav aria-label="House navigation" data-ask="TA-01">
+<a href="#setup">House setup</a>
+<a href="#library">Library</a><a href="#stream">Stream</a>
+<a href="#register">Decisions</a>
+<a href="#fund">Fund</a>
+<a href="#roster">House roster</a><a href="#rules-current">House rules</a>
+<a href="#meeting">Meeting record</a>
+<a href="#notices">Notices</a>
+<aside id="example-tools" hidden>
+<h2>More examples</h2>
+<a href="#empty">Empty register</a>
+<a href="#loading">Loading record</a>
+<a href="#error">Save error</a>
+<a href="#denied">Access changed</a>
+<a href="#roster-audit">Roster history</a><a href="#voting-design">Later voting settings</a><a href="#leave">Leave confirmation</a><a href="#remove">Remove confirmation</a><a href="#retained-member">Retained-author notice</a><a href="#safety-denied">Safety refusal</a>
+</aside>
+</nav>
+<main id="content">
+<section id="setup" data-screen="setup" data-ask="TA-01" hidden>
+<div class="heading"><h1 tabindex="-1">Start your house</h1><button class="review-chip" type="button" data-review="1" aria-label="Review note 1">1</button></div>
+<aside class="review-note" hidden><strong>1. Founder answer applied</strong><p>TA-01: preview, then confirm. The side list remains mock navigation; real groups retain their normal theme frame and tabs.</p></aside>
+<p class="lead">A shared place for your documents and decisions, shaped around your house’s rules.</p>
+<div class="panel"><h2>Housing group</h2><p>A library, a house roster, a way to record consensus and a fund the house controls.</p><dl><dt>Library</dt><dd>House rules, meeting notes, maintenance and shared-spending documents.</dd><dt>Decisions</dt><dd>Agree, stand aside or block, under the house’s rules.</dd><dt>Fund</dt><dd>Practice money with no value. The organizer starts as its only approver and can add people. Every payment links to a decision. LocalNodes does not hold the house’s money.</dd></dl></div>
+<form data-next="house-rules"><fieldset><legend>How do people join?</legend><label class="choice"><input type="radio" name="join" value="invite" checked> By invitation</label><label class="choice"><input type="radio" name="join" value="request"> Request to join, with organizer approval</label></fieldset><p>New documents, topics and decisions start on This house only. Existing documents keep their current audience.</p><button class="primary">Choose house rules</button></form>
+</section>
+<section id="library" data-screen="library" data-ask="TA-10" hidden>
+<div class="heading">
+<h1 tabindex="-1">Your house library</h1>
+<button class="review-chip" type="button" data-review="10" aria-label="Review note 10">10</button>
+</div>
+<aside class="review-note" hidden>
+<strong>10. Library and assistant</strong>
+<p>The founder chose the assistant’s question box first, with documents below. Examples stay marked as not adopted, answers stay cited, and money actions remain in the Fund.</p>
+</aside>
+<p class="lead">Ask a question, then follow the sources in your house’s documents.</p><div class="panel assistant">
+<h2>Willow House assistant <span class="badge">AI</span>
+</h2>
+<form id="assistant-form"><label>Ask your house library<input id="assistant-question" value="How do I request a repair?" required></label><button class="primary">Ask</button></form>
+<blockquote>Add the issue to the maintenance list and include a photo if you have one. <a href="#library">[1]</a>
+</blockquote>
+<p class="muted">Source: Repair request guide · fictional example</p>
+<button id="missing-source">Ask a question without a source</button>
+<p id="assistant-answer" role="status">
+</p>
+<p>The assistant uses library documents, not decision records. It offers advice; you choose what to save or submit.</p>
+</div>
+<h2>Documents</h2><a class="button" href="#document-new">Add a document</a>
+<ul class="document-list">
+<li>
+<strong>House rules</strong>
+<span class="badge">Example · not adopted</span>
+<p>This fictional sample is a starting point. Replace it with your house’s own rules.</p>
+<button data-message="The example replacement is shown below. No file is uploaded in this example.">Replace example</button>
+</li>
+<li>
+<strong>Meeting notes</strong>
+<p>Keep minutes and supporting documents together.</p>
+</li>
+<li>
+<strong>Maintenance</strong>
+<details>
+<summary>Repair request guide</summary>
+<p>For a repair, add the issue to the maintenance list and include a photo if you have one.</p>
+<p>Fictional house document · shared with house members</p>
+</details>
+</li>
+<li>
+<strong>Shared spending</strong>
+<p>Keep your reimbursement guidance and supporting documents here.</p>
+</li>
+<li>
+<a href="#register">Decision register</a>
+<p>Read recorded rounds and human-confirmed meeting reports.</p>
+</li>
+</ul>
+</section>
+<section id="fund" data-screen="fund" data-ask="TA-11" hidden>
+<div class="heading"><h1 tabindex="-1">House fund</h1><button class="review-chip" type="button" data-review="11" aria-label="Review note 11">11</button></div>
+<aside class="review-note" hidden><strong>11. Founder answer applied</strong><p>TA-11: current fund signers, not a fixed 2 of 3. Starts with organizer alone; people may be added and the actual fund rule shown. Every payment links to a decision. Second-approver nudge is confirmed, never a block. Small payments without a decision remain out of this build.</p></aside>
+<span class="badge">Practice money · no value</span><p class="lead">Money the house holds together. Its own approvers and approval rule control each payment.</p><div class="panel"><h2>In the fund</h2><p class="fund-amount">$1,000.00 <span class="muted">practice money</span></p><p>Practice money lets your house try the fund before any real money is involved. It has no value and can’t be taken out.</p><dl><dt>Approvers</dt><dd id="fund-signers">Avery · organizer</dd><dt>Needed to pay</dt><dd id="fund-threshold">1 approval, under this fund’s current rule</dd></dl><p>This example starts with the organizer alone. Your fund shows its actual approvers and approval rule.</p><a class="button" href="#fund-approvers">Add an approver</a></div><div class="actions"><a class="button primary" href="#payment">Propose a payment</a><button data-message="This example adds no money. Practice money has no value.">Add practice money</button></div><h2>Before using real money</h2><p>Consider naming a second approver before using real money. You can continue with one approver.</p><a href="#fund-approvers">Add another approver</a> · <button data-message="You can continue with the current approvers. This example remains practice money; no payment or real-money activation is made.">Continue with current approvers</button><h2>Payments</h2><ul class="document-list"><li><strong>Hallway paint</strong><span class="badge">Approval open</span><p>$85.00 practice money to Northside Paint.</p><p class="muted" id="payment-progress">0 approvals · 1 needed under the fund’s current rule.</p><p>Carries out the agreed decision <a href="#agreed">Repaint the shared hallway</a>.</p><button data-message="Only the fund’s current approvers can approve a payment. This example sends nothing.">Review payment</button></li></ul><p class="authority">A house decision records what the house agreed. A payment needs its own approval here by the fund’s approvers, and each payment links to a decision. LocalNodes does not hold the house’s money.</p>
+</section>
+<section id="roster" data-screen="roster" data-ask="TA-02" hidden>
+<div class="heading">
+<h1 tabindex="-1">House roster</h1>
+<button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button>
+</div>
+<aside class="review-note" hidden>
+<strong>2. Who belongs and who reads</strong>
+<p>Every house member reads house-only items; only the saved roster responds. Each item has its own audience, starting on This house only. Staff/host claims are removed; runtime privacy work is tracked separately in Job 48.</p>
+</aside>
+<p class="lead">Twelve people are approved to respond to house decisions. Every house member can read house-only items, whether or not they are on this roster. The opening roster and required response count stay with each round.</p>
+<p>Each decision, document and topic starts on This house only. Its author can choose Whole community. Only people on a decision’s saved roster can respond either way.</p>
+<ul class="roster">
+<li>
+<span>Avery</span>
+<span class="muted">Organizer</span>
+</li>
+<li>
+<span>Maya</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Sam</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Jordan</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Riley</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Noor</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Eli</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Casey</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Alex</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Robin</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Quinn</span>
+<span class="muted">House member</span>
+</li>
+<li>
+<span>Jamie</span>
+<span class="muted">House member</span>
+</li>
+</ul>
+<form data-next="roster-audit">
+<h2>Change the roster</h2>
+<label>Member<select>
+<option>Jamie</option>
+<option>Sam</option>
+</select>
+</label>
+<label>Action<select>
+<option>Remove from the roster</option>
+<option>Record an eligibility dispute</option>
+<option>Approve a new member</option>
+</select>
+</label>
+<label>Reason<textarea required>Jamie has left the house.</textarea>
+</label>
+<p>Removing someone from an open round’s roster withdraws that round. Its responses stay in the history. Start a new round for the current roster.</p>
+<button class="primary">Record roster change</button>
+</form>
+<details>
+<summary>Who can change this?</summary>
+<p>A current house member with the organizer role can change the roster. Each change records who made it, when and why. Changing the roster does not silently lower an open decision’s saved response requirement.</p>
+</details>
+<div class="actions"><a class="button" href="#leave">Leave this house</a><a class="button" href="#remove">Remove a member</a><a href="#roster-audit">Read roster history</a></div></section>
+<section id="proposal" data-screen="proposal" data-ask="TA-03" hidden>
+<div class="heading"><h1 tabindex="-1">Open a decision round</h1><button class="review-chip" type="button" data-review="3" aria-label="Review note 3">3</button></div>
+<aside class="review-note" hidden><strong>3. Founder answer applied</strong><p>Who must respond and the days come from the actual house rule. This opener cannot override either. The displayed eight is calculated from two-thirds of this opening roster of twelve; it is not a fixed eight-person rule.</p></aside>
+<p class="lead">Describe the decision in your own words. Opening a round keeps this text, its rules and the current roster together.</p><form data-next="respond"><label>What are you proposing?<input required value="Repair the back steps"></label><label>Details<textarea required>Agree on a repair plan for the damaged back steps. Paying for it needs a separate approval in the Fund, linked to an agreed decision.</textarea></label><label>Kind of decision<select id="decision-kind"><option value="everyday">Everyday decision</option><option value="money" selected>Money decision</option><option value="change">Changing the rules</option></select></label><label>Facilitator<select><option>Avery</option><option>Maya</option></select></label><label>Who can read this?<select id="decision-audience" name="audience"><option value="house" selected>This house only</option><option value="community">Whole community</option></select></label><p class="muted">House-only items can be read by every house member. Whole-community items can be read by every signed-in community member. Only the decision’s roster can respond.</p><div class="panel"><h2>House rule</h2><p id="opening-rule">House rule for money decisions: at least 8 of the 12 people on this decision’s roster must respond within 7 days. Someone must agree, and there must be no blocks. It closes early only if all 12 agree.</p><p id="opening-rule-help">That is two-thirds of the roster, rounded up when the decision opens. Its required number stays the same if the roster changes later.</p><p id="opening-deadline">Respond by: Nov 18, 2026 at 6:00 PM MST</p><a href="#rules-current">Read the house’s rules</a> · <a href="#roster">See who can respond</a></div><label class="choice"><input type="checkbox" required> I confirm the text, roster, house rule and closing time.</label><button class="primary">Open round</button></form><p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="respond" data-screen="respond" data-ask="TA-04" hidden>
+<div class="heading">
+<h1 tabindex="-1">Repair the back steps</h1>
+<button class="review-chip" type="button" data-review="4" aria-label="Review note 4">4</button>
+</div>
+<aside class="review-note" hidden>
+<strong>4. Responding and discussing</strong>
+<p>Keep agree, stand aside and block distinct. A block needs a reason; for agree and stand aside an explanation is optional.</p>
+</aside>
+<span class="badge" id="respond-deadline">Open · ends Nov 18 at 6:00 PM MST</span>
+<p class="lead">Agree on a repair plan for the damaged back steps. Paying for it needs its own payment vote in the Fund.</p>
+<p id="respond-counts">Facilitator: Avery · This house only<br>Responded: 9 of 12 · Needed: 8 · Agreed: 7 · Standing aside: 2 · Blocking: 0 · No response: 3</p>
+<form data-next="respond" data-confirmation="Your response is recorded in this example. Only all 12 agreeing closes it early; otherwise it stays open until the deadline.">
+<fieldset>
+<legend>Your response</legend>
+<label class="choice">
+<input type="radio" name="response" value="agree" required> Agree <span class="muted">I support this proposal.</span>
+</label>
+<label class="choice">
+<input type="radio" name="response" value="aside"> Stand aside <span class="muted">I can let it go ahead, without supporting it.</span>
+</label>
+<label class="choice">
+<input type="radio" name="response" value="block" id="response-block"> Block <span class="muted">This stops agreement while my block is active. I need to say why.</span>
+</label>
+</fieldset>
+<label>Explain your response or suggest an alternative <span class="muted" id="reason-hint">Optional</span>
+<textarea id="response-reason" placeholder="What would help the house move forward?" aria-describedby="reason-help"></textarea>
+</label>
+<p id="reason-help">A block needs a reason, so the house knows what to work on. If the proposal goes against a house agreement, name it. A stand-aside counts as taking part, not agreement. No response is not consent.</p>
+<button class="primary">Record my response</button>
+<button type="button" data-message="Choose a new response before the deadline. Your previous response stays in the history.">Change my response</button>
+</form>
+<p>Responses can change while the decision is open. Only everyone on its opening roster agreeing closes it early. Otherwise, it stays open until the deadline.</p><a href="#last-response">Example: before the last person agrees</a><h2>Discussion</h2>
+<p>
+<strong>Maya</strong> Can we keep the side entrance clear while the steps are being repaired?</p>
+<form data-next="respond">
+<label>Add to the discussion<textarea required>
+</textarea>
+</label>
+<button>Post comment</button>
+</form>
+<div class="actions">
+<a class="button" href="#replace">Replace or withdraw</a>
+<a class="button" href="#history">View history</a>
+</div>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="register" data-screen="register" data-ask="TA-05" hidden>
+<div class="heading">
+<h1 tabindex="-1">Decisions</h1>
+<button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button>
+</div>
+<aside class="review-note" hidden>
+<strong>5. Reading the result</strong>
+<p>Use an outcome plus a reason, counts and deadline; keep pending distinct.</p>
+</aside>
+<p class="lead">Read what the house recorded, with its original text and history.</p>
+<div class="actions">
+<a class="button primary" href="#proposal">Open a round</a>
+<a class="button" href="#meeting">Record a meeting</a><a class="button" href="#stream">House stream</a><a class="button" href="#deadline-examples">Deadline examples</a>
+</div>
+<ul class="document-list">
+<li>
+<a href="#agreed">Repaint the shared hallway</a>
+<span class="badge">Agreed</span>
+<p>7 agree · 2 stand aside · 0 blocks · 3 no response · 9 responded; 8 needed</p>
+</li>
+<li>
+<a href="#closed_blocked">Use the quiet room as a guest room</a>
+<span class="badge">Closed with a block</span>
+<p>7 agree · 0 stand aside · 1 block · 4 no response</p>
+</li>
+<li>
+<a href="#closed_participation">Hold a weekend work party</a>
+<span class="badge">Closed without enough responses</span>
+<p>6 agree · 0 stand aside · 0 blocks · 6 no response · 6 responded; 8 needed</p>
+</li>
+<li>
+<a href="#closed_no_agree">Keep the current garden plan</a>
+<span class="badge">Closed without agreement</span>
+<p>0 agree · 8 stand aside · 0 blocks · 4 no response</p>
+</li>
+<li>
+<a href="#withdrawn">Change the bike storage</a>
+<span class="badge">Withdrawn</span>
+<p>5 agree · 1 stand aside · 1 block</p>
+</li>
+<li>
+<a href="#replaced">Use the quiet room as a guest room</a>
+<span class="badge">Replaced</span>
+<p>10 agree · 1 stand aside · 1 block</p>
+</li>
+<li>
+<a href="#respond">Repair the back steps</a>
+<span class="badge">Open</span>
+<p>9 of 12 people have responded.</p>
+</li>
+<li>
+<a href="#live-blocked">Quiet room discussion</a>
+<span class="badge">Blocked · still open</span>
+<p>An active block prevents agreement. Responses can still change before closing.</p>
+</li>
+<li>
+<a href="#ended_pending">Laundry-room rota</a>
+<span class="badge">Ended · result being recorded</span>
+</li>
+<li>
+<a href="#meeting">Kitchen working group</a>
+<span class="badge">Meeting report</span>
+</li>
+</ul>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="agreed" data-screen="agreed" data-ask="TA-05" data-state="agreed" hidden>
+<div class="heading">
+<h1 tabindex="-1">Repaint the shared hallway</h1>
+<button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button>
+</div>
+<aside class="review-note" hidden>
+<strong>5. Reading the result</strong>
+<p>Use an outcome plus a reason, counts and deadline; keep pending distinct.</p>
+</aside>
+<span class="badge">Agreed</span>
+<p class="lead">At the deadline, 9 people had responded: someone agreed and no block remained. Three people did not respond.</p>
+<p>Responded: 9 of 12 · Needed: 8 · Agreed: 7 · Standing aside: 2 · Blocking: 0 · No response: 3</p>
+<p>Closed: Nov 18, 2026 at 6:00 PM MST<br>Original deadline: Nov 18, 2026 at 6:00 PM MST · opening roster: 12 people</p>
+<div class="actions">
+<a class="button" href="#history">View original text and history</a>
+<a class="button" href="#proposal">Start a linked round</a>
+<a class="button" href="#fund">See the linked payment in the Fund</a>
+<a class="button" href="#register">Back to register</a>
+</div>
+<p class="authority">This records a decision. It does not authorize or send a payment. A payment for this decision needs separate approval in the Fund.</p>
+</section>
+<section id="closed_blocked" data-screen="closed_blocked" data-ask="TA-05" data-state="closed_blocked" hidden>
+<div class="heading">
+<h1 tabindex="-1">Use the quiet room as a guest room</h1>
+<button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button>
+</div>
+<aside class="review-note" hidden>
+<strong>5. Reading the result</strong>
+<p>Use an outcome plus a reason, counts and deadline; keep pending distinct.</p>
+</aside>
+<span class="badge">Closed with a block</span>
+<p class="lead">Not agreed. A block remained, although enough people responded.</p>
+<p>Responded: 8 of 12 · Needed: 8 · Agreed: 7 · Standing aside: 0 · Blocking: 1 · No response: 4</p>
+<p>Closed: Nov 18, 2026 at 6:00 PM MST<br>Original deadline: Nov 18, 2026 at 6:00 PM MST · opening roster: 12 people</p>
+<div class="actions">
+<a class="button" href="#history">View original text and history</a>
+<a class="button" href="#proposal">Start a linked round</a>
+<a class="button" href="#register">Back to register</a>
+</div>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="closed_participation" data-screen="closed_participation" data-ask="TA-05" data-state="closed_participation" hidden>
+<div class="heading">
+<h1 tabindex="-1">Hold a weekend work party</h1>
+<button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button>
+</div>
+<aside class="review-note" hidden>
+<strong>5. Reading the result</strong>
+<p>Use an outcome plus a reason, counts and deadline; keep pending distinct.</p>
+</aside>
+<span class="badge">Closed without enough responses</span>
+<p class="lead">Not agreed. Only 6 people responded; 8 were needed.</p>
+<p>Responded: 6 of 12 · Needed: 8 · Agreed: 6 · Standing aside: 0 · Blocking: 0 · No response: 6</p>
+<p>Closed: Nov 18, 2026 at 6:00 PM MST<br>Original deadline: Nov 18, 2026 at 6:00 PM MST · opening roster: 12 people</p>
+<div class="actions">
+<a class="button" href="#history">View original text and history</a>
+<a class="button" href="#proposal">Start a linked round</a>
+<a class="button" href="#register">Back to register</a>
+</div>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="closed_no_agree" data-screen="closed_no_agree" data-ask="TA-05" data-state="closed_no_agree" hidden>
+<div class="heading">
+<h1 tabindex="-1">Keep the current garden plan</h1>
+<button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button>
+</div>
+<aside class="review-note" hidden>
+<strong>5. Reading the result</strong>
+<p>Use an outcome plus a reason, counts and deadline; keep pending distinct.</p>
+</aside>
+<span class="badge">Closed without agreement</span>
+<p class="lead">Not agreed. Enough people responded, but no one agreed. Standing aside is not agreement.</p>
+<p>Responded: 8 of 12 · Needed: 8 · Agreed: 0 · Standing aside: 8 · Blocking: 0 · No response: 4</p>
+<p>Closed: Nov 18, 2026 at 6:00 PM MST<br>Original deadline: Nov 18, 2026 at 6:00 PM MST · opening roster: 12 people</p>
+<div class="actions">
+<a class="button" href="#history">View original text and history</a>
+<a class="button" href="#proposal">Start a linked round</a>
+<a class="button" href="#register">Back to register</a>
+</div>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="withdrawn" data-screen="withdrawn" data-ask="TA-05" data-state="withdrawn" hidden>
+<div class="heading">
+<h1 tabindex="-1">Change the bike storage</h1>
+<button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button>
+</div>
+<aside class="review-note" hidden>
+<strong>5. Reading the result</strong>
+<p>Use an outcome plus a reason, counts and deadline; keep pending distinct.</p>
+</aside>
+<span class="badge">Withdrawn</span>
+<p class="lead">Jamie left the roster while the round was open. The round was withdrawn; Jamie’s block remains in its history.</p>
+<p>5 agree · 1 stand aside · 1 block</p>
+<p>Closed Nov 18, 2026 at 6:00 PM MST · opening roster: 12 people</p>
+<div class="actions">
+<a class="button" href="#history">View original text and history</a>
+<a class="button" href="#proposal">Start a linked round</a>
+<a class="button" href="#register">Back to register</a>
+</div>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="replaced" data-screen="replaced" data-ask="TA-05" data-state="replaced" hidden>
+<div class="heading">
+<h1 tabindex="-1">Use the quiet room as a guest room</h1>
+<button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button>
+</div>
+<aside class="review-note" hidden>
+<strong>5. Reading the result</strong>
+<p>Use an outcome plus a reason, counts and deadline; keep pending distinct.</p>
+</aside>
+<span class="badge">Replaced</span>
+<p class="lead">New text needs a new round with fresh responses. The old text and block stay here.</p>
+<p>10 agree · 1 stand aside · 1 block</p>
+<p>Closed Nov 18, 2026 at 6:00 PM MST · opening roster: 12 people</p>
+<div class="actions">
+<a class="button" href="#history">View original text and history</a>
+<a class="button" href="#proposal">Start a linked round</a>
+<a class="button" href="#register">Back to register</a>
+</div>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="ended_pending" data-screen="ended_pending" data-ask="TA-05" data-state="ended_pending" hidden>
+<div class="heading">
+<h1 tabindex="-1">Laundry-room rota</h1>
+<button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button>
+</div>
+<aside class="review-note" hidden>
+<strong>5. Reading the result</strong>
+<p>Use an outcome plus a reason, counts and deadline; keep pending distinct.</p>
+</aside>
+<span class="badge">Ended · result being recorded</span>
+<p class="lead">The deadline has passed. Responses are closed while the result is recorded.</p>
+<button disabled>Responses closed</button>
+<p>This is not a final result. Check this page again shortly.</p>
+<a class="button" href="#register">Back to register</a>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="replace" data-screen="replace" data-ask="TA-06" hidden>
+<div class="heading">
+<h1 tabindex="-1">Replace or withdraw a round</h1>
+<button class="review-chip" type="button" data-review="6" aria-label="Review note 6">6</button>
+</div>
+<aside class="review-note" hidden>
+<strong>6. Replacing or withdrawing</strong>
+<p>Any text edit starts a fresh linked round; preserve the previous responses.</p>
+</aside>
+<p class="lead">A new text starts a new round. The earlier text and every response stay in the history.</p>
+<form data-next="replaced">
+<label>New proposal text<textarea required>Keep the quiet room available to everyone and use the upstairs spare room for guests.</textarea>
+</label>
+<label>Reason for replacing<textarea required>Address the access concern raised in the block.</textarea>
+</label>
+<button class="primary">Start a linked round</button>
+</form>
+<h2>Withdraw this round</h2>
+<form data-next="withdrawn">
+<label>Reason<textarea required placeholder="Why are you withdrawing it?">
+</textarea>
+</label>
+<button>Withdraw round</button>
+</form>
+<p>Only the proposer or facilitator can replace or withdraw an open round. Nobody can remove someone else’s response or declare agreement by hand.</p>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="history" data-screen="history" data-ask="TA-08" hidden>
+<div class="heading">
+<h1 tabindex="-1">Original text and history</h1>
+<button class="review-chip" type="button" data-review="8" aria-label="Review note 8">8</button>
+</div>
+<aside class="review-note" hidden>
+<strong>8. Finding decisions</strong>
+<p>Use one Decisions register per house, with original text and history under each item’s audience. Decision events also appear in the stream.</p>
+</aside>
+<p class="lead">Use the quiet room as a guest room</p>
+<ol class="history">
+<li>
+<strong>Nov 11, 2026 · 6:00 PM MST</strong>
+<p>Jordan opened the round with 12 people on the roster. Avery was named facilitator.</p>
+</li>
+<li>
+<strong>Nov 12 · 9:30 AM MST</strong>
+<p>Jamie blocked: “Keep a quiet space available on the ground floor.”</p>
+</li>
+<li>
+<strong>Nov 12 · 10:00 AM MST</strong>
+<p>Maya changed from stand aside to agree. The earlier response is retained.</p>
+</li>
+<li>
+<strong>Nov 13 · 7:00 PM MST</strong>
+<p>Jordan replaced the text with a linked new round. The block and old text were retained.</p>
+</li>
+</ol>
+<a class="button" href="#proposal">View linked round</a>
+<a class="button" href="#register">Back to register</a>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="meeting" data-screen="meeting" data-ask="TA-07" hidden>
+<div class="heading">
+<h1 tabindex="-1">Record a meeting decision</h1>
+<button class="review-chip" type="button" data-review="7" aria-label="Review note 7">7</button>
+</div>
+<aside class="review-note" hidden>
+<strong>7. Recording a meeting</strong>
+<p>Name the deciding body, method, minutes and human confirmer.</p>
+</aside>
+<p class="lead">Save an attributed report of a decision made in a meeting. This does not create online responses.</p>
+<form data-next="register">
+<label>Decision title<input required value="Kitchen working group">
+</label>
+<label>Meeting date<input type="date" value="2026-11-10" required>
+</label>
+<label>Who made the decision?<input required value="Willow House members present">
+</label>
+<label>Decision method<input required value="Consensus at the house meeting">
+</label>
+<label>Source or minutes<input required value="House meeting notes, Nov 10">
+</label>
+<label>What was decided?<textarea required>Form a working group to bring back a kitchen maintenance plan.</textarea>
+</label>
+<label>Confirmed by<select>
+<option>Avery · facilitator</option>
+<option>Maya · recorder named by the organizer</option>
+</select>
+</label>
+<label class="choice">
+<input type="checkbox" required> I confirm this is an accurate report of the meeting record.</label>
+<button class="primary">Save meeting report</button>
+</form>
+<p class="muted">Human-confirmed meeting report · no online responses collected</p>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="notices" data-screen="notices" data-ask="TA-09" hidden>
+<div class="heading">
+<h1 tabindex="-1">Your notices</h1>
+<button class="review-chip" type="button" data-review="9" aria-label="Review note 9">9</button>
+</div>
+<aside class="review-note" hidden>
+<strong>9. Receiving notices</strong>
+<p>Send a short link-only notice for opening, block, replacement/withdrawal and closure.</p>
+</aside>
+<p class="lead">Notices link to the record. They do not include proposal text or response counts.</p>
+<article class="notice">
+<h2>A decision round has opened</h2>
+<p>There is a new round to read in Willow House.</p>
+<a class="button" href="#respond">Open decision</a>
+</article>
+<article class="notice">
+<h2>A block was recorded</h2>
+<p>A round needs your attention in Willow House.</p>
+<a class="button" href="#respond">Open decision</a>
+</article>
+<article class="notice">
+<h2>A round was withdrawn or replaced</h2>
+<p>A round has changed in Willow House.</p>
+<a class="button" href="#respond">Open decision</a>
+</article>
+<article class="notice">
+<h2>A decision round has closed</h2>
+<p>A recorded result is ready to read in Willow House.</p>
+<a class="button" href="#respond">Open decision</a>
+</article>
+<p>Notices follow your existing preferences while you belong to the house. After you leave or are removed, its notices stop, even where you can still read a page you wrote.</p>
+<a class="button" href="#denied">Example: access has changed</a>
+</section>
+<section id="denied" data-screen="denied" data-ask="TA-02" hidden>
+<div class="heading">
+<h1 tabindex="-1">You can’t read this record</h1>
+<button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button>
+</div>
+<aside class="review-note" hidden>
+<strong>2. Who belongs and who reads</strong>
+<p>Reading follows the item’s audience, independently of the response roster. Retained authored reading and explicit safety closure are separate examples.</p>
+</aside>
+<p class="lead">This item is shared with Willow House members. Ask a house organizer to check your membership.</p>
+<p>A decision’s roster controls who can respond; it does not restrict reading by current house members.</p>
+<a class="button" href="#roster">View the roster example</a>
+</section>
+<section id="empty" data-screen="empty" data-ask="TA-08" hidden>
+<div class="heading">
+<h1 tabindex="-1">No decisions recorded yet</h1>
+<button class="review-chip" type="button" data-review="8" aria-label="Review note 8">8</button>
+</div>
+<aside class="review-note" hidden>
+<strong>8. Finding decisions</strong>
+<p>Use one Decisions register per house, with original text and history under each item’s audience. Decision events also appear in the stream.</p>
+</aside>
+<p class="lead">Start a round or record a decision from a house meeting.</p>
+<a class="button primary" href="#proposal">Open a round</a>
+<a class="button" href="#meeting">Record a meeting</a>
+</section>
+<section id="error" data-screen="error" data-ask="TA-08" hidden>
+<div class="heading">
+<h1 tabindex="-1">Your response wasn’t saved</h1>
+<button class="review-chip" type="button" data-review="8" aria-label="Review note 8">8</button>
+</div>
+<aside class="review-note" hidden>
+<strong>8. Finding decisions</strong>
+<p>Use one Decisions register per house, with original text and history under each item’s audience. Decision events also appear in the stream.</p>
+</aside>
+<p class="lead">Something went wrong. Your recorded response has not changed.</p>
+<p>Try again before the closing time, or return to the round to check its status.</p>
+<a class="button primary" href="#respond">Return to round</a>
+</section>
+<section id="loading" data-screen="loading" data-ask="TA-08" hidden>
+<div class="heading">
+<h1 tabindex="-1">Loading the decision</h1>
+<button class="review-chip" type="button" data-review="8" aria-label="Review note 8">8</button>
+</div>
+<aside class="review-note" hidden>
+<strong>8. Finding decisions</strong>
+<p>Use one Decisions register per house, with original text and history under each item’s audience. Decision events also appear in the stream.</p>
+</aside>
+<p role="status">Loading the record. No result is available yet.</p>
+<button disabled>Loading…</button>
+<a class="button" href="#register">Back to register</a>
+</section>
+<section id="live-blocked" data-screen="live-blocked" data-ask="TA-04" data-state="live_blocked" hidden>
+<div class="heading">
+<h1 tabindex="-1">Quiet room discussion</h1>
+<button class="review-chip" type="button" data-review="4" aria-label="Review note 4">4</button>
+</div>
+<aside class="review-note" hidden>
+<p>Keep an active block distinct from a closed result.</p>
+</aside>
+<span class="badge">Blocked · still open</span>
+<p class="lead">One active block prevents agreement. The round stays open until Nov 18 at 6:00 PM MST.</p>
+<p>10 agree · 0 stand aside · 1 block · 1 awaiting response</p>
+<p>Jamie: “Please keep a quiet space on the ground floor.”</p>
+<div class="actions">
+<a class="button primary" href="#replace">Work on a replacement</a>
+<a class="button" href="#respond">Respond or change response</a>
+</div>
+<p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="roster-audit" data-screen="roster-audit" data-ask="TA-02" hidden>
+<div class="heading">
+<h1 tabindex="-1">Roster history</h1>
+<button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button>
+</div>
+<aside class="review-note" hidden>
+<p>Changes retain who, when and why. House reading and the response roster remain separate.</p>
+</aside>
+<h2>Jamie removed from the roster</h2>
+<dl>
+<dt>Changed by</dt>
+<dd>Avery · house organizer</dd>
+<dt>Recorded</dt>
+<dd>Nov 13, 2026 at 7:00 PM MST</dd>
+<dt>Reason</dt>
+<dd>Jamie has left the house.</dd>
+<dt>Before / after</dt>
+<dd>Approved / removed</dd>
+</dl>
+<p>The open bike-storage round was withdrawn. Jamie’s earlier block remains in its history.</p>
+<a class="button" href="#withdrawn">Read withdrawn round</a>
+<a class="button" href="#roster">Back to roster</a>
+</section>
+<section id="house-rules" data-screen="house-rules" data-ask="TA-03" hidden>
+<div class="heading"><h1 tabindex="-1">Your house’s rules</h1><button class="review-chip" type="button" data-review="3" aria-label="Review note 3">3</button></div>
+<aside class="review-note" hidden><strong>3. Founder answer applied</strong><p>Supplied HOUSE-RULES-WORDS gentle screen verbatim. The 03:55 choice B and founder confirmation replace the earlier Everyone default with two-thirds. Seven and fourteen days remain proposed template defaults, not separately confirmed numbers.</p></aside>
+<p>Everyday and money decisions need at least two-thirds of the roster to respond within 7 days.</p><p>Changing the rules allows 14 days, with the same share.</p><p>Someone must agree; there must be no blocks. A block needs a written reason.</p><p>Responses can change until closing. Only everyone agreeing closes it early.</p><p>Each decision shows how many people need to respond.</p><div class="actions"><a class="button primary" href="#setup-preview" id="use-default-rules">Use these rules</a><a href="#rules-advanced">Change these rules</a></div>
+</section>
+<section id="setup-preview" data-screen="setup-preview" data-ask="TA-01" hidden>
+<div class="heading"><h1 tabindex="-1">Preview your house</h1><button class="review-chip" type="button" data-review="1" aria-label="Review note 1">1</button></div>
+<aside class="review-note" hidden><strong>1. Founder answer applied</strong><p>Both the gentle and advanced choices lead to this preview. Neither opens a member decision during initial setup.</p></aside>
+<p class="lead">Check these starting choices before you confirm.</p><dl><dt>Joining</dt><dd id="preview-join">By invitation</dd><dt>Reading</dt><dd>Every house member can read house-only items. Each new item starts on This house only; existing documents keep their audience.</dd><dt>Everyday and money</dt><dd id="preview-shared">Consensus. At least two-thirds of the roster responds within 7 days. Someone agrees, nobody blocks; only everyone agreeing closes early.</dd><dt>Changing the rules</dt><dd id="preview-change">The same response share within 14 days.</dd><dt>Fund</dt><dd>Avery starts as the only approver. Practice money has no value. Every payment links to a decision.</dd></dl><form data-next="library"><label class="choice"><input type="checkbox" id="confirm"> These starting choices match our house’s rules.</label><button class="primary" id="confirm-button" disabled>Confirm house setup</button><a href="#rules-advanced">Change these rules</a></form>
+</section>
+<section id="rules-advanced" data-screen="rules-advanced" data-ask="TA-03" hidden>
+<div class="heading"><h1 tabindex="-1">Choose your house’s rules</h1><button class="review-chip" type="button" data-review="3" aria-label="Review note 3">3</button></div>
+<aside class="review-note" hidden><strong>3. Founder answer applied</strong><p>The first number is the share of the roster who must respond. Consensus has no second agreement number. Money split starts off, and copies the shared values when opened. Voting remains unavailable on this initial consensus path; its two-number design is a separate review screen.</p></aside>
+<p class="lead">Start with one rule for everyday and money decisions, or give each its own rule. Keep a separate rule for changing the rules.</p><form id="rules-form" novalidate><label class="choice"><input type="checkbox" id="split-money"> Use a separate rule for money decisions</label><p>When this is off, everyday and money decisions use the same rule.</p><fieldset data-rule="shared"><legend>Everyday and money decisions</legend><label>How do we decide?<select aria-label="How do we decide for everyday and money decisions?"><option selected>Consensus</option><option disabled>Voting — not available for this house yet</option></select></label><p>Enough people respond, someone agrees and nobody blocks.</p><label>How many must respond?<select id="shared-share" data-share="shared"><option value="2/3" selected>Two-thirds of the roster</option><option value="1/1">All of the roster</option><option value="custom">Another share of the roster</option></select></label><p>Choose a share of the whole roster. Each decision rounds it up to people when it opens.</p><div id="shared-custom" hidden><label>Parts needed<input id="shared-numerator" type="number" min="1" step="1" value="2"></label><label>Out of<input id="shared-denominator" type="number" min="1" step="1" value="3"></label></div><p class="muted" id="shared-people">For 12 people, two-thirds means at least 8 must respond. That decision keeps its required number even if the roster changes later.</p><p>Someone must agree, and there must be no blocks.</p><label>How many days can people respond?<input id="shared-days" type="number" min="1" step="1" value="7" required></label><p>Allow at least one whole day. If everyone agrees sooner under consensus, it closes then.</p></fieldset><div id="money-rule" hidden><fieldset data-rule="money"><legend>Money decisions</legend><label>How do we decide?<select aria-label="How do we decide for money decisions?"><option selected>Consensus</option><option disabled>Voting — not available for this house yet</option></select></label><p>Enough people respond, someone agrees and nobody blocks.</p><label>How many must respond?<select id="money-share" data-share="money"><option value="2/3" selected>Two-thirds of the roster</option><option value="1/1">All of the roster</option><option value="custom">Another share of the roster</option></select></label><p>Choose a share of the whole roster. Each decision rounds it up to people when it opens.</p><div id="money-custom" hidden><label>Parts needed<input id="money-numerator" type="number" min="1" step="1" value="2"></label><label>Out of<input id="money-denominator" type="number" min="1" step="1" value="3"></label></div><p class="muted" id="money-people">For 12 people, two-thirds means at least 8 must respond. That decision keeps its required number even if the roster changes later.</p><p>Someone must agree, and there must be no blocks.</p><label>How many days can people respond?<input id="money-days" type="number" min="1" step="1" value="7" required></label><p>Allow at least one whole day. If everyone agrees sooner under consensus, it closes then.</p></fieldset></div><fieldset data-rule="change"><legend>Changing the rules</legend><label>How do we decide?<select aria-label="How do we decide for changing the rules?"><option selected>Consensus</option><option disabled>Voting — not available for this house yet</option></select></label><p>Enough people respond, someone agrees and nobody blocks.</p><label>How many must respond?<select id="change-share" data-share="change"><option value="2/3" selected>Two-thirds of the roster</option><option value="1/1">All of the roster</option><option value="custom">Another share of the roster</option></select></label><p>Choose a share of the whole roster. Each decision rounds it up to people when it opens.</p><div id="change-custom" hidden><label>Parts needed<input id="change-numerator" type="number" min="1" step="1" value="2"></label><label>Out of<input id="change-denominator" type="number" min="1" step="1" value="3"></label></div><p class="muted" id="change-people">For 12 people, two-thirds means at least 8 must respond. That decision keeps its required number even if the roster changes later.</p><p>Someone must agree, and there must be no blocks.</p><label>How many days can people respond?<input id="change-days" type="number" min="1" step="1" value="14" required></label><p>Allow at least one whole day. If everyone agrees sooner under consensus, it closes then.</p></fieldset><p>A block needs a written reason. It prevents agreement while it remains. The person who blocked can change their response while the decision is open.</p><p>Responses can change while the decision is open. Only everyone on its opening roster agreeing closes it early. Otherwise, it stays open until the deadline.</p><p id="rules-error" role="alert" hidden></p><button class="primary">Use these rules</button><a href="#house-rules">Back to the simple choice</a></form><details><summary>Changing rules after setup</summary><p>After setup, changing these rules is itself a house decision. It follows the rule for changing rules already in place. Once a change passes, the new rules apply to decisions opened from then on.</p><p>New rules do not change decisions that are already open.</p><a href="#rule-change">See a proposed rule change</a></details><div class="review-note" hidden><p><a href="#voting-design">Review the later voting settings</a>. Voting is designed here only; there are no worked voting response or outcome flows. Protective comparisons between rules are drafting choices in the supplied words, not new founder rulings.</p></div>
+</section>
+<section id="rules-current" data-screen="rules-current" data-ask="TA-03" hidden>
+<div class="heading"><h1 tabindex="-1">Your house’s rules</h1><button class="review-chip" type="button" data-review="3" aria-label="Review note 3">3</button></div>
+<aside class="review-note" hidden><strong>3. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<p id="current-rule-shared">Everyday and money decisions need at least two-thirds of the roster to respond within 7 days.</p><p id="current-rule-change">Changing the rules allows 14 days, with the same share.</p><p>Someone must agree; there must be no blocks. A block needs a written reason.</p><p>Responses can change until closing. Only everyone agreeing closes it early.</p><p>Each decision shows how many people need to respond.</p><a class="button" href="#rule-change">Propose a change</a><a class="button" href="#deadline-examples">See deadline examples</a><p>New rules do not change decisions that are already open.</p>
+</section>
+<section id="voting-design" data-screen="voting-design" data-ask="TA-03" hidden>
+<div class="heading"><h1 tabindex="-1">Two numbers for the later voting path</h1><button class="review-chip" type="button" data-review="3" aria-label="Review note 3">3</button></div>
+<aside class="review-note" hidden><strong>3. Founder answer applied</strong><p>03:55 choice 2 A and 04:06 founder ruling: quorum is a response share of the whole roster; threshold is an agreement share of respondents, voting only. Majority means more than half. This screen shows settings, not permission to adopt or use voting now.</p></aside>
+<span class="badge">Design example · not available in the first consensus build</span><p>These are different shares. No voting response labels, block behavior or early-closing outcome is decided by this example.</p><label>How do we decide?<select id="design-method"><option value="consensus">Consensus</option><option value="voting" selected>Voting</option></select></label><label>How many must respond?<select><option selected>Two-thirds of the roster</option><option>All of the roster</option></select></label><p>Choose a share of the whole roster. Each decision rounds it up to people when it opens.</p><div id="design-threshold"><label>How many of those must agree?<select id="design-agreement"><option value="majority" selected>A majority</option><option value="2/3">At least two-thirds</option></select></label><p>This is a share of the people who respond, not of the whole roster.</p><p id="design-agreement-example">If 8 respond, a majority needs 5 agreeing.</p></div><p id="design-consensus" hidden>Someone must agree, and there must be no blocks.</p><label>How many days can people respond?<input type="number" value="7" min="1" step="1"></label><p>Voting is not available for this house yet. Keep its current way of deciding.</p><a class="button" href="#rules-advanced">Back to consensus settings</a>
+</section>
+<section id="rule-change" data-screen="rule-change" data-ask="TA-03" hidden>
+<div class="heading"><h1 tabindex="-1">Change our house’s rules</h1><button class="review-chip" type="button" data-review="3" aria-label="Review note 3">3</button></div>
+<aside class="review-note" hidden><strong>3. Founder answer applied</strong><p>The proposed Everyone rule cannot approve itself. It follows the saved current two-thirds/14-day rule, and cannot change an already-open round. This is the supplied consensus/Everyone amendment example, not a method change.</p></aside>
+<p class="lead">Here are the rules we have now and the changes proposed. If this passes, the new rules apply to new decisions. Decisions already open keep their original rules.</p><h2>Now</h2><p><strong>Everyday and money decisions — now:</strong> At least two-thirds of the opening roster must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.</p><p><strong>Changing the rules — now:</strong> At least two-thirds of the opening roster must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.</p><h2>Proposed</h2><p><strong>Everyday and money decisions — proposed:</strong> Everyone on the opening roster must respond within 7 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.</p><p><strong>Changing the rules — proposed:</strong> Everyone on the opening roster must respond within 14 days. Someone must agree, and there must be no blocks. Only everyone agreeing closes it early.</p><form data-next="rules-changed"><label>Why change these rules?<textarea required>Give every person a chance to take part before a decision passes.</textarea></label><p>This change needs at least 8 of the 12 people on its roster to respond within 14 days, with someone agreeing and no blocks. It closes early only if all 12 agree.</p><p>Respond by: Nov 25, 2026 at 6:00 PM MST · <a href="#roster">See who can respond</a></p><label>Who can read this?<select id="rule-change-audience" name="audience"><option value="house" selected>This house only</option><option value="community">Whole community</option></select></label><p class="muted">House-only items can be read by every house member. Whole-community items can be read by every signed-in community member. Only the decision’s roster can respond.</p><button class="primary" type="button" data-message="This would open a rule-change decision under the rules already in place. Nothing is changed in this example.">Propose this change</button></form><a class="button" href="#rules-changed">See an agreed rule-change example</a><p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="rules-changed" data-screen="rules-changed" data-ask="TA-05" hidden>
+<div class="heading"><h1 tabindex="-1">Agreed — house rules changed</h1><button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button></div>
+<aside class="review-note" hidden><strong>5. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<span class="badge">Fictional result example</span><p class="lead">From today, everyday and money decisions need everyone on their opening roster to respond within 7 days, and changing the rules allows 14 days with everyone responding. Each decision needs someone agreeing and no blocks, and closes early only if everyone agrees. Decisions already open keep the rules they started with.</p><p>Responded: 9 of 12 · Needed: 8 · Agreed: 7 · Standing aside: 2 · Blocking: 0 · No response: 3</p><p>Closed: Nov 25, 2026 at 6:00 PM MST<br>Original deadline: Nov 25, 2026 at 6:00 PM MST</p><a class="button" href="#rule-change">Read the proposal and its original rules</a><p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="last-response" data-screen="last-response" data-ask="TA-04" hidden>
+<div class="heading"><h1 tabindex="-1">Before the last person agrees</h1><button class="review-chip" type="button" data-review="4" aria-label="Review note 4">4</button></div>
+<aside class="review-note" hidden><strong>4. Founder answer applied</strong><p>The final-Agree warning is supplied wording. Agree closes only this all-twelve case; standing aside or blocking leaves it open. A block still needs a written reason.</p></aside>
+<p class="lead">Repair the back steps</p><p>11 of the 12 people on the opening roster have agreed. You have not responded yet.</p><form id="last-response-form"><fieldset><legend>Your response</legend><label class="choice"><input type="radio" name="last-response" value="agree" required> Agree</label><label class="choice"><input type="radio" name="last-response" value="aside"> Stand aside</label><label class="choice"><input type="radio" name="last-response" value="block"> Block</label></fieldset><p id="last-agree-warning" class="privacy" hidden>Everyone else on this decision’s roster has agreed. If you agree, it will close and everyone’s responses will be final.</p><label>Explain your response or suggest an alternative<textarea id="last-reason"></textarea></label><button class="primary">Record my response</button></form><p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="early-agreed" data-screen="early-agreed" data-ask="TA-05" hidden>
+<div class="heading"><h1 tabindex="-1">Agreed — everyone agreed</h1><button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button></div>
+<aside class="review-note" hidden><strong>5. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<p class="lead">All 12 people on the opening roster agreed. The decision closed when the last Agree was saved. Its responses are final.</p><p>Responded: 12 of 12 · Needed: 8 · Agreed: 12 · Standing aside: 0 · Blocking: 0 · No response: 0</p><p>Closed: Nov 16, 2026 at 2:10 PM MST<br>Original deadline: Nov 18, 2026 at 6:00 PM MST</p><a class="button" href="#register">Back to Decisions</a><p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="deadline-examples" data-screen="deadline-examples" data-ask="TA-05" hidden>
+<div class="heading"><h1 tabindex="-1">How the deadline works</h1><button class="review-chip" type="button" data-review="5" aria-label="Review note 5">5</button></div>
+<aside class="review-note" hidden><strong>5. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<p>Fictional examples · 12 people on the opening roster · at least 8 must respond.</p><div class="table-scroll"><table><thead><tr><th>Latest responses</th><th>At the deadline</th><th>Before the deadline</th></tr></thead><tbody><tr><td>4 Agree, 4 Stand aside, 4 no response</td><td>Agreed: 8 responded, someone agreed, no blocks.</td><td>Stays open.</td></tr><tr><td>8 Agree, 4 no response</td><td>Agreed.</td><td>Stays open: not all 12 agreed.</td></tr><tr><td>7 Agree, 5 no response</td><td>Not agreed: only 7 responded.</td><td>Stays open.</td></tr><tr><td>8 Stand aside, 4 no response</td><td>Not agreed: no one agreed.</td><td>Stays open.</td></tr><tr><td>7 Agree, 1 Block, 4 no response</td><td>Not agreed: a block remains, although 8 responded.</td><td>Stays open; responses may change.</td></tr><tr><td>All 12 Agree</td><td>Already closed as agreed when the last Agree was saved.</td><td>Closes immediately.</td></tr></tbody></table></div><p>Silence is no response; it is neither agreement nor an automatic stand-aside.</p><p>A new decision with 13 people needs at least 9 responses. The earlier 8-of-12 decision keeps its saved count.</p><div class="actions"><a class="button" href="#agreed">9 responded: agreed at the deadline</a><a class="button" href="#closed_participation">6 responded: not agreed</a></div><p class="authority">This records a decision. It does not authorize or send a payment.</p>
+</section>
+<section id="stream" data-screen="stream" data-ask="TA-08" hidden>
+<div class="heading"><h1 tabindex="-1">Willow House stream</h1><button class="review-chip" type="button" data-review="8" aria-label="Review note 8">8</button></div>
+<aside class="review-note" hidden><strong>8. Founder answer applied</strong><p>TA-08: a Decisions tab, one register per house, plus decision events in the house stream. Per-item audience applies to events; email wording remains link-only.</p></aside>
+<p class="lead">House updates and decision events, under each item’s audience.</p><div class="actions"><a class="button" href="#topic-new">Start a topic</a><a class="button" href="#register">Decisions</a></div><article class="notice"><span class="badge">This house only</span><h2>Avery opened a decision</h2><p><a href="#respond">Repair the back steps</a> · Respond by Nov 18 at 6:00 PM MST.</p></article><article class="notice"><span class="badge">This house only</span><h2>A block was recorded</h2><p><a href="#live-blocked">Quiet room discussion</a> · Read the reason and join the discussion.</p></article><article class="notice"><span class="badge">This house only</span><h2>A decision closed as agreed</h2><p><a href="#agreed">Repaint the shared hallway</a> · 9 responded; 8 were needed.</p></article><p>These events stay inside the site. Email notices contain a short link only.</p>
+</section>
+<section id="document-new" data-screen="document-new" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Add a document</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<form data-next="library"><label>Title<input required value="Repair request guide"></label><label>Document notes<textarea required>Fictional example for Willow House.</textarea></label><label>Who can read this?<select id="document-new-audience" name="audience"><option value="house" selected>This house only</option><option value="community">Whole community</option></select></label><p class="muted">House-only items can be read by every house member. Whole-community items can be read by every signed-in community member.</p><button class="primary">Add document</button></form>
+</section>
+<section id="topic-new" data-screen="topic-new" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Start a topic</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<form data-next="stream"><label>Title<input required value="Planning the next work day"></label><label>Your topic<textarea required>Fictional example for Willow House.</textarea></label><label>Who can read this?<select id="topic-new-audience" name="audience"><option value="house" selected>This house only</option><option value="community">Whole community</option></select></label><p class="muted">House-only items can be read by every house member. Whole-community items can be read by every signed-in community member.</p><button class="primary">Post topic</button></form>
+</section>
+<section id="fund-approvers" data-screen="fund-approvers" data-ask="TA-11" hidden>
+<div class="heading"><h1 tabindex="-1">Add an approver</h1><button class="review-chip" type="button" data-review="11" aria-label="Review note 11">11</button></div>
+<aside class="review-note" hidden><strong>11. Founder answer applied</strong><p>The canvas does not silently change the approval rule when adding a signer. This is a local mock of the actual named approvers/rule, not a new authority to change them without the fund’s own authorization.</p></aside>
+<p id="approvers-current">The fund starts with Avery, the organizer, as its only approver. Add the people your house chooses; the fund’s approval rule is a separate choice.</p><form id="approvers-form"><label>Person<select id="new-approver"><option>Maya</option><option>Riley</option></select></label><label>Approvals needed after adding this person<select id="fund-approval-choice"><option value="1" selected>1 of the 2 approvers</option><option value="2">Both approvers</option></select></label><p>Check who will be able to approve and how many approvals this fund will need.</p><button class="primary">Preview these approvers</button></form><div id="approver-preview" class="panel" hidden><h2>Check this fund change</h2><p id="approver-summary"></p><button class="primary" id="confirm-approver">Confirm in this example</button><a href="#fund">Keep the current approvers</a></div>
+</section>
+<section id="payment" data-screen="payment" data-ask="TA-11" hidden>
+<div class="heading"><h1 tabindex="-1">Propose a payment</h1><button class="review-chip" type="button" data-review="11" aria-label="Review note 11">11</button></div>
+<aside class="review-note" hidden><strong>11. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<span class="badge">Practice money · no value</span><form data-next="fund" data-confirmation="The practice payment is shown for review in this example. Nothing is sent."><label>Agreed decision<select required><option>Repaint the shared hallway</option></select></label><label>Pay to<input required value="Northside Paint"></label><label>Amount in dollars<input type="number" min="0.01" step="0.01" value="85.00" required></label><label>What is this for?<textarea required>Paint for the shared hallway, carrying out the linked house decision.</textarea></label><p>Only the fund’s approvers can approve this payment under its current approval rule. A recorded house decision does not send money by itself.</p><button class="primary">Send to the fund’s approvers</button></form>
+</section>
+<section id="leave" data-screen="leave" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Leave Willow House?</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Latest LEAVER-WORDS section 1. Voluntary leaving has no safety checkbox. It is separate from a site account closing.</p></aside>
+<p>You’ll still be able to read the pages you wrote in this house and all replies under them, including replies added after you leave.</p><p>You won’t be able to edit, delete, comment or react in this house, and you’ll stop receiving its notices. House-only pages you only commented on will stay closed to you.</p><form data-next="left"><button class="primary">Leave this house</button><a class="button" href="#roster">Stay in this house</a></form>
+</section>
+<section id="left" data-screen="left" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">You’ve left Willow House. You can still read your pages and their replies.</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<a class="button" href="#retained-page">Read a page you wrote</a><a class="button" href="#comment-only-denied">Example: a page you only commented on</a>
+</section>
+<section id="remove" data-screen="remove" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Remove Sam from Willow House?</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Latest founder “Both sgtm”: comment-only pages stay closed; organizer safety closure is an explicit choice, off by default, after a real removal. This mock does not claim a removal alone selected safety.</p></aside>
+<p>Sam will still be able to read the pages they wrote here and all replies under them, including later replies, unless you choose the safety option below. House-only pages they only commented on will stay closed to them.</p><p>They won’t be able to edit, delete, comment or react in this house, and they’ll stop receiving its notices. Removing house membership does not close their site account.</p><form id="remove-member-form"><label class="choice"><input type="checkbox" id="close-reading"> Close Sam’s continued reading access for safety.</label><p>Off by default. Choose this to close their continued access to house-only pages they wrote and the replies under them.</p><p id="safety-warning" class="privacy" hidden>Sam will lose continued access to their house-only pages and replies too.</p><button class="primary">Remove from this house</button><a class="button" href="#roster">Keep as a member</a></form>
+</section>
+<section id="removed" data-screen="removed" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Sam has been removed from Willow House. They can still read their pages and the replies under them.</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<a class="button" href="#retained-removed">See what Sam reads</a><a class="button" href="#retained-member">See the current member’s notice</a>
+</section>
+<section id="removed-safety" data-screen="removed-safety" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Sam has been removed from Willow House. Their continued reading access was closed for safety.</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<a class="button" href="#safety-denied">See the refusal</a>
+</section>
+<section id="retained-page" data-screen="retained-page" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Keeping the side entrance clear</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Published earlier and later replies remain readable under the author’s page. There are no edit/delete/comment/reaction or notice controls. Pages only commented on stay closed under house-only audience.</p></aside>
+<p class="lead">A page Sam wrote · This house only</p><p>Please leave a clear path to the side entrance while the steps are repaired.</p><h2>Replies</h2><p><strong>Maya · Nov 11</strong> We can keep the entrance clear during the repair.</p><p><strong>Riley · Nov 14, after Sam left</strong> The side entrance is open, and the new handrail is ready.</p><p class="privacy">You left Willow House on November 13, 2026. You can read this page and all its replies, including new ones. You can no longer edit, delete, comment or react in this house, or receive its notices.</p><a class="button" href="#community">Back to the community</a>
+</section>
+<section id="retained-removed" data-screen="retained-removed" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Keeping the side entrance clear</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Published earlier and later replies remain readable under the author’s page. There are no edit/delete/comment/reaction or notice controls. Pages only commented on stay closed under house-only audience.</p></aside>
+<p class="lead">A page Sam wrote · This house only</p><p>Please leave a clear path to the side entrance while the steps are repaired.</p><h2>Replies</h2><p><strong>Maya · Nov 11</strong> We can keep the entrance clear during the repair.</p><p><strong>Riley · Nov 14, after Sam left</strong> The side entrance is open, and the new handrail is ready.</p><p class="privacy">You were removed from Willow House on November 13, 2026. You can read this page and all its replies, including new ones. You can no longer edit, delete, comment or react in this house, or receive its notices.</p><a class="button" href="#community">Back to the community</a>
+</section>
+<section id="retained-member" data-screen="retained-member" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Keeping the side entrance clear</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Only current members see the retained-reading banner. The actual recorded departure date is used; omit the banner after confirmed safety closure.</p></aside>
+<p class="privacy">Sam left this house on November 13, 2026 and can still read this page and its replies.</p><p>To keep the next part of this conversation with current house members, start a new house-only page.</p><p class="lead">A page Sam wrote · This house only</p><p>Please leave a clear path to the side entrance while the steps are repaired.</p><h2>Replies</h2><p><strong>Maya · Nov 11</strong> We can keep the entrance clear during the repair.</p><p><strong>Riley · Nov 14, after Sam left</strong> The side entrance is open, and the new handrail is ready.</p><form data-next="retained-member" data-confirmation="Your reply is shown in this example. Sam can still read replies under this page."><label>Add a reply<textarea required></textarea></label><button>Post comment</button></form><a class="button" href="#topic-new">Start a new house-only page</a>
+</section>
+<section id="safety-denied" data-screen="safety-denied" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Access denied</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Safety refusal contains no private page title, body or replies. Wider public/community audiences remain separate; this choice does not turn a public page private.</p></aside>
+<p>You were removed from Willow House on November 13, 2026. Your continued access to house-only pages you wrote and their replies was closed for safety.</p><a class="button" href="#community">Back to the community</a>
+</section>
+<section id="comment-only-denied" data-screen="comment-only-denied" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">You can’t read this page</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Founder answer recorded 2026-11-12. This is a screen design, not a claim that the corresponding product flow is live.</p></aside>
+<p>House-only pages you only commented on stay closed after you leave the house.</p><a class="button" href="#community">Back to the community</a>
+</section>
+<section id="community" data-screen="community" data-ask="TA-02" hidden>
+<div class="heading"><h1 tabindex="-1">Community home</h1><button class="review-chip" type="button" data-review="2" aria-label="Review note 2">2</button></div>
+<aside class="review-note" hidden><strong>2. Founder answer applied</strong><p>Neutral return destination for the departure examples; no house-only page title, text or new community-template structure is shown.</p></aside>
+<p class="lead">Find pages shared with the whole community and groups you belong to.</p>
+</section>
+</main>
+</div>
+<footer data-ask="TA-01">Willow House · a community on LocalNodes · Open source</footer>
+<div id="flash" data-ask="TA-08" role="status" hidden>
+</div>
+<script id="canvas-model">const CanvasModel={
+required(size,numerator=2,denominator=3){if(!Number.isInteger(size)||size<1)throw Error('Add the people who can respond before opening this decision.');if(!Number.isInteger(numerator)||!Number.isInteger(denominator)||numerator<1||denominator<1||numerator>denominator)throw Error('Choose a share greater than zero and no greater than all of the roster.');return Math.ceil(size*numerator/denominator)},
+round(roster,numerator=2,denominator=3){return Object.freeze({roster:Object.freeze([...roster]),required:this.required(roster.length,numerator,denominator),method:'consensus'})},
+consensus(round,agree,aside,block,deadline=false){const responded=agree+aside+block;if(round.method!=='consensus')throw Error('Voting outcomes are not part of this example.');if([agree,aside,block].some(n=>!Number.isInteger(n)||n<0)||responded>round.roster.length)throw Error('Invalid response counts.');if(agree===round.roster.length)return'agreed-early';if(!deadline)return'open';if(block>0)return'not-agreed-block';if(responded<round.required)return'not-agreed-responses';if(agree<1)return'not-agreed-no-agree';return'agreed-deadline'}
+};</script>
+<script id="canvas-ui">const screens=[...document.querySelectorAll('[data-screen]')];
+function show(){const id=location.hash.slice(1)||'setup',active=screens.find(x=>x.id===id)||screens[0];screens.forEach(x=>x.hidden=x!==active);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+active.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.title=active.querySelector('h1').textContent+' · Willow House';active.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)}
+window.addEventListener('hashchange',show);show();
+const $=id=>document.getElementById(id);
+$('review').addEventListener('change',e=>{document.body.classList.toggle('review-on',e.target.checked);$('example-tools').hidden=!e.target.checked;if(!e.target.checked)document.querySelectorAll('.review-note').forEach(x=>x.hidden=true)});
+document.querySelectorAll('[data-review]').forEach(x=>x.addEventListener('click',()=>{const note=x.closest('section').querySelector('.review-note');note.hidden=!note.hidden}));
+$('confirm').addEventListener('change',e=>$('confirm-button').disabled=!e.target.checked);
+let timer;function flash(text){const el=$('flash');el.textContent=text;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,6500)}
+document.querySelectorAll('form[data-next]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();if(!f.reportValidity())return;if(f.closest('section').id==='setup')$('preview-join').textContent=document.querySelector('input[name=join]:checked').value==='invite'?'By invitation':'Request to join, with organizer approval';if(f.closest('section').id==='setup-preview')applyDraftRules();if(f.closest('section').id==='proposal')saveOpeningExample();if(f.dataset.confirmation)flash(f.dataset.confirmation);location.hash=f.dataset.next}));
+document.querySelectorAll('[data-message]').forEach(x=>x.addEventListener('click',()=>flash(x.dataset.message)));
+function blockReason(input,textarea){textarea.required=input;textarea.setCustomValidity(input&&!textarea.value.trim()?'Write a reason for your block.':'')}
+document.querySelectorAll('#respond input[name=response]').forEach(r=>r.addEventListener('change',()=>{const b=$('response-block').checked,t=$('response-reason');blockReason(b,t);$('reason-hint').textContent=b?'Needed for a block':'Optional';t.placeholder=b?'What is the concern, and what change would let you agree?':'What would help the house move forward?'}));
+$('response-reason').addEventListener('input',()=>blockReason($('response-block').checked,$('response-reason')));
+$('missing-source').addEventListener('click',()=>$('assistant-answer').textContent='I can’t find a source for that in your library. Add a relevant document or check the decision register yourself.');
+$('assistant-form').addEventListener('submit',e=>{e.preventDefault();if(e.target.reportValidity())$('assistant-answer').textContent='Add the issue to the maintenance list and include a photo if you have one. Source: Repair request guide [1]. This is the cited example answer.'});
+const defaults=()=>({shared:{n:2,d:3,days:7},money:{n:2,d:3,days:7},change:{n:2,d:3,days:14},split:false});let draftRules=defaults(),activeRules=defaults();
+function refreshOpening(){const key=$('decision-kind').value,kind=key==='change'?'changing the rules':key==='everyday'?'everyday decisions':'money decisions',rule=activeRules[key==='change'?'change':key==='money'&&activeRules.split?'money':'shared'],needed=CanvasModel.required(12,rule.n,rule.d);$('opening-rule-help').textContent=rule.n===2&&rule.d===3?'That is two-thirds of the roster, rounded up when the decision opens. Its required number stays the same if the roster changes later.':'Choose a share of the whole roster. Each decision rounds it up to people when it opens. That decision keeps its required number even if the roster changes later.';$('opening-rule').textContent=`House rule for ${kind}: ${needed===12?'all 12':'at least '+needed+' of the 12'} people on this decision’s roster must respond within ${rule.days} days. Someone must agree, and there must be no blocks. It closes early only if all 12 agree.`;const date=new Date(Date.UTC(2026,10,12,1));date.setUTCDate(date.getUTCDate()+rule.days);$('opening-deadline').textContent='Respond by: '+new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date)}
+function applyDraftRules(){activeRules=JSON.parse(JSON.stringify(draftRules));refreshOpening();const line=(rule)=>`${rule.n===rule.d?'Everyone on the opening roster':'At least '+rule.n+' of every '+rule.d+' people on the roster'} must respond within ${rule.days} ${rule.days===1?'day':'days'}.`;$('current-rule-shared').textContent=(activeRules.split?'Everyday decisions: ':'Everyday and money decisions: ')+line(activeRules.shared)+(activeRules.split?' Money decisions: '+line(activeRules.money):'');$('current-rule-change').textContent='Changing the rules: '+line(activeRules.change)}
+function saveOpeningExample(){const key=$('decision-kind').value,rule=activeRules[key==='change'?'change':key==='money'&&activeRules.split?'money':'shared'];const saved=CanvasModel.round(Array.from({length:12},(_,i)=>i),rule.n,rule.d);$('respond-counts').innerHTML='Facilitator: Avery · '+($('decision-audience').value==='house'?'This house only':'Whole community')+'<br>Responded: 9 of 12 · Needed: '+saved.required+' · Agreed: 7 · Standing aside: 2 · Blocking: 0 · No response: 3';$('respond-deadline').textContent='Open · '+$('opening-deadline').textContent}
+$('decision-kind').addEventListener('change',refreshOpening);$('use-default-rules').addEventListener('click',()=>{draftRules=defaults();$('preview-shared').textContent='Consensus. At least two-thirds of the roster responds within 7 days. Someone agrees, nobody blocks; only everyone agreeing closes early.';$('preview-change').textContent='The same response share within 14 days.'});
+function share(key){const value=$(key+'-share').value;return value==='custom'?[Number($(key+'-numerator').value),Number($(key+'-denominator').value)]:value.split('/').map(Number)}
+function refreshShare(key){$(key+'-custom').hidden=$(key+'-share').value!=='custom';$(key+'-numerator').disabled=$(key+'-denominator').disabled=$(key+'-custom').hidden;try{const[n,d]=share(key);$(key+'-people').textContent=`For 12 people, ${n} of every ${d} means at least ${CanvasModel.required(12,n,d)} must respond. That decision keeps its required number even if the roster changes later.`}catch(error){$(key+'-people').textContent=error.message}}
+for(const key of ['shared','money','change'])refreshShare(key);
+for(const key of ['shared','money','change'])for(const suffix of ['share','numerator','denominator'])$(key+'-'+suffix).addEventListener('input',()=>refreshShare(key));
+$('split-money').addEventListener('change',()=>{const split=$('split-money').checked;$('money-rule').hidden=!split;document.querySelector('[data-rule=shared] legend').textContent=split?'Everyday decisions':'Everyday and money decisions';if(split)for(const suffix of ['share','numerator','denominator','days'])$('money-'+suffix).value=$('shared-'+suffix).value;refreshShare('money')});
+$('rules-form').addEventListener('submit',e=>{e.preventDefault();$('rules-error').hidden=true;try{for(const key of ['shared',...($('split-money').checked?['money']:[]),'change']){const[n,d]=share(key);CanvasModel.required(12,n,d);if(!$(key+'-days').value.trim())throw Error('Enter the number of days people have to respond.');const days=Number($(key+'-days').value);if(!Number.isInteger(days)||days<1)throw Error('Allow at least one whole day for responses.')}const[n,d]=share('shared'),[cn,cd]=share('change');if(cn*d<n*cd)throw Error('Changing the rules must need at least as large a share of the roster to respond as everyday and money decisions.');if(Number($('change-days').value)<Number($('shared-days').value))throw Error('Give people at least as long to change the rules as they have for everyday and money decisions.');if($('split-money').checked){const[mn,md]=share('money');if(cn*md<mn*cd)throw Error('Changing the rules must need at least as large a share of the roster to respond as everyday and money decisions.');if(Number($('change-days').value)<Number($('money-days').value))throw Error('Give people at least as long to change the rules as they have for everyday and money decisions.')}draftRules={split:$('split-money').checked};for(const key of ['shared','money','change']){const[n,d]=share(key);draftRules[key]={n,d,days:Number($(key+'-days').value)}}const label=(n,d)=>n===d?'Everyone on the opening roster':`At least ${n} of every ${d} people on the roster`;$('preview-shared').textContent=`Consensus. ${label(n,d)} must respond within ${$('shared-days').value} days. Someone agrees, nobody blocks; only everyone agreeing closes early.`+($('split-money').checked?` Money decisions: ${label(...share('money'))} must respond within ${$('money-days').value} days.`:'');$('preview-change').textContent=`Consensus. ${label(cn,cd)} must respond within ${$('change-days').value} days. Someone agrees, nobody blocks; only everyone agreeing closes early.`;location.hash='setup-preview'}catch(error){$('rules-error').textContent=error.message;$('rules-error').hidden=false}});
+function votingDesign(){const voting=$('design-method').value==='voting';$('design-threshold').hidden=!voting;$('design-consensus').hidden=voting;$('design-agreement-example').textContent=$('design-agreement').value==='majority'?'If 8 respond, a majority needs 5 agreeing.':'If 8 respond, two-thirds needs 6 agreeing.'}
+$('design-method').addEventListener('change',votingDesign);$('design-agreement').addEventListener('change',votingDesign);
+$('last-response-form').addEventListener('change',()=>{const choice=document.querySelector('input[name=last-response]:checked')?.value;$('last-agree-warning').hidden=choice!=='agree';blockReason(choice==='block',$('last-reason'))});
+$('last-reason').addEventListener('input',()=>blockReason(document.querySelector('input[name=last-response]:checked')?.value==='block',$('last-reason')));
+$('last-response-form').addEventListener('submit',e=>{e.preventDefault();if(!e.target.reportValidity())return;const choice=document.querySelector('input[name=last-response]:checked').value;const round=CanvasModel.round(Array.from({length:12},(_,i)=>i));const result=CanvasModel.consensus(round,11+(choice==='agree'?1:0),choice==='aside'?1:0,choice==='block'?1:0);if(result==='agreed-early')location.hash='early-agreed';else{flash('Your response is recorded in this example. It stays open until the deadline unless everyone agrees.');location.hash='respond'}});
+$('close-reading').addEventListener('change',e=>$('safety-warning').hidden=!e.target.checked);
+$('remove-member-form').addEventListener('submit',e=>{e.preventDefault();location.hash=$('close-reading').checked?'removed-safety':'removed'});
+let approverDraft=null;const fundSigners=['Avery'],housePeople=['Avery','Maya','Sam','Jordan','Riley','Noor','Eli','Casey','Alex','Robin','Quinn','Jamie'];let fundNeeded=1;function refreshApproverForm(){const people=housePeople.filter(name=>!fundSigners.includes(name));$('new-approver').replaceChildren(...people.map(name=>new Option(name,name)));$('fund-approval-choice').replaceChildren(...Array.from({length:fundSigners.length+1},(_,i)=>new Option(`${i+1} of the ${fundSigners.length+1} approvers`,String(i+1))));$('fund-approval-choice').value=String(fundNeeded);$('approvers-current').textContent='Current approvers: '+fundSigners.join(', ')+'. The fund’s approval rule is a separate choice.';$('approver-preview').hidden=true}refreshApproverForm();$('approvers-form').addEventListener('submit',e=>{e.preventDefault();if(!e.target.reportValidity()||!$('new-approver').value)return;approverDraft={name:$('new-approver').value,needed:Number($('fund-approval-choice').value)};$('approver-summary').textContent=`Approvers: ${[...fundSigners,approverDraft.name].join(', ')}. Needed to pay: ${approverDraft.needed} of ${fundSigners.length+1} approvals.`;$('approver-preview').hidden=false});
+$('confirm-approver').addEventListener('click',()=>{if(!approverDraft||fundSigners.includes(approverDraft.name))return;fundSigners.push(approverDraft.name);fundNeeded=approverDraft.needed;$('fund-signers').textContent=fundSigners.join(', ');$('fund-threshold').textContent=`${fundNeeded} of ${fundSigners.length} approvals, under this fund’s current rule`;$('payment-progress').textContent=`0 approvals · ${fundNeeded} needed under the fund’s current rule.`;refreshApproverForm();location.hash='fund';flash('Approvers changed in this example only. Nothing was submitted to a fund.')});
+</script>
+</body>
+</html>

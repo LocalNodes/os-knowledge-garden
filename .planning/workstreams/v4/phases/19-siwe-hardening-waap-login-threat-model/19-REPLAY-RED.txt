@@ -1,0 +1,33 @@
+clone commit: 22d8e9a4fe42abf27fdb1c439948f7309367d50c (siwe_login 1.0.x)
+docker run --rm --network ddev-fresh3_default --user 501:20 -e HOME=/tmp -e SIMPLETEST_DB=mysql://db:db@db:3306/db -e SIMPLETEST_BASE_URL=http://web -v /Users/proofoftom/Code/os-decoupled/fresh3:/var/www/html -w /var/www/html --entrypoint "" ddev/ddev-webserver:v1.24.6-fresh3-built php8.3 vendor/bin/phpunit -c /var/www/html/html/core/phpunit.xml --log-junit /var/www/html/repos/.replay-red-junit.xml repos/siwe_login/tests/src/Kernel/ReplayTest.php
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing Drupal\Tests\siwe_login\Kernel\ReplayTest
+FF                                                                  2 / 2 (100%)
+
+Time: 00:05.295, Memory: 4.00 MB
+
+There were 2 failures:
+
+1) Drupal\Tests\siwe_login\Kernel\ReplayTest::testReplayOfSameMessageAndSignatureIsRejected
+Replayed signature was accepted: {"success":true,"user":{"uid":"1","name":"0xf39f...2266","address":"0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"}} (HTTP 200)
+Failed asserting that false is true.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/repos/siwe_login/tests/src/Kernel/ReplayTest.php:64
+/var/www/html/repos/siwe_login/tests/src/Kernel/ReplayTest.php:32
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+2) Drupal\Tests\siwe_login\Kernel\ReplayTest::testClientSuppliedFieldsCannotOverrideSignedMessage
+Client-supplied domain/nonce overrode the signed message: {"success":true,"user":{"uid":"1","name":"0xf39f...2266","address":"0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"}} (HTTP 200)
+Failed asserting that false is true.
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:56
+/var/www/html/repos/siwe_login/tests/src/Kernel/ReplayTest.php:64
+/var/www/html/repos/siwe_login/tests/src/Kernel/ReplayTest.php:56
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+FAILURES!
+Tests: 2, Assertions: 13, Failures: 2.

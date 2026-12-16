@@ -12,10 +12,20 @@
  * - Once the button is there, the controls are marked ready: the wrapper
  *   shows, the link takes button semantics (Enter and Space), and a click
  *   clicks the top-bar button.
- * - If the button, or the whole top-bar block, is gone when a ready control
- *   is clicked, the control drops back to its plain state and the visitor is
- *   taken to the password form. A control that goes plain while it has the
- *   focus hands the focus to the form's first field.
+ * - When the sign-in does not open here, the sign-in area
+ *   ([data-ln-signin-area]) says so in one plain line and offers "Email me a
+ *   sign-in link", which gets the keyboard focus. That is when:
+ *   - the button is not there ten seconds after the page is ready;
+ *   - after a click on a control or on the top-bar button, the page shows
+ *     an error message (the sign-in reports its failures only that way);
+ *   - the button, or the whole top-bar block, is gone when a ready control
+ *     is clicked;
+ *   - or, twenty seconds after such a click, the page is still here: then
+ *     the line and the link show without taking the focus, and the open
+ *     sign-in is left alone.
+ *   Nothing here sends a member to a password form. Once the area has said
+ *   so, a click on a plain "Sign in" link offers the emailed link again
+ *   instead of opening the log-in page.
  *
  * It also places the sign-in's "Opening sign-in…" line, which the connector
  * adds to the top of <main>, just under the fixed top bar (see signin.css).
@@ -47,10 +57,60 @@
   }
 
   /**
-   * The first field of the password form a control sits above, if any.
+   * How long the page waits for the sign-in's button, in milliseconds.
    */
-  function firstField(control) {
-    return control.closest('form')?.querySelector('input:not([type="hidden"])') ?? null;
+  const LOAD_WAIT = 10000;
+
+  /**
+   * How long an opened sign-in may take before the emailed link is offered.
+   */
+  const OPEN_WAIT = 20000;
+
+  /**
+   * A Drupal message of the error type, as Drupal.Message and the server
+   * write it.
+   */
+  const ERROR_MESSAGE = '[data-drupal-message-type="error"]';
+
+  /**
+   * The state attribute on a sign-in area: "failed" or "stalled".
+   */
+  const STATE = 'data-ln-signin-state';
+
+  /**
+   * Says in the area that the sign-in did not open, and offers the link.
+   *
+   * @param {HTMLElement} area
+   *   A [data-ln-signin-area].
+   * @param {boolean} failed
+   *   TRUE when the sign-in failed: the emailed link takes the focus. FALSE
+   *   when it is only slow: the focus stays where it is.
+   */
+  function offerEmailLink(area, failed) {
+    if (area.getAttribute(STATE) !== 'failed') {
+      area.setAttribute(STATE, failed ? 'failed' : 'stalled');
+    }
+    const note = area.querySelector('[data-ln-signin-failed]');
+    if (note && note.textContent === '') {
+      note.textContent = note.getAttribute('data-ln-signin-failed');
+    }
+    const link = area.querySelector('a[href$="/user/email-link"]');
+    if (!failed || !link) {
+      return;
+    }
+    // Only take the focus from the page itself or from the sign-in area, not
+    // from a field the visitor is typing in.
+    const active = document.activeElement;
+    if (!active || active === document.body || area.contains(active) || active.closest('[data-siwe-login-waap]')) {
+      link.focus();
+    }
+  }
+
+  /**
+   * Offers the emailed link in every sign-in area on the page.
+   */
+  function offerEverywhere(failed) {
+    document.querySelectorAll('[data-ln-signin-area]').forEach((area) => offerEmailLink(area, failed));
   }
 
   /**
@@ -60,12 +120,13 @@
     control.toggleAttribute(READY, ready);
     const wrap = control.closest('[data-ln-signin-wrap]');
     if (wrap) {
-      // Hiding the wrapper would drop the focus to the page; keep it on the
-      // form below instead.
+      // Hiding the wrapper would drop the focus to the page; the sign-in is
+      // gone, so the emailed link takes it instead.
       const hadFocus = !ready && wrap.contains(document.activeElement);
       wrap.hidden = !ready;
-      if (hadFocus) {
-        firstField(control)?.focus();
+      const area = control.closest('[data-ln-signin-area]');
+      if (hadFocus && area) {
+        offerEmailLink(area, true);
       }
     }
     if (control.tagName === 'A') {
@@ -79,21 +140,40 @@
   }
 
   /**
-   * Takes the visitor to the password form, for when the sign-in is missing.
+   * After a click that opens the sign-in: watches for its failure.
+   *
+   * An error message anywhere on the page fails it; the sign-in puts its
+   * message in Drupal's message area, which it may first create. Still on
+   * the page after OPEN_WAIT, it is only slow: the link is offered, and an
+   * error after that still fails it. Leaving the page, or the next click,
+   * ends the watch.
    */
-  function toPasswordForm(control) {
-    setReady(control, false);
-    if (control.tagName === 'A') {
-      window.location.assign(control.href);
+  let watching = null;
+  function watchOpening() {
+    if (!document.querySelector('[data-ln-signin-area]')) {
       return;
     }
-    // The wrapper sits on the log-in or sign-up page, above its form.
-    const login = Drupal.url('user/login');
-    if (window.location.pathname === login) {
-      firstField(control)?.focus();
-      return;
+    if (watching) {
+      watching.stop();
     }
-    window.location.assign(login + window.location.search);
+    const seen = new Set(document.querySelectorAll(ERROR_MESSAGE));
+    const observer = new MutationObserver(() => {
+      const fresh = [...document.querySelectorAll(ERROR_MESSAGE)].some((message) => !seen.has(message));
+      if (fresh) {
+        stop();
+        offerEverywhere(true);
+      }
+    });
+    const timer = window.setTimeout(() => offerEverywhere(false), OPEN_WAIT);
+    function stop() {
+      observer.disconnect();
+      window.clearTimeout(timer);
+      if (watching && watching.stop === stop) {
+        watching = null;
+      }
+    }
+    observer.observe(document.body, { childList: true, subtree: true });
+    watching = { stop };
   }
 
   /**
@@ -163,36 +243,72 @@
       once('ln-signin-waiting', 'main, [role="main"]', context).forEach((main) => {
         new MutationObserver(() => placeWaiting(main)).observe(main, { childList: true });
       });
+      // Any click that opens the sign-in, the top bar's own button included,
+      // is watched. Capture phase: it runs before the click is handled.
+      once('ln-signin-watch', 'body', context).forEach(() => {
+        document.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target : null;
+          if (target && target.closest(`[data-ln-signin][${READY}], ${BUTTON}`)) {
+            watchOpening();
+          }
+        }, true);
+        window.addEventListener('pagehide', () => watching?.stop());
+      });
       const controls = once('ln-signin', '[data-ln-signin]', context);
       if (!controls.length) {
         return;
       }
+      let loadTimer = null;
       const sync = () => {
         const ready = !!liveButton();
+        if (ready && loadTimer !== null) {
+          window.clearTimeout(loadTimer);
+          loadTimer = null;
+        }
+        let lost = false;
         controls.forEach((control) => {
           if (control.hasAttribute(READY) !== ready) {
+            lost = lost || !ready;
             setReady(control, ready);
           }
         });
+        // The sign-in was here and has gone. While one is open, its own
+        // watch decides; otherwise the emailed link is offered now.
+        if (lost && !watching) {
+          offerEverywhere(true);
+        }
       };
       sync();
+      if (!liveButton()) {
+        loadTimer = window.setTimeout(() => {
+          loadTimer = null;
+          if (!liveButton()) {
+            offerEverywhere(true);
+          }
+        }, LOAD_WAIT);
+      }
       // Watches the whole body, so that the mount itself going counts too.
       new MutationObserver(sync).observe(document.body, { childList: true, subtree: true });
       controls.forEach((control) => {
         control.addEventListener('click', (event) => {
+          const area = control.closest('[data-ln-signin-area]');
           if (!control.hasAttribute(READY)) {
-            // A plain link goes to the log-in page; the hidden form button
-            // has nothing to open.
-            if (control.tagName !== 'A') {
+            // A plain link goes to the log-in page until the area has said
+            // the sign-in does not open here; then it offers the link again.
+            if (control.tagName !== 'A' || area?.getAttribute(STATE) === 'failed') {
               event.preventDefault();
-              toPasswordForm(control);
+              if (area) {
+                offerEmailLink(area, true);
+              }
             }
             return;
           }
           event.preventDefault();
           const button = liveButton();
           if (!button) {
-            toPasswordForm(control);
+            watching?.stop();
+            setReady(control, false);
+            offerEverywhere(true);
             return;
           }
           // A disabled button means a sign-in is already open.

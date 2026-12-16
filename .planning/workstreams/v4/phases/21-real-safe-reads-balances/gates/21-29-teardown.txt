@@ -1,0 +1,73 @@
+# 21-29 teardown of fresh3-p21-a11y (2026-11-07T14:08:06Z)
+
+## Disk before
+/dev/nvme0n1p5  1.2T  1.1T   36G  97% /
+
+## Fixture module before (corrected check, 2026-11-07)
+$ drush config:get core.extension module | grep -E "^[[:space:]]+safe_smart_accounts_rpc_fixture:"
+  safe_smart_accounts_rpc_fixture: 0
+exit=0
+scenario: ok
+
+## Turn the fixture off
+$ drush pmu safe_smart_accounts_rpc_fixture -y
+
+[31mFailed to run drush pmu safe_smart_accounts_rpc_fixture -y: exit status 1[0m
+
+## Fixture module after
+$ drush config:get core.extension module | grep -E "^[[:space:]]+safe_smart_accounts_rpc_fixture:"
+exit=1 (1 = no line: the module is off)
+module.safe_smart_accounts_rpc_fixture: 
+
+## Containers on ddev-fresh3-p21-a11y_default
+ddev-fresh3-p21-a11y-qdrant ddev-fresh3-p21-a11y-web ddev-fresh3-p21-a11y-solr ddev-fresh3-p21-a11y-db 
+
+## Fixture module after, re-checked
+'core.extension:module.safe_smart_accounts_rpc_fixture': null
+
+$ drush config:get core.extension module | grep -cE "^[[:space:]]+safe_smart_accounts_rpc_fixture:"
+0
+
+## Anvil containers on the lane network
+None: the network holds only the site's own web, db, solr and qdrant (listed above). Nothing to disconnect.
+(no anvil container running at all)
+
+## Path confirmed
+site.sh dir: /home/dev/Code/localnodes/fresh3-p21-a11y
+ddev describe: name fresh3-p21-a11y, approot /home/dev/Code/localnodes/fresh3-p21-a11y
+registered worktrees: fresh3-work, repos/safe_smart_accounts and repos/group_treasury each list /home/dev/Code/localnodes/fresh3-p21-a11y (detached)
+
+## Delete (site.sh's documented teardown order)
+$ (cd /home/dev/Code/localnodes/fresh3-p21-a11y && ddev delete -Oy fresh3-p21-a11y)
+[32mImage solr:9-fresh3-p21-a11y-built for project fresh3-p21-a11y was deleted[0m
+[32mProject fresh3-p21-a11y was deleted. Your code and configuration are unchanged.[0m
+[32mOptionally, run `docker builder prune` to clean unused builder cache.[0m
+$ git -C repos/safe_smart_accounts worktree remove --force /home/dev/Code/localnodes/fresh3-p21-a11y/repos/safe_smart_accounts
+ok
+$ git -C repos/group_treasury worktree remove --force /home/dev/Code/localnodes/fresh3-p21-a11y/repos/group_treasury
+ok
+$ rm -rf /home/dev/Code/localnodes/fresh3-p21-a11y/repos/siwe_login
+ok
+$ git -C fresh3-work worktree remove --force /home/dev/Code/localnodes/fresh3-p21-a11y
+error: failed to delete '/home/dev/Code/localnodes/fresh3-p21-a11y': Permission denied
+
+## After
+/home/dev/Code/localnodes/fresh3-p21-a11y
+ddev list rows for p21-a11y: 0
+docker networks for p21-a11y: 0
+fresh3-work worktrees for p21-a11y: 0
+
+## Disk after
+/dev/nvme0n1p5  1.2T  1.1T   37G  97% /
+
+## Leftover dir
+git worktree remove unregistered the worktree but couldn't delete /home/dev/Code/localnodes/fresh3-p21-a11y/.ddev/qdrant/storage (root-owned, written by the qdrant container through its bind mount; 191 MB left). Removed with a root container on that path only, then the rest of the dir:
+$ docker run --rm --entrypoint '' -v /home/dev/Code/localnodes/fresh3-p21-a11y/.ddev/qdrant:/q ddev/ddev-webserver:v1.25.4-fresh3-p21-built rm -rf /q/storage
+ok
+$ rm -rf /home/dev/Code/localnodes/fresh3-p21-a11y
+ok
+ls: cannot access '/home/dev/Code/localnodes/fresh3-p21-a11y': No such file or directory
+
+## Disk after (final)
+/dev/nvme0n1p5  1.2T  1.1T   37G  97% /
+available KB: 38613084

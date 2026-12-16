@@ -82,7 +82,9 @@ final class NoticeDepartureAccessTest extends GroupAccessKernelTestBase {
     $cleanup = $this->container->get('localnodes_platform.group_notice_cleanup');
     $ids = array_map(static fn ($activity) => $activity->id(), array_values($activities));
     $report = $activities['content_reported'];
-    $reportAlert = $permission === 'view inappropriate reports';
+    // The item is for its group's members only, so a report on it gives a
+    // site-wide report reader no generic alert either.
+    $reportAlert = FALSE;
     foreach ([$member, $manager, $never] as $account) {
       $full = $permission === 'bypass node access' && $account->id() === $never->id();
       foreach ($activities as $activity) {
@@ -100,9 +102,9 @@ final class NoticeDepartureAccessTest extends GroupAccessKernelTestBase {
       $expectedRows = array_map(static fn ($activity) => [(int) $never->id(), (int) $activity->id()], array_values($activities));
     }
     $rows = $db->select('user_activity_digest', 'd')->fields('d', ['uid', 'activity'])->orderBy('uid')->orderBy('activity')->execute()->fetchAll();
-    $this->assertSame($expectedRows, array_map(static fn ($row) => [(int) $row->uid, (int) $row->activity], $rows), 'The final check deletes ineligible rows and retains only generic report alerts.');
+    $this->assertSame($expectedRows, array_map(static fn ($row) => [(int) $row->uid, (int) $row->activity], $rows), 'The final check deletes ineligible rows, a report alert on a members-only item among them.');
     $manager->removeRole('notice_manager')->save();
-    $this->assertNull($cleanup->filterDigest(['uid' => $manager->id(), 'activities' => [$report->id()]]), 'Revoking report permission also revokes the generic alert.');
+    $this->assertNull($cleanup->filterDigest(['uid' => $manager->id(), 'activities' => [$report->id()]]), 'No generic alert without the report permission either.');
     $this->addMember($group, $member);
     $this->container->get('entity_type.manager')->getAccessControlHandler('node')->resetCache();
     $this->assertTrue($private->access('view', $member), 'A real member can read the same private page.');

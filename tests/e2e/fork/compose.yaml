@@ -12,7 +12,8 @@ services:
   anvil-ethereum-sepolia:
     profiles: [ethereum_sepolia]
     container_name: fresh3-e2e-anvil-ethereum-sepolia
-    image: ghcr.io/foundry-rs/foundry:v1.8.6@sha256:4a16a86f41d30418fbdca47ce2868121bbb0aeaa0a34bde2dd1e2911c4be2464
+    # A local image may stand in for the pinned one (LN_FORK_IMAGE); the default is the pinned image.
+    image: ${LN_FORK_IMAGE:-ghcr.io/foundry-rs/foundry:v1.8.6@sha256:4a16a86f41d30418fbdca47ce2868121bbb0aeaa0a34bde2dd1e2911c4be2464}
     command: ["anvil --host 0.0.0.0 --port 8545 ${LN_ANVIL_ARGS_ETHEREUM_SEPOLIA:-}"]
     environment:
       LN_FORK_URL: ${LN_FORK_URL_ETHEREUM_SEPOLIA:-}
@@ -25,7 +26,8 @@ services:
   anvil-base-sepolia:
     profiles: [base_sepolia]
     container_name: fresh3-e2e-anvil-base-sepolia
-    image: ghcr.io/foundry-rs/foundry:v1.8.6@sha256:4a16a86f41d30418fbdca47ce2868121bbb0aeaa0a34bde2dd1e2911c4be2464
+    # A local image may stand in for the pinned one (LN_FORK_IMAGE); the default is the pinned image.
+    image: ${LN_FORK_IMAGE:-ghcr.io/foundry-rs/foundry:v1.8.6@sha256:4a16a86f41d30418fbdca47ce2868121bbb0aeaa0a34bde2dd1e2911c4be2464}
     command: ["anvil --host 0.0.0.0 --port 8545 ${LN_ANVIL_ARGS_BASE_SEPOLIA:-}"]
     environment:
       LN_FORK_URL: ${LN_FORK_URL_BASE_SEPOLIA:-}

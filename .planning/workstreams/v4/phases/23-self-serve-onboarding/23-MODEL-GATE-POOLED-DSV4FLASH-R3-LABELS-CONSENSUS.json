@@ -1,0 +1,167 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; deepseek/deepseek-v4-flash pooled re-gate run 3 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 276-300; 2026-11-08",
+ "counts": {
+  "supported": 10,
+  "partly": 4,
+  "not": 0,
+  "labelled": 14,
+  "agreement": 13,
+  "members_only_partly_or_not": 1
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt defines bioregionalism as reorganizing life around the natural boundaries of the ecosystems that host and sustain us.",
+   "second_reason": "The excerpt defines bioregionalism as organizing life around the natural boundaries of sustaining ecosystems."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt describes it as the tradition of organizing human life around watersheds and living landscapes rather than administrative abstractions.",
+   "second_reason": "The excerpt explicitly describes organizing human life around watersheds and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt states the ethical premise drawn from cosmopolitanism: universal empowerment with human ingenuity, and local production supporting the planetary commons.",
+   "second_reason": "The excerpt explicitly states the cosmopolitan ethical premise, universal empowerment, local livelihoods and problem solving, and support for planetary commons."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt quotes Ramos's definition and lists six enabling trends and three obstacles.",
+   "second_reason": "The definition is attributed to Ramos, who explicitly lists six enabling trends and three obstacles."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The open/transparent/decentralized quotes are present, but the excerpt never labels the centralized-decision quote as 'firm production'; that attribution is inferred.",
+   "second_reason": "The excerpt states the quoted characteristics and centralized decision process, but does not explicitly identify that process with firm production."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "Market-production quote is present, but no excerpt says commons-based peer production does not rely on price signals.",
+   "second_reason": "The market pricing mechanism is explicit, but volunteers and intrinsic motivations do not establish that peer production never relies on price signals."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler quote matches the sentence verbatim.",
+   "second_reason": "The excerpt explicitly states both the rejection of asymmetric exclusion and the shared availability of inputs and outputs."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "Accumulation-of-commons quote is present, but attributing capital accumulation to market or firm production is not stated.",
+   "second_reason": "The commons accumulation contrast is explicit, but the excerpt does not attribute capital accumulation specifically to market or firm production."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Commons Transition Plan is listed under 'Related P2P Transition Proposals'.",
+   "second_reason": "The Commons Transition Plan explicitly appears under the heading Related P2P Transition Proposals."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt says the plan broadens and deepens the call to commons-based infrastructures beyond knowledge.",
+   "second_reason": "The excerpt explicitly states that the plan extends commons infrastructures beyond knowledge to other social and productive activities."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt gives the definition 'Peer production which is based upon commons and which creates new commons'.",
+   "second_reason": "The quoted description appears directly in the excerpt, which also describes contributors creating shared resources."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "Both excerpts mark the statement as 'Fictional:'; the sentence drops that qualifier and presents it as fact.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill in the fictional notes."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of the ecosystems that host and sustain us.",
+   "second_reason": "The excerpt explicitly defines bioregionalism as reorganizing social and economic life around the natural boundaries of sustaining ecosystems."
+  }
+ ]
+}

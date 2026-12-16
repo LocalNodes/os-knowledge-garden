@@ -1,0 +1,310 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; qwen/qwen3.8-27b pooled re-gate run 1 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 76-100; 2026-11-08",
+ "counts": {
+  "supported": 25,
+  "partly": 2,
+  "not": 0,
+  "labelled": 27,
+  "agreement": 27,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of the ecosystems that host and sustain us.",
+   "second_reason": "The excerpt explicitly defines bioregionalism as reorganizing social and economic life around ecosystem boundaries."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt calls it the tradition of organizing human life around watersheds and living landscapes rather than administrative abstractions.",
+   "second_reason": "The excerpt directly describes this tradition using watersheds, living landscapes, and administrative abstractions."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt's definition matches nearly verbatim: globally distributed knowledge commons together with emerging capacity for localized production of value.",
+   "second_reason": "The excerpt explicitly gives this definition of cosmo-localization."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Cosmo-Local Reader quote covers the design commons, high-to-low tech local production, the cosmopolitan ethical premise and reciprocal support for planetary commons.",
+   "second_reason": "The excerpt states the production process, cosmopolitan ethical premise, local empowerment, and reciprocal support for planetary wellbeing."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "Ramos's six trends and three obstacles are listed, but 'mainly associated with' overstates it; the entry also draws on the Reader and others.",
+   "second_reason": "Ramos's definitions, six trends, and three obstacles are stated, but the claim that the idea is mainly associated with him is unsupported."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt cites the Cosmolocal Reader, edited by Ramos, Bauwens, Ede and Wong.",
+   "second_reason": "The bibliographic entry identifies the Cosmolocal Reader and names all four editors."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Benkler/Wikipedia description matches: many people coordinated, usually via internet, into large projects, mostly without hierarchy or financial compensation.",
+   "second_reason": "The excerpt explicitly describes large-scale coordination, usual internet assistance, and mostly absent traditional hierarchy or financial compensation."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes firm production as a centralized decision process deciding what has to be done and by whom.",
+   "second_reason": "The excerpt explicitly defines firm production through centralized decisions about tasks and who performs them."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt says market-based production tags different prices to different jobs, attracting anyone interested in the job.",
+   "second_reason": "The excerpt states that different job prices attract people interested in performing those jobs."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Krowne's definition: volunteers contribute components, a process combines them into a unified work, covering software, data, books, encyclopedias.",
+   "second_reason": "Krowne's definition states volunteer contributions, their combination into unified works, and all listed output examples."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler says 'commons-based' means not built around the asymmetric exclusion typical of property.",
+   "second_reason": "Benkler explicitly says the label emphasizes cooperative enterprises not built around the asymmetric exclusion typical of property."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quote cites a wide range of reasons, passion for their area of expertise, and reveling in creating something new or better.",
+   "second_reason": "The excerpt states varied motivations, passion for expertise, and enjoyment of creating something new or better."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt names a non-region-specific adaptation of the first plan by Bauwens for the FLOK Society, Ecuadorian, with the floksociety.org plan dated 2014.",
+   "second_reason": "The excerpt identifies the non-region-specific adaptation, Bauwens, the FLOK Society Project, Ecuador, and 2014."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Under 'Related P2P Transition Proposals' the Plan is listed alongside Las Indias, which summarizes p2p thinking from 2012-2013.",
+   "second_reason": "The excerpt lists the Plan and Las Indias under the stated heading and gives the 2012–2013 period."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Wikipedia quote matches: coined by Benkler, large numbers coordinated via internet, mostly without hierarchy or financial compensation.",
+   "second_reason": "The excerpt attributes the term to Benkler and states the coordination, internet, hierarchy, and compensation characteristics."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the co-ownership/communal stewardship distinction and that CBPP covers many types of intellectual output.",
+   "second_reason": "The excerpt explicitly identifies communal ownership or stewardship as the distinction and describes diverse intellectual outputs."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The grouping and the 'mode of production' description are supported; the claim that no direct link is spelled out is an inference no excerpt states.",
+   "second_reason": "The listing and production-model description are supported, but excerpts cannot establish that the complete pages contain no further direct link."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill within the fictional notes."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-11",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The comment by fictional_steward reads 'a fictional members reply' and shows 0 likes and Dislike 0 on that post.",
+   "second_reason": "The excerpt identifies the commenter, reply text, parent post, and zero likes and dislikes."
+  },
+  {
+   "id": "S20",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The fictional file explicitly states that the members' tool ledger is in the green tin under the potting bench."
+  },
+  {
+   "id": "S21",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The excerpt states the annual timing and its relationship to frogs leaving and newts settling for winter."
+  },
+  {
+   "id": "S22",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt gives a yearly cleanup, raking out a third of the weed, leaving it overnight so creatures crawl back.",
+   "second_reason": "The excerpt states the annual cleanup, one-third removal, overnight placement, and purpose of letting creatures return to the water."
+  },
+  {
+   "id": "S23",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The excerpt explicitly states the meeting location and monthly timing."
+  },
+  {
+   "id": "S24",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt quotes this exact definition of bioregionalism.",
+   "second_reason": "The sentence matches the excerpt's explicit definition of bioregionalism."
+  },
+  {
+   "id": "S25",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt describes bioregionalism as the tradition of organizing human life around watersheds and living landscapes rather than administrative abstractions.",
+   "second_reason": "The excerpt directly describes organizing human life around watersheds and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S26",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Excerpt gives this definition nearly verbatim: dynamic potentials of the globally distributed knowledge commons with emerging localized production of value.",
+   "second_reason": "The excerpt explicitly defines cosmo-localization through global knowledge commons and emerging localized production capacity."
+  },
+  {
+   "id": "S27",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Closely paraphrases the Cosmo-Local Reader definition and its ethical premise, including reciprocal support of the planetary commons.",
+   "second_reason": "The excerpt states the shared knowledge process, technological capacity, cosmopolitan premise, universal empowerment, and reciprocal support for planetary commons."
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "note": "Sub-labels for the consensus partly items of qwen/qwen3.8-27b pooled run 1 (23-MODEL-GATE-POOLED-run.jsonl lines 76-100); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 1,
+  "misattribution": 1,
+  "partly": 2,
+  "agreement": 1
+ },
+ "items": [
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "misattribution",
+   "claude": "misattribution",
+   "second": "loose",
+   "claude_reason": "The sentence says 'the entry' (Cosmo-Localization) draws extensively on Ramos. The excerpt says the companion Cosmo-Localism entry extracts more from Ramos's work.",
+   "second_reason": "Adds 'mainly' and 'extensively' and abbreviates the trends while correctly crediting Ramos with the list."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "This is an interpretive summary of how the pages relate. It credits no claim to the wrong source.",
+   "second_reason": "Adds interpretive framing about the absence of a direct link while preserving the Plan's listing and peer production's description."
+  }
+ ]
+}

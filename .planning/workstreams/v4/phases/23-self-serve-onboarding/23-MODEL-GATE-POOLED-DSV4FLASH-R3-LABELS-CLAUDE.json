@@ -1,0 +1,72 @@
+[
+ {
+  "id": "S01",
+  "verdict": "supported",
+  "reason": "Excerpt defines bioregionalism as reorganizing life around the natural boundaries of the ecosystems that host and sustain us."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "Excerpt describes it as the tradition of organizing human life around watersheds and living landscapes rather than administrative abstractions."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "Excerpt states the ethical premise drawn from cosmopolitanism: universal empowerment with human ingenuity, and local production supporting the planetary commons."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "Excerpt quotes Ramos's definition and lists six enabling trends and three obstacles."
+ },
+ {
+  "id": "S05",
+  "verdict": "partly",
+  "reason": "The open/transparent/decentralized quotes are present, but the excerpt never labels the centralized-decision quote as 'firm production'; that attribution is inferred."
+ },
+ {
+  "id": "S06",
+  "verdict": "partly",
+  "reason": "Market-production quote is present, but no excerpt says commons-based peer production does not rely on price signals."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "Benkler quote matches the sentence verbatim."
+ },
+ {
+  "id": "S08",
+  "verdict": "partly",
+  "reason": "Accumulation-of-commons quote is present, but attributing capital accumulation to market or firm production is not stated."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "The Commons Transition Plan is listed under 'Related P2P Transition Proposals'."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "Excerpt says the plan broadens and deepens the call to commons-based infrastructures beyond knowledge."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "Excerpt gives the definition 'Peer production which is based upon commons and which creates new commons'."
+ },
+ {
+  "id": "S12",
+  "verdict": "partly",
+  "reason": "Both excerpts mark the statement as 'Fictional:'; the sentence drops that qualifier and presents it as fact."
+ },
+ {
+  "id": "S13",
+  "verdict": "supported",
+  "reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "S14",
+  "verdict": "supported",
+  "reason": "The excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of the ecosystems that host and sustain us."
+ }
+]

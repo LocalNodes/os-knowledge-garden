@@ -1,0 +1,109 @@
+[
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "\"like.\" alone on the last of 7 lines (10% of the measure)",
+    "advisory": true,
+    "selector": "#the-problem > div.max-w-7xl.mx-auto > p.text-lg.leading-relaxed"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "\"from.\" alone on the last of 2 lines (14% of the measure)",
+    "advisory": true,
+    "selector": "p.text-lg.font-semibold"
+  },
+  {
+    "antipattern": "unbalanced-heading",
+    "name": "Unbalanced heading",
+    "description": "This heading wraps with its last line far shorter than the line above, often one word alone. Set text-wrap: balance on headings so the lines come out near even, or rewrite it to fit. Keep it if the break carries weight on purpose.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "last of 2 lines is 32% as wide as the line above",
+    "advisory": true,
+    "selector": "#what-you-get > div.max-w-7xl.mx-auto > div.grid.gap-4 > div.rounded-lg.border:nth-of-type(4) > h3.text-lg.font-semibold"
+  },
+  {
+    "antipattern": "unbalanced-heading",
+    "name": "Unbalanced heading",
+    "description": "This heading wraps with its last line far shorter than the line above, often one word alone. Set text-wrap: balance on headings so the lines come out near even, or rewrite it to fit. Keep it if the break carries weight on purpose.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "last of 2 lines is 23% as wide as the line above",
+    "advisory": true,
+    "selector": "div.rounded-lg.border:nth-of-type(6) > h3.text-lg.font-semibold"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "\"customers.\" alone on the last of 3 lines (29% of the measure)",
+    "advisory": true,
+    "selector": "#see-it-in-action > div.max-w-7xl.mx-auto > p.text-lg.text-muted"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "\"group.\" alone on the last of 9 lines (17% of the measure)",
+    "advisory": true,
+    "selector": "div.bg-default.rounded-lg:nth-of-type(5) > p.leading-relaxed.text-muted"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "\"them.\" alone on the last of 8 lines (13% of the measure)",
+    "advisory": true,
+    "selector": "#privacy > ul.flex.flex-col > li:nth-of-type(3)"
+  },
+  {
+    "antipattern": "overused-font",
+    "name": "Overused font",
+    "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "Primary font: montserrat (100% of text)",
+    "selector": "body"
+  },
+  {
+    "antipattern": "bounce-easing",
+    "name": "Bounce or elastic easing",
+    "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing (ease-out-quart/quint/expo) instead.",
+    "severity": "advisory",
+    "category": "slop",
+    "file": "http://localhost:3121/",
+    "line": 0,
+    "snippet": "animation: elastic",
+    "advisory": true,
+    "selector": "body"
+  }
+]

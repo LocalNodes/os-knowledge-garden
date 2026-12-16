@@ -374,7 +374,7 @@ test('the repo: treasury.css is read, and its status rules, badges and IDs are m
   }
 });
 
-test('the repo: signin.css is read, and its "or" line, wallet button and waiting strip are measured on what sits behind them', () => {
+test('the repo: signin.css is read, and its card links, wallet button and waiting strip are measured on what sits behind them', () => {
   assert.deepEqual(STYLESHEETS.signin, { rel: 'html/modules/custom/localnodes_platform/modules/localnodes_web3/css/signin.css', name: 'signin.css' });
   const r = REAL();
   const mine = r.pairs.filter((p) => p.id.startsWith('P13.signin.'));
@@ -382,17 +382,16 @@ test('the repo: signin.css is read, and its "or" line, wallet button and waiting
   assert.deepEqual(
     mine.map((p) => p.id).sort(),
     [
-      // The muted "Or use a password" line on each light surface the form page can draw.
+      // The muted help and manager links on the white form card the choices sit in.
       id('text', 'text-muted', 'surface'),
-      id('text', 'text-muted', 'canvas'),
-      id('text', 'text-muted', 'tint'),
       // "Use a browser wallet", link-coloured, on the same light surfaces.
       id('text', 'link', 'surface'),
       id('text', 'link', 'canvas'),
       id('text', 'link', 'tint'),
       // The waiting line's text on the strip's own surface fill.
       id('text', 'text', 'surface'),
-      // The strip's bottom border against the page under it.
+      // The strip's bottom border against the page under it; the surface pair is also the manager line's rule
+      // inside the white card.
       id('border', 'border-control', 'surface'),
       id('border', 'border-control', 'canvas'),
       id('border', 'border-control', 'tint'),

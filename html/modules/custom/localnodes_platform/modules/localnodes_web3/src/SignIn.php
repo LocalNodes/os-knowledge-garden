@@ -17,20 +17,29 @@ use Drupal\Core\Url;
  * gets a plain control instead, and js/signin.js hands its click to the
  * top-bar button.
  *
- * - On the two pages the control sits above the password form, followed by
- *   a quiet "Email me a sign-in link" and a line "Or use a password". The
- *   form stays as it is: site managers and demo accounts sign in with it.
+ * The sign-in is on only where the site's funds are on, and there members
+ * sign in in this order: the sign-in button, their own browser wallet, then
+ * "Email me a sign-in link". Every place ends with a quiet "Manager sign-in".
+ *
+ * - On the two pages the control is followed by the wallet choice, the
+ *   emailed link and "Manager sign-in". The log-in page does not show
+ *   members the password form; "Manager sign-in" opens the same page with
+ *   ?manager=1, which shows it, for site managers and demo accounts. Anyone
+ *   can open that, so hiding the form is a convenience, not a control: the
+ *   wallet proof (SignatureSession) is what guards funds and votes. Hidden,
+ *   the form takes no password, as its fields are not there.
  *   The button's wrapper is hidden until the script finds the top-bar
- *   sign-in, so a page without it shows the email link and the form.
+ *   sign-in.
  * - In the welcome block the control is a link to the log-in page, followed
- *   by "Use a password" and "Email me a sign-in link". The control stays a
- *   plain link until the script finds the top-bar button, so a connector that
- *   never loads leaves a working way in, not a dead button.
- * - If that button is gone when a control is clicked, the script sends the
- *   visitor to the password form.
+ *   by the same choices. The control stays a plain link until the script
+ *   finds the top-bar button, so a connector that never loads leaves a
+ *   working way in, not a dead button.
+ * - When the sign-in does not open or fails, the script offers the emailed
+ *   link in one plain sentence (see js/signin.js); it never sends a member
+ *   to the password form.
  * - With siwe_login_waap's show_siwe_wallet_button on (this module's install
  *   turns it on), both places also offer a quiet "Use a browser wallet",
- *   below the main button so it never pushes it down. siwe_login's own
+ *   right below the main button. siwe_login's own
  *   wallet button stays in the top bar's block but is hidden there (see
  *   signin.css); the choice hands its click to it. It shows only once the
  *   script finds that button. With no wallet in the browser, a click says so
@@ -62,18 +71,73 @@ final class SignIn {
   }
 
   /**
-   * The block above the password form on /user/login and /user/register.
+   * The forms that are log-in forms: they hide the password from members.
+   */
+  public const LOGIN_FORM_IDS = ['user_login_form', 'social_user_login_form'];
+
+  /**
+   * The query that opens the log-in page with the password form.
+   */
+  public const MANAGER_QUERY = 'manager';
+
+  /**
+   * Whether this request is the manager view of the log-in page.
+   */
+  public static function managerView(): bool {
+    $request = \Drupal::requestStack()->getCurrentRequest();
+    return $request !== NULL && $request->query->get(self::MANAGER_QUERY) === '1';
+  }
+
+  /**
+   * Takes the password fields and the log-in button away from a form.
+   *
+   * Open Social's form keeps them in its username_login container, core's at
+   * the top. Fields without access are neither shown nor read on a post.
+   *
+   * @param array<string, mixed> $form
+   *   A log-in form.
+   */
+  public static function hidePasswordForMembers(array &$form): void {
+    foreach (['username_login', 'name', 'pass', 'actions'] as $key) {
+      if (isset($form[$key]) && is_array($form[$key])) {
+        $form[$key]['#access'] = FALSE;
+      }
+    }
+  }
+
+  /**
+   * The quiet "Manager sign-in" link to the log-in page's password form.
    *
    * @return array<string, mixed>
    *   A render array.
    */
-  public static function formElement(): array {
+  public static function managerLink(): array {
+    return [
+      '#type' => 'link',
+      '#title' => t('Manager sign-in'),
+      '#url' => Url::fromRoute('user.login', [], ['query' => [self::MANAGER_QUERY => 1]]),
+    ];
+  }
+
+  /**
+   * The sign-in choices on /user/login and /user/register.
+   *
+   * @param bool $manager_link
+   *   Whether to end with "Manager sign-in"; the manager view itself does
+   *   not link to itself.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  public static function formElement(bool $manager_link = TRUE): array {
     $element = [
       '#type' => 'container',
       '#weight' => -1000,
-      '#attributes' => ['class' => ['ln-signin-entry']],
+      // Open Social's own form card (as on its "Reset your password" form).
+      '#attributes' => ['class' => ['ln-signin-entry', 'card', 'card__block'], 'data-ln-signin-area' => ''],
       '#attached' => ['library' => [self::LIBRARY]],
       'sign_in' => [
+        '#weight' => 0,
         '#type' => 'container',
         '#attributes' => [
           'class' => ['ln-signin'],
@@ -92,28 +156,51 @@ final class SignIn {
         ],
       ],
     ];
-    $help = SiweHelpLink::link();
-    if ($help !== NULL) {
-      $element['sign_in']['help'] = [
-        '#type' => 'container',
-        '#attributes' => ['class' => ['ln-safety-help-link']],
-        'link' => $help,
-      ];
-    }
+    $element['wallet'] = ['#weight' => 10] + self::walletChoice();
+    $element['failed'] = ['#weight' => 15] + self::failedNote();
     $email = self::emailLink();
-    $element['email_link'] = isset($email['#type']) ? [
+    $element['email_link'] = ['#weight' => 20] + (isset($email['#type']) ? [
       '#type' => 'container',
       '#attributes' => ['class' => ['ln-signin__email']],
       'link' => $email,
-    ] : $email;
-    $element['wallet'] = self::walletChoice();
-    $element['or'] = [
-      '#type' => 'html_tag',
-      '#tag' => 'p',
-      '#value' => t('Or use a password'),
-      '#attributes' => ['class' => ['ln-signin__or']],
-    ];
+    ] : $email);
+    if ($manager_link) {
+      $element['manager_link'] = [
+        '#weight' => 30,
+        '#type' => 'container',
+        '#attributes' => ['class' => ['ln-signin__manager']],
+        'link' => self::managerLink(),
+      ];
+    }
+    $help = SiweHelpLink::link();
+    if ($help !== NULL) {
+      // Small, at the foot of the card.
+      $element['help'] = [
+        '#weight' => 40,
+        '#type' => 'container',
+        '#attributes' => ['class' => ['ln-signin__help', 'ln-safety-help-link']],
+        'link' => $help,
+      ];
+    }
     return $element;
+  }
+
+  /**
+   * One word on the log-in form: its password form says "Sign in" too.
+   *
+   * The page title is set in SignInTitle; the sign-in button already says
+   * it. Open Social's form heading and button said "Log in".
+   *
+   * @param array<string, mixed> $form
+   *   A log-in form.
+   */
+  public static function signInWords(array &$form): void {
+    if (isset($form['username_login']['#title'])) {
+      $form['username_login']['#title'] = t('Sign in with <b>username</b> or <b>email</b>');
+    }
+    if (isset($form['actions']['submit'])) {
+      $form['actions']['submit']['#value'] = t('Sign in');
+    }
   }
 
   /**
@@ -136,6 +223,34 @@ final class SignIn {
   }
 
   /**
+   * The line that says the sign-in did not open; empty until then.
+   *
+   * js/signin.js writes the words in when the sign-in does not load, fails
+   * or stalls. A status region, so they are read out when they appear. With
+   * the emailed link off there is no link to offer, so the words say to try
+   * again later.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  public static function failedNote(): array {
+    $text = EmailLink::switchedOn()
+      ? t("Sign-in didn't open here. We can email you a link instead.")
+      : t("Sign-in didn't open here. Please try again in a few minutes.");
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => '',
+      '#attributes' => [
+        'class' => ['ln-signin__failed'],
+        'role' => 'status',
+        'data-ln-signin-failed' => (string) $text,
+      ],
+      '#cache' => ['tags' => \Drupal::config(EmailLink::SETTINGS)->getCacheTags()],
+    ];
+  }
+
+  /**
    * The welcome block's "Email me a sign-in link", when it is switched on.
    *
    * @return array<string, mixed>
@@ -152,8 +267,8 @@ final class SignIn {
   /**
    * The welcome block's buttons: "Sign in", then the quiet choices.
    *
-   * "Use a password" and, each when it is switched on, "Email me a sign-in
-   * link" and "Use a browser wallet".
+   * Each when it is switched on, "Use a browser wallet" and "Email me a
+   * sign-in link"; then "Manager sign-in".
    *
    * @param int|float $weight
    *   The weight of the field these replace.
@@ -167,9 +282,10 @@ final class SignIn {
     return [
       '#type' => 'container',
       '#weight' => $weight,
-      '#attributes' => ['class' => ['hero-cta-wrapper', 'ln-signin-hero']],
+      '#attributes' => ['class' => ['hero-cta-wrapper', 'ln-signin-hero'], 'data-ln-signin-area' => ''],
       '#attached' => ['library' => [self::LIBRARY]],
       'sign_in' => [
+        '#weight' => 0,
         '#type' => 'link',
         '#title' => t('Sign in'),
         '#url' => Url::fromRoute('user.login'),
@@ -178,14 +294,13 @@ final class SignIn {
           'data-ln-signin' => '',
         ],
       ],
-      'password' => [
-        '#type' => 'link',
-        '#title' => t('Use a password'),
-        '#url' => Url::fromRoute('user.login'),
-        '#attributes' => ['class' => ['ln-signin-hero__password']],
-      ],
-      'email_link' => self::heroEmailLink(),
-      'wallet' => self::walletChoice(),
+      'wallet' => ['#weight' => 10] + self::walletChoice(),
+      'failed' => ['#weight' => 15] + self::failedNote(),
+      'email_link' => ['#weight' => 20] + self::heroEmailLink(),
+      'manager_link' => [
+        '#weight' => 30,
+        '#attributes' => ['class' => ['ln-signin-hero__manager']],
+      ] + self::managerLink(),
     ];
   }
 

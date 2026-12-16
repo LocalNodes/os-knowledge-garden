@@ -1,0 +1,277 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; qwen/qwen3.8-27b pooled re-gate run 2 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 101-125; 2026-11-08",
+ "counts": {
+  "supported": 20,
+  "partly": 4,
+  "not": 0,
+  "labelled": 24,
+  "agreement": 23,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "Definition, watersheds and administrative abstractions are supported; the example 'political borders' is not stated in the excerpt.",
+   "second_reason": "The excerpt explicitly defines bioregionalism around ecosystem boundaries, watersheds, and living landscapes rather than administrative abstractions."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The quoted description appears verbatim in the Cosmo-Localization entry.",
+   "second_reason": "The quoted definition appears explicitly in the excerpt."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Accurate paraphrase of the Cosmo-Local Reader definition about combining global commons with high-to-low tech local production.",
+   "second_reason": "The excerpt describes combining global knowledge and design commons with high-to-low-tech capacity for local production."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The ethical premise from cosmopolitanism and its reciprocal planetary commons clause are stated in the excerpt.",
+   "second_reason": "The excerpt explicitly states the cosmopolitan ethical premise and both its local and planetary obligations."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The entry draws on Ramos's work, and his six trends and three obstacles are listed as stated.",
+   "second_reason": "The excerpt attributes the definition, six listed trends, and three listed obstacles to José Ramos."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The Reader editors and the definition's source are supported, but the companion entry only extracts from Ramos's work; it doesn't credit him as its author.",
+   "second_reason": "The definition and editors are supported, but extracting Ramos's work does not establish that he authored the companion entry."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt quotes Ron Eglash: \"cosmo-local\" nicely gets at the paradox of space.",
+   "second_reason": "The excerpt explicitly attributes the quoted phrase to Ron Eglash."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Matches the Wikipedia-quoted definition, including the 'usually' and 'mostly' qualifiers.",
+   "second_reason": "The excerpt directly states this production model, including the qualifications about internet use, hierarchy, and compensation."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines firm production as a centralized decision process deciding what is done and by whom.",
+   "second_reason": "The excerpt explicitly defines firm production through centralized decisions about tasks and workers."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines market-based production as prices tagged to jobs attracting interested workers.",
+   "second_reason": "The excerpt explicitly describes different job prices attracting interested workers."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states a cycle of accumulation of the commons, in contrast to capital accumulation.",
+   "second_reason": "The excerpt explicitly contrasts accumulation of the commons with capital accumulation."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler states 'commons-based' means not built around the asymmetric exclusion typical of property.",
+   "second_reason": "Benkler explicitly explains the label through the absence of asymmetric exclusion typical of property."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the non-region-specific adaptation, Bauwens, the FLOK Society Ecuador 2014 plan, and its basis in the 'Designing the FLOK Society' proposal.",
+   "second_reason": "The excerpt supports the adaptation, Bauwens's role, Ecuador and 2014 context, and the original FLOK proposal."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The Related P2P listing is supported, but the 'broadens and deepens' sentence refers to an unspecified 'It', not clearly the Plan.",
+   "second_reason": "The listing is explicit, but the infrastructure passage does not establish that its unspecified subject is the Plan."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Matches the quoted Wikipedia definition: Benkler, Harvard Law, internet coordination, mostly without hierarchy or compensation.",
+   "second_reason": "The excerpt explicitly credits Benkler and states the production model with its qualifications."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt describes open contributory systems, participatory governance, shared resources, and accumulation of the commons versus capital accumulation.",
+   "second_reason": "The excerpt explicitly connects open contributions, participatory governance, shared resources, and accumulation of the commons."
+  },
+  {
+   "id": "S17",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Accurately summarizes both excerpts; neither states a specific link between the Plan and CBPP.",
+   "second_reason": "Both descriptions are supported, and neither excerpt specifies how the Plan relates to commons-based peer production."
+  },
+  {
+   "id": "S18",
+   "case": "RQ-05",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The seed tray example is supported, but the 'only mention' exclusivity claim isn't established by the cited excerpt.",
+   "second_reason": "The teaching practice and seed-tray example are explicit, but the excerpt does not establish that this is the only relevant mention."
+  },
+  {
+   "id": "S19",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill within the fictional notes."
+  },
+  {
+   "id": "S20",
+   "case": "RQ-11",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt shows fictional_steward's reply with 0 likes and Dislike 0.",
+   "second_reason": "The excerpt identifies the commenter, reply text, parent post, and zero likes and dislikes."
+  },
+  {
+   "id": "S21",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The fictional file notes explicitly place the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S22",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The excerpt explicitly states the annual timing and its relation to frogs leaving and newts settling."
+  },
+  {
+   "id": "S23",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states raking a third, leaving it overnight, and creatures crawling back.",
+   "second_reason": "The excerpt explicitly states the quantity removed, overnight placement, and benefit for small creatures returning to water."
+  },
+  {
+   "id": "S24",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Stated verbatim in the excerpt.",
+   "second_reason": "The excerpt explicitly states the meeting room and monthly timing."
+  }
+ ]
+}

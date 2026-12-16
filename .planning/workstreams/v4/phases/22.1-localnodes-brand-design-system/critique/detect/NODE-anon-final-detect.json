@@ -1,0 +1,58 @@
+[
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://fresh3-p21b.ddev.site:33000/node/1",
+    "line": 0,
+    "snippet": "\"consciousness.\" alone on the last of 2 lines (23% of the measure)",
+    "advisory": true,
+    "selector": "blockquote > p"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://fresh3-p21b.ddev.site:33000/node/1",
+    "line": 0,
+    "snippet": "border-left: 4px + border-radius: 8px",
+    "selector": "section.localnodes-import-source"
+  },
+  {
+    "antipattern": "nested-cards",
+    "name": "Nested cards",
+    "description": "Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and dividers instead of nesting containers.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://fresh3-p21b.ddev.site:33000/node/1",
+    "line": 0,
+    "snippet": "Card inside card",
+    "selector": "section.localnodes-import-source"
+  },
+  {
+    "antipattern": "overused-font",
+    "name": "Overused font",
+    "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://fresh3-p21b.ddev.site:33000/node/1",
+    "line": 0,
+    "snippet": "Primary font: montserrat (100% of text)",
+    "selector": "body"
+  },
+  {
+    "antipattern": "skipped-heading",
+    "name": "Skipped heading level",
+    "description": "Heading levels should not skip (e.g. h1 then h3 with no h2). Screen readers use heading hierarchy for navigation. Skipping levels breaks the document outline.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "http://fresh3-p21b.ddev.site:33000/node/1",
+    "line": 0,
+    "snippet": "<h2> \"Source\" followed by <h4> \"Be the first one to comment\" (missing h3)",
+    "selector": "body"
+  }
+]

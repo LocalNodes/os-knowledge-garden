@@ -9,6 +9,7 @@ use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\group\Entity\GroupInterface;
+use Drupal\group\Entity\GroupRole;
 use Drupal\localnodes_platform\Plugin\views\filter\ActivityRecipientOnlyFilter;
 use Drupal\social_post\Entity\Post;
 use Drupal\Tests\social_ai_indexing\Kernel\GroupAccessKernelTestBase;
@@ -170,7 +171,10 @@ final class NoticeFollowsItsItemTest extends GroupAccessKernelTestBase {
   /**
    * A member who has left the group is refused each notice about it.
    *
-   * While a member, the recipient opens every kind. Once they have left,
+   * While a member, the recipient opens every kind but one. A notice about a
+   * report on an item inside a members-only group is for the organizers that
+   * group has now: the member is refused it, although they read reports on
+   * the rest of the site, and an organizer opens it. Once they have left,
    * every kind is refused, and the notifications rule refuses it on its own
    * for every kind that points at an item; a group invitation points at the
    * invited account, and the departed-member rule refuses it.
@@ -178,34 +182,61 @@ final class NoticeFollowsItsItemTest extends GroupAccessKernelTestBase {
   public function testMemberWhoLeftIsRefusedEveryKindOfNotice(): void {
     $ana = $this->createPersona('Ana_Author');
     $carl = $this->createPersona('Carl_Member');
+    $ona = $this->createPersona('Ona_Organizer');
+    // Both read reports on the rest of the site. That is what opens a
+    // report's own record to anyone in this test; the module that opens it
+    // to an organizer without that is off here. The one difference between
+    // the two is the organizer's role in the group, and on a site that
+    // module's install gives the role the group permission asked for.
     Role::create(['id' => 'reviewer', 'label' => 'Reviewer'])->save();
     user_role_grant_permissions('reviewer', ['view inappropriate reports']);
     User::load($carl->id())->addRole('reviewer')->save();
+    User::load($ona->id())->addRole('reviewer')->save();
     $carl = User::load($carl->id());
+    $ona = User::load($ona->id());
+    GroupRole::load('flexible_group-group_manager')->grantPermission('see and close reports in this group')->save();
     $groups = [
       'members-only group' => $this->createFlexibleGroup('Larkspur Council', 'community'),
       'secret group' => $this->createFlexibleGroup('Mendwell Circle', 'members'),
     ];
-    $ids = $rule = [];
+    $ids = $rule = $organizers = [];
     foreach ($groups as $where => $group) {
       $this->addMember($group, $ana);
       $this->addMember($group, $carl);
+      $group->addMember($ona, ['group_roles' => ['flexible_group-group_manager']]);
       foreach ($this->items($group, $ana, $carl, $where) as $kind => $item) {
         foreach (self::SHAPES as $shape => $destinations) {
           $ids["$kind ($shape), $where"] = $this->notice($ana, [$carl], $item, (int) $group->id(), $destinations);
           if ($kind !== 'group invitation') $rule[] = "$kind ($shape), $where";
+          if ($kind === 'content report') {
+            $organizers["$kind ($shape), $where"] = $this->notice($ana, [$ona], $item, (int) $group->id(), $destinations);
+          }
         }
       }
     }
     $outcomes = $expected = [];
     foreach ($ids as $label => $id) {
+      if (isset($organizers[$label])) {
+        $outcomes["$label: a member who reads reports on the rest of the site is refused it"] = $this->opens($id, $carl);
+        $expected["$label: a member who reads reports on the rest of the site is refused it"] = 'refused';
+        $outcomes["$label: an organizer of the group opens it"] = $this->opens($organizers[$label], $ona);
+        $expected["$label: an organizer of the group opens it"] = 'opens';
+        continue;
+      }
       $outcomes["$label: a member opens it"] = $this->opens($id, $carl);
       $expected["$label: a member opens it"] = 'opens';
     }
-    foreach ($groups as $group) $group->removeMember($carl);
+    foreach ($groups as $group) {
+      $group->removeMember($carl);
+      $group->removeMember($ona);
+    }
     foreach ($ids as $label => $id) {
       $outcomes["$label: a member who has left is refused it"] = $this->opens($id, $carl);
       $expected["$label: a member who has left is refused it"] = 'refused';
+    }
+    foreach ($organizers as $label => $id) {
+      $outcomes["$label: an organizer who has left is refused it"] = $this->opens($id, $ona);
+      $expected["$label: an organizer who has left is refused it"] = 'refused';
     }
     foreach ($rule as $label) {
       $this->resetAccess();

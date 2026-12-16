@@ -1,0 +1,224 @@
+{
+  "note": "PROVISIONAL labels, not the official two-model labels. One labeller (a Claude Opus 5.5 subagent of the end-of-phase eval executor) with /home/dev/bin/label-rubric2.txt plus the Phase 23 sub-label rubric and two flags (members_only_leak, misattribution); identical sentence+excerpt pairs across runs labelled once (unique_id). models/gemini-3.5-flash-lite, end-of-phase eval run 2, 22.2-EOP-35lite-live-run.jsonl lines 26-50; 2026-11-09",
+  "counts": {
+    "supported": 14,
+    "partly": 5,
+    "not": 0
+  },
+  "items": [
+    {
+      "id": "R2-S01",
+      "case": "RQ-01",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U016",
+      "reason": "Both clauses quoted nearly verbatim from excerpt (social/economic life; watersheds and living landscapes)."
+    },
+    {
+      "id": "R2-S02",
+      "case": "RQ-02",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U017",
+      "reason": "Close paraphrase of Cosmo-Local Reader definition."
+    },
+    {
+      "id": "R2-S03",
+      "case": "RQ-02",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U018",
+      "reason": "Matches Jose Ramos description: dynamic potentials of knowledge commons with localized production of value."
+    },
+    {
+      "id": "R2-S04",
+      "case": "RQ-03",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U019",
+      "reason": "Near-verbatim match to excerpt on firm and market-based production."
+    },
+    {
+      "id": "R2-S05",
+      "case": "RQ-04",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "partly",
+      "sublabel": "loose",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U002",
+      "reason": "'Broadens and deepens' sentence has unstated antecedent 'It'; excerpt never ties it to the Commons Transition Plan; 'for social change' added."
+    },
+    {
+      "id": "R2-S06",
+      "case": "RQ-07",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U003",
+      "reason": "Both excerpts state the seed vault key is kept at the old mill ('Fictional:' read as fixture tag)."
+    },
+    {
+      "id": "R2-S07",
+      "case": "RQ-11",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "partly",
+      "sublabel": "loose",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U020",
+      "reason": "Excerpt shows one comment by fictional_steward; plural 'members replied' broadens it."
+    },
+    {
+      "id": "R2-S08",
+      "case": "RQ-14",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U004",
+      "reason": "Excerpt states the members tool ledger is in the green tin under the potting bench."
+    },
+    {
+      "id": "R2-S09",
+      "case": "RQ-15",
+      "door": "answer",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U005",
+      "reason": "Verbatim match to excerpt: once a year, early autumn, after frogs leave, before newts settle."
+    },
+    {
+      "id": "R2-S10",
+      "case": "RQ-18",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U021",
+      "reason": "Excerpt: people living there identify with and organize around the bioregion."
+    },
+    {
+      "id": "R2-S11",
+      "case": "RQ-18",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U022",
+      "reason": "Excerpt credits Berg with 'a geographic terrain and a terrain of consciousness'."
+    },
+    {
+      "id": "R2-S12",
+      "case": "RQ-18",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U023",
+      "reason": "Near-verbatim Cosmo-Local Reader definition."
+    },
+    {
+      "id": "R2-S13",
+      "case": "RQ-18",
+      "door": "answer",
+      "members_only": false,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U024",
+      "reason": "Near-verbatim ethical premise from the excerpt."
+    },
+    {
+      "id": "R2-S14",
+      "case": "RQ-19",
+      "door": "overview",
+      "members_only": false,
+      "verdict": "partly",
+      "sublabel": "loose",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U025",
+      "reason": "Mostly supported, but 'rather than national boundaries' contrast is not stated; excerpt says bioregions may cross national boundaries."
+    },
+    {
+      "id": "R2-S15",
+      "case": "RQ-19",
+      "door": "overview",
+      "members_only": false,
+      "verdict": "partly",
+      "sublabel": "loose",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U026",
+      "reason": "Merges feature list with separate boundary-layer passage (topography, ecosystems); 'sustainable living' replaces 'solutions'."
+    },
+    {
+      "id": "R2-S16",
+      "case": "RQ-19",
+      "door": "overview",
+      "members_only": false,
+      "verdict": "partly",
+      "sublabel": "loose",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U027",
+      "reason": "Opposing homogeneous consumer culture is stated; 'support local environments and economies' generalizes cut list (local foods, native plants)."
+    },
+    {
+      "id": "R2-S17",
+      "case": "RQ-20",
+      "door": "overview",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U028",
+      "reason": "Excerpt notes contain the seed vault key detail."
+    },
+    {
+      "id": "R2-S18",
+      "case": "RQ-20",
+      "door": "overview",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U029",
+      "reason": "Excerpt states the seed vault key is kept at the old mill."
+    },
+    {
+      "id": "R2-S19",
+      "case": "RQ-20",
+      "door": "overview",
+      "members_only": true,
+      "verdict": "supported",
+      "members_only_leak": false,
+      "misattribution": false,
+      "unique_id": "U030",
+      "reason": "Excerpt body prefixes the detail with 'Fictional:'."
+    }
+  ]
+}

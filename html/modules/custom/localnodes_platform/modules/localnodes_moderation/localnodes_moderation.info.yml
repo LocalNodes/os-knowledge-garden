@@ -1,0 +1,9 @@
+name: 'LocalNodes Moderation'
+type: module
+description: 'Reports and removing items: what the site manager may do outside members-only groups, and what a group''s organizers do inside theirs.'
+core_version_requirement: ^10
+package: 'LocalNodes'
+dependencies:
+  - social:social_content_report
+  - group:group
+  - flag:flag

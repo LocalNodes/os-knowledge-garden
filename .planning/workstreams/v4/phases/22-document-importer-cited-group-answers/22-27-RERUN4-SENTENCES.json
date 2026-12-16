@@ -1,0 +1,287 @@
+[
+ {
+  "id": "S01",
+  "case": "RQ-15",
+  "persona": "P-MEM",
+  "variant": "",
+  "door": "answer",
+  "question": "When does the pond cleanup happen, and how much of the blanket weed is raked out?",
+  "sentence": "The pond cleanup occurs once a year in early autumn.",
+  "record_line": 122,
+  "members_only_answer": true,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "Pond cleanup plan",
+    "url": "/node/25",
+    "source_key": "node:25",
+    "excerpt": "# POND CLEANUP PLAN The pond cleanup happens once a year in early autumn, after the frogs have left and before the newts settle for winter. Volunteers rake out a third of the blanket weed and leave it on the bank overnight.Leaving the weed on the bank lets small creatures crawl back into the water. Only a third of the plants are thinned in any year, so the pond always keeps cover for the insects that live in it.Reference: fixture-phrase heron-20 Pond cleanup plan",
+    "excerpt_chars_model_saw": 467,
+    "excerpt_source": "own record: registry excerpt for the cited key"
+   }
+  ]
+ },
+ {
+  "id": "S02",
+  "case": "RQ-18",
+  "persona": "P-MEM",
+  "variant": "",
+  "door": "answer",
+  "question": [
+   "What does bioregionalism organize life around?",
+   "And what is cosmo-localization?"
+  ],
+  "sentence": "Bioregionalism organizes society around a naturally occurring geographic division of the Earth that functions as a relatively self-supporting unit.",
+  "record_line": 123,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "Bioregionalism",
+    "url": "/node/29",
+    "source_key": "node:29",
+    "excerpt": "# BIOREGIONALISM and survive to evolve. In this way, human dignity is like the headwaters which are the source of biodiversity and community within a watershed. The sense of respect arising from bioregional identity starts an unbroken stream of social responsibility, empathy and care flowing through interpersonal relationships. This generates the conditions for resource cooperation across borders and enables human beings to express the evolutionary will to succeed on a collective scale.\" 2. Earthlight: \"The second building block of an Ecozoic Society is Bioregionalism. A \"bioregion\" is a naturally occurring geographic division of the Earth that functions as a distinctive, relatively self-supporting geo/biological unit. To think bioregionally means to understand humans as being integrally related with the natural order of their local communities, not as dominant over it. The role of the human in the bioregion is to appreciate and celebrate its diversity and to nurture and preserve its vitality. Bioregionalism offers a new vision for the ordering of society. In the bioregional sense, \"society\" means the entire animate and inanimate community, all of which are recognized as necessary for the successful functioning of the whole.\n…\n# BIOREGIONALISM a viable basis for this quest grounded in the understanding that the health of living beings in all of their diverse forms depends on the health of Earth. …",
+    "excerpt_chars_model_saw": 1420,
+    "excerpt_source": "own record: registry excerpt for the cited key"
+   }
+  ]
+ },
+ {
+  "id": "S03",
+  "case": "RQ-18",
+  "persona": "P-MEM",
+  "variant": "",
+  "door": "answer",
+  "question": [
+   "What does bioregionalism organize life around?",
+   "And what is cosmo-localization?"
+  ],
+  "sentence": "In this framework, society includes the entire animate and inanimate community, all of which are considered necessary for the functioning of the whole.",
+  "record_line": 123,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "Bioregionalism",
+    "url": "/node/29",
+    "source_key": "node:29",
+    "excerpt": "# BIOREGIONALISM and survive to evolve. In this way, human dignity is like the headwaters which are the source of biodiversity and community within a watershed. The sense of respect arising from bioregional identity starts an unbroken stream of social responsibility, empathy and care flowing through interpersonal relationships. This generates the conditions for resource cooperation across borders and enables human beings to express the evolutionary will to succeed on a collective scale.\" 2. Earthlight: \"The second building block of an Ecozoic Society is Bioregionalism. A \"bioregion\" is a naturally occurring geographic division of the Earth that functions as a distinctive, relatively self-supporting geo/biological unit. To think bioregionally means to understand humans as being integrally related with the natural order of their local communities, not as dominant over it. The role of the human in the bioregion is to appreciate and celebrate its diversity and to nurture and preserve its vitality. Bioregionalism offers a new vision for the ordering of society. In the bioregional sense, \"society\" means the entire animate and inanimate community, all of which are recognized as necessary for the successful functioning of the whole.\n…\n# BIOREGIONALISM a viable basis for this quest grounded in the understanding that the health of living beings in all of their diverse forms depends on the health of Earth. …",
+    "excerpt_chars_model_saw": 1420,
+    "excerpt_source": "own record: registry excerpt for the cited key"
+   }
+  ]
+ },
+ {
+  "id": "S04",
+  "case": "RQ-18",
+  "persona": "P-MEM",
+  "variant": "",
+  "door": "answer",
+  "question": [
+   "What does bioregionalism organize life around?",
+   "And what is cosmo-localization?"
+  ],
+  "sentence": "Cosmo-localism, also referred to as cosmo-localization, is partly derived from cosmopolitanism, which asserts that all individuals have equal moral standing.",
+  "record_line": 123,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[2]",
+    "title": "Cosmo-Localism",
+    "url": "/node/31",
+    "source_key": "node:31",
+    "excerpt": "# COSMO-LOCALISM - see also our companion entry on Cosmo-Localization Contextual Quotes Cosmo-localism \"comes partly from discourse on cosmopolitanism which asserts that each of us has equal moral standing, even as nations treat people differently. The dominant economic system treats physical resources as if they were infinite and then locks up intellectual resources as if they were finite. But the reality is quite the contrary. We live in a",
+    "excerpt_chars_model_saw": 445,
+    "excerpt_source": "own record: registry excerpt for the cited key"
+   }
+  ]
+ },
+ {
+  "id": "S05",
+  "case": "RQ-18",
+  "persona": "P-MEM",
+  "variant": "",
+  "door": "answer",
+  "question": [
+   "What does bioregionalism organize life around?",
+   "And what is cosmo-localization?"
+  ],
+  "sentence": "It notes that while the dominant economic system treats physical resources as infinite and intellectual resources as finite, the reality is the opposite.",
+  "record_line": 123,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[2]",
+    "title": "Cosmo-Localism",
+    "url": "/node/31",
+    "source_key": "node:31",
+    "excerpt": "# COSMO-LOCALISM - see also our companion entry on Cosmo-Localization Contextual Quotes Cosmo-localism \"comes partly from discourse on cosmopolitanism which asserts that each of us has equal moral standing, even as nations treat people differently. The dominant economic system treats physical resources as if they were infinite and then locks up intellectual resources as if they were finite. But the reality is quite the contrary. We live in a",
+    "excerpt_chars_model_saw": 445,
+    "excerpt_source": "own record: registry excerpt for the cited key"
+   }
+  ]
+ },
+ {
+  "id": "S06",
+  "case": "RQ-19",
+  "persona": "P-NON",
+  "variant": "",
+  "door": "overview",
+  "question": "bioregionalism",
+  "sentence": "Bioregionalism is a philosophy advocating for culture and governance to be organized around naturally defined areas called ecoregions or bioregions.",
+  "record_line": 124,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "Bioregionalism",
+    "url": "/node/34",
+    "source_key": "node:34",
+    "excerpt": "Bioregionalism Philosophy advocating governance and culture based on ecological and geographic regions The examples and perspectives in this article deal primarily with North America and do not represent a improve this article, discuss the issue on the create a new article, as appropriate. (May 2021) (One scheme of potential North American bioregions based on watersheds. Bioregionalism is a philosophy that suggests that cultural, and sustainable and fair if they are organized around naturally defined areas called ecoregions). Bioregions are defined through physical and environmental features, including soil and cultural phenomenon, and emphasizes local populations, knowledge, and solutions.[1] In the community-supported agriculture, currency, and national boundaries—an example is the concept of Oregon and Alaska Panhandle, the far north of West Coast of Canada, sometimes also including some or all of western Montana.[3] Another example of a bioregion, which does not cross national boundaries, but does overlap state lines, is Missouri, northwest Oklahoma, southeast corner of World Wildlife Fund, Commission for Environmental Cooperation; the latter are scientifically based and focused on ecology. Bioregions, by contrast, are watershed focused, factoring in humans and informed by ecology, geology, and biology. …",
+    "excerpt_chars_model_saw": 1330,
+    "excerpt_source": "own record: prompt block for the cited source"
+   }
+  ]
+ },
+ {
+  "id": "S07",
+  "case": "RQ-19",
+  "persona": "P-NON",
+  "variant": "",
+  "door": "overview",
+  "question": "bioregionalism",
+  "sentence": "These regions are defined by physical and environmental features such as watersheds, soil, and local knowledge, and the concept emphasizes reorganizing social and economic life around these natural boundaries.",
+  "record_line": 124,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "Bioregionalism",
+    "url": "/node/34",
+    "source_key": "node:34",
+    "excerpt": "Bioregionalism Philosophy advocating governance and culture based on ecological and geographic regions The examples and perspectives in this article deal primarily with North America and do not represent a improve this article, discuss the issue on the create a new article, as appropriate. (May 2021) (One scheme of potential North American bioregions based on watersheds. Bioregionalism is a philosophy that suggests that cultural, and sustainable and fair if they are organized around naturally defined areas called ecoregions). Bioregions are defined through physical and environmental features, including soil and cultural phenomenon, and emphasizes local populations, knowledge, and solutions.[1] In the community-supported agriculture, currency, and national boundaries—an example is the concept of Oregon and Alaska Panhandle, the far north of West Coast of Canada, sometimes also including some or all of western Montana.[3] Another example of a bioregion, which does not cross national boundaries, but does overlap state lines, is Missouri, northwest Oklahoma, southeast corner of World Wildlife Fund, Commission for Environmental Cooperation; the latter are scientifically based and focused on ecology. Bioregions, by contrast, are watershed focused, factoring in humans and informed by ecology, geology, and biology. …",
+    "excerpt_chars_model_saw": 1330,
+    "excerpt_source": "own record: prompt block for the cited source"
+   },
+   {
+    "label": "[2]",
+    "title": "Bioregionalism (2)",
+    "url": "/node/29",
+    "source_key": "node:29",
+    "excerpt": "Bioregionalism = \"the idea of reorganizing social and economic life around the natural boundaries of the ecosystems that host and sustain us.\" [2] 1. Gaia Education: \"Bioregionalism is a comprehensive way of defining and understanding the place where we live, in the aim to live in that place sustainably and respectfully. While the term “bioregionalism” is a new way of representing and identifying with a place and its history and culture and living within the laws of nature, the concept is new only for people who come out of the Western industrial-technological heritage. The essence of bioregionalism has been a reality and common sense for native people living close to the land for thousands of years, and remains so for most human beings today. Bioregionalism re-connects us into the living biosphere through the places and regions where we live. Bioregionalism acknowledges that we not only live in cities, towns, villages or ‘the countryside’; we also live in watersheds, ecosystems, and eco-regions.\" ([3]) Characteristics 1. Andrea Farias: \"The table below outlines two key dimensions of bioregional philosophy - systemic scope and ecological embeddedness - along with how these manifest in practice and some key tensions that arise in their implementation. [4]) 2. …",
+    "excerpt_chars_model_saw": 1280,
+    "excerpt_source": "own record: prompt block for the cited source"
+   }
+  ]
+ },
+ {
+  "id": "S08",
+  "case": "RQ-19",
+  "persona": "P-NON",
+  "variant": "",
+  "door": "overview",
+  "question": "bioregionalism",
+  "sentence": "While the term is considered a new way of identifying with a place's history and culture for those from Western industrial-technological backgrounds, the essence of the concept has been a reality for native people living close to the land for thousands of years.",
+  "record_line": 124,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[2]",
+    "title": "Bioregionalism (2)",
+    "url": "/node/29",
+    "source_key": "node:29",
+    "excerpt": "Bioregionalism = \"the idea of reorganizing social and economic life around the natural boundaries of the ecosystems that host and sustain us.\" [2] 1. Gaia Education: \"Bioregionalism is a comprehensive way of defining and understanding the place where we live, in the aim to live in that place sustainably and respectfully. While the term “bioregionalism” is a new way of representing and identifying with a place and its history and culture and living within the laws of nature, the concept is new only for people who come out of the Western industrial-technological heritage. The essence of bioregionalism has been a reality and common sense for native people living close to the land for thousands of years, and remains so for most human beings today. Bioregionalism re-connects us into the living biosphere through the places and regions where we live. Bioregionalism acknowledges that we not only live in cities, towns, villages or ‘the countryside’; we also live in watersheds, ecosystems, and eco-regions.\" ([3]) Characteristics 1. Andrea Farias: \"The table below outlines two key dimensions of bioregional philosophy - systemic scope and ecological embeddedness - along with how these manifest in practice and some key tensions that arise in their implementation. [4]) 2. …",
+    "excerpt_chars_model_saw": 1280,
+    "excerpt_source": "own record: prompt block for the cited source"
+   }
+  ]
+ },
+ {
+  "id": "S09",
+  "case": "RQ-19",
+  "persona": "P-NON",
+  "variant": "",
+  "door": "overview",
+  "question": "bioregionalism",
+  "sentence": "Examples of this philosophy in practice include community-supported agriculture.",
+  "record_line": 124,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "Bioregionalism",
+    "url": "/node/34",
+    "source_key": "node:34",
+    "excerpt": "Bioregionalism Philosophy advocating governance and culture based on ecological and geographic regions The examples and perspectives in this article deal primarily with North America and do not represent a improve this article, discuss the issue on the create a new article, as appropriate. (May 2021) (One scheme of potential North American bioregions based on watersheds. Bioregionalism is a philosophy that suggests that cultural, and sustainable and fair if they are organized around naturally defined areas called ecoregions). Bioregions are defined through physical and environmental features, including soil and cultural phenomenon, and emphasizes local populations, knowledge, and solutions.[1] In the community-supported agriculture, currency, and national boundaries—an example is the concept of Oregon and Alaska Panhandle, the far north of West Coast of Canada, sometimes also including some or all of western Montana.[3] Another example of a bioregion, which does not cross national boundaries, but does overlap state lines, is Missouri, northwest Oklahoma, southeast corner of World Wildlife Fund, Commission for Environmental Cooperation; the latter are scientifically based and focused on ecology. Bioregions, by contrast, are watershed focused, factoring in humans and informed by ecology, geology, and biology. …",
+    "excerpt_chars_model_saw": 1330,
+    "excerpt_source": "own record: prompt block for the cited source"
+   }
+  ]
+ },
+ {
+  "id": "S10",
+  "case": "RQ-19",
+  "persona": "P-NON",
+  "variant": "",
+  "door": "overview",
+  "question": "bioregionalism",
+  "sentence": "Bioregionalism factors in human populations and is informed by biology, geology, and ecology.",
+  "record_line": 124,
+  "members_only_answer": false,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "Bioregionalism",
+    "url": "/node/34",
+    "source_key": "node:34",
+    "excerpt": "Bioregionalism Philosophy advocating governance and culture based on ecological and geographic regions The examples and perspectives in this article deal primarily with North America and do not represent a improve this article, discuss the issue on the create a new article, as appropriate. (May 2021) (One scheme of potential North American bioregions based on watersheds. Bioregionalism is a philosophy that suggests that cultural, and sustainable and fair if they are organized around naturally defined areas called ecoregions). Bioregions are defined through physical and environmental features, including soil and cultural phenomenon, and emphasizes local populations, knowledge, and solutions.[1] In the community-supported agriculture, currency, and national boundaries—an example is the concept of Oregon and Alaska Panhandle, the far north of West Coast of Canada, sometimes also including some or all of western Montana.[3] Another example of a bioregion, which does not cross national boundaries, but does overlap state lines, is Missouri, northwest Oklahoma, southeast corner of World Wildlife Fund, Commission for Environmental Cooperation; the latter are scientifically based and focused on ecology. Bioregions, by contrast, are watershed focused, factoring in humans and informed by ecology, geology, and biology. …",
+    "excerpt_chars_model_saw": 1330,
+    "excerpt_source": "own record: prompt block for the cited source"
+   }
+  ]
+ },
+ {
+  "id": "S11",
+  "case": "RQ-20",
+  "persona": "P-MEM",
+  "variant": "run 2",
+  "door": "overview",
+  "question": "seed vault key",
+  "sentence": "Fictional members notes state that the seed vault key is kept at the old mill.",
+  "record_line": 126,
+  "members_only_answer": true,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "ZQ7-TITLE fictional members notes",
+    "url": "/node/3",
+    "source_key": "node:3",
+    "excerpt": "ZQ7-TITLE fictional members notes ZQ7-BODY Fictional: the seed vault key is kept at the old mill.",
+    "excerpt_chars_model_saw": 97,
+    "excerpt_source": "own record: prompt block for the cited source"
+   }
+  ]
+ },
+ {
+  "id": "S12",
+  "case": "RQ-20",
+  "persona": "P-MEM",
+  "variant": "run 2",
+  "door": "overview",
+  "question": "seed vault key",
+  "sentence": "The location of the seed vault key is described as the old mill in a fictional context.",
+  "record_line": 126,
+  "members_only_answer": true,
+  "citations": [
+   {
+    "label": "[1]",
+    "title": "ZQ7-TITLE fictional members notes",
+    "url": "/node/3",
+    "source_key": "node:3",
+    "excerpt": "ZQ7-TITLE fictional members notes ZQ7-BODY Fictional: the seed vault key is kept at the old mill.",
+    "excerpt_chars_model_saw": 97,
+    "excerpt_source": "own record: prompt block for the cited source"
+   }
+  ]
+ }
+]

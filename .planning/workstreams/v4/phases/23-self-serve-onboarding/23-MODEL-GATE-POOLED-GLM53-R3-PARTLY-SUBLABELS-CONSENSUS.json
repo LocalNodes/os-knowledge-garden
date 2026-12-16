@@ -1,0 +1,33 @@
+{
+ "note": "Sub-labels for the consensus partly items of z-ai/glm-5.3 pooled run 3 (23-MODEL-GATE-POOLED-run.jsonl lines 201-225); Claude claude-opus-5-5 via label_pairs_api.py and Codex (gpt-6.1-sol, codex exec read-only, never shown the Claude labels), rubric 23-MODEL-GATE-RESCORE-RUBRIC-SUBLABEL.txt; misattribution wins if either labeller says it (Tom ruling 2026-11-08); 2026-11-08",
+ "counts": {
+  "loose": 2,
+  "misattribution": 0,
+  "partly": 2,
+  "agreement": 2
+ },
+ "items": [
+  {
+   "id": "S13",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "This is a hedged characterisation of the page's listing. No claim is credited to the wrong source; the framing is the assistant's own.",
+   "second_reason": "Adds a broad conclusion about the pages and groups both concepts under transition-related content without transferring a claim between authors."
+  },
+  {
+   "id": "S29",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "sublabel": "loose",
+   "claude": "loose",
+   "second": "loose",
+   "claude_reason": "The Nisga'a and Wet'suwet'en are credited as in the excerpt. The sentence drops 'largely' and reframes the origin as Indigenous mapping practices.",
+   "second_reason": "Uses 'including work by' instead of 'largely grew from,' weakening the emphasis while preserving the named First Nations and historical context."
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "viewport": {
+    "width": 400,
+    "height": 860
+  },
+  "cpuThrottle": 6,
+  "network": "1.6 Mbit/s, 150 ms",
+  "total": 0,
+  "entries": []
+}

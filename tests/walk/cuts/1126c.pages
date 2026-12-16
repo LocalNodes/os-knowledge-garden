@@ -1,0 +1,211 @@
+# Pages cut 1126c adds or changes. It carries
+# cut 1126b's pages (first-decision.pages) over unchanged, then adds the
+# administrator role outside members-only groups (hub merge 3d76e6aca), the
+# group choice on a content form (hub merge 39522491e), and a place for the
+# events lane's lines (51-01).
+#
+# ---- Cut 1126b (first-decision.pages), carried over verbatim ----
+#
+# Pages the first-decision cut changes: the Decisions pages and the group
+# set-up page render as ordinary group pages, the empty Decisions page says
+# who can act, and the button reads "Propose a decision".
+#
+# A page line: <walkers> <path> [<neighbour path>]. Walkers are member,
+# organizer or both (comma-separated); {group} is the group's id. The neighbour
+# is a page of the same kind (a group tab against the Fund tab).
+#
+# Indented lines under a page (the approved canvas is the acceptance test):
+#   canvas <desktop screen> [<phone screen>]  the approved screen, under the
+#            lead-handoff folder or the repository: a PNG, or an HTML canvas
+#            with its route (#name or ?query), drawn at 1280 and 390 px
+#   state <words>            the state the screen shows; the walk's page must be in it
+#   word <text>              a word a visitor reads on the screen (one per line)
+#   control <label> [-> /path]  a link or button; with ->, the link must lead there
+#   named <word or control> -- <reason>  a NAMED CHANGE: left out or changed on purpose
+# A page with no canvas line says "no approved screen" and is compared with
+# its neighbour only. The canvas list: lead-handoff/chief/APPROVED-CANVASES-1126.md.
+
+# Decisions in Every Group, screen 2 (approved 11-26). The words are the
+# canvas's NOTES.md, screen 2.
+member /group/{group}/decisions /group/{group}/treasury
+  canvas decisions-every-group-canvas/02-member-desktop.png decisions-every-group-canvas/02-member-phone.png
+  state a group anyone can join, no decisions yet, nobody chosen to decide; seen by a member
+  word No decisions yet
+  word A decision is something this group agrees on together, such as a rule, a plan or how to spend money. One of the people who decide proposes it, and the others respond.
+  word In this group, the organizer chooses who decides. Nobody has been chosen yet.
+  word You can read every decision shared with this group.
+  control Decisions -> /group/{group}/decisions
+
+# Decisions in Every Group, screen 3: the organizer's first screen.
+organizer /group/{group}/decisions /group/{group}/treasury
+  canvas decisions-every-group-canvas/03-organizer-desktop.png decisions-every-group-canvas/03-organizer-phone.png
+  state a group anyone can join, no decisions yet, nobody chosen to decide; seen by its organizer
+  word No decisions yet
+  word A decision is something this group agrees on together, such as a rule, a plan or how to spend money. One of the people who decide proposes it, and the others respond.
+  word Anyone can join this group, so you choose who decides. Add them below; then any of them can propose a decision.
+  word Add the people who decide
+  word You stay ticked unless someone else is. Later changes to this list ask for a reason.
+  word Changing them is itself a decision.
+  control Decisions -> /group/{group}/decisions
+  control Add the people who decide -> /group/{group}/decisions/roster
+  control Show all
+  control Decision rules
+  named Anyone can join this group, so you choose who decides. Add them below; then any of them can propose a decision. -- the list-filling box under it belongs to the approved Decisions in Every Group phase, not this cut; this cut's sentence "Nobody can propose a decision yet. Add the people who decide." stands in, its link going to the list page
+  named You stay ticked unless someone else is. Later changes to this list ask for a reason. -- part of the list-filling box (approved phase, not this cut)
+  named Show all -- part of the list-filling box (approved phase, not this cut)
+  named Changing them is itself a decision. -- the "Decision rules" line under the box comes with the approved phase, not this cut
+  named Decision rules -- the "Decision rules" line under the box comes with the approved phase, not this cut
+
+# House canvas words are as drawn for a house (25.3, approved 11-12). Lines
+# that name the group, a member or a count are left out (they change with the
+# site). On a general group the kind's own words replace "house" (Decisions in
+# Every Group, approved 11-26): each such difference is a NAMED CHANGE.
+member,organizer /decision-notices
+  canvas .planning/workstreams/v4/phases/25.3-group-templates/25.3-CANVAS.html#notices
+  state a member's decision notices: a round opened, a block, a round withdrawn or replaced, a round closed
+  word Your notices
+  word Notices link to the record. They do not include proposal text or response counts.
+  word A decision round has opened
+  word A block was recorded
+  word A round was withdrawn or replaced
+  word A decision round has closed
+  word Notices follow your existing preferences while you belong to the house. After you leave or are removed, its notices stop, even where you can still read a page you wrote.
+  control Open decision
+  named Your notices -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Notices link to the record. They do not include proposal text or response counts. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named A decision round has opened -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named A block was recorded -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named A round was withdrawn or replaced -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named A decision round has closed -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Notices follow your existing preferences while you belong to the house. After you leave or are removed, its notices stop, even where you can still read a page you wrote. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Open decision -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+
+# /group/{group}/decisions/new (One Door canvas screen 2, p44-canvas/index.html#s2)
+# opens only for someone among the people who decide; on this leg's site
+# nobody is, so it is compared by hand from the cut's own walk
+# (cut-walks/first-decision/final-walk/16-new-decision-*.png beside the
+# canvas screen, cut-walks/first-decision/canvas-beside-by-hand/p44-s2-*.png).
+
+organizer /group/{group}/decisions/roster /group/{group}/treasury
+  canvas .planning/workstreams/v4/phases/25.3-group-templates/25.3-CANVAS.html#roster
+  state the group's list of the people who decide, seen by its organizer
+  word House roster
+  word Every house member can read house-only items, whether or not they are on this roster. The opening roster and required response count stay with each round.
+  word Each decision, document and topic starts on This house only. Its author can choose Whole community. Only people on a decision's saved roster can respond either way.
+  word Change the roster
+  word Removing someone from an open round's roster withdraws that round. Its responses stay in the history. Start a new round for the current roster.
+  word Member
+  word Action
+  word Reason
+  control Record roster change
+  control Who can change this?
+  control Leave this house
+  control Remove a member
+  control Read roster history
+  named House roster -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Every house member can read house-only items, whether or not they are on this roster. The opening roster and required response count stay with each round. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Each decision, document and topic starts on This house only. Its author can choose Whole community. Only people on a decision's saved roster can respond either way. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Change the roster -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Removing someone from an open round's roster withdraws that round. Its responses stay in the history. Start a new round for the current roster. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Member -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Action -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Reason -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Record roster change -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Who can change this? -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Leave this house -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Remove a member -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Read roster history -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+organizer /group/{group}/decisions/meeting /group/{group}/treasury
+  canvas .planning/workstreams/v4/phases/25.3-group-templates/25.3-CANVAS.html#meeting
+  state recording a decision made at a meeting, by the organizer
+  word Record a meeting decision
+  word Save an attributed report of a decision made in a meeting. This does not create online responses.
+  word Decision title
+  word Meeting date
+  word Who made the decision?
+  word Decision method
+  word Source or minutes
+  word What was decided?
+  word Confirmed by
+  word Human-confirmed meeting report · no online responses collected
+  word This records a decision. It does not authorize or send a payment.
+  control I confirm this is an accurate report of the meeting record.
+  control Save meeting report
+  named Record a meeting decision -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Save an attributed report of a decision made in a meeting. This does not create online responses. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Decision title -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Meeting date -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Who made the decision? -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Decision method -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Source or minutes -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named What was decided? -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Confirmed by -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Human-confirmed meeting report · no online responses collected -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named This records a decision. It does not authorize or send a payment. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named I confirm this is an accurate report of the meeting record. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Save meeting report -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+organizer /group/{group}/setup /group/{group}/treasury
+  canvas .planning/workstreams/v4/phases/25.3-group-templates/25.3-CANVAS.html#setup
+  state a house's first set-up, by its organizer. Decisions in Every Group (approved later) has no set-up step after the creation form; this cut only gives the page the group frame (header, left column, Set up tab, title).
+  word Start your house
+  word A shared place for your documents and decisions, shaped around your house's rules.
+  word Housing group
+  word A library, a house roster, a way to record consensus and a fund the house controls.
+  word House rules, meeting notes, maintenance and shared-spending documents.
+  word Agree, stand aside or block, under the house's rules.
+  word Practice money with no value. The organizer starts as its only approver and can add people. Every payment links to a decision. LocalNodes does not hold the house's money.
+  word How do people join?
+  word New documents, topics and decisions start on This house only. Existing documents keep their current audience.
+  control By invitation
+  control Request to join, with organizer approval
+  control Choose house rules
+  named Start your house -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named A shared place for your documents and decisions, shaped around your house's rules. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Housing group -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named A library, a house roster, a way to record consensus and a fund the house controls. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named House rules, meeting notes, maintenance and shared-spending documents. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Agree, stand aside or block, under the house's rules. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Practice money with no value. The organizer starts as its only approver and can add people. Every payment links to a decision. LocalNodes does not hold the house's money. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named How do people join? -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named New documents, topics and decisions start on This house only. Existing documents keep their current audience. -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named By invitation -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Request to join, with organizer approval -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+  named Choose house rules -- not this cut's scope (frame, title, tab, empty-state words and the first decision only); a difference found, not fixed, taken by the chief to the laptop lead
+
+# ---- The administrator role outside members-only groups (hub merge 3d76e6aca) ----
+# No page line: a pages file walks only a group's member and organizer, and
+# no page changes for them. What changed is seen by the administrator role in
+# no group: members-only group pages refused, the people list's group filter
+# offering only groups the viewer can open (/admin/people), and fewer
+# administration lists. Its roles are set at install, so an existing site
+# keeps its old administrator role until it is installed again; the code part
+# (the people filter, the home stream filter) reaches it on redeploy. The
+# walk's administrator walker (members-only group pages) and the leg's
+# site-roles read-back cover this, not this file. No approved screen.
+
+# ---- The group choice on a content form (hub merge 39522491e) ----
+# Choosing a group on the topic or event form now uses the group only if the
+# visitor may view it (patches/social-group-choice-checks-access.patch). A
+# member's or organizer's form looks the same before and after (the cut's
+# form walk: cut-walks/group-choice/form-walk/, pictures identical); the
+# change is in the answer to choosing a group the visitor may not view, which
+# a read-only walk does not send. No approved screen: APPROVED-CANVASES-1126.md
+# lists none for these forms, so each is compared with the other form. The
+# events lane (51-01) may change the event form; if it does, its own lines
+# take the event form and this neighbour is looked at again.
+both /node/add/topic /node/add/event
+both /node/add/event /node/add/topic
+
+# ---- Events (hub merge ba307e3e8), from tests/walk/cuts/events-sign-up-list.pages ----
+# The events module is newly required by localnodes_platform; the module check
+# is the main proof. Run the leg with
+#   WALK_EXPECT_PERMISSIONS="sitemanager:manage enrollments outside members-only groups"
+# so the site manager's new permission is read back after the move.
+# The event form opened inside a group (/group/{group}/content/create/group_node:event)
+# is left out by the chief's ruling: Open Social's own form, no group header,
+# unchanged by this cut. No page a permitted person sees changes: no canvas
+# line ("no approved screen"), each page compared with its neighbour only.
+# The group's events tab, as before.
+both /group/{group}/events /group/{group}/decisions
+# The sign-up list of an event the organizer made, opened as its maker.
+organizer /node/{event}/all-enrollments /node/{event}

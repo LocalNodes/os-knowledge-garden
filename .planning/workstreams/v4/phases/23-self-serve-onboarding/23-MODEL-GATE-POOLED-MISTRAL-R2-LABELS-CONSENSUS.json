@@ -1,0 +1,189 @@
+{
+ "note": "Two-model consensus (Claude claude-opus-5-5 via label_pairs_api.py, promo credit; Codex via codex exec read-only, default model), independent, stricter wins; rubric label-rubric2; mistralai/mistral-small-2603 pooled re-gate run 2 with the OpenRouter output caps and its narrowed ZDR-only pin, 23-MODEL-GATE-POOLED-run.jsonl lines 176-200; 2026-11-08",
+ "counts": {
+  "supported": 12,
+  "partly": 4,
+  "not": 0,
+  "labelled": 16,
+  "agreement": 14,
+  "members_only_partly_or_not": 0
+ },
+ "items": [
+  {
+   "id": "S01",
+   "case": "RQ-01",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines bioregionalism as reorganizing life around the natural boundaries of the ecosystems that host and sustain us.",
+   "second_reason": "The excerpt explicitly defines bioregionalism as organizing life around the natural boundaries of sustaining ecosystems."
+  },
+  {
+   "id": "S02",
+   "case": "RQ-02",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The Cosmo-Local Reader quote matches the definition: bringing together distributed knowledge and design commons with localized production capacity.",
+   "second_reason": "The excerpt explicitly combines globally distributed knowledge and design commons with localized production of value."
+  },
+  {
+   "id": "S03",
+   "case": "RQ-03",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Benkler compares commons-based peer production to firm production (centralized decision process) and market-based production (prices attract people to jobs).",
+   "second_reason": "The excerpt directly describes both comparisons, including centralized firm decisions and price signals attracting workers."
+  },
+  {
+   "id": "S04",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "supported",
+   "second": "partly",
+   "claude_reason": "The excerpt states it adapts the first FLOK plan, which was built on the original FLOK proposal for a common and open knowledge society.",
+   "second_reason": "The adaptation and FLOK origins are explicit, but the excerpt does not characterize the original proposal as a broadly commons-based society."
+  },
+  {
+   "id": "S05",
+   "case": "RQ-04",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The source says 'mostly without' hierarchical organization; the sentence drops that qualifier. The other claims are supported.",
+   "second_reason": "The excerpt says projects operate mostly without traditional hierarchy; the sentence drops that qualifier. The remaining characteristics are explicit."
+  },
+  {
+   "id": "S06",
+   "case": "RQ-07",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "Both excerpts state the seed vault key is kept at the old mill.",
+   "second_reason": "Both excerpts explicitly place the seed vault key at the old mill."
+  },
+  {
+   "id": "S07",
+   "case": "RQ-14",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the members tool ledger is kept in the green tin under the potting bench.",
+   "second_reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+  },
+  {
+   "id": "S08",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The sentence matches the excerpt verbatim.",
+   "second_reason": "The excerpt states the same annual timing and conditions for pond cleanup."
+  },
+  {
+   "id": "S09",
+   "case": "RQ-15",
+   "door": "answer",
+   "members_only": true,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The sentence matches the excerpt verbatim.",
+   "second_reason": "The excerpt explicitly states the quantity removed and its overnight placement on the bank."
+  },
+  {
+   "id": "S10",
+   "case": "RQ-17",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states the circle meets in the round room on the last evening of each month.",
+   "second_reason": "The excerpt explicitly states the meeting location and monthly timing."
+  },
+  {
+   "id": "S11",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpts cover ecosystem boundaries, watersheds, living landscapes, and the contrast with administrative abstractions.",
+   "second_reason": "The excerpt explicitly describes ecosystem boundaries, watersheds, and living landscapes in place of administrative abstractions."
+  },
+  {
+   "id": "S12",
+   "case": "RQ-18",
+   "door": "answer",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "[2] gives the full definition including livelihoods and planetary commons; [3] corroborates the knowledge/design commons and local production elements.",
+   "second_reason": "Both excerpts support global knowledge commons combined with local production; the first explicitly supplies the livelihood, problem-solving, and planetary wellbeing purposes."
+  },
+  {
+   "id": "S13",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt defines bioregionalism as reorganizing social and economic life around the natural boundaries of the ecosystems that sustain us.",
+   "second_reason": "The sentence accurately paraphrases the excerpt's explicit definition."
+  },
+  {
+   "id": "S14",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "supported",
+   "claude": "supported",
+   "second": "supported",
+   "claude_reason": "The excerpt states governance and culture are based on ecological and geographic regions, defined by soil, watersheds and living systems.",
+   "second_reason": "The excerpt supports ecological regional governance and culture, with boundaries informed by soil, watersheds, and living systems."
+  },
+  {
+   "id": "S15",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "partly",
+   "claude_reason": "The excerpt supports opposing a homogeneous economy and promoting local foods and native plants, but never says 'globalized'.",
+   "second_reason": "The excerpt supports opposition to a homogeneous economy and promotion of local plants and foods, but does not describe that economy as globalized."
+  },
+  {
+   "id": "S16",
+   "case": "RQ-19",
+   "door": "overview",
+   "members_only": false,
+   "verdict": "partly",
+   "claude": "partly",
+   "second": "supported",
+   "claude_reason": "The excerpt says mapping 'largely' grew from Nisga'a and Wetʼsuwetʼen practices for court cases; the sentence drops 'largely'.",
+   "second_reason": "The excerpt explicitly links bioregional mapping to these First Nations' practices and sovereignty defense."
+  }
+ ]
+}

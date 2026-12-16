@@ -90,6 +90,9 @@ final class AttendeeListRouteSubscriber extends RouteSubscriberBase {
     foreach (self::ENROLLMENT_PAGES as $name) {
       $collection->get($name)?->setRequirement('_localnodes_attendee_list', 'enrollment');
     }
+    // The calendar file is built from the event at its own route; the old
+    // route that wrote a file from any text in its address is closed.
+    $collection->get('social_event_addtocal.add_to_calendar_ics')?->setRequirements(['_access' => 'FALSE']);
     // The attendees' own tab: the "Hide enrollments" check of Open Social is
     // replaced by ours, which also lets the organizers in when it is ticked.
     if ($route = $collection->get('view.event_enrollments.view_enrollments')) {

@@ -97,7 +97,7 @@
    * so a tab late in the order (Decisions, Set up) is folded away on its
    * own page. It trades places with the last shown tab, which is folded
    * instead. Below 900 px the bar scrolls sideways; it is scrolled so the
-   * current tab shows.
+   * current tab shows (scrollToCurrent()).
    */
   function showCurrent(nav) {
     const hidden = nav.querySelector('.hidden-list');
@@ -113,6 +113,20 @@
         makeRoom(caret, hidden);
       }
     }
+    scrollToCurrent(nav);
+  }
+
+  /**
+   * Scrolls the bar sideways so the current tab shows.
+   *
+   * The tabs change width after the page's scripts start (the page's fonts
+   * come in, the bar is laid out again), and the current tab, last in the
+   * bar on the Reports page, moves out of view with them. So this runs again
+   * when the page has finished loading, when its fonts are in and when the
+   * bar's size changes (watchSize()). It moves the bar only when the current
+   * tab is not fully in view.
+   */
+  function scrollToCurrent(nav) {
     const active = nav.querySelector('li.active, a.is-active');
     // The element that scrolls sideways (socialblue scrolls the list itself).
     let scroller = active && active.parentElement;
@@ -125,6 +139,39 @@
       if (tab.left < box.left || tab.right > box.right) {
         scroller.scrollLeft += tab.left - box.left - (box.width - tab.width) / 2;
       }
+    }
+  }
+
+  /**
+   * Scrolls to the current tab again when the page is done loading, when its
+   * fonts are in, and when the bar or one of its tabs changes size.
+   */
+  function watchSize(nav) {
+    const again = function () {
+      scrollToCurrent(nav);
+    };
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', again, {once: true});
+    }
+    if (document.fonts) {
+      if (document.fonts.ready) {
+        document.fonts.ready.then(again);
+      }
+      // A font that starts to load after the first batch is done.
+      document.fonts.addEventListener('loadingdone', again);
+    }
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(again);
+      const observe = function () {
+        // observe() on an element already watched does nothing; the tabs
+        // socialblue wraps again are new elements.
+        observer.observe(nav);
+        nav.querySelectorAll('.navbar-scrollable, ul, li').forEach(function (el) {
+          observer.observe(el);
+        });
+      };
+      observe();
+      new MutationObserver(observe).observe(nav, {childList: true, subtree: true});
     }
   }
 
@@ -165,6 +212,7 @@
     attach: function (context) {
       once('ln-group-tabs', '.navbar-secondary', context).forEach(function (nav) {
         enhance(nav);
+        watchSize(nav);
         new MutationObserver(function () {
           enhance(nav);
         }).observe(nav, {childList: true, subtree: true});

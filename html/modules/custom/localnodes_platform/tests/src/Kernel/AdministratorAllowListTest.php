@@ -48,7 +48,7 @@ final class AdministratorAllowListTest extends GroupAccessKernelTestBase {
     sort($held);
     $this->assertNotEmpty($expected);
     $this->assertSame($expected, $held, 'The role holds the allowed permissions and nothing else.');
-    foreach (['administer permissions', 'administer modules', 'assign administrator role', 'assign all roles', 'bypass node access', 'manage all groups'] as $permission) {
+    foreach (['administer permissions', 'administer modules', 'assign administrator role', 'assign all roles', 'bypass node access', 'manage all groups', 'administer views'] as $permission) {
       $this->assertNotNull(AdministratorPermissions::withheldReason($permission), "$permission is withheld on purpose.");
       $this->assertFalse($role->hasPermission($permission), "The role does not hold $permission.");
     }
@@ -168,6 +168,22 @@ final class AdministratorAllowListTest extends GroupAccessKernelTestBase {
     $permissions = $this->container->get('user.permissions')->getPermissions();
     $this->assertArrayHasKey('use ai provider openrouter', $permissions);
     $this->assertSame([], AdministratorPermissions::unclassified(array_keys($permissions)), 'Every permission the OpenRouter modules bring is classified.');
+  }
+
+  /**
+   * The optional list builder's permissions are classified.
+   *
+   * Views UI is turned on by no module of this site, so the fresh-install
+   * inventory does not include it.
+   */
+  public function testOptionalViewsUiPermissionsAreClassified(): void {
+    // Keep profile-bundled modules discoverable across the container rebuild
+    // (as in installFixture()).
+    $this->config('core.extension')->set('profile', NULL)->save(TRUE);
+    $this->enableModules(['views_ui']);
+    $permissions = $this->container->get('user.permissions')->getPermissions();
+    $this->assertArrayHasKey('administer views', $permissions);
+    $this->assertSame([], AdministratorPermissions::unclassified(array_keys($permissions)), 'Every permission the list builder brings is classified.');
   }
 
   /**

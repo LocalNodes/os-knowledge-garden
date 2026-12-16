@@ -1,0 +1,26 @@
+{#
+/**
+ * @file
+ * The newsletter stop page (22.2-27), built by NewsletterStopController.
+ *
+ * Names the site, never the member.
+ *
+ * Available variables:
+ * - site_name: the community's name.
+ * - action_url: where the Stop newsletters button posts (the link itself).
+ * - done: TRUE once the member's newsletters are stopped.
+ */
+#}
+<div class="localnodes-newsletter-stop">
+  {% if done %}
+    <p>{{ 'Done. You will not get newsletters from @site any more.'|t({'@site': site_name}) }}</p>
+    <p>{{ 'Other emails from the site have not changed. To get newsletters again, sign in and choose Newsletters from the site organizers in your email settings.'|t }}</p>
+  {% else %}
+    <p>{{ 'Stop getting newsletters from the organizers of @site?'|t({'@site': site_name}) }}</p>
+    <p>{{ 'Other emails from the site, such as replies and group updates, do not change.'|t }}</p>
+    <form method="post" action="{{ action_url }}">
+      <input type="hidden" name="List-Unsubscribe" value="One-Click">
+      <button type="submit" class="button btn btn-primary">{{ 'Stop newsletters'|t }}</button>
+    </form>
+  {% endif %}
+</div>

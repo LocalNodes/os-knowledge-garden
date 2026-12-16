@@ -1,0 +1,88 @@
+0baaff8a-dbfb-4c90-b367-a2fe8d4434fe:
+  uuid: 0baaff8a-dbfb-4c90-b367-a2fe8d4434fe
+  title: Join a group
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 526
+    - 526
+58542416-9b1f-4ad7-9693-023ad61bfaba:
+  uuid: 58542416-9b1f-4ad7-9693-023ad61bfaba
+  title: Write a post
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 526
+    - 526
+63823fe1-7085-4a19-9590-1b7049950754:
+  uuid: 63823fe1-7085-4a19-9590-1b7049950754
+  title: Add a page or file to the library
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 526
+    - 526
+a19eb444-cdd2-4284-9395-a8f5910453d7:
+  uuid: a19eb444-cdd2-4284-9395-a8f5910453d7
+  title: Ask the assistant and check sources
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 526
+    - 526
+c71ff212-5db0-4345-b020-b92598ee6dd3:
+  uuid: c71ff212-5db0-4345-b020-b92598ee6dd3
+  title: Find an event and respond
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 526
+    - 526
+550233a6-5e23-495e-8019-64fee5b66127:
+  uuid: 550233a6-5e23-495e-8019-64fee5b66127
+  title: Answer a quick poll
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 526
+    - 526
+53e1663b-9505-47dc-9117-62c4c4251310:
+  uuid: 53e1663b-9505-47dc-9117-62c4c4251310
+  title: Change which emails you get
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 526
+    - 526
+aced6e1d-693c-4bfc-a4ec-eb5ba99e6546:
+  uuid: aced6e1d-693c-4bfc-a4ec-eb5ba99e6546
+  title: Get help
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+  visibility: community
+  source_file: USING-THIS-SITE-1112.md
+  source:
+    pack: MAPLE-STREET-DEMO-CONTENT.md
+    lines:
+    - 526
+    - 526

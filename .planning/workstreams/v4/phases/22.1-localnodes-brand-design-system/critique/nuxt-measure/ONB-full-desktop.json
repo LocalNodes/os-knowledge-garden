@@ -1,0 +1,177 @@
+{
+ "headings": [
+  {
+   "tag": "H1",
+   "text": "Waiting for Room",
+   "size": "28px",
+   "weight": "600",
+   "lh": "35px",
+   "color": "rgb(24, 24, 27)"
+  }
+ ],
+ "controls": [
+  {
+   "tag": "A",
+   "text": "Skip to main content",
+   "w": 1,
+   "h": 1,
+   "color": "rgb(52, 52, 52)",
+   "deco": "none",
+   "size": "16px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "LocalNodes",
+   "w": 164,
+   "h": 32,
+   "color": "rgb(24, 24, 27)",
+   "deco": "none",
+   "size": "20px",
+   "weight": "700",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Who it's for",
+   "w": 104,
+   "h": 32,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Demos",
+   "w": 72,
+   "h": 32,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Open source",
+   "w": 114,
+   "h": 32,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get early access",
+   "w": 138,
+   "h": 32,
+   "color": "rgb(255, 255, 255)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "500",
+   "bg": "rgb(23, 108, 147)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "LocalNodes",
+   "w": 132,
+   "h": 29,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Cascadia demo (opens in a new tab)",
+   "w": 107,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Open source (opens in a new tab)",
+   "w": 90,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Privacy",
+   "w": 51,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get help",
+   "w": 60,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  },
+  {
+   "tag": "A",
+   "text": "Get early access",
+   "w": 114,
+   "h": 20,
+   "color": "rgb(85, 85, 85)",
+   "deco": "none",
+   "size": "14px",
+   "weight": "400",
+   "bg": "rgba(0, 0, 0, 0)",
+   "inline": false
+  }
+ ],
+ "lowContrast": [],
+ "fonts": [
+  "Montserrat"
+ ],
+ "sizes": {
+  "16px": 4,
+  "20px": 2,
+  "14px": 15,
+  "28px": 1
+ },
+ "weights": {
+  "400": 13,
+  "500": 4,
+  "600": 5
+ },
+ "overflowX": false,
+ "scrollW": 1280,
+ "innerW": 1280,
+ "title": "Name Your Community - LocalNodes"
+}

@@ -1,0 +1,3 @@
+# Inline plan check
+
+2026-11-11. The source stop gate is satisfied: activity factories store a Message reference; both core/Advanced Queue mail workers and the digest worker load that same message. Message's bundle key is its template ID. The report context and report flagging access both use view inappropriate reports. One exact report template covers report_node/report_post/report_comment. No rendered text or content-read permission is used for classification. Stored rows need a per-activity exception during predelete, because current membership still exists then; using allows() directly there would preserve ordinary rows incorrectly. Tests now use real stored messages in the kernel instead of a variable merely named after a report. No independent review claimed.

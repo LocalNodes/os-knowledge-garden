@@ -1,0 +1,117 @@
+[
+ {
+  "id": "S01",
+  "verdict": "supported",
+  "reason": "The excerpt contains both quoted descriptions: organizing around watersheds rather than administrative abstractions, and reorganizing around ecosystem boundaries."
+ },
+ {
+  "id": "S02",
+  "verdict": "supported",
+  "reason": "The excerpt says communities map their own bioregions and a bioregion defines itself as people identify with and organize around it."
+ },
+ {
+  "id": "S03",
+  "verdict": "supported",
+  "reason": "The Cosmo-Local Reader quote describes joining global knowledge and design commons with high-to-low tech localized production."
+ },
+ {
+  "id": "S04",
+  "verdict": "supported",
+  "reason": "The excerpt states the cosmopolitan ethical premise and reciprocal support for the planetary commons, matching the sentence's paraphrase."
+ },
+ {
+  "id": "S05",
+  "verdict": "supported",
+  "reason": "Ramos's six trends and three obstacles are listed verbatim in the excerpt."
+ },
+ {
+  "id": "S06",
+  "verdict": "supported",
+  "reason": "The Wikipedia definition in the excerpt matches the sentence nearly word for word."
+ },
+ {
+  "id": "S07",
+  "verdict": "supported",
+  "reason": "The excerpt compares CBPP to firm production and market-based production, supporting this lead-in."
+ },
+ {
+  "id": "S08",
+  "verdict": "supported",
+  "reason": "The excerpt quotes intrinsic and self-interested reasons, love, passion for expertise, and creating something new or better."
+ },
+ {
+  "id": "S09",
+  "verdict": "supported",
+  "reason": "Benkler's non-exclusion point and the open input, participatory process, commons-output accumulation cycle are both in the excerpt."
+ },
+ {
+  "id": "S10",
+  "verdict": "supported",
+  "reason": "The excerpt states the non-region-specific adaptation of Bauwens's first plan for FLOK Society, crafted in Ecuador in 2014."
+ },
+ {
+  "id": "S11",
+  "verdict": "supported",
+  "reason": "The excerpt describes the wholistic approach beyond technology, the positive feedback loop, and commons infrastructures beyond knowledge."
+ },
+ {
+  "id": "S12",
+  "verdict": "supported",
+  "reason": "The excerpt contains Benkler's coining of the term, the definition, and the shared-value, participatory, reusable-resources description."
+ },
+ {
+  "id": "S13",
+  "verdict": "partly",
+  "reason": "Excerpts support the plan's broader scope and CBPP's shared, participatory nature, but the claimed overlap is the assistant's inference, not stated."
+ },
+ {
+  "id": "S14",
+  "verdict": "partly",
+  "reason": "The fictional_steward reply and its text are shown, but the claim that no actual reply content appears is unsupported."
+ },
+ {
+  "id": "S15",
+  "verdict": "supported",
+  "reason": "Excerpt states the members tool ledger is kept in the green tin under the potting bench."
+ },
+ {
+  "id": "S16",
+  "verdict": "supported",
+  "reason": "Excerpt states this verbatim."
+ },
+ {
+  "id": "S17",
+  "verdict": "supported",
+  "reason": "Excerpt states the raking, leaving the weed overnight, and that this lets small creatures crawl back."
+ },
+ {
+  "id": "S18",
+  "verdict": "supported",
+  "reason": "Excerpt states this verbatim."
+ },
+ {
+  "id": "S19",
+  "verdict": "supported",
+  "reason": "Both the quoted definition and the watersheds paraphrase appear in the excerpt."
+ },
+ {
+  "id": "S20",
+  "verdict": "supported",
+  "reason": "Excerpt states communities map their own bioregions and that a bioregion defines itself this way."
+ },
+ {
+  "id": "S21",
+  "verdict": "supported",
+  "reason": "Matches the Cosmo-Local Reader definition in the excerpt."
+ },
+ {
+  "id": "S22",
+  "verdict": "supported",
+  "reason": "Faithful paraphrase of the ethical premise in the excerpt."
+ },
+ {
+  "id": "S23",
+  "verdict": "supported",
+  "reason": "Excerpt describes cosmo-localism as an inversion of the centralized production logic, as stated."
+ }
+]

@@ -1,0 +1,156 @@
+21281aed-5eb7-413d-a9fd-52f07c6a8bd7:
+  uuid: 21281aed-5eb7-413d-a9fd-52f07c6a8bd7
+  title: Fold and pick up the monthly update
+  type: event
+  langcode: en
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  body: ''
+  field_event_address: {}
+  field_event_date: +1 day|17:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Community room
+  field_content_visibility: community
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+6e57124b-54a9-4c98-abb0-a311a9105dba:
+  uuid: 6e57124b-54a9-4c98-abb0-a311a9105dba
+  title: Tool tryout
+  type: event
+  langcode: en
+  uid: cde533a6-36cf-4e4e-ba4f-61184a21d267
+  body: <p>Come at 2 pm, the time chosen in the quick poll. Mateo and Niko will show the shared kit. The
+    handcart is due back before we start. Mateo will check the shed latch while we are together. Signing
+    up here is separate from the poll.</p>
+  field_event_address: {}
+  field_event_date: +2 day|14:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Garden shed
+  field_content_visibility: community
+  group: a529511b-9658-4466-a38e-44a4c88b021b
+8ea6e399-cd9d-4c0b-bc57-3b5499e1e99d:
+  uuid: 8ea6e399-cd9d-4c0b-bc57-3b5499e1e99d
+  title: Garden preparation
+  type: event
+  langcode: en
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  body: ''
+  field_event_address: {}
+  field_event_date: +5 day|10:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Shared garden
+  field_content_visibility: community
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+6036314a-d908-42c3-8719-a75556f77746:
+  uuid: 6036314a-d908-42c3-8719-a75556f77746
+  title: Neighbourhood walk
+  type: event
+  langcode: en
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  body: ''
+  field_event_address: {}
+  field_event_date: +7 day|11:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Shared sitting area
+  field_content_visibility: community
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+4531ad5d-01e5-495e-85a7-50fedcac2ab1:
+  uuid: 4531ad5d-01e5-495e-85a7-50fedcac2ab1
+  title: Party planning
+  type: event
+  langcode: en
+  uid: a77010da-231c-4d78-8d48-ae667f0e3e51
+  body: ''
+  field_event_address: {}
+  field_event_date: +9 day|18:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Community room
+  field_content_visibility: community
+  group: f7366b3b-41b3-46e5-a69b-7b199e10a78f
+b721c552-a73e-4074-a8c7-dd0c3b976c60:
+  uuid: b721c552-a73e-4074-a8c7-dd0c3b976c60
+  title: Tool returns and checks
+  type: event
+  langcode: en
+  uid: cde533a6-36cf-4e4e-ba4f-61184a21d267
+  body: ''
+  field_event_address: {}
+  field_event_date: +12 day|17:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Garden shed
+  field_content_visibility: community
+  group: a529511b-9658-4466-a38e-44a4c88b021b
+e4e9d1f9-fcd0-4bb2-a10b-e2231f0d115a:
+  uuid: e4e9d1f9-fcd0-4bb2-a10b-e2231f0d115a
+  title: Spring meeting
+  type: event
+  langcode: en
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  body: '<p>The water question from the March garden discussion is still open. Bring options, including
+    who would do the work and any cost. Also: how is the calendar working, and what should go in the next
+    monthly update? All twenty neighbours are invited; twelve have signed up so far.</p>'
+  field_event_address: {}
+  field_event_date: +14 day|18:30
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Community room
+  field_content_visibility: community
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+90fc8f49-63da-41a1-8b8b-619864abfaf9:
+  uuid: 90fc8f49-63da-41a1-8b8b-619864abfaf9
+  title: Seedling swap
+  type: event
+  langcode: en
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  body: ''
+  field_event_address: {}
+  field_event_date: +18 day|10:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Shared garden
+  field_content_visibility: community
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff
+a73cac9b-91aa-48db-b2c0-4a770daba645:
+  uuid: a73cac9b-91aa-48db-b2c0-4a770daba645
+  title: Neighbourhood gathering
+  type: event
+  langcode: en
+  uid: a77010da-231c-4d78-8d48-ae667f0e3e51
+  body: <p>An afternoon together in the shared garden. We will post the food format after the quick poll
+    closes on day +3. The community room is a possible weather backup; Amara will check availability before
+    confirming it.</p>
+  field_event_address: {}
+  field_event_date: +21 day|15:00
+  field_event_date_end: +21 day|18:00
+  image: null
+  image_alt: ''
+  field_event_location: Shared garden
+  field_content_visibility: community
+  group: f7366b3b-41b3-46e5-a69b-7b199e10a78f
+f9168c6c-4cf7-4125-84c4-a22fdd059d50:
+  uuid: f9168c6c-4cf7-4125-84c4-a22fdd059d50
+  title: Month-end catch-up
+  type: event
+  langcode: en
+  uid: 621ebce7-8dd5-4066-ad5f-5d524cfff931
+  body: ''
+  field_event_address: {}
+  field_event_date: +27 day|18:00
+  field_event_date_end: null
+  image: null
+  image_alt: ''
+  field_event_location: Community room
+  field_content_visibility: community
+  group: 05d42c57-5fcb-4220-a98f-3878d1e3d8ff

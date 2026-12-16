@@ -2,10 +2,13 @@
 // The login page is socialblue's own, not a Phase 22 screen.
 import { test, expect } from '@playwright/test';
 import { checkA11y } from './helpers/axe';
+import { signInTitle } from './helpers/sign-in-title';
 
 test('login page: renders, and global setup seeded the a11y group', async ({ page }) => {
   await page.goto('/user/login');
-  await expect(page.getByRole('heading', { level: 1, name: 'Log in' })).toBeVisible();
+  // The title is exact for the site's state: "Sign in" where the sign-in is on
+  // (localnodes_web3), Open Social's "Log in" where LN_WEB3_OFF=1 says it is off.
+  await expect(page.getByRole('heading', { level: 1, name: signInTitle(process.env.LN_WEB3_OFF === '1') })).toBeVisible();
   await expect(page.locator('form#social-user-login-form')).toBeVisible();
   expect(process.env.LN_GROUP, 'global setup exports the a11y group id').toMatch(/^\d+$/);
 });

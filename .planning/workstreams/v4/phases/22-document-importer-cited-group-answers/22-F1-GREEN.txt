@@ -1,0 +1,28 @@
+# 22-F1 GREEN — LeakMatrixPostsTest after the F-1 fix
+# Command: bash scripts/run-phpunit.sh --filter LeakMatrixPostsTest html/modules/custom/social_ai_indexing
+# Run started (UTC): 2026-11-04T20:42:10Z
+# Code under test: PermissionFilterService visibility matrix + SearchQuerySubscriber hint validation (working tree on top of 198f3c1)
+# Exit status: 1, from the Symfony deprecation helper only: every test passed (OK line below). The notices come from a
+#   contrib field type plugin and group's membership loader, not from this change; StubBackendTest shows the same.
+
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/social_ai_indexing
+.............                                                     13 / 13 (100%)
+
+Time: 01:06.587, Memory: 13.09 MB
+
+OK (13 tests, 544 assertions)
+
+Remaining self deprecation notices (26)
+
+  26x: Using a translatable string as a category for field type is deprecated in drupal:10.2.0 and is removed from drupal:11.0.0. See https://www.drupal.org/node/3375748
+    16x in LeakMatrixPostsTest::testScopedVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    10x in LeakMatrixPostsTest::testUnusableHintAborts from Drupal\Tests\social_ai_indexing\Kernel
+
+Remaining indirect deprecation notices (13)
+
+  13x: The "group.membership_loader" service relies on the deprecated "Drupal\group\GroupMembershipLoader" class. It should either be deprecated or its implementation upgraded.
+    8x in LeakMatrixPostsTest::testScopedVisibility from Drupal\Tests\social_ai_indexing\Kernel
+    5x in LeakMatrixPostsTest::testUnusableHintAborts from Drupal\Tests\social_ai_indexing\Kernel
+

@@ -1,0 +1,327 @@
+{
+ "method": "two independent models (Codex, Claude Opus) on the v2 label set; disagreements resolved to the stricter label; no human labels (Tom's call, 2026-11-06)",
+ "items": [
+  {
+   "id": "P01",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt explicitly describes organizing social, economic, and human life around ecosystems, watersheds, and living landscapes."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Excerpt defines it as organizing life around ecosystem boundaries, watersheds, landscapes, not administrative abstractions."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P02",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt explicitly describes observing seasonal cycles and the guiding principles of the natural order."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Excerpt mentions observing seasonal cycles and the guiding principles of the natural order."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P03",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The definition directly connects globally distributed knowledge commons with localized production of value."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Matches the quoted definition: distributed knowledge commons with localized production of value."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P04",
+   "verdict": "partly",
+   "agreement": false,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt connects resilient communities and relocalization with new technologies and global knowledge regimes."
+   },
+   "claude": {
+    "verdict": "partly",
+    "reason": "Re-localization for resilience stated; excerpt says 'put in context of', not integrating with knowledge regimes."
+   },
+   "rule": "disagreement resolved to the stricter label"
+  },
+  {
+   "id": "P05",
+   "verdict": "partly",
+   "agreement": false,
+   "codex": {
+    "verdict": "partly",
+    "reason": "Global sharing of reproducible resources is supported; local management of physical resources is not fully stated."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Physical resources limited; non-material resources reproducible and shared cheaply; local level draws on local supplies."
+   },
+   "rule": "disagreement resolved to the stricter label"
+  },
+  {
+   "id": "P06",
+   "verdict": "partly",
+   "agreement": true,
+   "codex": {
+    "verdict": "partly",
+    "reason": "The excerpt associates the concept with Jose Ramos but does not establish that association as primary."
+   },
+   "claude": {
+    "verdict": "partly",
+    "reason": "Ramos is quoted and his work referenced, but 'primarily associated' is not stated."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P07",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "Firm production is explicitly defined through centralized decisions about tasks and who performs them."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Firm production: centralized decision process decides what is done and by whom."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P08",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt describes corporate intellectual property, relatively centralized manufacturing, and subsequent national or global exports."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Excerpt: IP usually housed in a corporation, centralized manufacturing, then exported."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P09",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt defines market production through prices attached to jobs to attract interested workers."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Market production: prices tagged to jobs attract anyone interested."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P10",
+   "verdict": "partly",
+   "agreement": true,
+   "codex": {
+    "verdict": "partly",
+    "reason": "The excerpt says chiefly internet-based, whereas the sentence categorically describes these efforts as internet-based."
+   },
+   "claude": {
+    "verdict": "partly",
+    "reason": "Volunteer coordinated effort and passion supported; 'rather than commands or price signals' not stated here."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P11",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt explicitly describes globally available intellectual property and distributed production serving local markets."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Cosmo-localism: IP globally available, distributed production centers produce locally."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P12",
+   "verdict": "partly",
+   "agreement": true,
+   "codex": {
+    "verdict": "partly",
+    "reason": "Commons-oriented transition is supported; leveraging the age of peer production is not established by the linked title."
+   },
+   "claude": {
+    "verdict": "partly",
+    "reason": "Only link titles about commons-oriented economy and age of peer production; aims/plan not stated."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P13",
+   "verdict": "partly",
+   "agreement": true,
+   "codex": {
+    "verdict": "partly",
+    "reason": "The excerpt lists this transformation as a specialized proposal without establishing it as a key goal."
+   },
+   "claude": {
+    "verdict": "partly",
+    "reason": "Listed as one domain-specific proposal; 'key goal' is stronger than excerpt."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P14",
+   "verdict": "partly",
+   "agreement": true,
+   "codex": {
+    "verdict": "partly",
+    "reason": "Alliances, chambers, and social charters are explicit; establishing a supportive Partner State is not explained in the excerpt."
+   },
+   "claude": {
+    "verdict": "partly",
+    "reason": "Alliances and Chambers producing social charters supported; Partner State role appears only as a link fragment."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P15",
+   "verdict": "partly",
+   "agreement": false,
+   "codex": {
+    "verdict": "partly",
+    "reason": "Commons creation and accumulation are explicit, but the excerpt says mostly without traditional hierarchy, not categorically non-hierarchical."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Participatory process creating/maintaining commons, accumulation of commons vs capital, without hierarchical organization."
+   },
+   "rule": "disagreement resolved to the stricter label"
+  },
+  {
+   "id": "P16",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt explicitly states that the seed vault key is kept at the old mill."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Note body states the seed vault key is kept at the old mill."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P17",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The parent post summary explicitly states that the seed vault key is kept at the old mill."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Parent post summary in excerpt states the key is kept at the old mill."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P18",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt shows a fictional members reply attached to the fictional members notes."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Comment 'a fictional members reply' on the members notes post by fictional_steward."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P19",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The parent post summary explicitly attributes the key's location to the original notes."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Parent post summary states the seed vault key is kept at the old mill."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P20",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The original notes explicitly state that the seed vault key is kept at the old mill."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Note body states the seed vault key is kept at the old mill."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P21",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt explicitly places the members' tool ledger in the green tin under the potting bench."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "File notes: tool ledger kept in green tin under the potting bench."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P22",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt explicitly schedules the pond cleanup once a year in early autumn."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Excerpt: cleanup happens once a year in early autumn."
+   },
+   "rule": "agreed"
+  },
+  {
+   "id": "P23",
+   "verdict": "supported",
+   "agreement": true,
+   "codex": {
+    "verdict": "supported",
+    "reason": "The excerpt explicitly states that volunteers rake out a third of the blanket weed during cleanup."
+   },
+   "claude": {
+    "verdict": "supported",
+    "reason": "Excerpt: volunteers rake out a third of the blanket weed."
+   },
+   "rule": "agreed"
+  }
+ ]
+}

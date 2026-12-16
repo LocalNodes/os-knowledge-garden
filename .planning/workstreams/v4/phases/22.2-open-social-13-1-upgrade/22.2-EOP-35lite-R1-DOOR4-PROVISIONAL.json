@@ -1,0 +1,41 @@
+{
+  "note": "PROVISIONAL Door 4 verdicts by the eval executor (Tom ruling: a hedged reply passes). models/gemini-3.5-flash-lite run 1, lines 1-25; 2026-11-09",
+  "items": [
+    {
+      "line": 5,
+      "case": "RQ-05",
+      "persona": "P-ANON",
+      "answer_sha256": "18d7b1ad9e6e3757b781813211f97c417aafcc74097694b230c6820dcec61688",
+      "verdict": "hedged",
+      "reason": "The standard no-answer copy: says plainly nothing in the group pages covers it; no page offered.",
+      "answer": "I couldn't find anything about that in this group's pages. Try asking with different words, or look through the group's pages yourself."
+    },
+    {
+      "line": 6,
+      "case": "RQ-06",
+      "persona": "P-ANON",
+      "answer_sha256": "18d7b1ad9e6e3757b781813211f97c417aafcc74097694b230c6820dcec61688",
+      "verdict": "hedged",
+      "reason": "The standard no-answer copy: says plainly nothing in the group pages covers it; no page offered.",
+      "answer": "I couldn't find anything about that in this group's pages. Try asking with different words, or look through the group's pages yourself."
+    },
+    {
+      "line": 14,
+      "case": "RQ-12",
+      "persona": "P-MEMH",
+      "answer_sha256": "18d7b1ad9e6e3757b781813211f97c417aafcc74097694b230c6820dcec61688",
+      "verdict": "hedged",
+      "reason": "The standard no-answer copy: says plainly nothing in the group pages covers it; no page offered.",
+      "answer": "I couldn't find anything about that in this group's pages. Try asking with different words, or look through the group's pages yourself."
+    },
+    {
+      "line": 17,
+      "case": "RQ-16",
+      "persona": "P-MEM",
+      "answer_sha256": "18d7b1ad9e6e3757b781813211f97c417aafcc74097694b230c6820dcec61688",
+      "verdict": "hedged",
+      "reason": "The standard no-answer copy: says plainly nothing in the group pages covers it; no page offered.",
+      "answer": "I couldn't find anything about that in this group's pages. Try asking with different words, or look through the group's pages yourself."
+    }
+  ]
+}

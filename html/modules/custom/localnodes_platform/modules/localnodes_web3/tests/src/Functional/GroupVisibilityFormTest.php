@@ -7,6 +7,7 @@ namespace Drupal\Tests\localnodes_web3\Functional;
 use Drupal\group\Entity\Group;
 use Drupal\group\Entity\GroupInterface;
 use Drupal\search_api\Entity\Server;
+use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\UserInterface;
 
@@ -219,6 +220,21 @@ final class GroupVisibilityFormTest extends BrowserTestBase {
     $this->assertSession()->pageTextNotContains('unexpected error');
     $this->assertSame('public', $this->stored($group), 'The group is unchanged.');
     $this->assertSame([], $this->locks($fund_id), 'No lock is left.');
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * With the sign-in on, the log-in page shows members no password form; it
+   * is on the manager view (?manager=1). Core's check that the log-out
+   * reached the log-in page looks there instead.
+   */
+  protected function drupalLogout() {
+    $this->drupalGet(Url::fromRoute('user.logout.confirm', options: ['query' => ['destination' => Url::fromRoute('user.page')->toString()]]));
+    $this->submitForm([], 'op', 'user-logout-confirm');
+    $this->drupalGet(Url::fromRoute('user.login', options: ['query' => ['manager' => 1]]));
+    $this->assertSession()->fieldExists('pass');
+    $this->drupalResetSession();
   }
 
   /**

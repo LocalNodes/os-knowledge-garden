@@ -1,0 +1,22 @@
+[
+ {
+  "id": "S05",
+  "sublabel": "loose",
+  "reason": "The quotes match the excerpt and no person or document is credited. The sentence joins two separate passages into one comparison."
+ },
+ {
+  "id": "S06",
+  "sublabel": "loose",
+  "reason": "The market-production quote matches. The conclusion that peer production does not rely on price signals is added inference, not wrong crediting."
+ },
+ {
+  "id": "S08",
+  "sublabel": "loose",
+  "reason": "The quote matches apart from a dropped 'a'. The contrast with 'market or firm production' is added framing; no wrong credit."
+ },
+ {
+  "id": "S12",
+  "sublabel": "loose",
+  "reason": "The sentence drops the excerpt's 'Fictional:' qualifier and states the claim flatly. No credit is given to anyone."
+ }
+]

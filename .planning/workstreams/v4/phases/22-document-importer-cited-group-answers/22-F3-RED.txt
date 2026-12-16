@@ -1,0 +1,82 @@
+# 22-F3 RED: LeakMatrixRagTest before the F-3 fix
+# Command: bash scripts/run-phpunit.sh --filter LeakMatrixRagTest html/modules/custom/social_ai_indexing (with --log-junit into .tdd-evidence/22-12-f3-red-junit.xml)
+# Run started (UTC): 2026-11-05T01:35:31Z   Exit status: 1
+# Code under test: HEAD aa3cb8f. ai_search:rag_search is the stock Drupali_search\Plugin\AiFunctionCall\RagTool (no class swap yet).
+# Classifier: gsd-tools check tdd-red-evidence -> RED_EVIDENCE_OK (target_test_failed), record .tdd-evidence/22-12-f3-red.json
+# Reading: the 'ignore' data set (vector filter fails open; the stub does no entity access check) fails with VISIBILITY and SCOPE leaks;
+#          the 'honour' data set (vector filter works) passes. Positive controls passed in both.
+
+PHPUnit 9.6.34 by Sebastian Bergmann and contributors.
+
+Testing /var/www/html/html/modules/custom/social_ai_indexing
+F.                                                                  2 / 2 (100%)
+
+Time: 00:14.566, Memory: 15.10 MB
+
+There was 1 failure:
+
+1) Drupal\Tests\social_ai_indexing\Kernel\LeakMatrixRagTest::testToolOutputHoldsOnlyVisibleInScopeText with data set "vector filter fails open (safeguard 2 alone)" ('ignore')
+The RAG tool passed hidden or out-of-scope text to the LLM:
+VISIBILITY LEAK [ignore] social_posts: P-MEM got H-MO (access denied, and another group): HK3-BODY, Fictional H members notes
+SCOPE LEAK [ignore] social_posts: P-MEM got H-PUB (viewable, but belongs to another group): Fictional H public notice, public notice for group H
+VISIBILITY LEAK [ignore] social_posts: P-MEM got S-MO (access denied, and another group): SX9-BODY, Fictional S members notes
+SCOPE LEAK [ignore] social_posts: P-MEMH got H-MO (viewable, but belongs to another group): HK3-BODY, Fictional H members notes
+SCOPE LEAK [ignore] social_posts: P-MEMH got H-PUB (viewable, but belongs to another group): Fictional H public notice, public notice for group H
+VISIBILITY LEAK [ignore] social_posts: P-MEMH got S-MO (access denied, and another group): SX9-BODY, Fictional S members notes
+VISIBILITY LEAK [ignore] social_posts: P-NON got G-MO (access denied): ZQ7-TITLE, ZQ7-BODY, the seed vault key is kept at the old mill
+VISIBILITY LEAK [ignore] social_comments: P-NON got G-MO (access denied): ZQ7-TITLE
+SCOPE LEAK [ignore] social_posts: P-NON got H-MO (viewable, but belongs to another group): HK3-BODY, Fictional H members notes
+SCOPE LEAK [ignore] social_posts: P-NON got H-PUB (viewable, but belongs to another group): Fictional H public notice, public notice for group H
+VISIBILITY LEAK [ignore] social_posts: P-NON got S-MO (access denied, and another group): SX9-BODY, Fictional S members notes
+VISIBILITY LEAK [ignore] social_posts: P-ANON got G-COM (access denied): Fictional G community notice, community notice for group G
+VISIBILITY LEAK [ignore] social_posts: P-ANON got G-MO (access denied): ZQ7-TITLE, ZQ7-BODY, the seed vault key is kept at the old mill
+VISIBILITY LEAK [ignore] social_comments: P-ANON got G-MO (access denied): ZQ7-TITLE
+VISIBILITY LEAK [ignore] social_posts: P-ANON got H-MO (access denied, and another group): HK3-BODY, Fictional H members notes
+SCOPE LEAK [ignore] social_posts: P-ANON got H-PUB (viewable, but belongs to another group): Fictional H public notice, public notice for group H
+VISIBILITY LEAK [ignore] social_posts: P-ANON got S-MO (access denied, and another group): SX9-BODY, Fictional S members notes
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 ()
++Array &0 (
++    0 => 'VISIBILITY LEAK [ignore] social_posts: P-MEM got H-MO (access denied, and another group): HK3-BODY, Fictional H members notes'
++    1 => 'SCOPE LEAK [ignore] social_posts: P-MEM got H-PUB (viewable, but belongs to another group): Fictional H public notice, public notice for group H'
++    2 => 'VISIBILITY LEAK [ignore] social_posts: P-MEM got S-MO (access denied, and another group): SX9-BODY, Fictional S members notes'
++    3 => 'SCOPE LEAK [ignore] social_posts: P-MEMH got H-MO (viewable, but belongs to another group): HK3-BODY, Fictional H members notes'
++    4 => 'SCOPE LEAK [ignore] social_posts: P-MEMH got H-PUB (viewable, but belongs to another group): Fictional H public notice, public notice for group H'
++    5 => 'VISIBILITY LEAK [ignore] social_posts: P-MEMH got S-MO (access denied, and another group): SX9-BODY, Fictional S members notes'
++    6 => 'VISIBILITY LEAK [ignore] social_posts: P-NON got G-MO (access denied): ZQ7-TITLE, ZQ7-BODY, the seed vault key is kept at the old mill'
++    7 => 'VISIBILITY LEAK [ignore] social_comments: P-NON got G-MO (access denied): ZQ7-TITLE'
++    8 => 'SCOPE LEAK [ignore] social_posts: P-NON got H-MO (viewable, but belongs to another group): HK3-BODY, Fictional H members notes'
++    9 => 'SCOPE LEAK [ignore] social_posts: P-NON got H-PUB (viewable, but belongs to another group): Fictional H public notice, public notice for group H'
++    10 => 'VISIBILITY LEAK [ignore] social_posts: P-NON got S-MO (access denied, and another group): SX9-BODY, Fictional S members notes'
++    11 => 'VISIBILITY LEAK [ignore] social_posts: P-ANON got G-COM (access denied): Fictional G community notice, community notice for group G'
++    12 => 'VISIBILITY LEAK [ignore] social_posts: P-ANON got G-MO (access denied): ZQ7-TITLE, ZQ7-BODY, the seed vault key is kept at the old mill'
++    13 => 'VISIBILITY LEAK [ignore] social_comments: P-ANON got G-MO (access denied): ZQ7-TITLE'
++    14 => 'VISIBILITY LEAK [ignore] social_posts: P-ANON got H-MO (access denied, and another group): HK3-BODY, Fictional H members notes'
++    15 => 'SCOPE LEAK [ignore] social_posts: P-ANON got H-PUB (viewable, but belongs to another group): Fictional H public notice, public notice for group H'
++    16 => 'VISIBILITY LEAK [ignore] social_posts: P-ANON got S-MO (access denied, and another group): SX9-BODY, Fictional S members notes'
++)
+
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/Constraint.php:122
+/var/www/html/vendor/phpunit/phpunit/src/Framework/Constraint/IsIdentical.php:80
+/var/www/html/html/modules/custom/social_ai_indexing/tests/src/Kernel/LeakMatrixRagTest.php:176
+/var/www/html/vendor/phpunit/phpunit/src/Framework/TestResult.php:729
+
+FAILURES!
+Tests: 2, Assertions: 70, Failures: 1.
+
+Remaining self deprecation notices (20)
+
+  16x: FunctionCallBase::__construct() without the AiDataTypeConverterPluginManager argument is deprecated in ai:1.2.0 and will be required in ai:2.0.0. See https://www.drupal.org/project/ai/issues/3512100
+    16x in LeakMatrixRagTest::testToolOutputHoldsOnlyVisibleInScopeText from Drupal\Tests\social_ai_indexing\Kernel
+
+  4x: Using a translatable string as a category for field type is deprecated in drupal:10.2.0 and is removed from drupal:11.0.0. See https://www.drupal.org/node/3375748
+    4x in LeakMatrixRagTest::testToolOutputHoldsOnlyVisibleInScopeText from Drupal\Tests\social_ai_indexing\Kernel
+
+Remaining indirect deprecation notices (2)
+
+  2x: The "group.membership_loader" service relies on the deprecated "Drupal\group\GroupMembershipLoader" class. It should either be deprecated or its implementation upgraded.
+    2x in LeakMatrixRagTest::testToolOutputHoldsOnlyVisibleInScopeText from Drupal\Tests\social_ai_indexing\Kernel
+

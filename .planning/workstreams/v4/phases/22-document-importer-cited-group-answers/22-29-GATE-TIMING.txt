@@ -1,0 +1,96 @@
+# Expanded CI gate set, offline (--network none), egress guard armed; desktop-dev, 2026-11-07T11:49:26Z
+ai-egress-guard: armed (7 provider hosts -> 127.0.0.2, recorder pid 59)
+OK (83 tests, 464 assertions)
+phase22-evals: --group phase22_unit html/modules/custom/social_ai_indexing -> exit 0 in 1 s
+OK (120 tests, 365 assertions)
+phase22-evals: --group phase22_unit html/modules/custom/localnodes_import -> exit 0 in 0 s
+OK (1 test, 4 assertions)
+phase22-evals: --group phase22 html/modules/custom/localnodes_platform/tests -> exit 0 in 0 s
+OK (121 tests, 5696 assertions)
+phase22-evals: --group phase22 --exclude-group phase22_functional --filter /(AccessPolicyBaselineTest|LeakMatrixPostsTest|LeakMatrixCommentsTest|LeakMatrixRagTest|AgentLeakMatrixTest|OverviewLeakTest|FailClosedTest|RagQueryOptionsTest|OverviewRewriteTest|LogHygieneTest|ObservabilityDefaultsTest|FileContentExtractorTest|RQ13StaleAccessTest|StaleIndexTest|GuardRunnerTest|SupportCheckAssistantTest|SupportCheckOverviewTest|GenerationConfigTest)::/ html/modules/custom/social_ai_indexing -> exit 0 in 276 s
+OK (15 tests, 550 assertions)
+phase22-evals: --group phase22 --exclude-group phase22_functional --filter /(ImportManifestTest|RestrictedFormatTest|MediaWikiImportTest)::/ html/modules/custom/localnodes_import -> exit 0 in 19 s
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+guard check exit: 0
+elapsed 296s
+
+# Split into two parallel jobs (orchestrator ruling B), offline, egress guard armed; desktop-dev, 2026-11-07T11:55:55Z
+## gate-a
+OK (83 tests, 464 assertions)
+phase22-evals: --group phase22_unit html/modules/custom/social_ai_indexing -> exit 0 in 0 s
+OK (120 tests, 365 assertions)
+phase22-evals: --group phase22_unit html/modules/custom/localnodes_import -> exit 0 in 1 s
+OK (1 test, 4 assertions)
+phase22-evals: --group phase22 html/modules/custom/localnodes_platform/tests -> exit 0 in 0 s
+OK (62 tests, 3514 assertions)
+phase22-evals: --group phase22 --exclude-group phase22_functional --filter <list> html/modules/custom/social_ai_indexing -> exit 0 in 142 s
+OK (15 tests, 550 assertions)
+phase22-evals: --group phase22 --exclude-group phase22_functional --filter <list> html/modules/custom/localnodes_import -> exit 0 in 19 s
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+guard check exit: 0
+elapsed 162s
+## gate-b
+OK (59 tests, 2182 assertions)
+phase22-evals: --group phase22 --exclude-group phase22_functional --filter <list> html/modules/custom/social_ai_indexing -> exit 0 in 129 s
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+guard check exit: 0
+elapsed 129s
+
+Kernel tests: gate-a 62 + gate-b 59 = 121, the same 121 as the single-job run above. Parallel wall time locally: about 162 s plus job setup.
+
+## First GitHub run: wall time to be recorded here when the orchestrator pushes (not run yet).
+
+# After merge review R1 fixes (CurrentTopicAccessTest in gate-a), offline, guard armed; 2026-11-07T14:01:57Z
+## gate-a
+OK (94 tests, 558 assertions)
+OK (120 tests, 365 assertions)
+OK (1 test, 4 assertions)
+OK (62 tests, 3518 assertions)
+OK (21 tests, 799 assertions)
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+elapsed 173s
+## gate-b
+OK (60 tests, 2218 assertions)
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+elapsed 133s
+
+# Round-3 head, offline, guard armed; 2026-11-07T14:50:28Z
+## gate-a
+OK (99 tests, 603 assertions)
+OK (120 tests, 365 assertions)
+OK (1 test, 4 assertions)
+OK (62 tests, 3520 assertions)
+OK (26 tests, 993 assertions)
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+elapsed 184s
+## gate-b
+OK (64 tests, 2360 assertions)
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+elapsed 141s
+
+# Round-4 head, offline, guard armed; 2026-11-07T15:28:47Z
+## gate-a
+OK (102 tests, 630 assertions)
+OK (120 tests, 365 assertions)
+OK (1 test, 4 assertions)
+OK (62 tests, 3520 assertions)
+OK (28 tests, 1069 assertions)
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+elapsed 187s
+## gate-b
+OK (66 tests, 2431 assertions)
+evals exit: 0
+ai-egress-guard: OK, no AI request was attempted
+elapsed 146s
+
+First GitHub runs (orchestrator, 2026-11-07, PR #54 dispatch run 42402938456 on 88eeaa4):
+  phase22-evals gate-b: 2m54s; gate-a: 4m21s (parallel); build after both: 2m36s. Wall time about 7m.
+  One PR run (42402938758) hit a transient runner TLS error (curl 35) in composer install; the rerun passed.

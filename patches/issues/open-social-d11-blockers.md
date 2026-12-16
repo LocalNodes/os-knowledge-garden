@@ -1,10 +1,10 @@
-Status: draft, not posted; waits for Tom (D-09)
+Status: draft, not posted. Nothing is posted upstream without approval.
 
 # drupal.org comment draft: Drupal 11 blockers for Open Social 13.1 (issue #3570907)
 
 ## Where to post
 
-Comment on drupal.org issue #3570907, "Drupal 11 compatible Open Social" (project Open Social, goalgorilla/open_social). Nothing here has been posted. Phase 22.2 produced it from `.planning/workstreams/v4/phases/22.2-open-social-13-1-upgrade/D11-BLOCKERS.md`, which has the full evidence and our own items. Only the items that Open Social or a contrib maintainer owns are below.
+Comment on drupal.org issue #3570907, "Drupal 11 compatible Open Social" (project Open Social, goalgorilla/open_social). Nothing here has been posted. Our `D11-BLOCKERS.md` notes have the full evidence and our own items. Only the items that Open Social or a contrib maintainer owns are below.
 
 ## Comment text
 
@@ -36,9 +36,9 @@ I also looked at MR !102. On 2026-11-09 it has 0 commits and 0 changed files, th
 
 We have not tried any fixes. We can test patches or a branch against our stack (Open Social 13.1.0 on Drupal 10.6.21, PHP 8.3) if that is useful. Is there a preferred order for tackling these? The core requirement and the pins in item 2 look like they need to move together.
 
-## Notes for Tom before posting
+## Notes before posting
 
-- Posting needs your go-ahead (D-09). Nothing was posted.
+- Posting needs approval. Nothing was posted.
 - The table in item 2 names contrib projects. The maintainers do not need separate issues from us; this list is for Open Social's maintainers.
 - The `gin_toolbar` newer-release cell is "not checked": I only confirmed that 1.x tops out at `<11.2`. Check that before posting, or drop the cell.
 - Our own items (our modules' `^10`, `group_treasury`, our root Symfony pin) are in `D11-BLOCKERS.md` and are left out on purpose.
