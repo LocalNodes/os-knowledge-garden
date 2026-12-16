@@ -17,6 +17,8 @@
  *   with the wallet signs in as this user.
  * - A flexible group "CI Nightly Fund <UTC date>" with ci-organizer as its group manager
  *   (organizer), the only one, so a threshold of 1 is the whole approval.
+ * - Sponsored sending of group payments turned off: the run starts no network fee relayer, so
+ *   the organizer's own wallet sends the payment and pays its network fee.
  *
  * Prints LN_LIVE_GROUP=<gid> on its own line. Refuses a malformed address, an address another
  * user already holds, and a site without the group fund relation plugin.
@@ -131,6 +133,18 @@ else {
 if (\Drupal::moduleHandler()->moduleExists('siwe_login_waap')) {
   \Drupal::configFactory()->getEditable('siwe_login_waap.settings')
     ->set('show_siwe_wallet_button', TRUE)
+    ->save();
+}
+
+// The job starts no network fee relayer (the workflow starts only the site and the three
+// services it needs), so the community's fee account can never be read here. localnodes_web3
+// turns sponsored sending on wherever gas_sponsor is enabled, and with it on, a payment page that
+// can't read the fee account offers no Send at all: the test would wait for a button that never
+// comes. Turned off, as safe_smart_accounts ships it, the organizer's own wallet sends and pays
+// the network fee, which is the path this test checks.
+if (\Drupal::moduleHandler()->moduleExists('safe_smart_accounts')) {
+  \Drupal::configFactory()->getEditable('safe_smart_accounts.settings')
+    ->set('sponsored_execution', FALSE)
     ->save();
 }
 
