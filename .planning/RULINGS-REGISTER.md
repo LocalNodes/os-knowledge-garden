@@ -2,6 +2,8 @@
 
 **Written 2026-11-20** from hub main `251484e6`; 11-13 file checked at `ac4bde38`; the laptop lead's memory notes (`LH/laptop-memory-1120/`, 85 files) added the same night (24 rows); then `.planning/todos/pending` (155 files) and `.planning/todos/done` (18 files) swept in full for his words (16 rows, 10 second sources), and the export rows rewritten as "Two kinds of export" (X3) after the owner's correction. Read-only: no product code was changed.
 
+**Updated 2026-12-16 (evening), by the orchestrator:** one row added, F58 (every community site is planned with funds and decisions on; the funds-off path is kept but not extended). Paraphrased, not quoted. Total 273.
+
 **Updated 2026-12-16 (later), by the orchestrator:** eight rows added. The owner's three rulings of 16 December, given in the chat question dialog, are W24 (after the meetup group's feedback round, a local co-op, whose name is withheld until it agrees, is the first real user the pilot is built for), G19 (that co-op gets its own site; one site per organisation) and H42 (the permanent names `group_agreements`, `group_decisions` and `group_duties`, with `social_group_*` add-ons). They are written as plain statements of what was decided: their words column paraphrases and does not quote him, unlike the older rows. H43 to H47 are the orchestrator's decisions from the module map (`.planning/research/module-map-1216/MODULE-MAP.md`); the owner was not asked about them. Changed in their status cells only: W17 (superseded in part by W24), G12 (superseded in part by G19) and W9 (a pointer to W24); the reasons are in `.planning/research/community-and-group-1216/MODEL.md`, section 5. The section headers and the count table are reconciled with the rows as they stand: Groups and privacy, Export and the 26 to 28 November section had headers below their row counts, the table read 53 for Funds and payments against 57 rows, and its total did not add up. The 26 to 28 November section now has its own line in the table, so the total counts every row. Total 272.
 
 **Updated 2026-12-16:** two rows added, D33 and D34 (the owner's answers to Phase 64 Decide's held discuss questions OD-1 and OD-2, `64-DISCUSS-CHECKPOINT.json` on `v5-64-decide`). Decisions 34. The count table was not reconciled in this edit.
@@ -51,7 +53,7 @@ Where two of the owner's rulings conflict, both are listed and marked **CONFLICT
 | Events | 18 |
 | Library and assistant | 10 |
 | Decisions | 34 |
-| Funds and payments | 57 |
+| Funds and payments | 58 |
 | Sign-up and setup | 14 |
 | Export | 6 |
 | Wording and audience | 24 |
@@ -59,7 +61,7 @@ Where two of the owner's rulings conflict, both are listed and marked **CONFLICT
 | Hosting and release | 47 |
 | Directory and network of sites | 4 |
 | Rules and answers of 26 to 28 November | 19 |
-| **Total** | **272** |
+| **Total** | **273** |
 
 Of these, 8 are lead or orchestrator rulings or recommendations (G11, F20, F21, F22, F23, F31, X4, H1; G12 is a tentative idea, not a ruling); S6 and G10 are orchestrator actions taken on the owner's own question; U10's record names no ruler. The rest are the owner's. This sentence describes the rows of 11-20 and is not reconciled with the rows added since: many later rows are the laptop lead's or the chief's (each says so in its own cells), and H43 to H47 (12-16) are the orchestrator's.
 
@@ -208,7 +210,7 @@ Status words: **built and tested** (code and a test exist, file named); **built,
 | D33 | **First ratification of a group's Rules (Phase 64, OD-1).** Invite every current member; publish and freeze that opening roster (later joiners and leavers do not change the round); get the roster's explicit assent to using the interim procedure; the round runs 14 days and passes with **a simple majority of the roster taking part** (changed from the coordinator's two-thirds), at least one agreement and no unresolved block. An existing, legitimate and substantiated group procedure is evidence for Discuss; an unsubstantiated procedure or the House default is not marked approved for bootstrap. Applies to the first ratification only: D32's defaults for ordinary decisions are unchanged. | On the laptop lead's summary (take the recommendation, lower two-thirds turnout so the first vote does not stall): he agreed; on two-thirds or simple majority: he said a simple majority is fine. | 12-16 | relayed by the laptop lead (chat, 2026-12-16) | Ruled 12-16. Phase 64 discuss area D closes on it; not built. |
 | D34 | **Established groups with no published Rules (Phase 64, OD-2/E4).** Any ordinary eligible member can start a Decision on a proposed first text; for an already-governed group, the first publication follows passage. Not chosen: an organiser publishing provisional Rules for later ratification. Either way a governed group never regains a solo privilege. | He agreed (on taking the coordinator's recommendation on both questions). | 12-16 | relayed by the laptop lead (chat, 2026-12-16) | Ruled 12-16. Phase 64 discuss area E closes on it; not built. |
 
-## Funds and payments (57)
+## Funds and payments (58)
 
 | # | Ruling | What the owner said (paraphrased) | Date | Source | Status |
 |---|---|---|---|---|---|
@@ -269,6 +271,7 @@ Status words: **built and tested** (code and a test exist, file named); **built,
 | F55 | A person not given a group fund's payment details gets the same plain refusal, with no reason, on every payment answer (status, data, sign, send), before anything else. The open-group outsider's "Approved by 1 of 2" is rendered by the page itself, not fetched. Proof by a run first that no page an outsider may open in an open group loads from that answer; if one does, back to the laptop lead before building. Rides the fee offer's accounts tag; the released outsider test changes with it. **The laptop lead's ruling, not the owner's words.** | (laptop lead) "(A), refuse first on every payment answer for a person not given the details" | 11-26 | chief 10's notes `~/Code/localnodes/lead-handoff/chief/CHIEF-HANDOVER-1126c.md` | Built on the fee offer's accounts branch (not yet joined with the release of 11-26). |
 | F56 | A named approver reads the payments of the fund they approve on, member of the group or not: the group chose them. They get that fund's payment pages and answers only, and nothing else of a members-only group. An exception to F54, beside the recovery account. Their own list of funds keeps that fund's row, without the group's name and without the words 'Group fund' (a named change for the owner). | (laptop lead) "a named approver reads the payments of the fund they approve on, member or not; the group chose them. They get the fund's payment pages and answers only, nothing else of the group." | 11-26 | chief 10's notes `~/Code/localnodes/lead-handoff/chief/CHIEF-HANDOVER-1126c.md` | Not built; the accounts lane's plan for F54 carries it. |
 | F57 | The community's fee account stops paying a fund's network fees once no group uses that fund. The fund stays a group fund for who may read and send; its coverage reads "not covered", so the person who may send gets the usual offer to cover the fee themselves (F41, sentence A). Members are never told to pay. | (owner) He chose to end sponsorship (his choice of option 1, worded by the money lead: "The community stops paying once no group uses the fund") | 11-29 | Orca item 3, relayed by the coordinator; `lead-handoff/questions/closed/2026-11-29-who-pays-fees-for-a-fund-a-group-stopped-using.md` | Building: accounts `SponsorCoverage::forFund()`, next accounts pre-release; the lock bump waits for that tag. |
+| F58 | Every community site is planned with funds and decisions on (practice money on the test network until the real-money gate). Development serves that path first: sign-up sites are meant to start with funds on, like demo sites (U14). The funds-off path that exists today (web3 off, fee service scaled to zero) is kept as it is, but is not extended, polished or proven further unless a real community asks for it. Real money still waits for its own stricter gate. | (not quoted: to keep the path to co-ops simple, he would assume every community has web3 and funds on, and cares most about making that path work) | 12-16 | chat of 12-16, reply to the practice2 report | Decided 12-16. Changing the sign-up default from off to practice is a money-path change (provision workflow): it gets a todo and the other-provider review when it is made. |
 
 ## Sign-up and setup (14)
 

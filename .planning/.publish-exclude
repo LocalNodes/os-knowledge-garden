@@ -248,3 +248,7 @@
 .planning/research/community-and-group-1216/**
 .planning/todos/pending/2026-12-16-pilot-notes-*
 .planning/gtm/ETHBOULDER-LOCALISM-DRAFT-1112.md
+# Kept on the hub, left out of the public copy: the daily watch digest. Its
+# notes on the roadmap can name an organisation before it has agreed to be
+# named, and a scheduled job appends to it.
+.planning/research/watch/**

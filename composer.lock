@@ -7618,17 +7618,17 @@
         },
         {
             "name": "drupal/safe_smart_accounts",
-            "version": "1.0.0-alpha9",
+            "version": "1.0.0-alpha14",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/safe_smart_accounts.git",
-                "reference": "1.0.0-alpha9"
+                "reference": "1.0.0-alpha14"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/safe_smart_accounts-1.0.0-alpha9.zip",
-                "reference": "1.0.0-alpha9",
-                "shasum": "c4bf443b1b411f6692ac786a662a34b4f8b12082"
+                "url": "https://ftp.drupal.org/files/projects/safe_smart_accounts-1.0.0-alpha14.zip",
+                "reference": "1.0.0-alpha14",
+                "shasum": "f81f4eba8b38521c4619fde0599e95ea2b51ae31"
             },
             "require": {
                 "brick/math": "^0.17 || ^1.0",
@@ -7643,8 +7643,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.0.0-alpha9",
-                    "datestamp": "1795670329",
+                    "version": "1.0.0-alpha14",
+                    "datestamp": "1797462086",
                     "security-coverage": {
                         "status": "not-covered",
                         "message": "Project has not opted into security advisory coverage!"
@@ -7674,7 +7674,8 @@
             ],
             "support": {
                 "source": "https://git.drupalcode.org/project/safe_smart_accounts"
-            }
+            },
+            "published-time": "2026-12-16T23:01:05+00:00"
         },
         {
             "name": "drupal/search_api",
@@ -24733,5 +24734,5 @@
     "platform-overrides": {
         "ext-gmp": "8.2"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }
