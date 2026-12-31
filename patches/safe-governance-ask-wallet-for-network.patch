@@ -55,31 +55,37 @@ index 7ccb526..ef5f484 100644
     * Posts JSON to a route that needs the CSRF request header.
     *
 diff --git a/modules/safe_governance_group/js/approve-members.js b/modules/safe_governance_group/js/approve-members.js
-index 99f22f9..8c5caec 100644
+index 99f22f9..04714a3 100644
 --- a/modules/safe_governance_group/js/approve-members.js
 +++ b/modules/safe_governance_group/js/approve-members.js
-@@ -109,6 +109,7 @@
+@@ -107,6 +107,10 @@
+       );
+       // The member's wallet; may open the sign-in panel in place.
        const provider = await Drupal.safeWallet.provider({ cancelHost: region });
++      // Connect, move to the group fund's network, then read the account: a
++      // wallet can have another account on another network.
++      await provider.request({ method: 'eth_requestAccounts' });
++      await Drupal.safeGovernance.requestNetwork(provider, config.chainId);
        const accounts = await provider.request({ method: 'eth_requestAccounts' });
        const account = Array.isArray(accounts) && typeof accounts[0] === 'string' ? accounts[0] : '';
-+      await Drupal.safeGovernance.requestNetwork(provider, config.chainId);
        const chainId = parseInt(String(await provider.request({ method: 'eth_chainId' })), 16);
-       if (chainId !== Number(config.chainId)) {
-         const error = new Error(walletErrors.WRONG_NETWORK);
 diff --git a/modules/safe_governance_group/js/setup-approve.js b/modules/safe_governance_group/js/setup-approve.js
-index 1c41851..079da74 100644
+index 1c41851..5964d2a 100644
 --- a/modules/safe_governance_group/js/setup-approve.js
 +++ b/modules/safe_governance_group/js/setup-approve.js
-@@ -181,6 +181,7 @@
+@@ -179,6 +179,10 @@
+       waiting(region, 0, nameLine);
+       // The member's wallet; may open the sign-in panel in place.
        const provider = await Drupal.safeWallet.provider({ cancelHost: region });
++      // Connect, move to the group fund's network, then read the account: a
++      // wallet can have another account on another network.
++      await provider.request({ method: 'eth_requestAccounts' });
++      await helper.requestNetwork(provider, config.chainId);
        const accounts = await provider.request({ method: 'eth_requestAccounts' });
        const account = Array.isArray(accounts) && typeof accounts[0] === 'string' ? accounts[0] : '';
-+      await helper.requestNetwork(provider, config.chainId);
        const chainId = parseInt(String(await provider.request({ method: 'eth_chainId' })), 16);
-       if (chainId !== Number(config.chainId)) {
-         throw coded(walletErrors.WRONG_NETWORK);
 diff --git a/tests/js/approve-members.test.mjs b/tests/js/approve-members.test.mjs
-index caeaea3..444e186 100644
+index caeaea3..4cbd9b8 100644
 --- a/tests/js/approve-members.test.mjs
 +++ b/tests/js/approve-members.test.mjs
 @@ -116,10 +116,18 @@ function harness(opts = {}) {
@@ -90,9 +96,10 @@ index caeaea3..444e186 100644
 +  let chain = opts.chainId ?? '0xaa36a7';
    const provider = {
 -    request: async ({ method }) => {
-+    request: async ({ method, params }) => {
-       if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [opts.account ?? OWNER_A];
+-      if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [opts.account ?? OWNER_A];
 -      if (method === 'eth_chainId') return opts.chainId ?? '0xaa36a7';
++    request: async ({ method, params }) => {
++      if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [chain === '0xa' && opts.otherAccount ? opts.otherAccount : opts.account ?? OWNER_A];
 +      if (method === 'eth_chainId') return chain;
 +      if (method === 'wallet_switchEthereumChain') {
 +        switches.push(params[0].chainId);
@@ -112,7 +119,7 @@ index caeaea3..444e186 100644
  }
  
  const alertOf = (h) => h.dom.errors.children[0] ?? null;
-@@ -218,6 +226,22 @@ describe('Approve new members (V8 batch approval)', () => {
+@@ -218,6 +226,30 @@ describe('Approve new members (V8 batch approval)', () => {
      assert.equal(h.fetches.filter((f) => f.url === SIGN_URL).length, 0);
    });
  
@@ -122,6 +129,14 @@ index caeaea3..444e186 100644
 +    assert.deepEqual(h.switches, ['0xaa36a7']);
 +    assert.equal(h.fetches.filter((f) => f.url === SIGN_URL).length, 1);
 +    assert.equal(alertOf(h), null);
++  });
++
++  it('signs with the account the wallet has after the change', async () => {
++    const h = harness({ chainId: '0xa', otherAccount: STRANGER });
++    await h.press();
++    assert.equal(alertOf(h), null);
++    const posts = h.fetches.filter((f) => f.url === SIGN_URL);
++    assert.equal(JSON.parse(posts[0].init?.body).signer, OWNER_A);
 +  });
 +
 +  it('a wallet that refuses to change network signs nothing', async () => {
@@ -136,7 +151,7 @@ index caeaea3..444e186 100644
      const h = harness({ account: STRANGER });
      await h.press();
 diff --git a/tests/js/setup-approve.test.mjs b/tests/js/setup-approve.test.mjs
-index 8c62585..86e6e65 100644
+index 8c62585..24108fa 100644
 --- a/tests/js/setup-approve.test.mjs
 +++ b/tests/js/setup-approve.test.mjs
 @@ -174,11 +174,17 @@ function harness(opts = {}) {
@@ -147,8 +162,9 @@ index 8c62585..86e6e65 100644
    const provider = {
      request: async ({ method, params }) => {
        walletCalls.push({ method, params });
-       if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [opts.account ?? OWNER_A];
+-      if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [opts.account ?? OWNER_A];
 -      if (method === 'eth_chainId') return opts.chainId ?? '0xaa36a7';
++      if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [chain === '0xa' && opts.otherAccount ? opts.otherAccount : opts.account ?? OWNER_A];
 +      if (method === 'eth_chainId') return chain;
 +      if (method === 'wallet_switchEthereumChain') {
 +        if (opts.refuseSwitch) throw Object.assign(new Error('User rejected the request.'), { code: 4001 });
@@ -166,7 +182,7 @@ index 8c62585..86e6e65 100644
  const signCalls = (h) => h.walletCalls.filter((c) => c.method === 'eth_signTypedData_v4');
  // The error container's alert, whatever its role: refusals take focus and
  // have no role="alert", so they are read once (25-29, 25-26 entry answer 2).
-@@ -348,15 +355,35 @@ describe('governance setup approval (V7 step 1)', () => {
+@@ -348,15 +355,42 @@ describe('governance setup approval (V7 step 1)', () => {
      assert.ok(!h.states().includes(DONE));
    });
  
@@ -200,6 +216,13 @@ index 8c62585..86e6e65 100644
 +    assert.equal(signCalls(h).length, 3);
 +    assert.equal(posts(h).length, 3);
 +    assert.equal(alertOf(h), null);
++  });
++
++  it('signs with the account the wallet has after the change', async () => {
++    const h = harness({ chainId: '0xa', otherAccount: '0x' + '9'.repeat(40) });
++    await h.press();
++    assert.equal(alertOf(h), null);
++    assert.ok(signCalls(h).length === 3 && signCalls(h).every((c) => c.params[0] === OWNER_A));
 +  });
 +
 +  it('a wallet already on the right network is not asked to change', async () => {

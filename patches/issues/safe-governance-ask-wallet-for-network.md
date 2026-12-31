@@ -10,7 +10,7 @@ Our patch applies to 1.0.0-alpha5.
 
 ## Proposed resolution
 
-Add `Drupal.safeGovernance.requestNetwork(provider, chainId)` beside `signTypedData()` and call it right before both checks. It asks only when the wallet reports another chain, and only for the chain id the server gave. The checks still decide: a wallet that refuses, or says yes and stays where it is, signs nothing.
+Add `Drupal.safeGovernance.requestNetwork(provider, chainId)` beside `signTypedData()` and call it right before both checks. The account is read after the change, because a wallet can have another account on another network. It asks only when the wallet reports another chain, and only for the chain id the server gave. The checks still decide: a wallet that refuses, or says yes and stays where it is, signs nothing.
 
 The three libraries have no version, so Drupal follows the files' contents and no version change is needed.
 

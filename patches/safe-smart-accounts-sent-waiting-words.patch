@@ -1,5 +1,5 @@
 diff --git a/js/flow-panel.js b/js/flow-panel.js
-index 636e811..4e7b26f 100644
+index 636e811..b38ef24 100644
 --- a/js/flow-panel.js
 +++ b/js/flow-panel.js
 @@ -44,14 +44,14 @@
@@ -28,8 +28,27 @@ index 636e811..4e7b26f 100644
        });
      }
  
+@@ -318,9 +318,17 @@
+      * One blocking error, focused; no role="alert", so it is read once.
+      *
+      * @param {string} text - Translated copy (walletErrors.message()).
++     * @param {object} [options] - Options.
++     * @param {boolean} [options.clearHelp] - Takes the step's help line away,
++     *   when the error says it no longer holds.
+      */
+-    function error(text) {
++    function error(text, options) {
+       clearError();
++      if (options && options.clearHelp) {
++        panel.querySelectorAll('.safe-receipt-panel__help').forEach(function (help) {
++          help.parentNode.removeChild(help);
++        });
++      }
+       const parts = inlineAlert('danger', text, 'icon-warning');
+       parts.alert.classList.add('safe-receipt-panel__error');
+       parts.alert.setAttribute('tabindex', '-1');
 diff --git a/js/transaction-manager.js b/js/transaction-manager.js
-index 2e3ccab..6afbe2c 100644
+index 2e3ccab..0d821cc 100644
 --- a/js/transaction-manager.js
 +++ b/js/transaction-manager.js
 @@ -337,6 +337,15 @@
@@ -48,7 +67,14 @@ index 2e3ccab..6afbe2c 100644
      // Shows a receipt status; false when it isn't one to show.
      const showStatus = function (status) {
        if (status === 'confirmed') {
-@@ -361,7 +370,7 @@
+@@ -355,13 +364,13 @@
+         // A stored failure may come from a search that missed the
+         // payment's run, so nothing is said about money here; the page
+         // looks again when it opens. The button goes rather than coming back.
+-        panel.error(Drupal.t("We couldn't confirm whether this payment went out. The page will show what happened once it's checked."));
++        panel.error(Drupal.t("We couldn't confirm whether this payment went out. The page will show what happened once it's checked."), { clearHelp: true });
+         button.hidden = true;
+         return true;
        }
        if (status === 'pending' || status === 'unverified') {
          // The payment keeps its hash and is checked again on the next view.
@@ -141,10 +167,10 @@ index 337f13d..bb38a36 100644
          [new TranslatableMarkup('Done'), NULL],
        ],
 diff --git a/tests/js/flow-panel.test.mjs b/tests/js/flow-panel.test.mjs
-index 61251f3..0fc7689 100644
+index 61251f3..a896802 100644
 --- a/tests/js/flow-panel.test.mjs
 +++ b/tests/js/flow-panel.test.mjs
-@@ -191,6 +191,7 @@ describe("The 'sponsored' panel kind (no wallet step)", () => {
+@@ -191,9 +191,20 @@ describe("The 'sponsored' panel kind (no wallet step)", () => {
      panel.waitingForRecord();
      const current = container.querySelector('.safe-receipt-panel__step--current');
      assert.equal(current.querySelector('.safe-receipt-panel__label').textContent, 'Waiting for confirmation');
@@ -152,8 +178,21 @@ index 61251f3..0fc7689 100644
      assert.equal(container.querySelector('.safe-receipt-panel').getAttribute('data-safe-panel-state'), '2');
    });
  
++  it('a failure after "Sent" takes the "Sent" line away', () => {
++    const { api, container } = loadFlowPanel();
++    const panel = api.mount(container, { kind: 'sponsored', heading: 'Sending the payment' });
++    panel.waitingForRecord();
++    assert.match(container.textContent, /Sent, waiting/);
++    panel.error("We couldn't confirm it.", { clearHelp: true });
++    assert.doesNotMatch(container.textContent, /Sent, waiting/);
++    assert.match(container.textContent, /We couldn't confirm it\./);
++  });
++
+   it('continues a server-rendered sponsored panel instead of adding a second one', () => {
+     const { api, container } = loadFlowPanel();
+     api.mount(container, { kind: 'sponsored' });
 diff --git a/tests/js/transaction-manager.test.mjs b/tests/js/transaction-manager.test.mjs
-index 2a62280..5d8d8a3 100644
+index 2a62280..aef99a9 100644
 --- a/tests/js/transaction-manager.test.mjs
 +++ b/tests/js/transaction-manager.test.mjs
 @@ -148,7 +148,7 @@ function harness(flags = {}, opts = {}) {
@@ -165,7 +204,16 @@ index 2a62280..5d8d8a3 100644
        if (url.endsWith('/execute')) {
          const body = init && init.body ? JSON.parse(init.body) : null;
          if (body && body.check === true) {
-@@ -330,6 +330,38 @@ describe('A sponsored send whose outcome is unknown is held (unknown outcome = h
+@@ -207,7 +207,7 @@ function harness(flags = {}, opts = {}) {
+     setState(n, o) { record.setState.push(o && o.help ? [n, o.help] : n); },
+     done(r) { record.done.push(r); },
+     waitingForRecord() { record.waitingForRecord.push(true); },
+-    error(text) { record.error.push(text); },
++    error(text, options) { record.error.push(text); record.errorOptions = options; },
+     hide() { record.hide.push(true); },
+     panel: {
+       children: [],
+@@ -330,6 +330,48 @@ describe('A sponsored send whose outcome is unknown is held (unknown outcome = h
    });
  });
  
@@ -188,6 +236,16 @@ index 2a62280..5d8d8a3 100644
 +    assert.ok(h.record.waitingForRecord.length >= 1);
 +    assert.deepEqual(h.record.done, []);
 +    assert.deepEqual(h.record.restore, []);
++    assert.equal(h.execute.hidden, true);
++  });
++
++  it('takes "Sent" away when a later check reports a failure', async () => {
++    const h = harness({ sponsored: true }, { executeAnswer: PENDING, statusAnswer: { status: 'failed', receipt_status: 'failed', blockchain_tx_hash: HASH } });
++    await h.send();
++    assert.equal(h.record.waitingForRecord.length, 1);
++    assert.equal(h.record.error.length, 1);
++    assert.equal(h.record.errorOptions?.clearHelp, true);
++    assert.deepEqual(h.record.done, []);
 +    assert.equal(h.execute.hidden, true);
 +  });
 +

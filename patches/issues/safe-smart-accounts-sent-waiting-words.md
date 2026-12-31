@@ -13,7 +13,8 @@ After "Send payment" the panel says "This usually takes less than a minute." The
 - The confirmation step says "This can take about 15 minutes."
 - Once a send has a transaction id and isn't final, the panel and the payment's page say: "Sent, waiting for final confirmation. This can take about 15 minutes. We'll check again when you open this page."
 - A payment sent by the community says so at once. The page still checks for a minute after that, and shows "Payment sent." if the record confirms it.
-- Without a transaction id the page doesn't say "Sent". It says "This can take a few minutes."
+- Without a transaction id nothing says "Sent". The panel says "This can take a few minutes." and the payment's page keeps "Waiting for the public record to confirm this."
+- If a later check reports a failure, the "Sent" line goes when the error shows.
 
 When a payment counts as sent, who may send it and when the button is hidden don't change. The `transaction_manager` and `flow` libraries get a new version, so a returning browser doesn't keep the old script.
 
