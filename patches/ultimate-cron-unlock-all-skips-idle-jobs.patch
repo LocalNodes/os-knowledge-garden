@@ -1,0 +1,16 @@
+diff --git a/src/Commands/UltimateCronCommands.php b/src/Commands/UltimateCronCommands.php
+index 1499841..1617c1e 100644
+--- a/src/Commands/UltimateCronCommands.php
++++ b/src/Commands/UltimateCronCommands.php
+@@ -359,6 +359,11 @@ class UltimateCronCommands extends DrushCommands {
+ 
+       $lock_id = $job->isLocked();
+       if (!$lock_id) {
++        // With --all, a job that is not running has nothing to unlock: go on
++        // to the next one instead of stopping before the locked ones.
++        if (!$name) {
++          continue;
++        }
+         throw new \Exception(dt('@name is not running', ['@name' => $job->id()]));
+       }
+ 

@@ -2,16 +2,19 @@
 // says what the search does. Members, who get the AI answer on the search
 // page, read "Search or ask a question"; signed-out visitors read "Search".
 //
-// From 900px up the pill is in the bar. Clicking it, or Enter on it, opens
+// The pill is in the bar at every width. Clicking it, or Enter on it, opens
 // Open Social's search form over the page with the field focused, and Esc
-// closes it. Below 900px Open Social hides the pill and the search field is in
-// the opened Menu, as before.
+// closes it. Below 900px the pill shows only its icon and keeps the label as
+// its accessible name (Open Social 14 keeps the search in the bar on phones
+// and no longer puts a search field in the Menu).
 //
 // Checks: the label per persona and that it is the link's accessible name;
 // the form opens, covers the page and closes; what the browser paints for the
-// label, the edge and the focus rings, measured against the bar; the bar stays
-// one 50px row at 900, 1024 and 1280 with the longer label; at 320 the Menu's
-// search field is reachable and nothing scrolls sideways; axe on the pill.
+// label, the edge and the focus rings, measured against the bar and the cover;
+// the bar stays one 50px row at 900, 1024 and 1280 with the longer label; at
+// 320 the icon-only pill opens the form, the bar is one row and nothing
+// scrolls sideways; at 320 and 1280 Tab and Shift+Tab stay in the open form
+// and closing it gives focus back to the pill; axe on the pill.
 //
 // LN_SHOTS_DIR=<folder> also saves screenshots there.
 //   LN_BASE_URL=... npx --no-install playwright test search-pill.spec.ts --project member --project anonymous
@@ -21,6 +24,21 @@ import { test, expect, type Page } from '@playwright/test';
 import { AXE_TAGS } from './helpers/axe';
 
 const PILL = '.navbar-fixed-top .ln-search-pill';
+// Open Social 14's search cover: the take-over form itself (in the page's top
+// region, not the bar) fills the window.
+const COVER = 'form.search-take-over:has(.form-text:focus)';
+
+/** The open search form has faded in and covers the whole window. */
+async function coversWindow(page: Page) {
+  await expect.poll(() => page.evaluate((sel) => {
+    return [...document.querySelectorAll(sel)].some((el) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return cs.visibility === 'visible' && cs.opacity === '1'
+        && r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight;
+    });
+  }, COVER)).toBe(true);
+}
 const BAR_MAX = 50;
 const SHOTS = process.env.LN_SHOTS_DIR;
 
@@ -118,10 +136,7 @@ test.describe('search pill', () => {
   test('the search form covers a tall window', async ({ page }) => {
     await open(page, 3840, 2160);
     await page.locator(PILL).click();
-    await expect.poll(() => page.evaluate(() => {
-      const r = document.querySelector('.navbar-fixed-top .ln-search-pill')!.getBoundingClientRect();
-      return r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight;
-    })).toBe(true);
+    await coversWindow(page);
   });
 
   test('clicking opens the search form over the page; Esc closes it', async ({ page }, testInfo) => {
@@ -131,16 +146,12 @@ test.describe('search pill', () => {
     const field = await fieldFocused(page);
     await page.keyboard.type('garden');
 
-    // The backdrop is the pill's own fill scaled up (socialbase animates it):
-    // once it settles it covers the whole window.
-    await expect.poll(() => page.evaluate(() => {
-      const r = document.querySelector('.navbar-fixed-top .ln-search-pill')!.getBoundingClientRect();
-      return r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight;
-    })).toBe(true);
+    // The form is the cover: once it settles it fills the whole window.
+    await coversWindow(page);
     await shot(page, `form-open-${testInfo.project.name}`);
 
     // The field is see-through, its words and its line light on the dark cover.
-    const bg = await page.locator(PILL).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const bg = await page.locator(COVER).evaluate((el) => getComputedStyle(el).backgroundColor);
     const f = await field.evaluate((el) => {
       const cs = getComputedStyle(el);
       return { bg: cs.backgroundColor, color: cs.color, line: cs.borderBottomColor };
@@ -168,6 +179,8 @@ test.describe('search pill', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('body')).toHaveClass(/mode-search/);
     await fieldFocused(page);
+    // The form fades in; Tab reaches its buttons once it has settled.
+    await coversWindow(page);
     // Tab to the search button: its ring is drawn on the dark cover.
     await page.keyboard.press('Tab');
     const next = page.locator(':focus');
@@ -197,16 +210,83 @@ test.describe('search pill', () => {
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
   });
 
-  test('320px: no pill in the bar, the search field is in the Menu', async ({ page }, testInfo) => {
+  test('320px: the pill is its icon, named by the label, and opens the form', async ({ page }, testInfo) => {
     await open(page, 320);
-    await expect(page.locator(PILL)).toBeHidden();
+    const pill = page.locator(PILL);
+    await expect(pill).toBeVisible();
+    await expect(pill).toHaveAccessibleName(labelFor(testInfo.project.name));
+    // One row: the menu button, the pill and Sign in or the account icons stay
+    // inside the 50px bar, and "Menu" does not wrap.
+    const bar = (await page.locator('.navbar-fixed-top').boundingBox())!;
+    expect(bar.height).toBeLessThanOrEqual(BAR_MAX);
+    const bottoms = await page.locator('.navbar-fixed-top .container--navbar > *').evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => r.bottom));
+    for (const b of bottoms) expect(b).toBeLessThanOrEqual(bar.y + bar.height + 0.5);
+    const toggle = (await page.locator('.navbar-toggle').boundingBox())!;
+    expect(toggle.height).toBeLessThanOrEqual(BAR_MAX);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    await page.locator('.navbar-toggle').click();
-    const field = page.locator('#main-navigation .navbar-search input[type="search"], #main-navigation .navbar-search .form-text').first();
-    await expect(field).toBeVisible();
-    await field.focus();
-    await expect(field).toBeFocused();
+    await shot(page, `bar-320-${testInfo.project.name}`);
+
+    await pill.click();
+    await expect(page.locator('body')).toHaveClass(/mode-search/);
+    const field = await fieldFocused(page);
+    await coversWindow(page);
+    // The same see-through field and light words and line as on a wide screen.
+    const bg = await page.locator(COVER).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const f = await field.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, color: cs.color, line: cs.borderBottomColor };
+    });
+    expect(f.bg).toBe('rgba(0, 0, 0, 0)');
+    expect(contrast(f.color, bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(f.line, bg)).toBeGreaterThanOrEqual(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    await shot(page, `menu-320-${testInfo.project.name}`);
+    await shot(page, `form-open-320-${testInfo.project.name}`);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toHaveClass(/mode-search/);
   });
+
+  // While the form covers the page, Tab and Shift+Tab stay on its own controls
+  // and nothing behind it is reachable; when it closes, by Esc or by its close
+  // button, focus is back on the pill.
+  for (const width of [320, 1280]) {
+    test(`${width}px: focus stays in the open form and goes back to the pill`, async ({ page }) => {
+      await open(page, width);
+      const pill = page.locator(PILL);
+      const inForm = () => page.evaluate(() => !!document.activeElement?.closest('form.search-take-over'));
+      const onPill = () => page.evaluate((sel) => document.activeElement === document.querySelector(sel), PILL);
+
+      await pill.focus();
+      await page.keyboard.press('Enter');
+      await fieldFocused(page);
+      await coversWindow(page);
+      const stops = await page.locator('form.search-take-over').evaluate((form) =>
+        [...form.querySelectorAll<HTMLElement>('a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])')]
+          .filter((el) => el.getClientRects().length > 0).length);
+      expect(stops).toBeGreaterThanOrEqual(2);
+      for (let i = 0; i < stops + 2; i++) {
+        await page.keyboard.press('Tab');
+        expect(await inForm()).toBe(true);
+      }
+      for (let i = 0; i < stops + 2; i++) {
+        await page.keyboard.press('Shift+Tab');
+        expect(await inForm()).toBe(true);
+      }
+      // The page behind the cover is out of reach for screen readers too.
+      expect(await page.locator('.navbar-fixed-top').evaluate((el) => !!el.closest('[inert]'))).toBe(true);
+
+      await page.keyboard.press('Escape');
+      await expect(page.locator('body')).not.toHaveClass(/mode-search/);
+      await expect.poll(onPill).toBe(true);
+      expect(await page.locator('.navbar-fixed-top').evaluate((el) => !!el.closest('[inert]'))).toBe(false);
+
+      // The close button gives focus back the same way.
+      await page.keyboard.press('Enter');
+      await fieldFocused(page);
+      await page.locator('.btn--close-search-take-over').focus();
+      await page.keyboard.press('Enter');
+      await expect(page.locator('body')).not.toHaveClass(/mode-search/);
+      await expect.poll(onPill).toBe(true);
+    });
+  }
 });

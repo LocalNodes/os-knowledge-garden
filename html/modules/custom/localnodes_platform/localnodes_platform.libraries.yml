@@ -61,6 +61,16 @@ register_error_focus:
     - core/drupal
     - core/once
 
+# The search cover keeps keyboard focus inside while open and gives it back
+# to the control that opened it.
+search_take_over:
+  version: VERSION
+  js:
+    js/search-take-over.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
 site_export:
   css:
     theme:

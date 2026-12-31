@@ -437,9 +437,19 @@ form .form-control::placeholder {
   /* One row at 320px: the community's name gives way (cut with an
      ellipsis); the menu button, a member's account icons and Sign in do
      not. While the menu is open
-     the row wraps again, so the menu takes its own full-width line. */
-  .container--navbar:not(:has(> .navbar-collapse.in, > .navbar-collapse.collapsing)) {
+     the row wraps again, so the menu takes its own full-width line. Since
+     Open Social 14 the menu button, the menu and the search control sit in
+     one .navbar-menu wrapper, which keeps its full width too. */
+  .container--navbar:not(:has(.navbar-collapse.in, .navbar-collapse.collapsing)) {
     flex-wrap: nowrap;
+  }
+  .container--navbar > .navbar-menu,
+  .container--navbar > .navbar-menu > .navbar-toggle,
+  .container--navbar > .navbar-menu > .navbar__open-search-controls {
+    flex-shrink: 0;
+  }
+  .container--navbar > .navbar-menu > .navbar-toggle {
+    white-space: nowrap;
   }
   .container--navbar > .navbar-header,
   .container--navbar > .navbar-header .navbar-brand {

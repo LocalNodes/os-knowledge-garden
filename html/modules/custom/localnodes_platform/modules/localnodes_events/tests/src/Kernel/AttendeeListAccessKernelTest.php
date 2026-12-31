@@ -87,6 +87,12 @@ final class AttendeeListAccessKernelTest extends GroupAccessKernelTestBase {
     require_once DRUPAL_ROOT . '/core/includes/module.inc';
     $this->container->get('module_handler')->loadInclude('social_group_flexible_group', 'install');
     social_group_flexible_group_install();
+    // Event invites as a fresh install leaves them: the shipped settings, and
+    // the module's install hook, which enables invites for every group type.
+    // Open Social 14 checks both before an organizer may invite.
+    $this->installShippedConfig('social_event_invite', ['social_event_invite.settings']);
+    $this->container->get('module_handler')->loadInclude('social_event_invite', 'install');
+    social_event_invite_install();
     // The real order of a fresh install: our module's install runs, then the
     // platform's install and its prune of the site roles.
     $this->container->get('module_handler')->loadInclude('localnodes_events', 'install');

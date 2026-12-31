@@ -1,0 +1,108 @@
+name: Version watch
+
+# Keeps the distribution on the newest Open Social, Drupal core and PHP image. Runs
+# scripts/ci/version-watch.sh on the checked-out composer.lock and docker/Dockerfile:
+# - BEHIND (exit 1): a newer Open Social, a newer Drupal core that the locked packages allow,
+#   or a newer PHP patch image (php:8.3.N) exists. The job goes red and opens one issue, or adds
+#   a comment to the one already open, with the script's lines.
+# - HELD lines are listed but do not fail: a newer release exists that a locked package does
+#   not allow yet (for example a Drupal core that Open Social's constraint holds back).
+# - Exit 2: a lookup failed. Red, with no issue: a watch that cannot see must not pass.
+# When a run finds nothing to move to, it closes the open issue with a comment.
+#
+# When: Thursdays 03:00 UTC, an hour after the security advisory check (drupal.org releases on
+# Wednesdays), plus manual dispatch. No secrets; the token may only write issues.
+#
+# Proving it fires: dispatch on a commit whose lock or Dockerfile is behind (any commit before
+# the Open Social 17 upgrade is BEHIND on Open Social), then on the current one.
+
+on:
+  schedule:
+    - cron: '0 3 * * 4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: version-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ISSUE_TITLE: 'Version watch: a newer Open Social, Drupal core or PHP image is out'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 5
+        with:
+          persist-credentials: false
+
+      - name: Self-test of the watch (offline)
+        timeout-minutes: 2
+        run: bash scripts/ci/tests/version-watch.test.sh
+
+      - name: Check versions
+        id: watch
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          status=0
+          bash scripts/ci/version-watch.sh 2>&1 | tee "$RUNNER_TEMP/watch.txt" || status=$?
+          {
+            echo '## Version watch'
+            echo '```'
+            cat "$RUNNER_TEMP/watch.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the issue
+        if: steps.watch.outputs.status == '1'
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          {
+            echo "The weekly version watch found something to move to ($RUN_URL)."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/watch.txt"
+            echo '```'
+            echo
+            echo 'BEHIND lines are the work: move Open Social one major at a time, core within what Open Social allows, and the PHP images to the newest patch of the same minor. HELD lines wait on the package named under them.'
+          } > "$RUNNER_TEMP/body.md"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+            echo "Commented on issue #$number"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Close the issue when nothing is behind
+        if: steps.watch.outputs.status == '0'
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Nothing is behind any more ($RUN_URL)."
+          fi
+
+      - name: Fail when behind or blind
+        if: steps.watch.outputs.status != '0'
+        run: |
+          echo "version-watch exit ${{ steps.watch.outputs.status }} (1 = something to move to, 2 = a lookup failed)"
+          exit 1

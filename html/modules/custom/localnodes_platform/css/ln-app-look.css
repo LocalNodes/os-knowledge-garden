@@ -333,9 +333,25 @@ body {
 /* The search pill in the top bar (the main menu block's template): the round
    search icon becomes a pill that says what it does. It keeps the icon's
    class, so Open Social's script still opens the full-screen search form on
-   click, and that form's dark backdrop is still this link, scaled up from its
-   own centre with its navbar fill. Open Social hides the control below 900px,
-   where the search field is in the opened menu instead. */
+   click; since Open Social 14 that form draws its own dark backdrop. Open
+   Social 14 keeps the control in the bar at every width (the opened menu has
+   no search field any more), so below 900px the pill is the stock round icon
+   and its label is read by screen readers only. */
+@media (max-width: 899px) {
+  .socialblue--sky .ln-search-pill__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 @media (min-width: 900px) {
   .socialblue--sky .navbar__open-search-control.ln-search-pill-control {
     display: flex;
@@ -381,10 +397,9 @@ body {
     }
   }
 
-  /* While the search form is open the pill is only its backdrop: no edge,
-     no label. Socialblue scales it up 100 times to cover the window, so it
-     takes the stock circle's 50px height back; at 36px the cover stops short
-     of the bottom of a 2160px-tall window. */
+  /* While the search form is open the pill shows no edge and no label under
+     the form. (Before Open Social 14 the pill itself was the backdrop, scaled
+     up from the stock circle's 50px height.) */
   .socialblue--sky.mode-search .ln-search-pill {
     height: 50px;
     border-color: transparent;
@@ -393,24 +408,25 @@ body {
   .socialblue--sky.mode-search .ln-search-pill__label {
     opacity: 0;
   }
+}
 
-  /* The open search form's field sits on that dark backdrop. The field rule
-     above (".main-container .form-control") would give it the light raised
-     fill and dark typed text, so here it keeps Open Social's open line: no
-     fill, white text, a white underline. */
-  .socialblue--sky .main-container .search-take-over .form-text,
-  .socialblue--sky .main-container .search-take-over .form-text:focus {
-    background-color: transparent;
-    color: var(--ln-color-on-primary);
-    border-width: 0 0 2px;
-    border-color: var(--ln-color-on-primary);
-    border-radius: 0;
-  }
+/* The open search form's field sits on its dark backdrop, at every width
+   (since Open Social 14 phones open the same form). The field rule above
+   (".main-container .form-control") would give it the light raised fill and
+   dark typed text, so here it keeps Open Social's open line: no fill, white
+   text, a white underline. */
+.socialblue--sky .main-container .search-take-over .form-text,
+.socialblue--sky .main-container .search-take-over .form-text:focus {
+  background-color: transparent;
+  color: var(--ln-color-on-primary);
+  border-width: 0 0 2px;
+  border-color: var(--ln-color-on-primary);
+  border-radius: 0;
+}
 
-  /* The ring for dark fills on everything in the open search form (the field,
-     the search button and the close button). !important because the global
-     ring it replaces is. */
-  .socialblue--sky .search-take-over :focus-visible {
-    outline-color: var(--ln-color-focus-on-dark) !important;
-  }
+/* The ring for dark fills on everything in the open search form (the field,
+   the search button and the close button). !important because the global
+   ring it replaces is. */
+.socialblue--sky .search-take-over :focus-visible {
+  outline-color: var(--ln-color-focus-on-dark) !important;
 }
