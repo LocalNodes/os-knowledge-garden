@@ -24,7 +24,11 @@ export default function Layout({ children }: { children: ReactNode }) {
       <body>
         <header className="top">
           <Link href="/">{communityName()}</Link>
-          <a href="/">Full site</a>
+          <nav aria-label="Main">
+            <Link href="/find">Find</Link>
+            <Link href="/new">New</Link>
+            <Link href="/you">You</Link>
+          </nav>
         </header>
         {children}
       </body>

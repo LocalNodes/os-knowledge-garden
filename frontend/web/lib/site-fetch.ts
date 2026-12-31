@@ -14,14 +14,14 @@ export function sessionCookie(header: string | null): string | null {
  * Drupal wants proof that a change was meant: a token only their session can get.
  */
 export function siteFetch(site: string, cookie: string, send: typeof fetch = fetch): ClientOptions['fetch'] {
-  const ask = (url: string, method: string, headers: Record<string, string>) =>
+  const ask = (url: string, method: string, headers: Record<string, string>, body?: string) =>
     // A redirect means the site wants the person on one of its own pages, never an answer.
-    send(url, { method, headers: { ...headers, Cookie: cookie }, cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT) })
+    send(url, { method, body, headers: { ...headers, Cookie: cookie }, cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT) })
 
-  return async (url, { method, headers }) => {
+  return async (url, { method, headers, body }) => {
     if (method === 'GET') return ask(url, method, headers)
     const token = await ask(`${site}/session/token`, 'GET', {})
     if (!token.ok) return token
-    return ask(url, method, { ...headers, 'X-CSRF-Token': await token.text() })
+    return ask(url, method, { ...headers, 'X-CSRF-Token': await token.text() }, body)
   }
 }

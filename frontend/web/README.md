@@ -1,11 +1,12 @@
 # The website
 
-Next.js screens over a LocalNodes community site: sign in, a first page with your next events and groups, a group,
-and an event with sign up and cancel.
-Everything else stays on the Drupal pages, and these screens link to them.
+Next.js screens over a LocalNodes community site: sign in, a first page with your next events and what's new, finding
+groups, events and topics, joining and leaving, signing up for events, comments, and adding posts, topics, events and
+groups. Votes, shared funds, organizer tools and everything else stay on the Drupal pages, and these screens link to
+them.
 
 The server asks the site's `localnodes_app` endpoints as the visitor, with the visitor's own Drupal session cookie.
-It keeps no copy of anything. Pages arrive as finished HTML, and signing up works before the page's script loads.
+It keeps no copy of anything. Pages arrive as finished HTML, and every form works before the page's script loads.
 
 ## Try it
 

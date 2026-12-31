@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\localnodes_app;
 
+use Drupal\comment\CommentInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -16,10 +18,13 @@ use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Entity\GroupMembership;
 use Drupal\group\Entity\GroupRelationship;
 use Drupal\localnodes_app\Event\EventSignup;
+use Drupal\node\NodeInterface;
 use Drupal\social_event\Entity\Node\EventInterface;
+use Drupal\social_post\Entity\PostInterface;
+use Drupal\user\EntityOwnerInterface;
 
 /**
- * What the apps may know about groups and events, as plain arrays.
+ * What the apps may know about groups, events, topics and posts, as plain arrays.
  *
  * The shapes match frontend/shared/src/types.ts. Everything here is checked
  * against the person it is for: an item they may not view is left out, and a
@@ -37,12 +42,14 @@ final class AppViews {
    */
   private const MAX_MY_EVENTS = 20;
 
-  private const BUNDLE = 'flexible_group';
+  public const BUNDLE = 'flexible_group';
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entities,
     private readonly EventSignup $signup,
     private readonly TimeInterface $time,
+    private readonly Membership $membership,
+    private readonly Comments $comments,
   ) {}
 
   /**
@@ -59,7 +66,7 @@ final class AppViews {
    */
   public function myEvents(AccountInterface $account): array {
     $ids = array_merge(
-      $this->eventIds(array_keys($this->groupsOf($account))),
+      $this->contentIds(array_keys($this->groupsOf($account)), 'event'),
       $this->signup->eventIds($account),
     );
     return $this->upcoming($ids, $account, self::MAX_MY_EVENTS);
@@ -75,10 +82,35 @@ final class AppViews {
     return $event instanceof EventInterface && $event->access('view', $account) ? $event : NULL;
   }
 
+  public function findTopic(string $uuid, AccountInterface $account): ?NodeInterface {
+    $topic = $this->find('node', $uuid);
+    return $topic instanceof NodeInterface && $topic->bundle() === 'topic' && $topic->access('view', $account) ? $topic : NULL;
+  }
+
+  public function findPost(string $uuid, AccountInterface $account): ?PostInterface {
+    $post = $this->hasPosts() ? $this->find('post', $uuid) : NULL;
+    return $post instanceof PostInterface && $this->mayViewPost($post, $account) ? $post : NULL;
+  }
+
+  /**
+   * Whether the apps show the person this post.
+   *
+   * One in a group they may not see would name that group. One on someone's
+   * profile makes no sense away from it.
+   */
+  public function mayViewPost(PostInterface $post, AccountInterface $account): bool {
+    $recipient = $post->get('field_recipient_group');
+    $group = $recipient->entity;
+    return $post->isPublished() && $post->get('field_recipient_user')->isEmpty() && $post->access('view', $account)
+      && ($recipient->isEmpty() || ($group instanceof GroupInterface && $this->mayView($group, $account)));
+  }
+
   public function group(GroupInterface $group, AccountInterface $account): array {
     return $this->groupSummary($group) + [
       'about' => $this->text($group, 'field_group_description'),
       'membership' => $group->getMember($account) ? 'member' : 'none',
+      'join' => $this->membership->way($group, $account),
+      'canLeave' => $this->membership->canLeave($group, $account),
       'page' => $group->toUrl()->toString(),
     ];
   }
@@ -87,14 +119,92 @@ final class AppViews {
    * The group's events that are not over, soonest first.
    */
   public function groupEvents(GroupInterface $group, AccountInterface $account): array {
-    return $this->upcoming($this->eventIds([$group->id()]), $account, self::MAX_EVENTS);
+    return $this->upcoming($this->contentIds([$group->id()], 'event'), $account, self::MAX_EVENTS);
   }
 
   public function event(EventInterface $event, AccountInterface $account): array {
     return $this->eventSummary($event, $account) + [
       'description' => $this->text($event, 'body'),
+      'commentCount' => $this->comments->count($event, $account),
+      'canComment' => $this->comments->mayAdd($event, $account),
       'page' => $event->toUrl()->toString(),
     ];
+  }
+
+  public function topic(NodeInterface $topic, AccountInterface $account): array {
+    return $this->topicSummary($topic, $account) + [
+      'body' => $this->text($topic, 'body'),
+      'canComment' => $this->comments->mayAdd($topic, $account),
+      'page' => $topic->toUrl()->toString(),
+    ];
+  }
+
+  public function topicSummary(NodeInterface $topic, AccountInterface $account): array {
+    $type = $topic->hasField('field_topic_type') ? $topic->get('field_topic_type')->entity : NULL;
+    return [
+      'id' => $topic->uuid(),
+      'title' => (string) $topic->label(),
+      'type' => $type ? (string) $type->label() : NULL,
+      'summary' => $this->summary($topic, 'body'),
+      'author' => $this->author($topic),
+      'postedAt' => $this->moment((int) $topic->getCreatedTime()),
+      'group' => $this->groupOf($topic, $account),
+      'commentCount' => $this->comments->count($topic, $account),
+    ];
+  }
+
+  /**
+   * Whether this site has Open Social's short posts.
+   */
+  public function hasPosts(): bool {
+    return $this->entities->hasDefinition('post');
+  }
+
+  /**
+   * A short post. The caller has asked mayViewPost().
+   */
+  public function post(PostInterface $post, AccountInterface $account): array {
+    $group = $post->get('field_recipient_group')->entity;
+    return [
+      'id' => $post->uuid(),
+      'author' => $this->author($post),
+      'text' => $this->text($post, 'field_post'),
+      'postedAt' => $this->moment((int) $post->get('created')->value),
+      'group' => $group instanceof GroupInterface && $this->mayView($group, $account) ? ['id' => $group->uuid(), 'title' => (string) $group->label()] : NULL,
+      'commentCount' => $this->comments->count($post, $account),
+      'canComment' => $this->comments->mayAdd($post, $account),
+      'page' => $post->toUrl()->toString(),
+    ];
+  }
+
+  public function comment(CommentInterface $comment): array {
+    $answered = $comment->getParentComment();
+    return [
+      'id' => $comment->uuid(),
+      'text' => $this->text($comment, 'field_comment_body'),
+      'author' => $this->author($comment),
+      'postedAt' => $this->moment((int) $comment->getCreatedTime()),
+      'replyTo' => $answered?->isPublished() ? $answered->uuid() : NULL,
+    ];
+  }
+
+  public function commentsOn(FieldableEntityInterface $item, AccountInterface $account, ?string $after): array {
+    return $this->comments->page($item, $account, $after, $this->comment(...));
+  }
+
+  /**
+   * A moment in the person's own time zone, with its offset.
+   */
+  public function moment(int $time): string {
+    return date('c', $time);
+  }
+
+  /**
+   * Who wrote it, or NULL when their account is gone.
+   */
+  private function author(EntityInterface $entity): ?array {
+    $owner = $entity instanceof EntityOwnerInterface ? $entity->getOwner() : NULL;
+    return $owner?->isAuthenticated() ? ['id' => $owner->uuid(), 'name' => (string) $owner->getDisplayName()] : NULL;
   }
 
   /**
@@ -102,7 +212,7 @@ final class AppViews {
    *
    * @return \Drupal\group\Entity\GroupInterface[]
    */
-  private function groupsOf(AccountInterface $account): array {
+  public function groupsOf(AccountInterface $account): array {
     $groups = [];
     foreach (GroupMembership::loadByUser($account) as $membership) {
       $group = $membership->getGroup();
@@ -114,17 +224,17 @@ final class AppViews {
   }
 
   /**
-   * The ids of every event in these groups, whoever may see them.
+   * The ids of every event or topic in these groups, whoever may see them.
    */
-  private function eventIds(array $group_ids): array {
+  public function contentIds(array $group_ids, string $type): array {
     if (!$group_ids) {
       return [];
     }
     $rows = $this->entities->getStorage('group_content')->getAggregateQuery()
-      // upcoming() checks each event.
+      // Callers check each one.
       ->accessCheck(FALSE)
       ->condition('gid', $group_ids, 'IN')
-      ->condition('type', self::BUNDLE . '-group_node-event')
+      ->condition('type', self::BUNDLE . '-group_node-' . $type)
       ->groupBy('entity_id')
       ->execute();
     return array_column($rows, 'entity_id');
@@ -165,20 +275,19 @@ final class AppViews {
     return $events;
   }
 
-  private function groupSummary(GroupInterface $group): array {
-    $about = trim((string) preg_replace('/\s+/', ' ', $this->text($group, 'field_group_description')));
+  public function groupSummary(GroupInterface $group): array {
     $visibility = $group->get('field_flexible_group_visibility')->value;
     return [
       'id' => $group->uuid(),
       'title' => (string) $group->label(),
-      'summary' => Unicode::truncate($about, 160, TRUE, TRUE),
+      'summary' => $this->summary($group, 'field_group_description'),
       'memberCount' => count($group->getMembers()),
       // Anything unexpected is described as the most private.
       'visibility' => in_array($visibility, ['public', 'community'], TRUE) ? $visibility : 'members',
     ];
   }
 
-  private function eventSummary(EventInterface $event, AccountInterface $account): array {
+  public function eventSummary(EventInterface $event, AccountInterface $account): array {
     return [
       'id' => $event->uuid(),
       'title' => (string) $event->label(),
@@ -197,10 +306,10 @@ final class AppViews {
   }
 
   /**
-   * The group an event is in, if the person may see that group.
+   * The group an event or topic is in, if the person may see that group.
    */
-  private function groupOf(EventInterface $event, AccountInterface $account): ?array {
-    foreach (GroupRelationship::loadByEntity($event) as $relationship) {
+  private function groupOf(NodeInterface $node, AccountInterface $account): ?array {
+    foreach (GroupRelationship::loadByEntity($node) as $relationship) {
       $group = $relationship->getGroup();
       if ($group && $this->mayView($group, $account)) {
         return ['id' => $group->uuid(), 'title' => (string) $group->label()];
@@ -209,7 +318,7 @@ final class AppViews {
     return NULL;
   }
 
-  private function mayView(GroupInterface $group, AccountInterface $account): bool {
+  public function mayView(GroupInterface $group, AccountInterface $account): bool {
     return $group->bundle() === self::BUNDLE && $group->isPublished() && $group->access('view', $account);
   }
 
@@ -221,12 +330,19 @@ final class AppViews {
 
   /**
    * A date field in the person's own time zone, with its offset.
+   *
+   * An all-day event is kept as a bare date in UTC and is that same date
+   * everywhere, so it isn't moved.
    */
   private function localTime(EventInterface $event, string $field): ?string {
     $date = $event->get($field)->isEmpty() ? NULL : $event->get($field)->date;
-    return $date instanceof DrupalDateTime
-      ? $date->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('c')
-      : NULL;
+    if (!$date instanceof DrupalDateTime) {
+      return NULL;
+    }
+    $zone = new \DateTimeZone(date_default_timezone_get());
+    return $event->get('field_event_all_day')->value
+      ? (new \DateTimeImmutable(substr($event->get($field)->value, 0, 10), $zone))->format('c')
+      : $date->setTimezone($zone)->format('c');
   }
 
   private function location(EventInterface $event): ?string {
@@ -235,6 +351,13 @@ final class AppViews {
       array_push($parts, $address['address_line1'] ?? '', $address['locality'] ?? '');
     }
     return implode(', ', array_filter(array_map('trim', $parts))) ?: NULL;
+  }
+
+  /**
+   * One or two lines of a formatted text field, for a list.
+   */
+  private function summary(FieldableEntityInterface $entity, string $field): string {
+    return Unicode::truncate(trim((string) preg_replace('/\s+/', ' ', $this->text($entity, $field))), 160, TRUE, TRUE);
   }
 
   /**

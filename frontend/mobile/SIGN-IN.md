@@ -26,7 +26,8 @@ Why this way:
 `localnodes_app_sign_in` sets up `drupal/simple_oauth` 6.1.4, which Open Social already ships. Its README has the details.
 
 - **Client** `localnodes_app`: public (no secret, since an app can't keep one), PKCE required, redirect address
-  `localnodes://sign-in` exactly. The person taps Allow every time, because any app can claim that address.
+  `localnodes://sign-in` exactly. The person agrees every time, because any app can claim that
+  address: by signing in on the sheet's one page, or with one button when they are already signed in.
 - **Scope** `localnodes_app`. The token opens `/api/app/v1` and nothing else; every other page answers 403, including
   `/oauth/userinfo`. Use `GET /api/app/v1/me` for the person.
 - **Lifetimes**: access token 15 minutes, refresh token 60 days, replaced at each use.
@@ -68,10 +69,10 @@ The app never handles a signature. Building the site's side counts as a change t
 
 1. **Coming back after sign-in.** The site remembers for an hour that the person came from the app, so they return to
    `/oauth/authorize` after signing in, also when joining took them through the email and username pages. Tested on
-   2026-12-31. A real WaaP sign-in reached the Allow page on an iPad the same day.
+   2026-12-31. A real WaaP sign-in worked on an iPad the same day, with the separate Allow page the site had then.
 2. **Redirect address.** Any app can claim `localnodes://`. PKCE stops another app from using a stolen code, and the
-   Allow step stops one from signing in unseen. A verified https link is stronger, but needs a domain and the final app
-   identity.
+   agreement stops one from signing in unseen, so the site never opens the wallet by itself. A verified https link is
+   stronger, but needs a domain and the final app identity.
 3. **Store rules.** Apple requires an app that lets people create accounts to let them start deleting them in the app.
    A reviewer will also need a community to sign in to.
 

@@ -1,24 +1,20 @@
-// The assistant button on a phone covers nothing (the events
-// canvas, screen 15: lead-handoff/events-pilot-canvas-1126/index.html
-// ?shot=assistant&frame=phone).
+// The assistant button on a phone stays in the window's bottom right corner,
+// and covers nothing at the page's end.
 //
 // At 390 x 844, signed in, on each page the run names (a group's Decisions
 // page with no decisions as its member and as its organizer, the front page,
 // an event, an event's sign-up list as its organizer, a long text page):
-//   1. as the page first loads, the closed assistant button's box meets no
-//      heading, tab, link, button, field or line of text that shows;
+//   1. as the page first loads and at its end, the closed assistant button is
+//      16px from the window's right and bottom edges (what it meets as the
+//      page loads is only logged);
 //   2. scrolled to the end, no line of text is under the button, and the
 //      content's last line of text ends above the button's top;
-//   2b. at the page's end the button rests above the footer, and below the
-//      footer's last line there is only socialblue's own padding (no empty
-//      band left for a floating bar);
 //   3. the button is the round 48px "AI" button: 48 x 48, fully round, its
 //      visible text is "AI", and its accessible name ends in "AI" (the label
 //      a person sees is in the name a screen reader gets, WCAG 2.5.3).
 // Once, as the member at 390: the button opens the assistant (its question
 // box shows), closes it (back to the round button) and opens it again.
-// At 600 and 1280 the footer keeps its room for the floating bar (121px,
-// 141px). At 599, 600 and 1280 the closed launcher's box and computed look are
+// The footer keeps its room for the floating button (121px, 141px from 900). At 599, 600 and 1280 the closed launcher's box and computed look are
 // written to AP_OUT/launcher-<width>.json; with AP_BEFORE=<dir of the run
 // before the change>, 600 and 1280 must equal that run's (desktop unchanged).
 // Pictures of each page at 390 and 1280 go to AP_OUT.
@@ -197,28 +193,12 @@ async function lastLine(page: Page): Promise<{ textBottom: number; text: string;
   }, [BUTTON]);
 }
 
-/** The page's end: the footer's top, the empty band below its last line of text, and the button's bottom. */
-async function footerBand(page: Page): Promise<{ footerTop: number; band: number; padding: string; buttonBottom: number }> {
-  return page.evaluate(([buttonSel]) => {
-    const footer = document.querySelector('.site-footer')!;
-    const f = footer.getBoundingClientRect();
-    let textBottom = f.top;
-    const walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      if (!(n.textContent ?? '').trim()) continue;
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      for (const r of Array.from(range.getClientRects())) {
-        if (r.height > 0 && r.bottom > textBottom) textBottom = r.bottom;
-      }
-    }
-    return {
-      footerTop: f.top,
-      band: Math.round(f.bottom - textBottom),
-      padding: getComputedStyle(footer).paddingBottom,
-      buttonBottom: document.querySelector(buttonSel)!.getBoundingClientRect().bottom,
-    };
-  }, [BUTTON]);
+/** How far the closed button is from the window's right and bottom edges. */
+async function corner(page: Page): Promise<[number, number]> {
+  return page.locator(BUTTON).evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return [Math.round(document.documentElement.clientWidth - r.right), Math.round(window.innerHeight - r.bottom)];
+  });
 }
 
 /** The closed launcher's box and look, to compare before and after. */
@@ -241,7 +221,7 @@ async function launcherLook(page: Page) {
   }, [CONTAINER, BUTTON, HEADER]);
 }
 
-test.describe('the assistant button at 390 covers nothing', () => {
+test.describe('the assistant button at 390 stays in the corner', () => {
   for (const p of PAGES) {
     test(`${p.name} (${p.who})`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: PHONE, storageState: await signIn(browser, p.who) });
@@ -250,11 +230,11 @@ test.describe('the assistant button at 390 covers nothing', () => {
       await settle(page);
       await page.screenshot({ path: join(OUT, `${p.name}-${p.who}-phone.png`) });
       const atLoad = await covered(page);
+      const cornerAtLoad = await corner(page);
       console.log(`AT LOAD ${p.name} ${p.who}: button ${JSON.stringify(atLoad.button)}; meets ${atLoad.hits.length ? atLoad.hits.join(' | ') : 'nothing'}`);
       const end = await lastLine(page);
-      const foot = await footerBand(page);
+      const cornerAtEnd = await corner(page);
       await page.screenshot({ path: join(OUT, `${p.name}-${p.who}-phone-end.png`) });
-      console.log(`FOOTER ${p.name} ${p.who}: ${JSON.stringify(foot)}`);
       console.log(`AT END ${p.name} ${p.who}: last text "${end.text}" ends at ${end.textBottom.toFixed(1)}, button top ${end.buttonTop.toFixed(1)}; text under the button: ${end.under.length ? end.under.join(' | ') : 'none'}`);
       // What a person sees: the rendered text without the visually hidden spoken name.
       const name = await page.locator(HEADER).evaluate((e) => {
@@ -286,10 +266,9 @@ test.describe('the assistant button at 390 covers nothing', () => {
       await page.screenshot({ path: join(OUT, `${p.name}-${p.who}-desktop.png`) });
       await context.close();
 
-      expect.soft(atLoad.hits, 'as the page loads, the button meets no heading, tab, link, button, field or line of text').toEqual([]);
+      expect.soft(cornerAtLoad, 'as the page loads, the button is in the bottom right corner').toEqual([16, 16]);
+      expect.soft(cornerAtEnd, 'scrolled to the end, it is still there').toEqual([16, 16]);
       expect.soft(end.under, 'scrolled to the end, no line of text is under the button').toEqual([]);
-      expect.soft(foot.buttonBottom, 'the button rests above the footer').toBeLessThanOrEqual(foot.footerTop);
-      expect.soft(foot.band, 'below the footer\'s last line, only socialblue\'s own 25px padding (no empty band)').toBeLessThanOrEqual(40);
       expect.soft(end.textBottom, `scrolled to the end, the last line ("${end.text}") ends above the button`).toBeLessThanOrEqual(end.buttonTop);
       expect.soft(name, 'the button reads "AI"').toBe('AI');
       expect.soft(accName, 'the accessible name ends in the visible "AI"').toMatch(/AI$/);
@@ -356,8 +335,9 @@ test('the launcher at 599, 600 and 1280 (desktop unchanged)', async ({ browser }
     console.log(`LAUNCHER ${width}: ${JSON.stringify(looks[width])}`);
     await context.close();
   }
-  // From 600 up the footer keeps the room for the floating bar
+  // The footer keeps the room for the floating button at every width
   // (ln-overrides.css: socialblue's 25px, 45px from 900, plus 96px).
+  expect(footers[599], 'at 599 the footer keeps its room').toBe('121px');
   expect(footers[600], 'at 600 the footer keeps its room').toBe('121px');
   expect(footers[1280], 'at 1280 the footer keeps its room').toBe('141px');
   if (BEFORE) {

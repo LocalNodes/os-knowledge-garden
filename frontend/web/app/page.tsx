@@ -1,23 +1,27 @@
 import Link from 'next/link'
-import { eventSeats, memberSeats, type EventSummary } from '@shared'
+import { eventSeats, type EventSummary, type FeedItem } from '@shared'
 import { communityName, load } from '@/lib/community'
 import { startDay, startsShort } from '@/lib/when'
-import { members } from '@/lib/words'
 import { EventRows, Standing } from '@/ui/events'
-import { SignIn } from '@/ui/parts'
+import { Listed, startOf } from '@/ui/lists'
+import { Heading, SignIn } from '@/ui/parts'
 import { Ring } from '@/ui/ring'
 import { Screen } from '@/ui/screen'
 
-const SHOWN = 6
+/** Enough to see what is on without burying what's new. */
+const SHOWN = 2
 
-export default async function Home() {
-  const found = await load((api) => Promise.all([api.me(), api.myGroups(), api.myEvents()]))
+export default async function Home({ searchParams }: PageProps<'/'>) {
+  const after = startOf(await searchParams, 'feed')
+  const found = await load((api) => Promise.all([api.myEvents(), api.feed(after)]))
   if (!found) return <SignIn returnTo="/" />
 
-  const [me, groups, events] = found
+  const [events, feed] = found
   // Your own next event leads; without one, the community's.
   const next = events.find((event) => event.signup.state === 'going') ?? events[0]
   const rest = events.filter((event) => event !== next).slice(0, SHOWN)
+  /** An event that already stands above isn't news. */
+  const unseen = (item: FeedItem) => item.kind !== 'event' || (item.event.id !== next?.id && !rest.some(({ id }) => id === item.event.id))
   return (
     <Screen
       stage={
@@ -35,31 +39,14 @@ export default async function Home() {
         </section>
       )}
       <section>
-        <h2>Your groups</h2>
-        {groups.length === 0 ? (
-          <p>
-            You haven&apos;t joined a group yet. <a href="/all-groups">Find one on the full site</a>.
-          </p>
-        ) : (
-          <ul className="rows">
-            {groups.map((group) => (
-              <li key={group.id}>
-                <Link href={`/groups/${group.id}`}>
-                  <Ring seats={memberSeats(group.memberCount)} />
-                  <span className="row-words">
-                    <strong>{group.title}</strong>
-                    {group.summary && <span>{group.summary}</span>}
-                    <span>{members(group)}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Heading add={{ href: '/new/post', words: 'Write a post' }}>Latest</Heading>
+        <Listed
+          listing={{ of: 'feed' }}
+          page={{ ...feed, items: feed.items.filter(unseen) }}
+          after={after}
+          empty="Nothing yet. New topics, posts and events show up here."
+        />
       </section>
-      <p className="muted account">
-        Signed in as {me.name}. <a href="/user/logout">Sign out</a>
-      </p>
     </Screen>
   )
 }

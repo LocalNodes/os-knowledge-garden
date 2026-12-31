@@ -100,14 +100,16 @@ h2 {
   font-size: 0.9375rem;
 }
 
-.top a:first-child {
+.top > a {
   font-weight: 650;
   overflow-wrap: anywhere;
   text-decoration: none;
 }
 
-.top a:last-child {
+.top nav {
+  display: flex;
   flex: none;
+  gap: 20px;
 }
 
 .top a:hover {
@@ -254,6 +256,76 @@ h2 {
   letter-spacing: -0.02em;
 }
 
+/* Finding things: the search stands on the stage. */
+
+.search {
+  position: relative;
+  justify-self: stretch;
+}
+
+.search input[type='search'] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 52px 10px var(--ln-space-md);
+  border: 0;
+  border-radius: var(--ln-radius-control);
+  background: var(--ln-color-surface);
+  color: var(--ln-color-text);
+  font: inherit;
+  appearance: none;
+}
+
+.search-button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ln-color-primary);
+  cursor: pointer;
+}
+
+.search :focus-visible {
+  outline-color: var(--ln-color-focus-on-dark);
+}
+
+.search-button:focus-visible {
+  outline-color: var(--ln-color-focus);
+  outline-offset: -4px;
+}
+
+.kinds {
+  display: flex;
+  justify-self: stretch;
+  gap: var(--ln-space-sm);
+  margin-block-start: var(--ln-space-xs);
+}
+
+.kinds a {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--ln-color-stage-line);
+  border-radius: var(--ln-radius-control);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.kinds a:hover {
+  border-color: var(--ln-color-stage-text-muted);
+}
+
+.kinds a[aria-current] {
+  border-color: var(--ln-color-stage-text-muted);
+  background: var(--ln-color-stage-text-muted);
+  color: var(--ln-color-stage);
+}
+
 /* The white side */
 
 .content {
@@ -293,13 +365,20 @@ h2 {
 }
 
 .rows,
+.items,
+.comments,
 .facts {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.rows li + li {
+.rows li + li,
+.rows + .rows,
+.items li + li,
+.items + .items,
+.comments li:not(.reply, :first-child),
+.comments + .comments {
   border-block-start: 1px solid var(--ln-color-divider);
 }
 
@@ -330,6 +409,230 @@ h2 {
 .rows a:hover strong {
   color: var(--ln-color-link);
   text-decoration: underline 2px;
+}
+
+/* Topics, posts and events in the feed. The first link covers the whole row; the group's name stands above it. */
+
+.items li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding-block: var(--ln-space-md);
+  overflow-wrap: anywhere;
+}
+
+.items li > a {
+  color: var(--ln-color-text-strong);
+  text-decoration: none;
+}
+
+.items li > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.items li > a:hover strong,
+.items li > a:hover .post {
+  color: var(--ln-color-link);
+  text-decoration: underline 2px;
+}
+
+.items strong {
+  font-weight: 650;
+}
+
+.items .post {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ln-color-text);
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+
+.items p {
+  font-size: 0.875rem;
+}
+
+.items p a {
+  position: relative;
+  z-index: 1;
+  padding-block: 6px;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--ln-space-md);
+}
+
+.content .heading h2 {
+  margin: 0;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.add:hover {
+  text-decoration: underline 2px;
+}
+
+.add .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.more {
+  margin-block-start: var(--ln-space-sm);
+}
+
+/* Comments. An answer stands one step in, under the comment it answers. */
+
+#comments {
+  display: grid;
+  gap: var(--ln-space-sm);
+}
+
+.comments li {
+  display: grid;
+  gap: var(--ln-space-xs);
+  padding-block: var(--ln-space-md);
+}
+
+.comments .reply {
+  padding-block-start: 0;
+}
+
+.comments .reply,
+.comments li:not(.reply) > details .form,
+.comments li:not(.reply) .added {
+  margin-inline-start: var(--ln-space-lg);
+}
+
+.comments .muted,
+.added .muted {
+  font-size: 0.875rem;
+}
+
+.added {
+  display: grid;
+  gap: var(--ln-space-xs);
+  padding-block-end: var(--ln-space-md);
+}
+
+summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ln-color-link);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover {
+  text-decoration: underline 2px;
+}
+
+/* Forms */
+
+.form {
+  display: grid;
+  gap: var(--ln-space-lg);
+}
+
+#comments .form {
+  gap: var(--ln-space-sm);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field > label:not(.option),
+.field > legend {
+  padding: 0;
+  color: var(--ln-color-text-strong);
+  font-weight: 600;
+}
+
+.field input:not([type='radio']),
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--ln-color-border-control);
+  border-radius: var(--ln-radius-control);
+  background: var(--ln-color-surface);
+  color: var(--ln-color-text);
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field [aria-invalid='true']:not([type='radio']) {
+  border-color: var(--ln-color-danger);
+}
+
+.problem {
+  color: var(--ln-color-danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.option input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.times {
+  display: grid;
+  gap: var(--ln-space-md);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.when {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--ln-space-sm);
+}
+
+.times:has([name='allDay']:checked) .time {
+  display: none;
 }
 
 .standing {
@@ -464,6 +767,18 @@ h2 {
   margin-block-start: var(--ln-space-md);
 }
 
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--ln-space-lg);
+}
+
+.account a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 @media (max-width: 30rem) {
   .button {
     width: 100%;
@@ -495,6 +810,11 @@ h2 {
     min-height: 34rem;
     padding: 60px var(--ln-space-xl) var(--ln-space-xl);
     overflow-y: auto;
+  }
+
+  /* The search stands level with what it finds. */
+  .stage:has(.search) {
+    align-items: start;
   }
 
   .stage-inner {

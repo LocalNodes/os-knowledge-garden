@@ -14,3 +14,30 @@ services:
       - '@entity_type.manager'
       - '@localnodes_app.event_signup'
       - '@datetime.time'
+      - '@localnodes_app.membership'
+      - '@localnodes_app.comments'
+  localnodes_app.comments:
+    class: Drupal\localnodes_app\Comments
+    arguments: ['@entity_type.manager', '@database', '@localnodes_platform.departed_author_access']
+  localnodes_app.membership:
+    class: Drupal\localnodes_app\Membership
+    arguments:
+      - '@entity_type.manager'
+      - '@access_manager'
+      - '@localnodes_platform.group_notice_cleanup'
+  localnodes_app.pages:
+    class: Drupal\localnodes_app\Pages
+    arguments: ['@entity_type.manager']
+  localnodes_app.browse:
+    class: Drupal\localnodes_app\Browse
+    arguments: ['@localnodes_app.pages', '@localnodes_app.views', '@datetime.time']
+  localnodes_app.create:
+    class: Drupal\localnodes_app\Create
+    arguments:
+      - '@entity_type.manager'
+      - '@localnodes_app.views'
+      - '@config.factory'
+      - '@database'
+      - '@lock'
+      - '@social_group.set_groups_for_node_service'
+      - '@localnodes_app.comments'

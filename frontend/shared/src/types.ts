@@ -181,7 +181,7 @@ export interface NewEvent {
   id: string
   title: string
   description: string
-  /** With the offset of the place where the person is. */
+  /** With an offset, or without one for a time in the zone of the person's account. */
   startsAt: string
   endsAt: string
   allDay: boolean

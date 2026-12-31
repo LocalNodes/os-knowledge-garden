@@ -7,7 +7,7 @@ description: 'Use the LocalNodes phone app'
 grant_types:
   authorization_code:
     status: true
-    description: 'See your groups and their events, and sign you up for events or cancel. It cannot vote, make payments or open other pages.'
+    description: 'The LocalNodes app will show your groups and events, and act for you there. Votes and payments always need your wallet too.'
   refresh_token:
     status: true
     description: 'Stay signed in on this phone'

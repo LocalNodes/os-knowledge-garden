@@ -1,9 +1,9 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { ApiError } from '@shared'
 import { community } from '@/lib/community'
+import { goTo } from '@/lib/go'
 import { signupProblem } from '@/lib/words'
 
 /** The event's id is a form field: with bind(), Next 16.5.3 never answers a form sent before the page's script loads. */
@@ -16,7 +16,7 @@ export async function changeSignup(_last: string | null, form: FormData): Promis
   } catch (error) {
     if (!(error instanceof ApiError)) throw error
     // The event's page asks them to sign in and brings them back.
-    if (error.kind === 'signed-out') redirect(`/events/${encodeURIComponent(eventId)}`)
+    if (error.kind === 'signed-out') await goTo(`/events/${encodeURIComponent(eventId)}`)
     refresh()
     return signupProblem(error.kind)
   }
