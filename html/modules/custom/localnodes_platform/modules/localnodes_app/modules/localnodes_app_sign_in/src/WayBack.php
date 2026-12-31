@@ -39,11 +39,23 @@ final class WayBack implements EventSubscriberInterface {
   public const VOTE = 'safe_governance_group.proposal';
 
   /**
+   * A payment's own page, which the app opens for the same.
+   */
+  public const PAYMENT = 'group_treasury.transaction_view';
+
+  /**
    * What the sheet is open for.
    */
   public const FOR_APP = 'app';
 
   public const FOR_VOTE = 'vote';
+
+  public const FOR_PAYMENT = 'payment';
+
+  /**
+   * The pages the app opens, and what each is for.
+   */
+  private const PAGES = [self::VOTE => self::FOR_VOTE, self::PAYMENT => self::FOR_PAYMENT];
 
   private const KEY = 'localnodes_app_sign_in.way_back';
 
@@ -57,7 +69,7 @@ final class WayBack implements EventSubscriberInterface {
    *
    * @var array<string, \Drupal\Core\Url|false>
    */
-  private array $votes = [];
+  private array $found = [];
 
   public function __construct(
     private readonly AccountInterface $currentUser,
@@ -72,11 +84,11 @@ final class WayBack implements EventSubscriberInterface {
    */
   public static function getSubscribedEvents(): array {
     // After routing (32), before the page cache (27).
-    // Someone signed out must not be refused a vote first, so that is earlier.
+    // Someone signed out must not be refused the page first, so that is earlier.
     return [
-      KernelEvents::REQUEST => [['toSignInForVote', 33], ['onRequest', 30]],
+      KernelEvents::REQUEST => [['toSignInForPage', 33], ['onRequest', 30]],
       // Before Drupal renders the page.
-      KernelEvents::VIEW => ['onVotePage', 10],
+      KernelEvents::VIEW => ['onPage', 10],
     ];
   }
 
@@ -101,30 +113,30 @@ final class WayBack implements EventSubscriberInterface {
   }
 
   /**
-   * Has someone who opens a vote from the app sign in first, in the same sheet.
+   * Has someone who opens a page from the app sign in first, in the same sheet.
    */
-  public function toSignInForVote(RequestEvent $event): void {
+  public function toSignInForPage(RequestEvent $event): void {
     $request = $event->getRequest();
     if (!$event->isMainRequest() || !$request->isMethodCacheable() || !$this->currentUser->isAnonymous()) {
       return;
     }
-    $address = $this->voteAddress($request->getPathInfo(), $request->query->all());
-    if ($address === NULL) {
+    $page = $this->page($request->getPathInfo(), $request->query->all());
+    if ($page === NULL) {
       return;
     }
     // Drupal would send them to a destination in this address instead.
     $request->query->remove('destination');
     // Another page may have this address later.
     $this->pageCache->trigger();
-    $event->setResponse(new LocalRedirectResponse(Url::fromRoute('user.login', [], ['query' => ['destination' => $address]])->toString()));
+    $event->setResponse(new LocalRedirectResponse(Url::fromRoute('user.login', [], ['query' => ['destination' => $page['address']]])->toString()));
   }
 
   /**
-   * Takes the page's way back to the group's list out of the app's sheet.
+   * Takes the page's way back to the group's pages out of the app's sheet.
    */
-  public function onVotePage(ViewEvent $event): void {
+  public function onPage(ViewEvent $event): void {
     $page = $event->getControllerResult();
-    if (is_array($page) && isset($page['back']) && $this->routeMatch->getRouteName() === self::VOTE && $this->sheet($event->getRequest()) !== NULL) {
+    if (is_array($page) && isset($page['back']) && isset(self::PAGES[(string) $this->routeMatch->getRouteName()]) && $this->sheet($event->getRequest()) !== NULL) {
       $page['back']['#access'] = FALSE;
       $event->setControllerResult($page);
     }
@@ -150,14 +162,14 @@ final class WayBack implements EventSubscriberInterface {
    * That only takes the rest of the site off the page. What a page allows, and
    * the proof it asks for, are the same in the sheet and outside it.
    *
-   * @return self::FOR_APP|self::FOR_VOTE|null
-   *   Signing in to the app, or a vote.
+   * @return self::FOR_APP|self::FOR_VOTE|self::FOR_PAYMENT|null
+   *   Signing in to the app, a vote, or a payment.
    */
   public function sheet(Request $request): ?string {
     $route = (string) $this->routeMatch->getRouteName();
     $query = $request->query->all();
-    if ($route === self::VOTE) {
-      return ($query['sheet'] ?? NULL) === '1' ? self::FOR_VOTE : NULL;
+    if (isset(self::PAGES[$route])) {
+      return ($query['sheet'] ?? NULL) === '1' ? self::PAGES[$route] : NULL;
     }
     if ($route === self::AUTHORIZE) {
       return self::isFromApp($query) ? self::FOR_APP : NULL;
@@ -169,7 +181,7 @@ final class WayBack implements EventSubscriberInterface {
       if (self::isAppRequest($query['destination'])) {
         return self::FOR_APP;
       }
-      return $this->isVote($request, $query['destination']) ? self::FOR_VOTE : NULL;
+      return $this->purpose($request, $query['destination']);
     }
     $step = ($route === 'user.login' && isset($query['manager']))
       || in_array($route, ['siwe_login.email_verification_form', 'siwe_login.username_creation_form'], TRUE);
@@ -177,33 +189,37 @@ final class WayBack implements EventSubscriberInterface {
   }
 
   /**
-   * Whether an address on this site is a vote opened from the app.
+   * What an address on this site is for, when the app opens it.
    */
-  private function isVote(Request $request, mixed $address): bool {
+  private function purpose(Request $request, mixed $address): ?string {
     $base = $request->getBaseUrl() . '/';
     if (!is_string($address) || !str_starts_with($address, $base) || str_starts_with($address, '//')) {
-      return FALSE;
+      return NULL;
     }
     $parts = UrlHelper::parse($address);
-    return $this->voteAddress(substr($parts['path'], strlen($base) - 1), $parts['query']) !== NULL;
+    return $this->page(substr($parts['path'], strlen($base) - 1), $parts['query'])['for'] ?? NULL;
   }
 
   /**
-   * The vote's address for the sheet, from known parts, or NULL if it is none.
+   * A page the app opens in the sheet, or NULL if it is none.
    *
    * Drupal's own routing decides, so prefixes and aliases count. It doesn't
-   * check access here: the vote's page does, after the sign-in.
+   * check access here: the page does, after the sign-in.
+   *
+   * @return array{address: string, for: string}|null
+   *   Its address, from known parts, and what it is for.
    */
-  private function voteAddress(string $path, array $query): ?string {
+  private function page(string $path, array $query): ?array {
     if (($query['sheet'] ?? NULL) !== '1') {
       return NULL;
     }
-    $this->votes[$path] ??= $this->paths->getUrlIfValidWithoutAccessCheck($path);
-    $url = $this->votes[$path];
-    if (!$url || !$url->isRouted() || $url->getRouteName() !== self::VOTE) {
+    $this->found[$path] ??= $this->paths->getUrlIfValidWithoutAccessCheck($path);
+    $url = $this->found[$path];
+    $route = $url && $url->isRouted() ? $url->getRouteName() : '';
+    if (!isset(self::PAGES[$route])) {
       return NULL;
     }
-    return self::path(self::VOTE, $url->getRouteParameters(), ['sheet' => '1']);
+    return ['address' => self::path($route, $url->getRouteParameters(), ['sheet' => '1']), 'for' => self::PAGES[$route]];
   }
 
   /**
