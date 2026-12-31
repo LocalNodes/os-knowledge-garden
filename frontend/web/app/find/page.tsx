@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Form from 'next/form'
 import Link from 'next/link'
 import { load } from '@/lib/community'
@@ -6,8 +5,6 @@ import { Icon } from '@/ui/icon'
 import { askFor, Listed, startOf } from '@/ui/lists'
 import { SignIn } from '@/ui/parts'
 import { Screen } from '@/ui/screen'
-
-export const metadata: Metadata = { title: 'Find' }
 
 const KINDS = { groups: 'Groups', events: 'Events', topics: 'Topics' } as const
 
@@ -26,6 +23,7 @@ export default async function Find({ searchParams }: PageProps<'/find'>) {
     <Screen
       stage={
         <>
+          <title>Find</title>
           <h1 className="unseen">Find groups, events and topics</h1>
           <Form action="/find" className="search" role="search" key={`${kind} ${words}`}>
             <input type="hidden" name="kind" value={kind} />

@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { load } from '@/lib/community'
 import { ago } from '@/lib/when'
 import { Comments } from '@/ui/comments'
@@ -7,8 +6,6 @@ import { InGroupLine, SignIn } from '@/ui/parts'
 import { Prose } from '@/ui/prose'
 import { Screen } from '@/ui/screen'
 
-export const metadata: Metadata = { title: 'Post' }
-
 export default async function PostPage({ params, searchParams }: PageProps<'/posts/[id]'>) {
   const [{ id }, query] = await Promise.all([params, searchParams])
   const after = startOf(query, 'comments')
@@ -16,11 +13,13 @@ export default async function PostPage({ params, searchParams }: PageProps<'/pos
   if (!found) return <SignIn returnTo={`/posts/${id}`} />
 
   const [post, comments] = found
+  const title = post.author ? `${post.author.name}'s post` : 'Post'
   return (
     <Screen
       stage={
         <>
-          <h1>{post.author ? `${post.author.name}'s post` : 'Post'}</h1>
+          <title>{title}</title>
+          <h1>{title}</h1>
           <InGroupLine what="Shared" group={post.group} />
           <p>{ago(post.postedAt)}</p>
         </>

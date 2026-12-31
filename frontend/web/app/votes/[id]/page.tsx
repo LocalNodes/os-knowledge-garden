@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { voteSeats, votesCast, type Vote, type VotePayment, type VoteResults } from '@shared'
 import { load } from '@/lib/community'
@@ -8,8 +7,6 @@ import { FullPage, InGroupLine, SignIn } from '@/ui/parts'
 import { Prose } from '@/ui/prose'
 import { Ring } from '@/ui/ring'
 import { Screen } from '@/ui/screen'
-
-export const metadata: Metadata = { title: 'Vote' }
 
 export default async function VotePage({ params }: PageProps<'/votes/[id]'>) {
   const { id } = await params

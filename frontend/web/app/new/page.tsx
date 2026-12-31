@@ -1,10 +1,7 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { load } from '@/lib/community'
 import { SignIn } from '@/ui/parts'
 import { Screen } from '@/ui/screen'
-
-export const metadata: Metadata = { title: 'New' }
 
 export default async function New() {
   const options = await load((api) => api.createOptions())
@@ -18,7 +15,14 @@ export default async function New() {
     group && { kind: 'group', name: 'Group', detail: 'Bring people together around one thing.' },
   ].filter((one) => !!one)
   return (
-    <Screen stage={<h1>Add something to your community</h1>}>
+    <Screen
+      stage={
+        <>
+          <title>New</title>
+          <h1>Add something to your community</h1>
+        </>
+      }
+    >
       {may.length === 0 ? (
         <p>
           You can&apos;t add anything here yet. <Link href="/find">Find a group to join</Link> first.

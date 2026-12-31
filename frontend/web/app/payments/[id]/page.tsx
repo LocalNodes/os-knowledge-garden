@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { approvalSeats, type Approver, type Payment } from '@shared'
 import { load } from '@/lib/community'
 import { ago } from '@/lib/when'
@@ -8,8 +7,6 @@ import { FullPage, InGroupLine, SignIn } from '@/ui/parts'
 import { Prose } from '@/ui/prose'
 import { Ring } from '@/ui/ring'
 import { Screen } from '@/ui/screen'
-
-export const metadata: Metadata = { title: 'Payment' }
 
 export default async function PaymentPage({ params }: PageProps<'/payments/[id]'>) {
   const { id } = await params
@@ -22,7 +19,8 @@ export default async function PaymentPage({ params }: PageProps<'/payments/[id]'
       stage={
         <>
           <title>{paymentTitle(payment)}</title>
-          <Ring big seats={approvalSeats(payment)} />
+          {/* On a payment that may not have gone out, a check mark would read as done. */}
+          <Ring big seats={approvalSeats(payment)} plain={state === 'unconfirmed' || state === 'failed' || state === 'cancelled'} />
           <h1>{paymentTitle(payment)}</h1>
           <InGroupLine what={paymentKind[kind]} group={payment.group} />
           {payment.author && <p>{byline(payment.author, payment.createdAt)}</p>}

@@ -1,11 +1,8 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { load } from '@/lib/community'
 import { GroupRows } from '@/ui/groups'
 import { Heading, SignIn } from '@/ui/parts'
 import { Screen } from '@/ui/screen'
-
-export const metadata: Metadata = { title: 'You' }
 
 export default async function You() {
   const found = await load((api) => Promise.all([api.me(), api.myGroups()]))
@@ -13,7 +10,14 @@ export default async function You() {
 
   const [me, groups] = found
   return (
-    <Screen stage={<h1>{me.name}</h1>}>
+    <Screen
+      stage={
+        <>
+          <title>You</title>
+          <h1>{me.name}</h1>
+        </>
+      }
+    >
       <section>
         <Heading add={{ href: '/new/group', words: 'Start a group' }}>Your groups</Heading>
         {groups.length === 0 ? (
