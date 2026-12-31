@@ -14,6 +14,8 @@
 //      a person sees is in the name a screen reader gets, WCAG 2.5.3).
 // Once, as the member at 390: the button opens the assistant (its question
 // box shows), closes it (back to the round button) and opens it again.
+// Reading down moves the button out of the window; scrolling up, the keyboard
+// or either end of the page brings it back.
 // The footer keeps its room for the floating button (121px, 141px from 900). At 599, 600 and 1280 the closed launcher's box and computed look are
 // written to AP_OUT/launcher-<width>.json; with AP_BEFORE=<dir of the run
 // before the change>, 600 and 1280 must equal that run's (desktop unchanged).
@@ -291,6 +293,29 @@ for (const width of [390, 320]) {
     expect(postBox.x + postBox.width, 'wherever the page is scrolled, the button can not cover "Post"').toBeLessThanOrEqual(button.x);
   });
 }
+
+test('the button moves aside while the page is read down at 390 (member)', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: PHONE, storageState: await signIn(browser, 'member') });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/stream`);
+  await settle(page);
+  // Room to scroll, whatever the throwaway site holds.
+  await page.evaluate(() => { document.querySelector<HTMLElement>('.main-container')!.style.minHeight = '3000px'; });
+  const top = () => page.locator(BUTTON).evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  const to = (y: number) => page.evaluate((v) => window.scrollTo(0, v), y);
+  const corner = PHONE.height - 16 - 48;
+  expect(await top(), 'as the page loads it is in the corner').toBe(corner);
+  await to(600);
+  await expect.poll(top, 'reading down, it is out of the window').toBeGreaterThanOrEqual(PHONE.height);
+  await page.locator(HEADER).focus();
+  await page.keyboard.press('Shift');
+  await expect.poll(top, 'the keyboard brings it back').toBe(corner);
+  await page.locator(HEADER).evaluate((e) => (e as HTMLElement).blur());
+  await expect.poll(top).toBeGreaterThanOrEqual(PHONE.height);
+  await to(400);
+  await expect.poll(top, 'scrolling up brings it back').toBe(corner);
+  await context.close();
+});
 
 test('the button opens and closes the assistant at 390 (member)', async ({ browser }) => {
   const p = PAGES.find((x) => x.who === 'member')!;

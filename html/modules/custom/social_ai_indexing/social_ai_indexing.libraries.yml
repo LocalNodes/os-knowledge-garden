@@ -20,6 +20,11 @@ deepchat-links:
 
 deepchat:
   version: 1.x
+  js:
+    js/launcher-aside.js: {}
   css:
     theme:
       css/deepchat.css: {}
+  dependencies:
+    - core/drupal
+    - core/once
