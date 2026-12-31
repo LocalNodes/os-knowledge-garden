@@ -691,6 +691,40 @@ summary:hover {
   display: block;
 }
 
+.account-number {
+  font-size: 0.875rem;
+}
+
+.tally {
+  display: grid;
+  gap: var(--ln-space-md);
+  margin: 0 0 var(--ln-space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.tally li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ln-space-xs) var(--ln-space-md);
+  color: var(--ln-color-text-strong);
+  font-weight: 600;
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ln-color-tint-line);
+}
+
+.track > span {
+  display: block;
+  height: 100%;
+  background: var(--ln-color-primary);
+}
+
 .signup {
   display: grid;
   gap: var(--ln-space-md);

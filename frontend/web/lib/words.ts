@@ -1,5 +1,6 @@
-import type { ApiError, ApiErrorKind, Author, EventSummary, GroupSummary, JoinMethod, Visibility } from '@shared'
-import { ago } from './when'
+import { votesCast } from '@shared'
+import type { ApiError, ApiErrorKind, Author, Choice, EventSummary, GroupSummary, JoinMethod, Visibility, VotePayment, VoteSummary } from '@shared'
+import { ago, ahead, moment } from './when'
 
 export const visibility: Record<Visibility, string> = {
   public: 'Anyone can see this group',
@@ -99,3 +100,62 @@ export function addProblem(error: ApiError): string {
       return "That didn't work. Try again. It won't be added twice."
   }
 }
+
+export const choiceLabel: Record<Choice, string> = { for: 'For', against: 'Against', abstain: 'Abstain' }
+
+/** Where a vote stands for this person, for lists. */
+export function voteStanding(vote: Pick<VoteSummary, 'state' | 'startsAt' | 'endsAt' | 'yourVote' | 'needsVote' | 'payment'>): string {
+  switch (vote.state) {
+    case 'upcoming':
+      return `Voting starts ${ahead(vote.startsAt)}`
+    case 'open': {
+      const ends = `Ends ${ahead(vote.endsAt)}`
+      if (vote.yourVote) return `You voted ${choiceLabel[vote.yourVote]}. ${ends}`
+      return vote.needsVote ? `You haven't voted yet. ${ends}` : ends
+    }
+    case 'counting':
+      return 'Votes are being counted'
+    case 'passed':
+      return outcome(vote.payment)
+    case 'not-passed':
+      return "Didn't pass"
+  }
+}
+
+/** What came of a vote that passed. Passing alone doesn't mean the money went out. */
+function outcome(payment: VotePayment | null): string {
+  switch (payment?.progress) {
+    case 'waiting':
+      return "Passed. The payment hasn't gone out yet"
+    case 'sending':
+      return 'Passed. The payment is on its way'
+    case 'paid':
+      return 'Passed and paid'
+    case 'stopped':
+      return "Passed, but the payment didn't go out"
+    default:
+      return 'Passed'
+  }
+}
+
+export function votingTime({ state, startsAt, endsAt }: Pick<VoteSummary, 'state' | 'startsAt' | 'endsAt'>): string {
+  if (state === 'upcoming') return `Voting starts ${moment(startsAt)} and ends ${moment(endsAt)}`
+  return state === 'open' ? `Voting ends ${moment(endsAt)} (${ahead(endsAt)})` : `Voting ended ${moment(endsAt)}`
+}
+
+/** How many voted and how many it takes, or that the site doesn't know. */
+export function turnout({ results, state }: Pick<VoteSummary, 'results' | 'state'>): string {
+  if (state === 'counting') return 'The votes are being counted'
+  if (state === 'upcoming') return 'Nobody can vote yet'
+  if (!results) return "We can't show the votes right now"
+  const cast = votesCast(results)
+  const votes = cast === 1 ? '1 vote' : `${cast} votes`
+  return state === 'open' ? `${votes} so far. It needs at least ${results.needed}` : `${votes}. It needed at least ${results.needed}`
+}
+
+/** What a vote pays. */
+export const price = ({ amount }: Pick<VotePayment, 'amount'>) => amount ?? "an amount we can't show right now"
+
+/** Who a payment goes to. */
+export const payee = ({ to, account }: Pick<VotePayment, 'to' | 'account'>) =>
+  to ?? (account ? 'an account outside the group' : "someone only the group's members can see")

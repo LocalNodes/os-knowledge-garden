@@ -10,7 +10,6 @@ use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\group\Entity\GroupInterface;
 use Drupal\localnodes_app\AppViews;
 use Drupal\localnodes_app\Browse;
-use Drupal\localnodes_app\Conflict;
 use Drupal\localnodes_app\Create;
 use Drupal\localnodes_app\Event\EventSignup;
 use Drupal\localnodes_app\InvalidInput;
@@ -23,11 +22,11 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * Answers the website and the phone app.
  *
- * 401 signed out, 404 not there or not theirs to know about, 409 the site
- * no longer allows it, 422 something sent can't be used.
- * frontend/shared/src/errors.ts turns these into words for people.
+ * AnswersApps says what each status means.
  */
 final class AppController extends ControllerBase {
+
+  use AnswersApps;
 
   public function __construct(
     private readonly AppViews $views,
@@ -179,17 +178,6 @@ final class AppController extends ControllerBase {
   }
 
   /**
-   * A word from the address, or NULL when it is missing or empty.
-   */
-  private function given(Request $request, string $name): ?string {
-    $value = $request->query->all()[$name] ?? '';
-    if (!is_string($value)) {
-      throw new InvalidInput($name, 'This has to be text.');
-    }
-    return $value === '' ? NULL : $value;
-  }
-
-  /**
    * Answers about something that can have comments.
    */
   private function withItem(string $kind, string $uuid, callable $answer, int $status = 200): JsonResponse {
@@ -222,26 +210,6 @@ final class AppController extends ControllerBase {
       $change($event);
       return $this->views->event($event, $this->currentUser());
     });
-  }
-
-  private function signedIn(callable $answer, int $status = 200): JsonResponse {
-    if ($this->currentUser()->isAnonymous()) {
-      return $this->json(['error' => 'signed-out'], 401);
-    }
-    try {
-      $data = $answer();
-    }
-    catch (Conflict) {
-      return $this->json(['error' => 'conflict'], 409);
-    }
-    catch (InvalidInput $invalid) {
-      return $this->json(['error' => 'invalid', 'field' => $invalid->field, 'message' => $invalid->getMessage()], 422);
-    }
-    return $data === NULL ? $this->json(['error' => 'not-found'], 404) : $this->json($data, $status);
-  }
-
-  private function json(array $data, int $status = 200): JsonResponse {
-    return new JsonResponse($data, $status, ['Cache-Control' => 'private, no-store']);
   }
 
 }

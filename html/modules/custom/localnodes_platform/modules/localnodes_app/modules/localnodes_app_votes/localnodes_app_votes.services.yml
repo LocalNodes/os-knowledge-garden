@@ -1,0 +1,12 @@
+services:
+  localnodes_app_votes.votes:
+    class: Drupal\localnodes_app_votes\Votes
+    arguments:
+      - '@entity_type.manager'
+      - '@group_permission.checker'
+      - '@safe_governance_group.membership_queue'
+      - '@safe_governance_group.votes_list'
+      - '@safe_governance.ui'
+      - '@safe_smart_accounts.user_signer_resolver'
+      - '@safe_smart_accounts.network_registry'
+      - '@datetime.time'
