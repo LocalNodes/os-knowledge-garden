@@ -110,6 +110,30 @@ export function ago(iso: string, now = Date.now(), locale?: string): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year }).format(time);
 }
 
+/** How far off a moment is, such as 'in 3 days', or the past as `ago` says it. */
+export function ahead(iso: string, now = Date.now()): string {
+  const minutes = Math.ceil((Date.parse(iso) - now) / MINUTE);
+  if (Number.isNaN(minutes)) return '';
+  if (minutes <= 0) return ago(iso, now);
+  const count = (n: number, unit: string) => `in ${n} ${unit}${n === 1 ? '' : 's'}`;
+  if (minutes < 60) return count(minutes, 'minute');
+  if (minutes < 48 * 60) return count(Math.floor(minutes / 60), 'hour');
+  return count(Math.floor(minutes / (24 * 60)), 'day');
+}
+
+/** A moment on the phone's own clock, for what happens to everyone at once. */
+export function formatMoment(iso: string, locale?: string): string {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return '';
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(time);
+}
+
 /** A picked moment as the site wants it: the phone's own clock time with its offset, such as 2027-03-01T18:00:00+01:00. */
 export function withOffset(date: Date): string {
   const offset = -date.getTimezoneOffset();

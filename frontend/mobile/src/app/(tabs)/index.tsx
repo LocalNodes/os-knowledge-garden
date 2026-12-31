@@ -7,7 +7,7 @@ import { eventSeats, type EventSummary, type FeedItem } from '@/api';
 import { loadProblem, standing } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { LinkRow, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
-import { EventLink, FeedRow, PagedRows, Rows } from '@/ui/lists';
+import { EventLink, FeedRow, PagedRows, Rows, VoteLink } from '@/ui/lists';
 import { Ring } from '@/ui/ring';
 import { font, radius, space, stage } from '@/ui/theme';
 import { useDeparture } from '@/ui/travel';
@@ -22,6 +22,9 @@ export default function Home() {
   const api = useCommunityApi();
   const { site } = useSession();
   const { data: events, error, refreshing, refresh } = useLoad(useCallback(() => api.myEvents(), [api]));
+  // A site without votes, or one that can't answer, only leaves this part out.
+  const votes = useLoad(useCallback(() => api.openVotes().catch(() => []), [api]));
+  const waiting = votes.data?.filter((vote) => vote.needsVote) ?? [];
   const feed = usePages(useCallback((after?: string) => api.feed(after), [api]));
 
   if (!events) {
@@ -40,6 +43,7 @@ export default function Home() {
       refreshing={refreshing}
       onRefresh={() => {
         refresh();
+        votes.refresh();
         feed.refresh();
       }}
       stage={
@@ -53,8 +57,18 @@ export default function Home() {
       }>
       <Tabs.Screen options={{ headerTitle: site ?? 'Home' }} />
       {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
-      {rest.length > 0 ? (
+      {waiting.length > 0 ? (
         <View>
+          <Type tone="heading">Waiting for your vote</Type>
+          <Rows>
+            {waiting.map((vote) => (
+              <VoteLink key={vote.id} vote={vote} />
+            ))}
+          </Rows>
+        </View>
+      ) : null}
+      {rest.length > 0 ? (
+        <View style={{ marginTop: waiting.length > 0 ? space.md : 0 }}>
           <Type tone="heading">Coming up</Type>
           <Rows>
             {rest.map((event) => (
@@ -63,7 +77,7 @@ export default function Home() {
           </Rows>
         </View>
       ) : null}
-      <View style={{ marginTop: rest.length > 0 ? space.md : 0 }}>
+      <View style={{ marginTop: rest.length + waiting.length > 0 ? space.md : 0 }}>
         <Type tone="heading">Latest</Type>
         <Link href="/new/post" asChild>
           <LinkRow title="Write a post" icon="plus" />

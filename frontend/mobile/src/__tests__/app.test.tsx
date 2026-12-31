@@ -2,6 +2,7 @@ import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
+import { Linking } from 'react-native';
 
 import { ApiError, madeUpApi, type CommunityApi } from '@/api';
 import * as phone from '@/phone';
@@ -345,4 +346,53 @@ test('writes a post in a group', async () => {
   await user.press(screen.getByRole('button', { name: 'Share post' }));
   expect(await screen.findByText('Nobody has said anything yet.')).toBeOnTheScreen();
   expect((await api.groupPosts(group.id)).items[0]).toMatchObject({ text: 'The first snowdrops are up.' });
+});
+
+test('a vote waiting for you stands on Home and says what it pays, to whom, and what is still needed', async () => {
+  const user = await open();
+  expect(await screen.findByText('Waiting for your vote')).toBeOnTheScreen();
+  expect(screen.queryByText('Open the garden on Wednesdays too')).toBeNull();
+  await user.press(screen.getByText('Buy a second water barrel'));
+  expect(await screen.findByText('Pays 0.05 ETH to Mina Osei')).toBeOnTheScreen();
+  expect(screen.getByText(/^0x5e1f.*a001$/)).toBeOnTheScreen();
+  expect(screen.getByText(/practice money/)).toBeOnTheScreen();
+  expect(screen.getByText('5 votes so far. It needs at least 8')).toBeOnTheScreen();
+  expect(await screen.findByText(/You can vote on this/)).toBeOnTheScreen();
+  // The made-up community has no site to vote on.
+  expect(screen.queryByRole('button', { name: /^Vote on/ })).toBeNull();
+});
+
+test("voting opens this community's own page, and never another site's", async () => {
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+  const [{ id }] = await api.openVotes();
+  const load = api.vote;
+  api.vote = async (vote) => ({ ...(await load(vote)), page: '/group/1/votes/3' });
+  const user = await open(`/vote/${id}`);
+  await user.press(await screen.findByRole('button', { name: /^Vote on maple-street.example/ }));
+  expect(openURL).toHaveBeenCalledWith('https://maple-street.example/group/1/votes/3');
+
+  api.vote = async (vote) => ({ ...(await load(vote)), page: '//evil.example/3' });
+  await act(async () => router.replace('/'));
+  await act(async () => router.push(`/vote/${id}`));
+  expect(await screen.findByText(/You can vote on this/)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^Vote on/ })).toBeNull();
+});
+
+test('a group shows how its votes ended, and one that does not vote has no such part', async () => {
+  const [{ id }, tools] = await api.myGroups();
+  await open(`/group/${id}`);
+  expect(await screen.findByText('Passed and paid')).toBeOnTheScreen();
+  expect(screen.getByText("Didn't pass")).toBeOnTheScreen();
+  await act(async () => router.push(`/group/${tools.id}`));
+  expect(await screen.findByText('Sharpening evening')).toBeOnTheScreen();
+  expect(screen.queryByText('Votes')).toBeNull();
+});
+
+test('a site without votes still shows Home', async () => {
+  api.openVotes = async () => {
+    throw new ApiError('not-found');
+  };
+  await open();
+  expect(await screen.findByText('Latest')).toBeOnTheScreen();
+  expect(screen.queryByText('Waiting for your vote')).toBeNull();
 });

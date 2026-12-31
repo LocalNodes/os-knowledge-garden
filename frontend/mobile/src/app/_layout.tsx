@@ -70,6 +70,7 @@ function Screens() {
         <Stack.Screen name="(tabs)" options={{ title: 'Home', headerShown: false }} />
         <Stack.Screen name="group/[id]" options={page('Group')} />
         <Stack.Screen name="event/[id]" options={page('Event')} />
+        <Stack.Screen name="vote/[id]" options={page('Vote')} />
         <Stack.Screen name="topic/[id]" options={read('Topic')} />
         <Stack.Screen name="post/[id]" options={read('Post')} />
         <Stack.Screen name="new/post" options={read('New post')} />

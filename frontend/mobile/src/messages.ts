@@ -1,15 +1,19 @@
 import {
   ApiError,
+  votesCast,
   type Author,
+  type Choice,
   type EventSummary,
   type FeedItem,
   type GroupSummary,
   type JoinMethod,
   type Visibility,
+  type VotePayment,
+  type VoteSummary,
 } from '@/api';
 import { StaleSignIn } from '@/connect';
 import { Declined, NoAppSignIn } from '@/oauth';
-import { ago } from '@/when';
+import { ago, ahead, formatMoment } from '@/when';
 
 export function loadProblem(error: ApiError, thing: string): { title: string; detail: string; canRetry: boolean } {
   switch (error.kind) {
@@ -172,4 +176,72 @@ export function membershipProblem(error: ApiError): string {
     default:
       return "That didn't work. Check below before you press again.";
   }
+}
+
+export const choiceLabel: Record<Choice, string> = { for: 'For', against: 'Against', abstain: 'Abstain' };
+
+/** Where a vote stands for this person, for lists. */
+export function voteStanding(vote: VoteSummary): string {
+  switch (vote.state) {
+    case 'upcoming':
+      return `Voting starts ${ahead(vote.startsAt)}`;
+    case 'open': {
+      const ends = `Ends ${ahead(vote.endsAt)}`;
+      if (vote.yourVote) return `You voted ${choiceLabel[vote.yourVote]}. ${ends}`;
+      return vote.needsVote ? `You haven't voted yet. ${ends}` : ends;
+    }
+    case 'counting':
+      return 'Votes are being counted';
+    case 'passed':
+      return outcome(vote.payment);
+    case 'not-passed':
+      return "Didn't pass";
+  }
+}
+
+/** What came of a vote that passed. Passing alone doesn't mean the money went out. */
+function outcome(payment: VotePayment | null): string {
+  switch (payment?.progress) {
+    case 'waiting':
+      return "Passed. The payment hasn't gone out yet";
+    case 'sending':
+      return 'Passed. The payment is on its way';
+    case 'paid':
+      return 'Passed and paid';
+    case 'stopped':
+      return "Passed, but the payment didn't go out";
+    default:
+      return 'Passed';
+  }
+}
+
+/** When voting ends or ended, on the phone's own clock. */
+export function votingTime({ state, startsAt, endsAt }: VoteSummary): string {
+  if (state === 'upcoming') return `Voting starts ${formatMoment(startsAt)} and ends ${formatMoment(endsAt)}`;
+  return state === 'open'
+    ? `Voting ends ${formatMoment(endsAt)} (${ahead(endsAt)})`
+    : `Voting ended ${formatMoment(endsAt)}`;
+}
+
+/** How many voted and how many it takes, or that the site doesn't know. */
+export function turnout({ results, state }: VoteSummary): string {
+  if (state === 'counting') return 'The votes are being counted';
+  if (state === 'upcoming') return 'Nobody can vote yet';
+  if (!results) return "We can't show the votes right now";
+  const over = state !== 'open';
+  const cast = votesCast(results);
+  const votes = cast === 1 ? '1 vote' : `${cast} votes`;
+  return over
+    ? `${votes}. It needed at least ${results.needed}`
+    : `${votes} so far. It needs at least ${results.needed}`;
+}
+
+/** What a vote pays, for lists. */
+export function price({ amount }: VotePayment): string {
+  return amount ?? "an amount we can't show right now";
+}
+
+/** Who a payment goes to. */
+export function payee({ to, account }: VotePayment): string {
+  return to ?? (account ? 'an account outside the group' : "someone only the group's members can see");
 }
