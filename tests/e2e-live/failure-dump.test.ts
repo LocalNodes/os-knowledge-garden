@@ -86,7 +86,7 @@ describe('allowlist: no input echoes', () => {
   });
 
   it('panelSummary prints known keys and a count of unrecognised characters', () => {
-    const known = 'Setting up the group fund Waiting for your approval Sending Waiting for confirmation This usually takes less than a minute. Done';
+    const known = 'Setting up the group fund Waiting for your approval Sending Waiting for confirmation This can take about 15 minutes. Done';
     expect(panelSummary({ state: '3', hidden: false, text: known, hasDone: false, hasError: false })).toBe(
       'receipt panel: state=3 shown done=no error=no keys=heading,step_approval,step_sending,step_confirmation,help_confirmation,step_done unrecognised=0',
     );

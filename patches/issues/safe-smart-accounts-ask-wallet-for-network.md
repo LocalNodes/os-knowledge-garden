@@ -30,4 +30,4 @@ A browser wallet such as MetaMask now shows its own "change network" question in
 
 ## Remaining tasks
 
-- `group_treasury` (`js/treasury-deployment.js`) and `safe_governance_group` (`js/setup-approve.js`) have the same check without the request.
+- `group_treasury` and `safe_governance` have the same check. Their fixes are in `group-treasury-ask-wallet-for-network.md` and `safe-governance-ask-wallet-for-network.md`.

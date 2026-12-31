@@ -1,0 +1,80 @@
+diff --git a/group_treasury.libraries.yml b/group_treasury.libraries.yml
+index 60e5104..5494313 100644
+--- a/group_treasury.libraries.yml
++++ b/group_treasury.libraries.yml
+@@ -7,7 +7,7 @@ treasury_tab:
+     - core/drupal
+ 
+ treasury_deployment:
+-  version: 1.x
++  version: 1.1
+   js:
+     js/treasury-deployment.js: {}
+   dependencies:
+diff --git a/js/treasury-deployment.js b/js/treasury-deployment.js
+index a9b5bca..f91aa76 100644
+--- a/js/treasury-deployment.js
++++ b/js/treasury-deployment.js
+@@ -254,6 +254,10 @@
+       // The organizer's wallet; may open the sign-in panel in place.
+       provider = await Drupal.safeWallet.connect({ cancelHost: panel.panel });
+ 
++      // A wallet from email sign-in starts on another network and has no
++      // control to change it, so the page asks. The check below decides.
++      await Drupal.safeSDK.requestNetwork(provider, networkId);
++
+       // CHAIN-04, U22: the wallet must be on the Safe's own network.
+       if (!await Drupal.safeSDK.isCorrectNetwork(provider, networkId)) {
+         throw codedError(Drupal.t('The wallet is on another network.'), walletErrors.WRONG_NETWORK);
+diff --git a/tests/js/treasury-deployment.test.mjs b/tests/js/treasury-deployment.test.mjs
+index aefde9e..4f00af4 100644
+--- a/tests/js/treasury-deployment.test.mjs
++++ b/tests/js/treasury-deployment.test.mjs
+@@ -85,7 +85,8 @@ function load(answers, poll, opts = {}) {
+       network: () => ({ explorer: { name: 'Etherscan' }, nativeSymbol: 'ETH' }),
+       networkLabel: () => 'Ethereum Sepolia',
+       deploymentConfig: () => ({}),
+-      isCorrectNetwork: async () => true,
++      requestNetwork: async (_provider, id) => { calls.network.push(`request:${id}`); },
++      isCorrectNetwork: async (_provider, id) => { calls.network.push(`check:${id}`); return !opts.wrongNetwork; },
+       explorerAddressUrl: () => 'https://explorer.example/address',
+       initForDeployment: async () => ({
+         getAddress: async () => ADDRESS,
+@@ -99,13 +100,15 @@ function load(answers, poll, opts = {}) {
+       const wait = opts.walletError
+         ? async () => { throw new Error('could not coalesce error'); }
+         : async () => ({ status: 1 });
+-      return { sendTransaction: async () => ({ hash: HASH, wait }) };
++      return { sendTransaction: async () => { calls.sends++; return { hash: HASH, wait }; } };
+     }
+   }
+   // The shared wallet resolver (safe_smart_accounts js/wallet.js). The flow
+   // asks only it, never window.ethereum, so a member who signed in by email
+   // can set up the fund too.
+   calls.walletConnects = 0;
++  calls.network = [];
++  calls.sends = 0;
+   Drupal.safeWallet = {
+     CANCELLED: 'SSA_WALLET_CANCELLED',
+     connect: async (args) => {
+@@ -364,3 +367,20 @@ test('Cancel while the wallet is reached: no error, the panel hidden, the start-
+   await again.listeners.click();
+   assert.equal(calls.doneCount, 1, 'the next try sets it up');
+ });
++
++test('the wallet is asked for the fund\'s network once, before it is checked', async () => {
++  const { run, calls } = load([confirmed], fast);
++  await run();
++  assert.deepEqual(calls.network, ['request:ethereum_sepolia', 'check:ethereum_sepolia']);
++  assert.equal(calls.sends, 1);
++  assert.equal(calls.doneCount, 1);
++});
++
++test('a wallet that stays on another network sends nothing', async () => {
++  const { run, calls } = load([confirmed], fast, { wrongNetwork: true });
++  await run();
++  assert.deepEqual(calls.network, ['request:ethereum_sepolia', 'check:ethereum_sepolia']);
++  assert.equal(calls.sends, 0);
++  assert.equal(calls.update, 0);
++  assert.equal(calls.doneCount, 0);
++});

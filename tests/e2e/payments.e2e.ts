@@ -51,7 +51,7 @@ import {
 const FUND_WEI = 10n ** 16n; // 0.01 ETH into the fund
 const PAY_WEI = 10n ** 15n; // the payment: 0.001 ETH
 const WAIT_WEI = 10n ** 14n; // the reload-while-waiting payment: 0.0001 ETH
-const WAITING = 'Waiting for the public record to confirm this.';
+const WAITING = 'Sent, waiting for final confirmation.';
 
 let run: E2eRun;
 let groups: RunGroups;
@@ -192,7 +192,7 @@ test.describe.serial('a group payment on the local chain', () => {
       const panel = paymentPanel(page);
       // Wait for the panel's final state ("Payment sent." or the waiting line), so the chain
       // and database facts below are recorded whichever it is.
-      await expect(panel).toContainText(/Payment sent\.|Waiting for the public record to confirm this\.|didn't go through/, { timeout: 120_000 });
+      await expect(panel).toContainText(/Payment sent\.|Sent, waiting for final confirmation\.|didn't go through/, { timeout: 120_000 });
       p.panel = (await panel.innerText()).replace(/\s+/g, ' ').trim();
       const row = readPayment(paymentId(paymentUrl));
       c.row = row;

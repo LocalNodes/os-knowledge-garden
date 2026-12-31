@@ -1,0 +1,301 @@
+diff --git a/js/flow-panel.js b/js/flow-panel.js
+index 636e811..b38ef24 100644
+--- a/js/flow-panel.js
++++ b/js/flow-panel.js
+@@ -44,14 +44,14 @@
+       // The community's sponsor sends it: no wallet step (25-29(i)).
+       return [
+         [Drupal.t('Sending'), Drupal.t('The community is sending the payment.')],
+-        [Drupal.t('Waiting for confirmation'), Drupal.t('This usually takes less than a minute.')],
++        [Drupal.t('Waiting for confirmation'), Drupal.t('This can take about 15 minutes.')],
+         [Drupal.t('Done'), '']
+       ];
+     }
+     return [
+       [Drupal.t('Waiting for your approval'), Drupal.t('Confirm it in your wallet.')],
+       [Drupal.t('Sending'), Drupal.t('Your wallet is sending it to the public record.')],
+-      [Drupal.t('Waiting for confirmation'), Drupal.t('This usually takes less than a minute.')],
++      [Drupal.t('Waiting for confirmation'), Drupal.t('This can take about 15 minutes.')],
+       [Drupal.t('Done'), '']
+     ];
+   }
+@@ -310,7 +310,7 @@
+      */
+     function waitingForRecord() {
+       setState(last - 1, {
+-        help: Drupal.t("Waiting for the public record to confirm this. We'll check again when you open this page.")
++        help: Drupal.t("Sent, waiting for final confirmation. This can take about 15 minutes. We'll check again when you open this page.")
+       });
+     }
+ 
+@@ -318,9 +318,17 @@
+      * One blocking error, focused; no role="alert", so it is read once.
+      *
+      * @param {string} text - Translated copy (walletErrors.message()).
++     * @param {object} [options] - Options.
++     * @param {boolean} [options.clearHelp] - Takes the step's help line away,
++     *   when the error says it no longer holds.
+      */
+-    function error(text) {
++    function error(text, options) {
+       clearError();
++      if (options && options.clearHelp) {
++        panel.querySelectorAll('.safe-receipt-panel__help').forEach(function (help) {
++          help.parentNode.removeChild(help);
++        });
++      }
+       const parts = inlineAlert('danger', text, 'icon-warning');
+       parts.alert.classList.add('safe-receipt-panel__error');
+       parts.alert.setAttribute('tabindex', '-1');
+diff --git a/js/transaction-manager.js b/js/transaction-manager.js
+index 2e3ccab..0d821cc 100644
+--- a/js/transaction-manager.js
++++ b/js/transaction-manager.js
+@@ -337,6 +337,15 @@
+     let protocolKit = null;
+     const executeUrl = `/safe-accounts/${safeAccountId}/transactions/${transactionId}/execute`;
+ 
++    // Not final yet: "Sent" only with a transaction id to show for it.
++    const showWaiting = function () {
++      if (txHash) {
++        panel.waitingForRecord();
++        return;
++      }
++      panel.setState(isSponsored() ? 2 : 3, { help: Drupal.t('This can take a few minutes.') });
++    };
++
+     // Shows a receipt status; false when it isn't one to show.
+     const showStatus = function (status) {
+       if (status === 'confirmed') {
+@@ -355,13 +364,13 @@
+         // A stored failure may come from a search that missed the
+         // payment's run, so nothing is said about money here; the page
+         // looks again when it opens. The button goes rather than coming back.
+-        panel.error(Drupal.t("We couldn't confirm whether this payment went out. The page will show what happened once it's checked."));
++        panel.error(Drupal.t("We couldn't confirm whether this payment went out. The page will show what happened once it's checked."), { clearHelp: true });
+         button.hidden = true;
+         return true;
+       }
+       if (status === 'pending' || status === 'unverified') {
+         // The payment keeps its hash and is checked again on the next view.
+-        panel.waitingForRecord();
++        showWaiting();
+         // It was sent: sending it again would fail, so the button goes.
+         button.hidden = true;
+         return true;
+@@ -427,8 +436,15 @@
+         if (typeof body.blockchain_tx_hash === 'string') {
+           txHash = body.blockchain_tx_hash;
+         }
+-        panel.setState(2);
+         let status = body.receipt_status;
++        if (status === 'pending' || status === 'unverified') {
++          // Said at once, not after the checks below: the final confirmation
++          // usually comes long after them, and the person may leave now.
++          showWaiting();
++        }
++        else {
++          panel.setState(2);
++        }
+         for (let tries = 0; (status === 'pending' || status === 'unverified') && tries < SPONSORED_POLL_TRIES; tries++) {
+           await wait(SPONSORED_POLL_MS);
+           try {
+diff --git a/safe_smart_accounts.libraries.yml b/safe_smart_accounts.libraries.yml
+index 2065d1d..d27c4a1 100644
+--- a/safe_smart_accounts.libraries.yml
++++ b/safe_smart_accounts.libraries.yml
+@@ -40,7 +40,7 @@ transaction_form:
+     - safe_smart_accounts/flow
+ 
+ transaction_manager:
+-  version: 1.1
++  version: 1.2
+   js:
+     js/transaction-manager.js: {}
+   dependencies:
+@@ -120,7 +120,7 @@ wallet:
+ # flows (D-01b): receipt/approval panel controller over SafeUi's markup and
+ # plain-language wallet errors. Vanilla JS, no build step (D-01c).
+ flow:
+-  version: 1.x
++  version: 1.1
+   js:
+     js/wallet-errors.js: {}
+     js/flow-panel.js: {}
+diff --git a/src/Ui/PaymentView.php b/src/Ui/PaymentView.php
+index fe99448..cd1f05f 100644
+--- a/src/Ui/PaymentView.php
++++ b/src/Ui/PaymentView.php
+@@ -754,9 +754,14 @@ final class PaymentView implements TrustedCallbackInterface {
+         $sponsored = is_array($state['send_held']) || $this->sponsorship($context, $safe, $network) === self::SPONSOR_COVERED;
+         $step = $sponsored ? 2 : 3;
+         $receipt = SafeUi::receiptPanel($sponsored ? 'sponsored' : 'receipt', new TranslatableMarkup('Sending the payment'), $step);
+-        $receipt['#steps'][$step - 1]['help'] = is_array($state['send_held'])
+-          ? $this->heldLine($state['send_held'])
+-          : new TranslatableMarkup("Waiting for the public record to confirm this. We'll check again when you open this page.");
++        // "Sent" only with a transaction id to show for it: this state is also
++        // a payment whose place in line was used before the search for its own
++        // send was complete.
++        $receipt['#steps'][$step - 1]['help'] = match (TRUE) {
++          is_array($state['send_held']) => $this->heldLine($state['send_held']),
++          (string) $tx->get('blockchain_tx_hash')->value !== '' => new TranslatableMarkup("Sent, waiting for final confirmation. This can take about 15 minutes. We'll check again when you open this page."),
++          default => new TranslatableMarkup("Waiting for the public record to confirm this. We'll check again when you open this page."),
++        };
+         $panel['receipt'] = $receipt;
+         break;
+ 
+diff --git a/src/Ui/SafeUi.php b/src/Ui/SafeUi.php
+index 337f13d..bb38a36 100644
+--- a/src/Ui/SafeUi.php
++++ b/src/Ui/SafeUi.php
+@@ -532,7 +532,7 @@ final class SafeUi implements TrustedCallbackInterface {
+         [new TranslatableMarkup('Sending'), new TranslatableMarkup('Your wallet is sending it to the public record.')],
+         [
+           new TranslatableMarkup('Waiting for confirmation'),
+-          new TranslatableMarkup('This usually takes less than a minute.'),
++          new TranslatableMarkup('This can take about 15 minutes.'),
+         ],
+         [new TranslatableMarkup('Done'), NULL],
+       ],
+@@ -547,7 +547,7 @@ final class SafeUi implements TrustedCallbackInterface {
+         [new TranslatableMarkup('Sending'), new TranslatableMarkup('The community is sending the payment.')],
+         [
+           new TranslatableMarkup('Waiting for confirmation'),
+-          new TranslatableMarkup('This usually takes less than a minute.'),
++          new TranslatableMarkup('This can take about 15 minutes.'),
+         ],
+         [new TranslatableMarkup('Done'), NULL],
+       ],
+diff --git a/tests/js/flow-panel.test.mjs b/tests/js/flow-panel.test.mjs
+index 61251f3..a896802 100644
+--- a/tests/js/flow-panel.test.mjs
++++ b/tests/js/flow-panel.test.mjs
+@@ -191,9 +191,20 @@ describe("The 'sponsored' panel kind (no wallet step)", () => {
+     panel.waitingForRecord();
+     const current = container.querySelector('.safe-receipt-panel__step--current');
+     assert.equal(current.querySelector('.safe-receipt-panel__label').textContent, 'Waiting for confirmation');
++    assert.equal(current.querySelector('.safe-receipt-panel__help').textContent, "Sent, waiting for final confirmation. This can take about 15 minutes. We'll check again when you open this page.");
+     assert.equal(container.querySelector('.safe-receipt-panel').getAttribute('data-safe-panel-state'), '2');
+   });
+ 
++  it('a failure after "Sent" takes the "Sent" line away', () => {
++    const { api, container } = loadFlowPanel();
++    const panel = api.mount(container, { kind: 'sponsored', heading: 'Sending the payment' });
++    panel.waitingForRecord();
++    assert.match(container.textContent, /Sent, waiting/);
++    panel.error("We couldn't confirm it.", { clearHelp: true });
++    assert.doesNotMatch(container.textContent, /Sent, waiting/);
++    assert.match(container.textContent, /We couldn't confirm it\./);
++  });
++
+   it('continues a server-rendered sponsored panel instead of adding a second one', () => {
+     const { api, container } = loadFlowPanel();
+     api.mount(container, { kind: 'sponsored' });
+diff --git a/tests/js/transaction-manager.test.mjs b/tests/js/transaction-manager.test.mjs
+index 2a62280..aef99a9 100644
+--- a/tests/js/transaction-manager.test.mjs
++++ b/tests/js/transaction-manager.test.mjs
+@@ -148,7 +148,7 @@ function harness(flags = {}, opts = {}) {
+     fetch: async (url, init) => {
+       if (url.includes('/session/token')) return json(200, {});
+       if (url.endsWith('/data')) { calls.push('fetch:data'); if (opts.dataThrows) throw new Error('offline'); return json(200, data); }
+-      if (url.endsWith('/status')) { calls.push('fetch:status'); return json(200, { status: 'executed', receipt_status: 'confirmed', blockchain_tx_hash: HASH }); }
++      if (url.endsWith('/status')) { calls.push('fetch:status'); return json(200, opts.statusAnswer ?? { status: 'executed', receipt_status: 'confirmed', blockchain_tx_hash: HASH }); }
+       if (url.endsWith('/execute')) {
+         const body = init && init.body ? JSON.parse(init.body) : null;
+         if (body && body.check === true) {
+@@ -207,7 +207,7 @@ function harness(flags = {}, opts = {}) {
+     setState(n, o) { record.setState.push(o && o.help ? [n, o.help] : n); },
+     done(r) { record.done.push(r); },
+     waitingForRecord() { record.waitingForRecord.push(true); },
+-    error(text) { record.error.push(text); },
++    error(text, options) { record.error.push(text); record.errorOptions = options; },
+     hide() { record.hide.push(true); },
+     panel: {
+       children: [],
+@@ -330,6 +330,48 @@ describe('A sponsored send whose outcome is unknown is held (unknown outcome = h
+   });
+ });
+ 
++describe('A sponsored send that waits for its final confirmation', () => {
++  const PENDING = { status: 200, body: { success: true, blockchain_tx_hash: HASH, status: 'pending', receipt_status: 'pending' } };
++
++  it('says it was sent at once, keeps checking, then shows "Payment sent."', async () => {
++    const h = harness({ sponsored: true }, { executeAnswer: PENDING });
++    await h.send();
++    assert.equal(h.record.waitingForRecord.length, 1, 'Said before the first check.');
++    assert.ok(h.calls.includes('fetch:status'), 'The page still checks.');
++    assert.equal(h.record.done.length, 1);
++    assert.deepEqual(h.record.error, []);
++    assert.equal(h.execute.hidden, true);
++  });
++
++  it('claims no result and offers no second send while it stays pending', async () => {
++    const h = harness({ sponsored: true }, { executeAnswer: PENDING, statusAnswer: { status: 'pending', receipt_status: 'pending', blockchain_tx_hash: HASH } });
++    await h.send();
++    assert.ok(h.record.waitingForRecord.length >= 1);
++    assert.deepEqual(h.record.done, []);
++    assert.deepEqual(h.record.restore, []);
++    assert.equal(h.execute.hidden, true);
++  });
++
++  it('takes "Sent" away when a later check reports a failure', async () => {
++    const h = harness({ sponsored: true }, { executeAnswer: PENDING, statusAnswer: { status: 'failed', receipt_status: 'failed', blockchain_tx_hash: HASH } });
++    await h.send();
++    assert.equal(h.record.waitingForRecord.length, 1);
++    assert.equal(h.record.error.length, 1);
++    assert.equal(h.record.errorOptions?.clearHelp, true);
++    assert.deepEqual(h.record.done, []);
++    assert.equal(h.execute.hidden, true);
++  });
++
++  it('never says "Sent" without a transaction id', async () => {
++    const h = harness({ sponsored: true }, { executeAnswer: { status: 409, body: {} }, statusAnswer: { status: 'pending', receipt_status: 'pending', blockchain_tx_hash: null } });
++    await h.send();
++    assert.deepEqual(h.record.waitingForRecord, []);
++    assert.deepEqual(h.record.setState.at(-1), [2, 'This can take a few minutes.']);
++    assert.deepEqual(h.record.restore, []);
++    assert.equal(h.execute.hidden, true);
++  });
++});
++
+ describe("A community send the fee account definitely can't cover shows the server's sentence and waits", () => {
+   const LIMIT = "The community's fee account has reached its limit for now, so it can't cover this payment until 2:30 PM MST.";
+   const CASES = [
+diff --git a/tests/src/Kernel/PaymentViewTest.php b/tests/src/Kernel/PaymentViewTest.php
+index f3e1266..4d45d7d 100644
+--- a/tests/src/Kernel/PaymentViewTest.php
++++ b/tests/src/Kernel/PaymentViewTest.php
+@@ -544,7 +544,7 @@ class PaymentViewTest extends SafeKernelTestBase {
+     $this->assertSame('3', $panel->getAttribute('data-safe-panel-state'));
+     // Ruling 2026-11-07: pending with a hash stands in for "submitted".
+     $this->assertStringContainsString('Sending the payment', self::squash($panel->textContent));
+-    $this->assertStringContainsString("Waiting for the public record to confirm this. We'll check again when you open this page.", self::squash($panel->textContent));
++    $this->assertStringContainsString("Sent, waiting for final confirmation. This can take about 15 minutes. We'll check again when you open this page.", self::squash($panel->textContent));
+     $this->assertCount(0, $this->primaries($xpath));
+     // 21-25 fix 10: a reload mid-send never offers "Send payment" again.
+     $this->assertSame(0, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " safe-transaction-execute ")]')->length);
+@@ -638,6 +638,10 @@ class PaymentViewTest extends SafeKernelTestBase {
+     $next = $this->payment(['nonce' => 4, 'signed_by' => [self::OWNER, self::COSIGNER]]);
+     // 21-25 fix 17: not "Replaced" before its own execution was looked for.
+     $this->assertSame('waiting_confirmation', $this->view()->status($old, $this->safe, self::OWNER)['key']);
++    // It has no transaction id, so its page never says it was sent.
++    $waiting = self::squash(strip_tags($this->renderHtml($this->view()->page($old, $this->safe, $this->context()))));
++    $this->assertStringContainsString("Waiting for the public record to confirm this. We'll check again when you open this page.", $waiting);
++    $this->assertStringNotContainsString('Sent, waiting', $waiting);
+     $this->markReplacedSearched($old);
+     $this->resetPaymentState();
+ 
+diff --git a/tests/src/Kernel/SafeUiRenderTest.php b/tests/src/Kernel/SafeUiRenderTest.php
+index aa59427..7c3566f 100644
+--- a/tests/src/Kernel/SafeUiRenderTest.php
++++ b/tests/src/Kernel/SafeUiRenderTest.php
+@@ -449,7 +449,7 @@ final class SafeUiRenderTest extends SafeKernelTestBase {
+       }
+     }
+     $this->assertSame('step', $steps->item(2)->getAttribute('aria-current'));
+-    $this->assertStringContainsString('This usually takes less than a minute.', $this->text($steps->item(2)));
++    $this->assertStringContainsString('This can take about 15 minutes.', $this->text($steps->item(2)));
+     // Only the current step carries its help line.
+     $this->assertStringNotContainsString('Confirm it in your wallet.', $this->text($panel));
+   }

@@ -59,7 +59,7 @@ import {
 
 const FUND_WEI = 10n ** 16n; // 0.01 ETH into the fund
 const DROPPED_NOTE = "The last try to send this payment didn't go through, so no money moved. It can be sent again.";
-const WAITING = 'Waiting for the public record to confirm this.';
+const WAITING = 'Sent, waiting for final confirmation.';
 // ChainTiming::DEFAULT_DROP_AFTER_BLOCKS, for an entry without drop_after_blocks.
 const DEFAULT_DROP_AFTER_BLOCKS = 300;
 

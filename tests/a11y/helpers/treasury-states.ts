@@ -153,7 +153,7 @@ export function stewardStates(o: StateOptions = {}): void {
       setScenario('ok');
       await page.goto(`/group/${t.groups.sending}/treasury/transaction/${t.payments.waiting}`);
       await page.reload();
-      await expect(page.getByText("Waiting for the public record to confirm this. We'll check again when you open this page.")).toBeVisible();
+      await expect(page.getByText("Sent, waiting for final confirmation. This can take about 15 minutes. We'll check again when you open this page.")).toBeVisible();
       await expect(page.getByRole('button', { name: 'Send payment' })).toHaveCount(0);
       await audit(page, 'payment', 'waiting-after-reload', SCOPE);
     });
