@@ -1,0 +1,181 @@
+diff --git a/js/safe-configuration-manager.js b/js/safe-configuration-manager.js
+index c683201..d36fd7e 100644
+--- a/js/safe-configuration-manager.js
++++ b/js/safe-configuration-manager.js
+@@ -68,6 +68,7 @@
+   async function walletOnNetwork(networkId, panel) {
+     // The member's wallet; may open the sign-in panel in place.
+     const provider = await Drupal.safeWallet.connect(panel ? { cancelHost: panel.panel } : undefined);
++    await Drupal.safeSDK.requestNetwork(provider, networkId);
+     if (!await Drupal.safeSDK.isCorrectNetwork(provider, networkId)) {
+       throw codedError(Drupal.t('The wallet is on another network.'), Drupal.safeSmartAccounts.walletErrors.WRONG_NETWORK);
+     }
+diff --git a/js/safe-deployment.js b/js/safe-deployment.js
+index f805ae9..7af6605 100644
+--- a/js/safe-deployment.js
++++ b/js/safe-deployment.js
+@@ -205,6 +205,7 @@
+       provider = await Drupal.safeWallet.connect({ cancelHost: panel.panel });
+ 
+       // CHAIN-04, U22: the wallet must be on the Safe's own network.
++      await Drupal.safeSDK.requestNetwork(provider, networkId);
+       if (!await Drupal.safeSDK.isCorrectNetwork(provider, networkId)) {
+         throw codedError(Drupal.t('The wallet is on another network.'), walletErrors.WRONG_NETWORK);
+       }
+diff --git a/js/safe-sdk-manager.js b/js/safe-sdk-manager.js
+index 2ad27dd..c8bd687 100644
+--- a/js/safe-sdk-manager.js
++++ b/js/safe-sdk-manager.js
+@@ -338,6 +338,44 @@
+       }
+     },
+ 
++    /**
++     * Asks the wallet to move to the Safe's network, when it is on another.
++     *
++     * A wallet that comes with email sign-in starts on a network of its own
++     * choosing and shows no way to change it, so the page has to ask. Call
++     * this right after Drupal.safeWallet.connect(), before anything reads the
++     * network through the BrowserProvider: ethers keeps the first network it
++     * sees and throws when it changes later. The request therefore goes to
++     * the wallet behind it.
++     *
++     * It decides nothing: a wallet that refuses, or can't switch, stays where
++     * it is, and isCorrectNetwork() must still be asked before the wallet
++     * signs or sends.
++     *
++     * @param {object} provider - An ethers BrowserProvider from connect().
++     * @param {string} networkId - The Safe's registry id.
++     * @returns {Promise<void>} Settles when the wallet has answered.
++     */
++    async requestNetwork(provider, networkId) {
++      const network = this.network(networkId);
++      if (!network || !Number.isSafeInteger(Number(network.chainId)) || Number(network.chainId) <= 0) {
++        return;
++      }
++      const wanted = BigInt(network.chainId);
++      try {
++        const wallet = Drupal.safeWallet.source(provider);
++        if (BigInt(await wallet.request({ method: 'eth_chainId' })) === wanted) {
++          return;
++        }
++        await wallet.request({
++          method: 'wallet_switchEthereumChain',
++          params: [{ chainId: '0x' + wanted.toString(16) }]
++        });
++      } catch (e) {
++        // Refused or not supported: isCorrectNetwork() then says so.
++      }
++    },
++
+     /**
+      * Get the current signer address from the provider.
+      *
+diff --git a/js/transaction-manager.js b/js/transaction-manager.js
+index 1bec917..2e3ccab 100644
+--- a/js/transaction-manager.js
++++ b/js/transaction-manager.js
+@@ -186,6 +186,7 @@
+   async function walletOnNetwork(networkId, panel) {
+     // The member's wallet; may open the sign-in panel in place.
+     const provider = await Drupal.safeWallet.connect(panel ? { cancelHost: panel.panel } : undefined);
++    await Drupal.safeSDK.requestNetwork(provider, networkId);
+     if (!await Drupal.safeSDK.isCorrectNetwork(provider, networkId)) {
+       throw codedError(Drupal.t('The wallet is on another network.'), Drupal.safeSmartAccounts.walletErrors.WRONG_NETWORK);
+     }
+diff --git a/tests/js/safe-deployment.test.mjs b/tests/js/safe-deployment.test.mjs
+index dc91215..a84c6f3 100644
+--- a/tests/js/safe-deployment.test.mjs
++++ b/tests/js/safe-deployment.test.mjs
+@@ -173,6 +173,7 @@ describe('the wallet set-up carries a fee cap with room over the base fee', () =
+         announce() {},
+         safeSDK: {
+           deploymentConfig: () => ({}),
++          requestNetwork: async () => {},
+           isCorrectNetwork: async () => true,
+           initForDeployment: async () => ({
+             getAddress: async () => PREDICTED,
+diff --git a/tests/js/safe-sdk-manager.test.mjs b/tests/js/safe-sdk-manager.test.mjs
+index cff19e1..cf4c4e3 100644
+--- a/tests/js/safe-sdk-manager.test.mjs
++++ b/tests/js/safe-sdk-manager.test.mjs
+@@ -55,7 +55,7 @@ function load() {
+   for (const file of ['wallet.js', 'safe-sdk-manager.js']) {
+     vm.runInContext(readFileSync(resolve(JS, file), 'utf8'), ctx);
+   }
+-  return { sdk: ctx.Drupal.safeSDK, wallet: ctx.Drupal.safeWallet, starts };
++  return { sdk: ctx.Drupal.safeSDK, wallet: ctx.Drupal.safeWallet, starts, ctx };
+ }
+ 
+ const settle = () => new Promise((r) => setImmediate(r));
+@@ -128,3 +128,70 @@ describe('Drupal.safeSDK.init: one instance per fund and wallet', () => {
+     assert.equal((await b).wallet, wallet.source(providerB));
+   });
+ });
++
++describe('Drupal.safeSDK.requestNetwork: the page asks, isCorrectNetwork decides', () => {
++  const NETWORKS = { test_sepolia: { chainId: 11155111 }, broken: { chainId: 0 } };
++
++  // A BrowserProvider that keeps the first network it reads, like ethers 6.
++  function walletOn(start, onSwitch) {
++    const asked = [];
++    let chain = start;
++    const source = {
++      request: async ({ method, params }) => {
++        asked.push(method === 'wallet_switchEthereumChain' ? [method, params[0].chainId] : [method]);
++        if (method === 'eth_accounts' || method === 'eth_requestAccounts') return [MEMBER];
++        if (method === 'eth_chainId') return chain;
++        if (method === 'wallet_switchEthereumChain') return onSwitch((next) => { chain = next; }, params[0].chainId);
++        throw new Error('not answered: ' + method);
++      },
++    };
++    return { source, asked };
++  }
++
++  async function run(start, onSwitch, networkId = 'test_sepolia') {
++    const { sdk, wallet, ctx } = load();
++    const { source, asked } = walletOn(start, onSwitch);
++    ctx.drupalSettings.safeSmartAccounts.networks = NETWORKS;
++    ctx.Drupal.siwe.wallet = async () => source;
++    const provider = await wallet.connect();
++    let network = null;
++    provider.getNetwork = async () => {
++      network = network || { chainId: BigInt(await source.request({ method: 'eth_chainId' })) };
++      return network;
++    };
++    asked.length = 0;
++    await sdk.requestNetwork(provider, networkId);
++    const switches = asked.filter(([method]) => method === 'wallet_switchEthereumChain');
++    return { switches, correct: await sdk.isCorrectNetwork(provider, networkId) };
++  }
++
++  it('a wallet on another network is asked for the Safe\'s own, and then passes', async () => {
++    const { switches, correct } = await run('0xa', (set, id) => { set(id); return null; });
++    assert.deepEqual(switches, [['wallet_switchEthereumChain', '0xaa36a7']]);
++    assert.equal(correct, true);
++  });
++
++  it('a wallet already there is not asked', async () => {
++    const { switches, correct } = await run('0xaa36a7', () => assert.fail('asked'));
++    assert.deepEqual(switches, []);
++    assert.equal(correct, true);
++  });
++
++  it('a wallet that refuses is still on the wrong network', async () => {
++    const { correct } = await run('0xa', () => { throw Object.assign(new Error('no'), { code: 4001 }); });
++    assert.equal(correct, false);
++  });
++
++  it('a wallet that says yes and stays where it is does not pass', async () => {
++    const { correct } = await run('0xa', () => null);
++    assert.equal(correct, false);
++  });
++
++  it('a network the page does not know, or with no usable chain id, asks nothing', async () => {
++    for (const id of ['unknown', 'broken', '']) {
++      const { switches, correct } = await run('0xa', () => assert.fail('asked'), id);
++      assert.deepEqual(switches, []);
++      assert.equal(correct, false);
++    }
++  });
++});

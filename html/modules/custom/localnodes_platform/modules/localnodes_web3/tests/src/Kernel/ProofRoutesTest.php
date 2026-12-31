@@ -419,6 +419,35 @@ final class ProofRoutesTest extends KernelTestBase {
   }
 
   /**
+   * The panel on a marked form can reach a wallet that came with email sign-in.
+   *
+   * Without the sign-in module's connector on the page, the panel falls back
+   * to the browser's own wallet, which is not the member's.
+   */
+  public function testMarkedFormOffersTheSignInWallet(): void {
+    $this->enableModules(['siwe_login_waap']);
+    $this->installConfig(['siwe_login_waap']);
+    $provider = $this->container->get('router.route_provider');
+    $member = new UserSession(['uid' => 5, 'roles' => ['authenticated']]);
+    $this->container->get('current_user')->setAccount($member);
+    // The fund form when the community pays, and the payment form, attach no
+    // wallet of their own; an exempt page gets none either.
+    foreach (['group_treasury.create' => TRUE, 'group_treasury.propose_transaction' => TRUE, 'group_treasury.treasury' => FALSE] as $name => $marked) {
+      $request = Request::create('/');
+      $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, $provider->getRouteByName($name));
+      $request->attributes->set(RouteObjectInterface::ROUTE_NAME, $name);
+      $this->container->get('request_stack')->push($request);
+      $form = ['#method' => 'post'];
+      _localnodes_web3_signature_proof_form($form);
+      $this->container->get('request_stack')->pop();
+      $settings = $form['#attached']['drupalSettings'] ?? [];
+      $this->assertSame($marked, str_contains($settings['siweSigner']['connectorUrl'] ?? '', 'siwe-login-waap.js'), $name);
+      $this->assertSame($marked, isset($settings['siweLoginWaap']), $name);
+      $this->assertSame($marked, in_array('siwe_login_waap_importmap', array_column($form['#attached']['html_head'] ?? [], 1), TRUE), $name);
+    }
+  }
+
+  /**
    * Group's generic relationship pages need the proof for fund relations.
    */
   public function testGroupRelationshipPagesOfFundRelations(): void {
