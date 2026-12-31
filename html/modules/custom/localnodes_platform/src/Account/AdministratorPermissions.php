@@ -404,6 +404,13 @@ final class AdministratorPermissions {
     'edit group types' => 'roles',
     'administer advancedqueue' => 'modules',
     'administer modules' => 'modules',
+    // Open Social's developer feature flags (Open Social 14).
+    'manage social feature flags' => 'modules',
+    // Settings of optional Open Social modules this site doesn't turn on
+    // (Open Social 14): sharing links, analytics and the GraphQL API.
+    'administer social sharing settings' => 'modules',
+    'administer social_analytics settings' => 'modules',
+    'administer social_graphql settings' => 'modules',
     'administer search_api' => 'modules',
     'administer software updates' => 'modules',
     'administer ultimate cron' => 'modules',
@@ -491,6 +498,8 @@ final class AdministratorPermissions {
     'access group overview' => 'groups',
     'administer activity entities' => 'groups',
     'administer comments' => 'groups',
+    // Comments on a content item whose comment section is hidden (Open Social 14).
+    'view hidden comments' => 'groups',
     'administer group' => 'groups',
     'administer messages' => 'groups',
     'administer polls' => 'groups',

@@ -6,13 +6,15 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "goalgorilla/open_social": "~13.1.0",
+        "goalgorilla/open_social": "~16.0.0",
         "php": "^8.3",
         "monolog/monolog": "^2.3.5",
         "drush/drush": "^13.7",
         "drupal/ai": "~1.5.2",
         "drupal/ai_agents": "~1.3.5",
         "drupal/key": "^1.19",
+        "drupal/ckeditor": "~1.0.2",
+        "drupal/variationcache": "~1.5.0",
         "drupal/ai_usage_limits": "dev-1.0.x",
         "drupal/ai_file_to_text": "^1.0",
         "drupal/search_api": "^1.40",
@@ -117,7 +119,8 @@
                 "CommentGroupContentFormatter: preserve #comment_type and #comment_display_mode keys": "patches/group-core-comments-missing-comment-preprocess-keys.patch",
                 "New private messages keep their recipients (private_message 3.x reads the members value unflattened)": "patches/social-private-message-keep-recipients.patch",
                 "Group header blocks check the visitor's access to the group": "patches/social-group-header-blocks-check-access.patch",
-                "The group choice on a content form checks the visitor's access to the group": "patches/social-group-choice-checks-access.patch"
+                "The group choice on a content form checks the visitor's access to the group": "patches/social-group-choice-checks-access.patch",
+            "The content and comment overviews' Group column and Group filter use only the groups the viewer may see": "patches/social-group-content-overview-groups-check-access.patch"
             },
             "drupal/ai_vdb_provider_qdrant": {
                 "Fix double-MD5 in deleteFromCollection causing silent delete failures": "patches/qdrant-provider-fix-double-md5-delete.patch"
@@ -127,6 +130,9 @@
             },
             "drupal/calendar_view": {
                 "Read stored date and time values as UTC, so events land on the right day": "patches/calendar-view-datetime-utc.patch"
+            },
+            "drupal/ultimate_cron": {
+                "drush cron:unlock --all skips jobs that are not running instead of stopping at the first one": "patches/ultimate-cron-unlock-all-skips-idle-jobs.patch"
             },
             "drupal/core": {
                 "Test bootstrap: scan extension directories in sorted order, so a duplicated extension name resolves the same on every machine": "patches/core-tests-bootstrap-sorted-extension-scan.patch"
@@ -158,8 +164,7 @@
         "audit": {
             "abandoned": "report",
             "ignore": {
-                "SA-CONTRIB-2026-236": "drupal/bootstrap 3.34 pinned exactly by goalgorilla/open_social 13.1.x (fix is 3.45.0); base theme, accepted until Open Social moves",
-                "SA-CONTRIB-2026-219": "drupal/gin constrained to ^3.0 by goalgorilla/open_social 13.1.x (fix is 4.1.4+); admin theme, accepted until Open Social moves"
+                "SA-CONTRIB-2026-219": "drupal/gin 3.x: goalgorilla/open_social 14 to 16 allow only Gin 3 on Drupal 10 (Gin 5 needs Drupal 11.2; Gin 4 is excluded) and patch this hole in Gin 3 (issue #3630927); ends with Open Social 17, which requires Gin ^5.0.16"
             }
         }
     }

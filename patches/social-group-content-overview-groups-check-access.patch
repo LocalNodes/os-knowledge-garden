@@ -1,0 +1,328 @@
+--- a/modules/social_features/social_group/src/Plugin/views/field/NodeGroups.php
++++ b/modules/social_features/social_group/src/Plugin/views/field/NodeGroups.php
+@@ -6,12 +6,12 @@
+ 
+ use Drupal\Core\Cache\Cache;
+ use Drupal\Core\Cache\CacheableDependencyInterface;
++use Drupal\Core\Cache\CacheableMetadata;
+ use Drupal\Core\Entity\EntityTypeManagerInterface;
+ use Drupal\group\Plugin\Group\Relation\GroupRelationTypeManagerInterface;
+ use Drupal\node\NodeInterface;
+ use Drupal\views\Plugin\views\field\FieldPluginBase;
+ use Drupal\views\Plugin\views\query\Sql;
+-use Drupal\views\Render\ViewsRenderPipelineMarkup;
+ use Drupal\views\ResultRow;
+ use Symfony\Component\DependencyInjection\ContainerInterface;
+ 
+@@ -36,6 +36,13 @@
+   protected array $groups = [];
+ 
+   /**
++   * What each node's list of groups depends on, keyed by node ID.
++   *
++   * @var array<int, \Drupal\Core\Cache\CacheableMetadata>
++   */
++  protected array $groupsCacheability = [];
++
++  /**
+    * {@inheritdoc}
+    *
+    * @param array $configuration
+@@ -83,55 +90,31 @@
+    * {@inheritdoc}
+    */
+   public function clickSortable(): bool {
+-    return TRUE;
++    // The groups listed depend on the viewer, which a sort in SQL cannot
++    // take into account.
++    return FALSE;
+   }
+ 
+   /**
+    * {@inheritdoc}
+    *
+-   * A column with several groups has no single value to sort on, so it is
+-   * sorted on the group the content was published in first.
++   * No sort, also when a request names the column: see clickSortable().
+    */
+-  public function clickSort($order): void {
+-    $plugin_ids = $this->groupRelationTypeManager->getPluginIdsByEntityTypeId('node');
+-    if ($plugin_ids === []) {
+-      return;
+-    }
+-
+-    $this->ensureMyTable();
+-
+-    // The placeholder is named after the handler, the query builder would give
+-    // the sub-query placeholders that clash with those of the view's query.
+-    $placeholder = ':social_group_node_groups_plugin_ids[]';
+-    $original_group = "(SELECT gfd.label FROM {groups_field_data} gfd" .
+-      " INNER JOIN {group_relationship_field_data} grfd ON grfd.gid = gfd.id" .
+-      " WHERE grfd.entity_id = $this->tableAlias.$this->realField" .
+-      " AND gfd.default_langcode = 1 AND grfd.plugin_id IN ($placeholder)" .
+-      " ORDER BY grfd.created, grfd.id LIMIT 1)";
+-
+-    $query = $this->query;
+-    assert($query instanceof Sql);
+-    $query->addOrderBy(
+-      NULL,
+-      $original_group,
+-      $order,
+-      'social_group_node_groups',
+-      ['placeholders' => [$placeholder => $plugin_ids]],
+-    );
+-  }
++  public function clickSort($order): void {}
+ 
+   /**
+    * {@inheritdoc}
+    */
+   public function getCacheContexts(): array {
+-    return [];
++    // Only the groups the viewer may see are listed, so the column varies by
++    // viewer.
++    return ['user'];
+   }
+ 
+   /**
+    * {@inheritdoc}
+    *
+-   * The groups are rendered outside of the render context, so the column has
+-   * to tell the view what invalidates it: renaming a group, and posting or
++   * What invalidates the column: renaming a group, and posting or
+    * cross-posting content to another group.
+    */
+   public function getCacheTags(): array {
+@@ -150,6 +133,7 @@
+    */
+   public function preRender(&$values): void {
+     $this->groups = [];
++    $this->groupsCacheability = [];
+ 
+     $node_ids = [];
+     foreach ($values as $row) {
+@@ -192,7 +176,18 @@
+ 
+     foreach ($group_ids as $node_id => $node_group_ids) {
+       foreach ($node_group_ids as $group_id) {
+-        if (isset($groups[$group_id])) {
++        if (!isset($groups[$group_id])) {
++          continue;
++        }
++        // Each group's own access check decides whether it is listed. Its
++        // cacheability is kept whatever the answer, so the output varies as
++        // the access answers do.
++        $access = $groups[$group_id]->access('view', NULL, TRUE);
++        $this->groupsCacheability[$node_id] ??= new CacheableMetadata();
++        $this->groupsCacheability[$node_id]
++          ->addCacheableDependency($groups[$group_id])
++          ->addCacheableDependency($access);
++        if ($access->isAllowed()) {
+           $this->groups[$node_id][$group_id] = $groups[$group_id];
+         }
+       }
+@@ -201,6 +196,9 @@
+ 
+   /**
+    * {@inheritdoc}
++   *
++   * Views can cache a rendered row apart from the view, so the output carries
++   * its own cacheability, also when no group is shown.
+    */
+   public function render(ResultRow $values) {
+     $node = $this->getEntity($values);
+@@ -208,6 +206,11 @@
+       return '';
+     }
+ 
++    $build = [];
++    CacheableMetadata::createFromObject($this)
++      ->addCacheableDependency($this->groupsCacheability[(int) $node->id()] ?? new CacheableMetadata())
++      ->applyTo($build);
++
+     $items = [];
+     foreach ($this->groups[(int) $node->id()] ?? [] as $group) {
+       $items[] = [
+@@ -217,18 +220,12 @@
+       ];
+     }
+ 
+-    if ($items === []) {
+-      return '';
++    if ($items !== []) {
++      $build['#theme'] = 'item_list';
++      $build['#items'] = $items;
+     }
+ 
+-    $build = [
+-      '#theme' => 'item_list',
+-      '#items' => $items,
+-    ];
+-
+-    return ViewsRenderPipelineMarkup::create(
+-      (string) $this->getRenderer()->renderInIsolation($build)
+-    );
++    return $build;
+   }
+ 
+ }
+--- a/modules/social_features/social_group/src/Plugin/views/filter/FilterByGroup.php
++++ b/modules/social_features/social_group/src/Plugin/views/filter/FilterByGroup.php
+@@ -2,10 +2,14 @@
+ 
+ namespace Drupal\social_group\Plugin\views\filter;
+ 
++use Drupal\Core\Cache\Cache;
++use Drupal\Core\Cache\CacheableMetadata;
+ use Drupal\Core\Database\Connection;
++use Drupal\Core\Entity\EntityStorageInterface;
+ use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
+ use Drupal\Core\Form\FormStateInterface;
+ use Drupal\views\Plugin\views\filter\InOperator;
++use Drupal\views\Plugin\views\query\Sql;
+ use Symfony\Component\DependencyInjection\ContainerInterface;
+ 
+ /**
+@@ -28,16 +32,50 @@
+   protected EntityTypeBundleInfoInterface $entityTypeBundleInfo;
+ 
+   /**
++   * The group storage.
++   */
++  protected EntityStorageInterface $groupStorage;
++
++  /**
+    * {@inheritdoc}
+    */
+   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
+     $instance->database = $container->get('database');
+     $instance->entityTypeBundleInfo = $container->get('entity_type.bundle.info');
++    $instance->groupStorage = $container->get('entity_type.manager')->getStorage('group');
+     return $instance;
+   }
+ 
+   /**
++   * The given group IDs the current user may view.
++   *
++   * @param array $group_ids
++   *   Group IDs.
++   *
++   * @return int[]
++   *   The IDs of the groups the current user may view.
++   */
++  protected function viewableGroupIds(array $group_ids): array {
++    $viewable = [];
++    foreach ($this->groupStorage->loadMultiple($group_ids) as $group) {
++      if ($group->access('view')) {
++        $viewable[] = (int) $group->id();
++      }
++    }
++    return $viewable;
++  }
++
++  /**
++   * {@inheritdoc}
++   *
++   * The groups offered depend on the groups the viewer may see.
++   */
++  public function getCacheContexts(): array {
++    return Cache::mergeContexts(parent::getCacheContexts(), ['user']);
++  }
++
++  /**
+    * {@inheritdoc}
+    */
+   public function getValueOptions() {
+@@ -53,9 +91,14 @@
+       $groups = $execution->fetchAll();
+     }
+ 
+-    // Create an options group for every group bundle.
++    // Create an options group for every group bundle. Only groups the viewer
++    // may view are offered.
++    $viewable = array_flip($this->viewableGroupIds(array_column($groups, 'id')));
+     $bundles = $this->entityTypeBundleInfo->getBundleInfo('group');
+     foreach ($groups as $group) {
++      if (!isset($viewable[(int) $group->id])) {
++        continue;
++      }
+       $bundle_label = (string) $bundles[$group->type]['label'];
+       $this->valueOptions[$bundle_label][$group->id] = $group->label;
+     }
+@@ -65,6 +108,32 @@
+ 
+   /**
+    * {@inheritdoc}
++   *
++   * Only groups the viewer may view count, for both the "in" and the
++   * "not in" operators.
++   */
++  protected function opSimple(): void {
++    if (empty($this->value)) {
++      return;
++    }
++
++    $query = $this->query;
++    assert($query instanceof Sql);
++
++    $group_ids = $this->viewableGroupIds(array_filter((array) $this->value, 'is_numeric'));
++    if ($group_ids === []) {
++      if ($this->operator !== 'not in') {
++        $query->addWhereExpression($this->options['group'], '1 = 0');
++      }
++      return;
++    }
++
++    $this->ensureMyTable();
++    $query->addWhere($this->options['group'], "$this->tableAlias.$this->realField", $group_ids, $this->operator);
++  }
++
++  /**
++   * {@inheritdoc}
+    */
+   protected function valueForm(&$form, FormStateInterface $form_state): void {
+     parent::valueForm($form, $form_state);
+@@ -73,6 +142,11 @@
+       'closeOnSelect' => FALSE,
+       'placeholder' => $this->t('- Any -'),
+     ];
++    // The choices are the groups this viewer may see.
++    CacheableMetadata::createFromRenderArray($form['value'])
++      ->addCacheContexts(['user'])
++      ->addCacheTags(['group_list', 'group_content_list'])
++      ->applyTo($form['value']);
+   }
+ 
+ }
+--- a/modules/social_features/social_group/src/Plugin/views/filter/NodeGroups.php
++++ b/modules/social_features/social_group/src/Plugin/views/filter/NodeGroups.php
+@@ -60,13 +60,25 @@
+ 
+     $this->ensureMyTable();
+ 
++    $query = $this->query;
++    assert($query instanceof Sql);
++
++    // Only groups the viewer may view count, for both the "in" and the
++    // "not in" operators, the same as in the other group filter on these
++    // overviews.
++    $group_ids = $this->viewableGroupIds($group_ids);
++    if ($group_ids === []) {
++      if ($this->operator !== 'not in') {
++        $query->addWhereExpression($this->options['group'], '1 = 0');
++      }
++      return;
++    }
++
+     $relationships = $this->database->select('group_relationship_field_data', 'grfd');
+     $relationships->addField('grfd', 'entity_id');
+     $relationships->condition('grfd.plugin_id', $plugin_ids, 'IN');
+-    $relationships->condition('grfd.gid', array_values($group_ids), 'IN');
++    $relationships->condition('grfd.gid', $group_ids, 'IN');
+ 
+-    $query = $this->query;
+-    assert($query instanceof Sql);
+     $query->addWhere(
+       $this->options['group'],
+       "$this->tableAlias.$this->realField",
