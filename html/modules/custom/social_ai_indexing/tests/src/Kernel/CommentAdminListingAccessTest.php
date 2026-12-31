@@ -191,11 +191,13 @@ final class CommentAdminListingAccessTest extends GroupAccessKernelTestBase {
     // An unfiltered page load: every exposed filter at its "any" value.
     $view->setExposedInput(['author_name' => '', 'langcode' => 'All', 'title' => '', 'content_type' => 'All', 'group' => 'All']);
     $view->initHandlers();
-    foreach (['node', 'group_content', 'gid'] as $id) {
-      $handler = $view->relationship[$id] ?? NULL;
-      $this->assertNotNull($handler, "Relationship $id is present.");
-      $this->assertFalse($handler->broken(), "Relationship $id is not broken.");
-    }
+    // Open Social 14 lists a comment once whatever its groups, with a group
+    // filter that needs no relationship (social_group_node_groups); the node
+    // relationship is the one the listing still joins through.
+    $handler = $view->relationship['node'] ?? NULL;
+    $this->assertNotNull($handler, 'Relationship node is present.');
+    $this->assertFalse($handler->broken(), 'Relationship node is not broken.');
+    $this->assertSame('social_group_node_groups', $view->filter['filter_by_group']?->getPluginId(), 'The group filter is present.');
     $this->assertSame('tag', $view->display_handler->getOption('cache')['type']);
     $view->preExecute();
     $view->execute();
@@ -213,8 +215,7 @@ final class CommentAdminListingAccessTest extends GroupAccessKernelTestBase {
    */
   private function resetRequestStatics(): void {
     drupal_static_reset();
-    $reflection = new \ReflectionProperty('Drupal\social_comment\Entity\Access\CommentQueryAccessHandler', 'accessibleNodeIdsCache');
-    $reflection->setValue(NULL, []);
+    \Drupal\social_comment\Entity\Access\CommentQueryAccessHandler::resetNodeCommentAccessCache();
     foreach (['node', 'comment', 'group', 'group_content', 'user'] as $type) {
       \Drupal::entityTypeManager()->getStorage($type)->resetCache();
     }

@@ -18,7 +18,7 @@
 //     the message);
 //   - the AI key field is a password field, and the key is never in the tree
 //     after "Key checked";
-//   - the guide's steps are an ordered list of five, each with an h2.
+//   - the guide's steps are an ordered list of six, each with an h2.
 // What this can't check: how a real screen reader phrases, orders or times
 // what it reads (verbosity, pronunciation, double readings it merges). The
 // person's pass is recorded as deferred in 23-A11Y-EVIDENCE.md.
@@ -162,8 +162,8 @@ const CHECKS: Record<string, (page: Page, log: Announcement[], tree: string) => 
     const steps = page.locator('.localnodes-guide ol').first();
     await expect.soft(steps, 'the steps are an ordered list').toHaveJSProperty('tagName', 'OL');
     const items = steps.locator(':scope > li');
-    await expect.soft(items).toHaveCount(5);
-    for (let i = 0; i < 5; i++) {
+    await expect.soft(items).toHaveCount(6);
+    for (let i = 0; i < 6; i++) {
       await expect.soft(items.nth(i).getByRole('heading', { level: 2 }), `step ${i + 1} has an h2`).toHaveCount(1);
     }
   },

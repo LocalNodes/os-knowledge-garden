@@ -1,4 +1,4 @@
-import { formatStart, formatWhen, startDay } from '@/when';
+import { ago, formatStart, formatWhen, startDay, withOffset } from '@/when';
 
 // Some ICU versions put a narrow no-break space before AM and PM.
 const plain = (value: { day: string; hours: string | null }) => ({
@@ -60,4 +60,29 @@ test('a list line names the year only when the event is far off', () => {
 
 test("the ring shows the day in the event's own zone", () => {
   expect(startDay({ startsAt: '2027-01-03T23:30:00-11:00' }, 'en-US')).toEqual({ day: '3', month: 'Jan' });
+});
+
+test('says how long ago, and the day once it is over a week', () => {
+  const now = Date.parse('2027-03-20T12:00:00Z');
+  const before = (minutes: number) => ago(new Date(now - minutes * 60_000).toISOString(), now, 'en-US');
+  expect([0, 1, 59, 60, 23 * 60, 24 * 60, 6 * 24 * 60].map(before)).toEqual([
+    'just now',
+    '1 minute ago',
+    '59 minutes ago',
+    '1 hour ago',
+    '23 hours ago',
+    '1 day ago',
+    '6 days ago',
+  ]);
+  expect(before(10 * 24 * 60)).toBe('Mar 10');
+  expect(before(100 * 24 * 60)).toBe('Dec 10, 2026');
+  expect(ago('', now)).toBe('');
+});
+
+test("writes a picked moment with the phone's own offset", () => {
+  const picked = new Date(2027, 2, 1, 18, 5);
+  expect(withOffset(picked)).toMatch(/^2027-03-01T18:05:00[+-]\d\d:\d\d$/);
+  expect(Date.parse(withOffset(picked))).toBe(picked.getTime());
+  const west = { getTimezoneOffset: () => 435, getTime: () => Date.parse('2027-03-02T01:15:00Z') } as Date;
+  expect(withOffset(west)).toBe('2027-03-01T18:00:00-07:15');
 });

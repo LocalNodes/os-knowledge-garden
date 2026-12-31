@@ -4,6 +4,8 @@ export type ApiErrorKind =
   | 'not-found'
   /** The state changed under the person, such as an event that filled up. */
   | 'conflict'
+  /** The site refused a value. `field` names it, and `message` may be a sentence to show. */
+  | 'invalid'
   /** The site could not be reached. */
   | 'offline'
   | 'unknown'
@@ -11,11 +13,13 @@ export type ApiErrorKind =
 /** The only error the client throws. */
 export class ApiError extends Error {
   readonly kind: ApiErrorKind
+  readonly field: string | null
 
-  constructor(kind: ApiErrorKind, message: string = kind) {
+  constructor(kind: ApiErrorKind, message: string = kind, field: string | null = null) {
     super(message)
     this.name = 'ApiError'
     this.kind = kind
+    this.field = field
   }
 }
 
@@ -29,6 +33,8 @@ export function kindFromStatus(status: number): ApiErrorKind {
       return 'not-found'
     case 409:
       return 'conflict'
+    case 422:
+      return 'invalid'
     default:
       return 'unknown'
   }

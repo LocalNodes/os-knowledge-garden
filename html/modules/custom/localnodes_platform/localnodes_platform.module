@@ -720,12 +720,14 @@ function localnodes_platform_theme_suggestions_block_alter(array &$suggestions, 
  * an AI answer to whoever has "use ai overview" (signed-in members, not
  * anonymous visitors), so only they read "Search or ask a question"; everyone
  * else reads "Search". The label varies by permissions, so it carries that
- * cache context.
+ * cache context. The block also brings the search cover's focus handling.
  */
 function localnodes_platform_preprocess_block(array &$variables): void {
   if (($variables['elements']['#plugin_id'] ?? '') !== 'system_menu_block:main') {
     return;
   }
+  // The search cover acts as a dialog for keyboard and screen readers.
+  $variables['#attached']['library'][] = 'localnodes_platform/search_take_over';
   $may_ask = \Drupal::currentUser()->hasPermission('use ai overview');
   $variables['ln_search_label'] = [
     '#markup' => $may_ask ? t('Search or ask a question') : t('Search'),

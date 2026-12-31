@@ -1,0 +1,19 @@
+# Pages the move from Open Social 13.1 to 16 changes for our walkers.
+#
+# A page line: <walkers> <path> [<neighbour path>] (format: tests/walk/README.md).
+# No approved screen exists for these: Open Social's own pages, with our
+# header search pill. Compared with their neighbour only.
+
+# The home page: the top bar with the search pill (stock 14 header).
+member,organizer /
+  expect open
+
+# The Content overview gains Open Social 14's Group column; it lists only the
+# groups the reader may see. The administrator here is in no group.
+admin-none /admin/content /admin/people
+  expect open
+
+# The walk's group (its address leads to its stream) still opens for its
+# organizer after the move.
+organizer /group/{group}/stream /group/{group}/about
+  expect open
