@@ -7,7 +7,7 @@ import { eventSeats, type EventSummary, type FeedItem } from '@/api';
 import { loadProblem, standing } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { LinkRow, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
-import { EventLink, FeedRow, PagedRows, Rows, VoteLink } from '@/ui/lists';
+import { EventLink, FeedRow, PagedRows, PaymentLink, Rows, VoteLink } from '@/ui/lists';
 import { Ring } from '@/ui/ring';
 import { font, radius, space, stage } from '@/ui/theme';
 import { useDeparture } from '@/ui/travel';
@@ -25,6 +25,8 @@ export default function Home() {
   // A site without votes, or one that can't answer, only leaves this part out.
   const votes = useLoad(useCallback(() => api.openVotes().catch(() => []), [api]));
   const waiting = votes.data?.filter((vote) => vote.needsVote) ?? [];
+  const payments = useLoad(useCallback(() => api.waitingPayments().catch(() => []), [api]));
+  const toSign = payments.data ?? [];
   const feed = usePages(useCallback((after?: string) => api.feed(after), [api]));
 
   if (!events) {
@@ -44,6 +46,7 @@ export default function Home() {
       onRefresh={() => {
         refresh();
         votes.refresh();
+        payments.refresh();
         feed.refresh();
       }}
       stage={
@@ -67,8 +70,18 @@ export default function Home() {
           </Rows>
         </View>
       ) : null}
-      {rest.length > 0 ? (
+      {toSign.length > 0 ? (
         <View style={{ marginTop: waiting.length > 0 ? space.md : 0 }}>
+          <Type tone="heading">Payments waiting for you</Type>
+          <Rows>
+            {toSign.map((payment) => (
+              <PaymentLink key={payment.id} payment={payment} />
+            ))}
+          </Rows>
+        </View>
+      ) : null}
+      {rest.length > 0 ? (
+        <View style={{ marginTop: waiting.length + toSign.length > 0 ? space.md : 0 }}>
           <Type tone="heading">Coming up</Type>
           <Rows>
             {rest.map((event) => (
@@ -77,7 +90,7 @@ export default function Home() {
           </Rows>
         </View>
       ) : null}
-      <View style={{ marginTop: rest.length + waiting.length > 0 ? space.md : 0 }}>
+      <View style={{ marginTop: rest.length + waiting.length + toSign.length > 0 ? space.md : 0 }}>
         <Type tone="heading">Latest</Type>
         <Link href="/new/post" asChild>
           <LinkRow title="Write a post" icon="plus" />

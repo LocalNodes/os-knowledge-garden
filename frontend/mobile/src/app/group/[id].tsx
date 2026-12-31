@@ -6,7 +6,7 @@ import { memberSeats, type Group } from '@/api';
 import { loadProblem, members, membershipProblem, visibilityLabel } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { Button, LinkRow, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
-import { EventLink, PagedRows, PostLink, Rows, TopicLink, VoteLink } from '@/ui/lists';
+import { EventLink, PagedRows, PaymentLink, PostLink, Rows, TopicLink, VoteLink } from '@/ui/lists';
 import { space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
 import { toApiError, useLoad } from '@/use-load';
@@ -29,6 +29,7 @@ export default function GroupScreen() {
   const topics = usePages(useCallback((after?: string) => api.groupTopics(id, after), [api, id]));
   const posts = usePages(useCallback((after?: string) => api.groupPosts(id, after), [api, id]));
   const votes = usePages(useCallback((after?: string) => api.groupVotes(id, after), [api, id]));
+  const payments = usePages(useCallback((after?: string) => api.groupPayments(id, after), [api, id]));
   const { site, signOut } = useSession();
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -54,6 +55,7 @@ export default function GroupScreen() {
     topics.refresh();
     posts.refresh();
     votes.refresh();
+    payments.refresh();
   };
 
   // What the list knew fills the page until the rest is here.
@@ -72,6 +74,7 @@ export default function GroupScreen() {
         topics.refresh();
         posts.refresh();
         votes.refresh();
+        payments.refresh();
       }}
       footer={
         data?.group.membership === 'none' ? (
@@ -123,6 +126,18 @@ export default function GroupScreen() {
                 thing="votes"
                 empty="Nothing to vote on yet."
                 row={(vote) => <VoteLink key={vote.id} vote={vote} />}
+              />
+            </View>
+          ) : null}
+          {/* The same for one without a fund, or that keeps it to its members. */}
+          {payments.items || (payments.error && payments.error.kind !== 'not-found') ? (
+            <View style={{ marginTop: space.md }}>
+              <Type tone="heading">Payments</Type>
+              <PagedRows
+                pages={payments}
+                thing="payments"
+                empty="Nothing has been paid yet."
+                row={(payment) => <PaymentLink key={payment.id} payment={payment} />}
               />
             </View>
           ) : null}

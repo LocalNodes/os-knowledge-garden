@@ -2,12 +2,21 @@ import { Link } from 'expo-router';
 import { Children, type PropsWithChildren, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { Author, EventSummary, FeedItem, GroupSummary, Post, TopicSummary, VoteSummary } from '@/api';
+import type {
+  Author,
+  EventSummary,
+  FeedItem,
+  GroupSummary,
+  PaymentSummary,
+  Post,
+  TopicSummary,
+  VoteSummary,
+} from '@/api';
 import { byline, kindOf, loadProblem, talk } from '@/messages';
 import type { Pages } from '@/use-pages';
 import { formatStart } from '@/when';
 
-import { Button, EventRow, GroupRow, LinkRow, Notice, Type, VoteRow, Waiting, Where } from './components';
+import { Button, EventRow, GroupRow, LinkRow, Notice, PaymentRow, Type, VoteRow, Waiting, Where } from './components';
 import { color, space } from './theme';
 
 /** Rows with a line between them. */
@@ -34,6 +43,12 @@ export const GroupLink = ({ group }: { group: GroupSummary }) => (
 export const VoteLink = ({ vote }: { vote: VoteSummary }) => (
   <Link href={{ pathname: '/vote/[id]', params: { id: vote.id } }} asChild>
     <VoteRow vote={vote} />
+  </Link>
+);
+
+export const PaymentLink = ({ payment }: { payment: PaymentSummary }) => (
+  <Link href={{ pathname: '/payment/[id]', params: { id: payment.id } }} asChild>
+    <PaymentRow payment={payment} />
   </Link>
 );
 

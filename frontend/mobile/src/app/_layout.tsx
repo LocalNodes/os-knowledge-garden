@@ -71,6 +71,7 @@ function Screens() {
         <Stack.Screen name="group/[id]" options={page('Group')} />
         <Stack.Screen name="event/[id]" options={page('Event')} />
         <Stack.Screen name="vote/[id]" options={page('Vote')} />
+        <Stack.Screen name="payment/[id]" options={page('Payment')} />
         <Stack.Screen name="back" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Screen name="topic/[id]" options={read('Topic')} />
         <Stack.Screen name="post/[id]" options={read('Post')} />

@@ -1,5 +1,6 @@
 import {
   ApiError,
+  approvalSeats,
   votesCast,
   type Author,
   type Choice,
@@ -7,6 +8,8 @@ import {
   type FeedItem,
   type GroupSummary,
   type JoinMethod,
+  type PaymentSummary,
+  type Seat,
   type Visibility,
   type VotePayment,
   type VoteSummary,
@@ -236,12 +239,61 @@ export function turnout({ results, state }: VoteSummary): string {
     : `${votes} so far. It needs at least ${results.needed}`;
 }
 
-/** What a vote pays, for lists. */
-export function price({ amount }: VotePayment): string {
+/** An amount with its currency. */
+export function price({ amount }: Pick<VotePayment, 'amount'>): string {
   return amount ?? "an amount we can't show right now";
 }
 
 /** Who a payment goes to. */
-export function payee({ to, account }: VotePayment): string {
+export function payee({ to, account }: Pick<VotePayment, 'to' | 'account'>): string {
   return to ?? (account ? 'an account outside the group' : "someone only the group's members can see");
+}
+
+/** Its title, or what it is when only the group's members see more. */
+export function paymentTitle({ title, kind }: PaymentSummary): string {
+  if (title) return title;
+  return kind === 'payment' ? 'A payment' : kind === 'change' ? 'A change to who approves' : 'Something else';
+}
+
+/** How many approved it and how many it takes. */
+export function approvals({ approvals, needed }: PaymentSummary): string {
+  return needed === null
+    ? `${approvals} ${approvals === 1 ? 'approval' : 'approvals'}`
+    : `${approvals} of ${needed} approvals`;
+}
+
+/** Where a payment stands, for this person too. */
+export function paymentStanding(payment: PaymentSummary): string {
+  switch (payment.state) {
+    case 'needs-approvals':
+      if (payment.yourStep === 'approve') return `Waiting for you. ${approvals(payment)}`;
+      return payment.youApproved ? `You approved it. ${approvals(payment)}` : approvals(payment);
+    case 'waiting':
+      return 'Approved. An earlier one goes first';
+    case 'ready':
+      return payment.yourStep === 'send' ? 'Approved. You can send it now' : 'Approved and ready to send';
+    case 'sending':
+      return 'On its way';
+    case 'sent':
+      return payment.kind === 'payment' ? 'Sent' : 'Done';
+    case 'failed':
+      return payment.kind === 'payment' ? "Didn't go through, so no money moved" : "Didn't go through";
+    // It may have gone out, so never "failed" and never "paid".
+    case 'unconfirmed':
+      return "Couldn't confirm whether it went out";
+    case 'cancelled':
+      return 'Cancelled';
+  }
+}
+
+/** The ring's places. A mark on the person's own reads as "done", so there is none where it isn't. */
+export function paymentSeats(payment: PaymentSummary): Seat[] {
+  const undone = payment.state === 'failed' || payment.state === 'unconfirmed' || payment.state === 'cancelled';
+  return approvalSeats(undone ? { ...payment, youApproved: false } : payment);
+}
+
+/** What is said before the amount. */
+export function paymentVerb({ state }: PaymentSummary): string {
+  if (state === 'sent') return 'Paid';
+  return state === 'failed' || state === 'unconfirmed' || state === 'cancelled' ? 'Was to pay' : 'Pays';
 }
