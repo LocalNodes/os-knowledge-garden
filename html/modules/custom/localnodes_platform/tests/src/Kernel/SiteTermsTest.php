@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\localnodes_platform\Kernel;
 
+use Drupal\Core\Extension\Extension;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\localnodes_platform\Controller\SiteTermsController;
@@ -242,7 +243,11 @@ final class SiteTermsTest extends KernelTestBase {
    */
   public function testWalletAddressBulletWhenWeb3IsOn(): void {
     $this->assertFalse($this->container->get('module_handler')->moduleExists('localnodes_web3'), 'The stack starts off.');
-    $this->container->get('module_handler')->addModule('localnodes_web3', 'modules/custom/localnodes_platform/modules/localnodes_web3');
+    // Drupal 11.2 made addModule() a no-op; only the name is added.
+    $handler = $this->container->get('module_handler');
+    $handler->setModuleList($handler->getModuleList() + [
+      'localnodes_web3' => new Extension($this->root, 'module', 'modules/custom/localnodes_platform/modules/localnodes_web3/localnodes_web3.info.yml'),
+    ]);
 
     $xpath = $this->domXpath($this->renderTerms());
     $bullets = [];

@@ -35,6 +35,10 @@ final class DepartedAuthorInteractionTest extends GroupAccessKernelTestBase {
 
   protected function setUp(): void {
     parent::setUp();
+    // As on a site: Open Social is the install profile. Without one, Drupal
+    // 11 rebuilds the container with no profile, and the modules inside
+    // Open Social's profile drop out of the module list.
+    $this->setInstallProfile('social');
     // Kernel module lists skip install hooks. Both stock formatters rely on
     // the statistics enabled by the actual core Comment install hook.
     $this->container->get('module_handler')->loadInclude('comment', 'install');

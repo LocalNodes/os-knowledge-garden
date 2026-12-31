@@ -379,14 +379,17 @@ final class PublicVotesTest extends GovernanceGroupKernelTestBase {
     ])->save();
 
     $this->enableModules(['localnodes_platform', 'localnodes_web3']);
+    // Installing a theme rebuilds the container on Drupal 11, which drops the
+    // canned chain and every service taken from the old container; all are
+    // taken after.
+    $this->container->get('theme_installer')->install(['stark']);
+    $this->config('system.theme')->set('default', 'stark')->save();
     $this->entityTypeManager = $this->container->get('entity_type.manager');
     $this->useCannedChain();
     // The canned chain has no safe block. The accounts module's stand-in
     // lets its receipts settle, as in that module's own kernel base; the
     // rebuild above put the real safe-block check back.
     $this->container->set('safe_smart_accounts.safe_head', new SafeHeadStandIn());
-    $this->container->get('theme_installer')->install(['stark']);
-    $this->config('system.theme')->set('default', 'stark')->save();
 
     $this->ana = $this->createSiteUser('Ana', self::ANA);
     $this->cy = $this->createSiteUser('Cy', self::CY);

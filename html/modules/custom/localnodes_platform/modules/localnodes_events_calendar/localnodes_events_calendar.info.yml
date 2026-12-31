@@ -1,7 +1,7 @@
 name: 'LocalNodes Events Calendar'
 type: module
 description: 'A month calendar of the events each visitor may see, for the community and for each group.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - calendar_view:calendar_view

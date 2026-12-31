@@ -151,7 +151,7 @@ final class GroupNoticeCleanupTest extends UnitTestCase {
     $this->assertSame($mail ? $payload : NULL, $cleanup->filterDigest($payload));
   }
 
-  public function departureNoticeTable(): array {
+  public static function departureNoticeTable(): array {
     $notices = [
       'mention in a post' => 'create_mention_post',
       'comment on a post' => 'create_comment_group_post',
@@ -313,7 +313,7 @@ final class GroupNoticeCleanupTest extends UnitTestCase {
     $this->assertTrue($cleanup->allows($activity, 8));
   }
 
-  public function relatedEntities(): array {
+  public static function relatedEntities(): array {
     return array_combine(['post', 'mentions', 'comment', 'vote', 'flagging', 'event_enrollment', 'group_content', 'node', 'crossposted_node'], array_map(static fn($type) => [$type], ['post', 'mentions', 'comment', 'vote', 'flagging', 'event_enrollment', 'group_content', 'node', 'crossposted_node']));
   }
 

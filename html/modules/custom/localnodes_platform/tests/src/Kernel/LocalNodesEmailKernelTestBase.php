@@ -43,6 +43,10 @@ abstract class LocalNodesEmailKernelTestBase extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
+    // As on a site: Open Social is the install profile. Without one, Drupal
+    // 11 rebuilds the container with no profile, and the modules inside
+    // Open Social's profile drop out of the module list.
+    $this->setInstallProfile('social');
     $this->installConfig(['system', 'user', 'filter', 'symfony_mailer']);
     $this->installEntitySchema('user');
     $this->container->get('theme_installer')->install(['localnodes_stock_email_test']);

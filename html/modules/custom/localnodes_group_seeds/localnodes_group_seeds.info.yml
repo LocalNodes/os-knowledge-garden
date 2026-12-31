@@ -1,7 +1,7 @@
 name: 'LocalNodes Group Seeds'
 type: module
 description: 'Adds starting content to every new group: a welcome discussion.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - group:group

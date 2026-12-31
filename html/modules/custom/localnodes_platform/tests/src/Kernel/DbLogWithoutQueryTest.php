@@ -7,6 +7,8 @@ namespace Drupal\Tests\localnodes_platform\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\localnodes_platform\Logger\DbLogWithoutQuery;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * Watchdog rows keep the page path but not its query string or fragment.
@@ -47,7 +49,7 @@ final class DbLogWithoutQueryTest extends KernelTestBase {
    * A row written during a request with words in the URL and Referer.
    */
   public function testLocationAndRefererLoseQueryAndFragment(): void {
-    $request = Request::create('https://site.test/search/all?keys=' . self::URL_CANARY . '#' . self::URL_CANARY);
+    $request = $this->request('https://site.test/search/all?keys=' . self::URL_CANARY . '#' . self::URL_CANARY);
     $request->headers->set('Referer', 'https://site.test/api/ai/overview?q=' . self::REFERER_CANARY . '#frag' . self::REFERER_CANARY);
     $this->container->get('request_stack')->push($request);
 
@@ -70,7 +72,7 @@ final class DbLogWithoutQueryTest extends KernelTestBase {
    * A page's or reply's title is not stored; the action is.
    */
   public function testPageAndReplyTitlesAreNotLogged(): void {
-    $this->container->get('request_stack')->push(Request::create('https://site.test/node/add/topic'));
+    $this->container->get('request_stack')->push($this->request('https://site.test/node/add/topic'));
     $this->container->get('logger.factory')->get('content')->info('@type: added %title.', ['@type' => 'topic', '%title' => self::URL_CANARY]);
     $this->container->get('logger.factory')->get('comment')->info('Comment posted: %subject.', ['%subject' => self::REFERER_CANARY]);
     $this->container->get('logger.factory')->get('group_content')->notice('@type: deleted %title.', ['@type' => 'flexible_group-group_node-topic', '%title' => 'QZXGRP5150']);
@@ -90,7 +92,7 @@ final class DbLogWithoutQueryTest extends KernelTestBase {
    * A URL without a query string is stored unchanged.
    */
   public function testRowWithoutQueryIsUnchanged(): void {
-    $request = Request::create('https://site.test/node/5');
+    $request = $this->request('https://site.test/node/5');
     $this->container->get('request_stack')->push($request);
     $this->container->get('logger.factory')->get('gate_a_test')->notice('Plain.');
 
@@ -107,7 +109,7 @@ final class DbLogWithoutQueryTest extends KernelTestBase {
    * Words in a search page's path are replaced in both the URL and Referer.
    */
   public function testSearchPathLosesTheWords(): void {
-    $request = Request::create('https://site.test/search/content/' . self::URL_CANARY . '%20two?page=1');
+    $request = $this->request('https://site.test/search/content/' . self::URL_CANARY . '%20two?page=1');
     $request->headers->set('Referer', 'https://site.test/nl/search/all/' . self::REFERER_CANARY);
     $this->container->get('request_stack')->push($request);
     $this->container->get('logger.factory')->get('gate_a_test')->warning('Search.');
@@ -186,6 +188,18 @@ final class DbLogWithoutQueryTest extends KernelTestBase {
       'search deeper in the path' => ['/admin/config/search/path/patterns', '/admin/config/search/path/patterns'],
       'empty' => ['', ''],
     ];
+  }
+
+  /**
+   * A request with a session, as every request has on the site.
+   *
+   * The test leaves it on the request stack, and the kernel test's tear-down
+   * saves the current request's session.
+   */
+  private function request(string $uri): Request {
+    $request = Request::create($uri);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    return $request;
   }
 
 }

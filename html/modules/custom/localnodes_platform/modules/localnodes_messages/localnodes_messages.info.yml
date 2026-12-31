@@ -4,7 +4,7 @@
 name: 'LocalNodes Messages'
 type: module
 description: 'Private messages between members, readable on the site only by the people in each conversation.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - private_message:private_message

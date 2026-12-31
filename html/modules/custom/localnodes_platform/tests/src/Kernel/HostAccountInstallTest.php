@@ -75,7 +75,8 @@ final class HostAccountInstallTest extends KernelTestBase {
     $this->finishInstall();
     $this->assertTrue($this->host->isBlocked());
     $after = $this->host->toArray();
-    unset($before['status'], $after['status']);
+    // Blocking saves the account, so its changed time moves with the save.
+    unset($before['status'], $after['status'], $before['changed'], $after['changed']);
     $this->assertSame($before, $after);
     $this->finishInstall();
     $this->assertTrue($this->host->isBlocked(), 'Repeating install protection leaves the host blocked.');

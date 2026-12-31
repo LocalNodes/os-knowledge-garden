@@ -6,15 +6,14 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "goalgorilla/open_social": "~16.0.0",
+        "goalgorilla/open_social": "~17.0.0",
+        "drupal/core": "~11.4.0",
         "php": "^8.3",
         "monolog/monolog": "^2.3.5",
-        "drush/drush": "^13.7",
+        "drush/drush": "^13.8.1",
         "drupal/ai": "~1.5.2",
         "drupal/ai_agents": "~1.3.5",
         "drupal/key": "^1.19",
-        "drupal/ckeditor": "~1.0.2",
-        "drupal/variationcache": "~1.5.0",
         "drupal/ai_usage_limits": "dev-1.0.x",
         "drupal/ai_file_to_text": "^1.0",
         "drupal/search_api": "^1.40",
@@ -27,7 +26,9 @@
         "kornrunner/keccak": "^1.0",
         "simplito/elliptic-php": "^1.0",
         "brick/math": "^0.17 || ^1.0",
-        "symfony/http-client": "^6.4.50",
+        "symfony/http-client": "^7.4",
+        "symfony/config": "^7.4",
+        "drupal/tour": "^2.0",
         "fivefilters/readability.php": "^3.3",
         "drupal/ai_provider_openrouter": "1.1.9",
         "drupal/ai_search": "^1.3@alpha",
@@ -35,10 +36,10 @@
         "drupal/gas_sponsor": "^1.0@dev",
         "league/html-to-markdown": "^5.2.3",
         "drupal/calendar_view": "^2.1.10",
-        "drupal/poll": "^1.6"
+        "drupal/poll": "^2.0@alpha"
     },
     "require-dev": {
-        "drupal/core-dev": "^10.6",
+        "drupal/core-dev": "~11.4.0",
         "drupal/upgrade_status": "^4.3"
     },
     "repositories": [
@@ -59,7 +60,8 @@
             "file-mapping": {
                 "[web-root]/robots.txt": {
                     "append": "html/modules/custom/social_ai_indexing/scaffold/robots.append.txt"
-                }
+                },
+                "[project-root]/recipes/README.txt": false
             }
         },
         "installer-types": [
@@ -115,12 +117,17 @@
                 "Add EmbeddingsCollectionInterface (batchEmbedContents) for drupal/ai 1.5 batch embeddings": "patches/gemini-provider-embeddings-collection.patch",
                 "Map roles on copies in chat() so the caller's ChatMessage objects keep their roles": "patches/gemini-provider-map-roles-on-copies.patch"
             },
+            "drupal/like_and_dislike": {
+                "Vote permissions for a bundle named in the settings before it exists use the bundle's name as its label": "patches/like-and-dislike-permissions-bundle-not-yet-there.patch"
+            },
             "goalgorilla/open_social": {
                 "CommentGroupContentFormatter: preserve #comment_type and #comment_display_mode keys": "patches/group-core-comments-missing-comment-preprocess-keys.patch",
                 "New private messages keep their recipients (private_message 3.x reads the members value unflattened)": "patches/social-private-message-keep-recipients.patch",
                 "Group header blocks check the visitor's access to the group": "patches/social-group-header-blocks-check-access.patch",
                 "The group choice on a content form checks the visitor's access to the group": "patches/social-group-choice-checks-access.patch",
-            "The content and comment overviews' Group column and Group filter use only the groups the viewer may see": "patches/social-group-content-overview-groups-check-access.patch"
+                "The content and comment overviews' Group column and Group filter use only the groups the viewer may see": "patches/social-group-content-overview-groups-check-access.patch",
+                "Open Social's phpstan test fixture is a valid hidden module, so scanning test folders does not stop Drupal": "patches/social-phpstan-fixture-info-is-a-module.patch",
+                "Photo posts' settings override reads a message template's activity settings only when they exist (install order)": "patches/social-post-photo-override-before-activity-settings.patch"
             },
             "drupal/ai_vdb_provider_qdrant": {
                 "Fix double-MD5 in deleteFromCollection causing silent delete failures": "patches/qdrant-provider-fix-double-md5-delete.patch"
@@ -169,13 +176,11 @@
             "php-http/discovery": true,
             "zaporylie/composer-drupal-optimizations": true,
             "phpstan/extension-installer": true,
-            "dealerdirect/phpcodesniffer-composer-installer": true
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "symfony/runtime": true
         },
         "audit": {
-            "abandoned": "report",
-            "ignore": {
-                "SA-CONTRIB-2026-219": "drupal/gin 3.x: goalgorilla/open_social 14 to 16 allow only Gin 3 on Drupal 10 (Gin 5 needs Drupal 11.2; Gin 4 is excluded) and patch this hole in Gin 3 (issue #3630927); ends with Open Social 17, which requires Gin ^5.0.16"
-            }
+            "abandoned": "report"
         }
     }
 }

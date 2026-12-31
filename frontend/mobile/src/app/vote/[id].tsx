@@ -18,6 +18,7 @@ import {
   Where,
   useWide,
 } from '@/ui/components';
+import { voteColor } from '@/ui/ring';
 import { color, radius, space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
 import { useLoad } from '@/use-load';
@@ -112,6 +113,7 @@ function Tally({ results, yours, over }: { results: VoteResults; over: boolean; 
       {(['for', 'against', 'abstain'] as const).map((choice) => (
         <View key={choice} style={{ gap: space.xs }}>
           <View style={styles.count}>
+            <View aria-hidden style={[styles.swatch, { backgroundColor: voteColor[choice] }]} />
             <Type tone="label" style={{ flex: 1 }}>
               {choiceLabel[choice]}
               {yours === choice ? ' (your vote)' : ''}
@@ -119,7 +121,12 @@ function Tally({ results, yours, over }: { results: VoteResults; over: boolean; 
             <Type tone="label">{results[choice]}</Type>
           </View>
           <View aria-hidden style={styles.track}>
-            <View style={[styles.bar, { width: `${cast ? (results[choice] / cast) * 100 : 0}%` }]} />
+            <View
+              style={[
+                styles.bar,
+                { width: `${cast ? (results[choice] / cast) * 100 : 0}%`, backgroundColor: voteColor[choice] },
+              ]}
+            />
           </View>
         </View>
       ))}
@@ -196,7 +203,8 @@ const styles = StyleSheet.create({
   centred: { textAlign: 'center' },
   // Lines up with the words beside a fact's drawing.
   under: { marginLeft: 34, marginTop: -space.sm },
-  count: { flexDirection: 'row', gap: space.md },
+  count: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  swatch: { width: 12, height: 12, borderRadius: 6 },
   track: { height: 8, borderRadius: radius.pill, backgroundColor: color['tint-line'], overflow: 'hidden' },
-  bar: { height: 8, borderRadius: radius.pill, backgroundColor: color.primary },
+  bar: { height: 8, borderRadius: radius.pill },
 });

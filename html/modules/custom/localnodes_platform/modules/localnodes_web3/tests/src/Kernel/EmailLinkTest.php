@@ -7,6 +7,7 @@ namespace Drupal\Tests\localnodes_web3\Kernel;
 use Drupal\Component\Render\MarkupInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Flood\FloodInterface;
+use Drupal\Core\Extension\Extension;
 use Drupal\Core\Form\EnforcedResponseException;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Lock\DatabaseLockBackend;
@@ -902,7 +903,12 @@ final class EmailLinkTest extends KernelTestBase {
     };
     $helper->enrollments = [$enrollment];
     $this->container->set('social_event.status_helper', $helper);
-    $this->container->get('module_handler')->addModule('social_event_invite', 'profiles/contrib/social/modules/social_features/social_event/modules/social_event_invite');
+    // Mark social_event_invite as on (Drupal 11.2 made addModule() a no-op;
+    // its hooks are not added, only the module check the claim makes).
+    $module_handler = $this->container->get('module_handler');
+    $module_handler->setModuleList($module_handler->getModuleList() + [
+      'social_event_invite' => new Extension($this->root, 'module', 'profiles/contrib/social/modules/social_features/social_event/modules/social_event_invite/social_event_invite.info.yml'),
+    ]);
 
     $member = $this->member('0xabcd...ef01', '0xabcdef@ethereum.local');
     // social_event_invite's own hook_user_insert asked on creation.

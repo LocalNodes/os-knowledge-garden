@@ -115,7 +115,7 @@ function Tally({ results, yours, over }: { results: VoteResults; yours: Vote['yo
       <h2>{over ? 'The count' : 'Votes so far'}</h2>
       <ul className="tally">
         {(['for', 'against', 'abstain'] as const).map((choice) => (
-          <li key={choice}>
+          <li key={choice} className={`tally-${choice}`}>
             <span>
               {choiceLabel[choice]}
               {yours === choice && ' (your vote)'}

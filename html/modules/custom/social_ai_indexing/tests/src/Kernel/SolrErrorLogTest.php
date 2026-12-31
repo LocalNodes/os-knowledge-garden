@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\social_ai_indexing\Kernel;
 
 use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
@@ -75,7 +76,12 @@ final class SolrErrorLogTest extends KernelTestBase {
     $this->installConfig(['system', 'node', 'filter', 'search_api', 'search_api_solr']);
 
     NodeType::create(['type' => 'page', 'name' => 'Page'])->save();
-    // The node module's own config brings the body field's storage.
+    // Drupal 11 no longer ships the body field's storage with node.
+    FieldStorageConfig::create([
+      'field_name' => 'body',
+      'entity_type' => 'node',
+      'type' => 'text_long',
+    ])->save();
     FieldConfig::create([
       'field_name' => 'body',
       'entity_type' => 'node',

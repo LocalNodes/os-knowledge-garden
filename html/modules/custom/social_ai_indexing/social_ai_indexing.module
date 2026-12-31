@@ -123,6 +123,11 @@ function social_ai_indexing_preprocess_ai_deepchat(array &$variables): void {
   catch (\Exception $e) {
     // Not on a group route or context unavailable — community-wide mode.
   }
+  // The group add form's context is a new group with no name or id yet:
+  // community-wide, like any page outside a group.
+  if ($group instanceof \Drupal\group\Entity\GroupInterface && $group->isNew()) {
+    $group = NULL;
+  }
   if ($group instanceof \Drupal\group\Entity\GroupInterface) {
     // The connect key is a JSON-encoded string at this point.
     $connect_json = $variables['deepchat_settings']['connect'] ?? NULL;

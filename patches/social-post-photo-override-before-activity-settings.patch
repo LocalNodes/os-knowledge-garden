@@ -1,0 +1,14 @@
+--- a/modules/social_features/social_post/modules/social_post_photo/src/SocialPostPhotoConfigOverride.php
++++ b/modules/social_features/social_post/modules/social_post_photo/src/SocialPostPhotoConfigOverride.php
+@@ -54,8 +54,9 @@
+         $config = $config_factory->getEditable($config_name);
+ 
+         $entities = $config->get('third_party_settings.activity_logger.activity_bundle_entities');
+-        // Only override if the configuration for posts exist.
+-        if ($entities['post-post'] == 'post-post') {
++        // Only override if the configuration for posts exist. During install
++        // a template can be read before its activity settings are there.
++        if (($entities['post-post'] ?? NULL) == 'post-post') {
+           $entities['post-photo'] = 'post-photo';
+ 
+           $overrides[$config_name] = [

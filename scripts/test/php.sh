@@ -451,8 +451,8 @@ run_unit() {
     export SIMPLETEST_DB="sqlite://localhost//dev/shm/t-$RUN_ID-$id.sqlite"
   fi
   start=$SECONDS
-  # The config path is absolute: some kernel tests start a child php process
-  # after the bootstrap has changed directory, and a relative path is lost.
+  # The config path is absolute: some kernel tests start a child php process,
+  # and Drupal 10's bootstrap has changed directory by then.
   timeout -k 10 "$limit" php vendor/bin/phpunit -c "$ROOT/html/core/phpunit.xml.dist" \
     --log-junit "$RUN/units/$id.xml" "${filter[@]+"${filter[@]}"}" "$file" > "$RUN/units/$id.log" 2>&1
   rc=$?
@@ -595,24 +595,32 @@ if grep -qv '^html/.*/tests/src/Unit/' "$RUN/pool-light.txt" 2>/dev/null || [ -s
   fi
 fi
 
-# Core's test bootstrap writes rewritten copies of PHPUnit's Assert and
-# TestCase into html/sites/simpletest/ and includes them. Two processes that
-# start together can include each other's half-written file and fail with a
-# ParseError, so the bootstrap runs once here, alone, before anything runs in
-# parallel.
+# The test bootstrap runs once here, alone, before anything runs in parallel.
 #
-# The check that the two copies were written is inside the one call, so the
-# call's status alone says whether the warm-up worked. The bootstrap may change
-# directory, so the call gets the repo root as its first argument.
-if ! run_bg php -r 'require "html/core/tests/bootstrap.php";
-  foreach (["Assert.php", "TestCase.php"] as $f) {
+# Drupal 10's bootstrap writes rewritten copies of PHPUnit's Assert and TestCase
+# into html/sites/simpletest/ and includes them. Two processes that start
+# together can include each other's half-written file and fail with a ParseError,
+# so there the copies must exist before the pools start. Drupal 11.4's bootstrap
+# writes none (it has no ClassWriter call), so none are asked for: old copies
+# from an earlier checkout must not decide whether a run may start.
+#
+# The check for the copies is inside the one call, so the call's status alone
+# says whether the warm-up worked. Drupal 10's bootstrap changes directory and
+# Drupal 11.4's does not, so the copies are named by absolute path.
+# Outside PHPUnit, Drupal 11's deprecation layer cannot start (it asks PHPUnit
+# for its configuration), so the warm-up runs with it switched off.
+warm_copies=()
+if grep -q 'ClassWriter::' html/core/tests/bootstrap.php 2>/dev/null; then
+  warm_copies=("$ROOT/html/sites/simpletest/Assert.php" "$ROOT/html/sites/simpletest/TestCase.php")
+fi
+if ! run_bg env SYMFONY_DEPRECATIONS_HELPER=disabled php -r 'require "html/core/tests/bootstrap.php";
+  foreach (array_slice($argv, 1) as $p) {
     clearstatcache();
-    $p = $argv[1] . "/html/sites/simpletest/" . $f;
     if (!is_file($p) || filesize($p) === 0) {
       fwrite(STDERR, "the bootstrap did not write " . $p . "\n");
       exit(1);
     }
-  }' "$ROOT" > "$RUN/bootstrap-warm.log" 2>&1; then
+  }' "${warm_copies[@]+"${warm_copies[@]}"}" > "$RUN/bootstrap-warm.log" 2>&1; then
   echo "php.sh: the test bootstrap did not run cleanly:"
   tail -n 20 "$RUN/bootstrap-warm.log"
   merge_report

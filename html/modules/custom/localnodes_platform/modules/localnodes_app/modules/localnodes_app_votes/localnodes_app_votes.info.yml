@@ -1,7 +1,7 @@
 name: 'LocalNodes App: votes'
 type: module
 description: 'Lets the website and phone app show group votes. Reading only. Off by default.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - localnodes_app:localnodes_app
