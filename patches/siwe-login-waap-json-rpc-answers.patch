@@ -1,0 +1,153 @@
+diff --git a/modules/siwe_login_waap/js/siwe-login-waap.js b/modules/siwe_login_waap/js/siwe-login-waap.js
+index 6c082e2..98fe8f3 100644
+--- a/modules/siwe_login_waap/js/siwe-login-waap.js
++++ b/modules/siwe_login_waap/js/siwe-login-waap.js
+@@ -782,6 +782,53 @@ if (document.readyState !== 'loading') {
+   Drupal.behaviors.siweLoginWaap.attach(document, drupalSettings);
+ }
+ 
++// EIP-2718 type numbers of the names WaaP gives.
++const TRANSACTION_TYPES = { legacy: '0x0', eip2930: '0x1', eip1559: '0x2', eip4844: '0x3', eip7702: '0x4' };
++const RECEIPT_STATUSES = { success: '0x1', reverted: '0x0' };
++
++/** A transaction, receipt or log with every number as a hex quantity. */
++function rpcObject(value) {
++  if (typeof value === 'bigint' || Number.isSafeInteger(value)) return `0x${value.toString(16)}`;
++  if (Array.isArray(value)) return value.map(rpcObject);
++  if (value === null || typeof value !== 'object') return value;
++  const result = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, rpcObject(item)]));
++  if (Object.hasOwn(TRANSACTION_TYPES, result.type)) result.type = TRANSACTION_TYPES[result.type];
++  if (Object.hasOwn(RECEIPT_STATUSES, result.status)) result.status = RECEIPT_STATUSES[result.status];
++  return result;
++}
++
++/**
++ * Gives WaaP's answer the form the JSON-RPC method has.
++ *
++ * WaaP reads the network with viem and passes on viem's own values: a balance
++ * is a BigInt, an address without code is undefined and a receipt's status is
++ * "success". Libraries that take this wallet as an EIP-1193 provider (ethers,
++ * Safe's protocol-kit) expect hex strings and refuse the rest.
++ *
++ * Only `undefined` is "no code": viem gives it for the node's "0x" alone. A
++ * read that failed rejects, and stays an error. An answer that already has the
++ * JSON-RPC form comes back as it is.
++ */
++function rpcAnswer(method, answer) {
++  switch (method) {
++    case 'eth_getCode': return answer === undefined ? '0x' : answer;
++    case 'eth_getTransactionByHash':
++    case 'eth_getTransactionReceipt': return rpcObject(answer);
++    default: return typeof answer === 'bigint' ? rpcObject(answer) : answer;
++  }
++}
++
++/**
++ * Whether WaaP's error only says the network doesn't have it yet.
++ *
++ * JSON-RPC answers null then, and callers that wait for a transaction ask
++ * again. WaaP rejects, with a plain string.
++ */
++function notFoundYet(method, error) {
++  return ['eth_getTransactionByHash', 'eth_getTransactionReceipt'].includes(method)
++    && /\bTransaction (?:receipt )?with hash "0x[0-9a-f]{64}" could not be found\b/i.test(String(error?.message ?? error));
++}
++
+ /**
+  * Opens the existing connection panel in place, without a Drupal login.
+  *
+@@ -821,7 +868,17 @@ export async function connectWallet({ signal } = {}) {
+   if (!type) throw cancelled();
+   const provider = (type === 'injected' || type === 'walletconnect') && window.waap ? window.waap : sdk;
+   const result = {
+-    async request(args) { check(); const answer = await wait(() => provider.request(args)); check(); return answer; },
++    async request(args) {
++      check();
++      let answer;
++      try { answer = rpcAnswer(args?.method, await wait(() => provider.request(args))); }
++      catch (error) {
++        if (!notFoundYet(args?.method, error)) throw error;
++        answer = null;
++      }
++      check();
++      return answer;
++    },
+   };
+   for (const method of ['on', 'once', 'removeListener', 'off']) {
+     if (typeof provider[method] === 'function') result[method] = (...args) => { provider[method](...args); return result; };
+diff --git a/modules/siwe_login_waap/siwe_login_waap.libraries.yml b/modules/siwe_login_waap/siwe_login_waap.libraries.yml
+index daf1cde..f23e8dd 100644
+--- a/modules/siwe_login_waap/siwe_login_waap.libraries.yml
++++ b/modules/siwe_login_waap/siwe_login_waap.libraries.yml
+@@ -2,7 +2,7 @@
+ # listed here: it comes only through the SRI import map that
+ # siwe_login_waap_block_view_siwe_login_block_alter() attaches.
+ connector:
+-  version: 1.x
++  version: 1.1
+   js:
+     # An ES module: never aggregated with classic scripts (its imports must
+     # stay intact).
+diff --git a/tests/js/signer.test.mjs b/tests/js/signer.test.mjs
+index 9f9d077..dfea146 100644
+--- a/tests/js/signer.test.mjs
++++ b/tests/js/signer.test.mjs
+@@ -123,6 +123,45 @@ test('real connector adapter normalizes provider rejection', async () => {
+   const a = await waapAdapter({ cancelled: true });
+   await assert.rejects(a.connect(), { code: 4001, message: 'Confirmation cancelled. Try again or ask for help.' });
+ });
++// WaaP answers network reads with viem's values, as seen on a site on
++// 2026-12-31 with SDK 2.4.2.
++const hash = '0x' + 'c'.repeat(64);
++async function waapAnswers(answer) {
++  const a = await waapAdapter(); a.sdk.request = async ({ method }) => ['eth_accounts', 'eth_requestAccounts'].includes(method) ? [expected] : answer();
++  return a.connect();
++}
++// Objects made in the module's own context compare by content.
++const plain = (value) => JSON.parse(JSON.stringify(value));
++test('WaaP: an address without code answers "0x", and a failed or empty read does not', async () => {
++  const read = { method: 'eth_getCode', params: [other, 'latest'] };
++  assert.equal(await (await waapAnswers(() => undefined)).request(read), '0x');
++  assert.equal(await (await waapAnswers(() => '0x6080')).request(read), '0x6080');
++  assert.equal(await (await waapAnswers(() => null)).request(read), null);
++  await assert.rejects((await waapAnswers(() => { throw 'eth_getCode failed. HTTP request failed.'; })).request(read), (e) => e === 'eth_getCode failed. HTTP request failed.');
++  assert.equal(await (await waapAnswers(() => undefined)).request({ method: 'eth_call', params: [{}] }), undefined);
++});
++test('WaaP: a balance is a hex quantity', async () => {
++  assert.equal(await (await waapAnswers(() => 10000000000000n)).request({ method: 'eth_getBalance', params: [other] }), '0x9184e72a000');
++});
++test('WaaP: a transaction and a receipt get their JSON-RPC form', async () => {
++  const tx = await (await waapAnswers(() => ({ type: 'eip1559', typeHex: '0x2', chainId: 11155111, nonce: 0, value: 0n, yParity: 1, v: 1n, input: '0x12', to: other, accessList: [], blockHash: null, blockNumber: null }))).request({ method: 'eth_getTransactionByHash', params: [hash] });
++  assert.deepEqual(plain(tx), { type: '0x2', typeHex: '0x2', chainId: '0xaa36a7', nonce: '0x0', value: '0x0', yParity: '0x1', v: '0x1', input: '0x12', to: other, accessList: [], blockHash: null, blockNumber: null });
++  for (const [status, hex] of [['success', '0x1'], ['reverted', '0x0']]) {
++    const receipt = await (await waapAnswers(() => ({ type: 'eip1559', status, gasUsed: 21000n, contractAddress: null, logs: [{ logIndex: 3, blockNumber: 16n, removed: false, topics: [hash] }] }))).request({ method: 'eth_getTransactionReceipt', params: [hash] });
++    assert.deepEqual(plain(receipt), { type: '0x2', status: hex, gasUsed: '0x5208', contractAddress: null, logs: [{ logIndex: '0x3', blockNumber: '0x10', removed: false, topics: [hash] }] });
++  }
++});
++test('WaaP: an answer already in JSON-RPC form is not changed', async () => {
++  const receipt = { type: '0x2', status: '0x1', gasUsed: '0x5208', logs: [] };
++  assert.deepEqual(plain(await (await waapAnswers(() => receipt)).request({ method: 'eth_getTransactionReceipt', params: [hash] })), receipt);
++});
++test('WaaP: a transaction not found yet is null, any other failure stays one', async () => {
++  const missing = `eth_getTransactionReceipt failed. Transaction receipt with hash "${hash}" could not be found. The Transaction may not be processed on a block yet.`;
++  assert.equal(await (await waapAnswers(() => { throw missing; })).request({ method: 'eth_getTransactionReceipt', params: [hash] }), null);
++  assert.equal(await (await waapAnswers(() => { throw new Error(`Transaction with hash "${hash}" could not be found.`); })).request({ method: 'eth_getTransactionByHash', params: [hash] }), null);
++  await assert.rejects((await waapAnswers(() => { throw missing; })).request({ method: 'eth_sendTransaction', params: [{}] }));
++  await assert.rejects((await waapAnswers(() => { throw 'eth_getTransactionReceipt failed. HTTP request failed.'; })).request({ method: 'eth_getTransactionReceipt', params: [hash] }));
++});
+ function deferred() { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; }
+ async function tick() { await new Promise((r) => setTimeout(r, 0)); }
+ test('provider numeric errors survive with fixed public text', async () => {
+diff --git a/tests/src/Unit/SignerAttachmentsTest.php b/tests/src/Unit/SignerAttachmentsTest.php
+index 7807474..7594c25 100644
+--- a/tests/src/Unit/SignerAttachmentsTest.php
++++ b/tests/src/Unit/SignerAttachmentsTest.php
+@@ -75,7 +75,7 @@ final class SignerAttachmentsTest extends UnitTestCase {
+     $this->setupPage(TRUE, TRUE); $build = [];
+     $this->assertTrue(SignerAttachments::attach($build));
+     $this->assertContains('siwe_login/signer', $build['#attached']['library']);
+-    $this->assertSame('https://site.test/base/modules/contrib/siwe_login/modules/siwe_login_waap/js/siwe-login-waap.js?v=1.x', $build['#attached']['drupalSettings']['siweSigner']['connectorUrl']);
++    $this->assertSame('https://site.test/base/modules/contrib/siwe_login/modules/siwe_login_waap/js/siwe-login-waap.js?v=1.1', $build['#attached']['drupalSettings']['siweSigner']['connectorUrl']);
+     $this->assertArrayNotHasKey('expectedAddress', $build['#attached']['drupalSettings']['siweSigner']);
+     $this->assertSame(['email'], $build['#attached']['drupalSettings']['siweLoginWaap']['authenticationMethods']);
+     $map = $build['#attached']['html_head'][0];
