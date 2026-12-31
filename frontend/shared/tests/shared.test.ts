@@ -7,7 +7,24 @@ const answer = (status: number, body: unknown = {}): HttpResponse => ({
   json: async () => body,
 })
 
+const ID = '9d1f3c44-2b1e-4c55-8a77-0d3e5f6a7b01'
+
 describe('the client', () => {
+  it.each(['..', '.', '', 'a/b', '%2e%2e', `${ID}/../..`])('finds nothing for %j, and asks nobody', async (id) => {
+    let asked = 0
+    const api = createClient({
+      baseUrl: 'https://example.test',
+      fetch: async () => {
+        asked++
+        return answer(200)
+      },
+    })
+    for (const ask of [api.group, api.groupEvents, api.event, api.signUp, api.cancelSignUp]) {
+      await expect(ask(id)).rejects.toMatchObject({ kind: 'not-found' })
+    }
+    expect(asked).toBe(0)
+  })
+
   it('asks the right address and passes the method on', async () => {
     const calls: string[] = []
     const api = createClient({
@@ -17,15 +34,15 @@ describe('the client', () => {
         return answer(200)
       },
     })
-    await api.groupEvents('a/b')
+    await api.groupEvents(ID)
     await api.myEvents()
-    await api.signUp('e1')
-    await api.cancelSignUp('e1')
+    await api.signUp(ID)
+    await api.cancelSignUp(ID)
     expect(calls).toEqual([
-      'GET https://example.test/api/app/v1/groups/a%2Fb/events',
+      `GET https://example.test/api/app/v1/groups/${ID}/events`,
       'GET https://example.test/api/app/v1/events',
-      'PUT https://example.test/api/app/v1/events/e1/signup',
-      'DELETE https://example.test/api/app/v1/events/e1/signup',
+      `PUT https://example.test/api/app/v1/events/${ID}/signup`,
+      `DELETE https://example.test/api/app/v1/events/${ID}/signup`,
     ])
   })
 

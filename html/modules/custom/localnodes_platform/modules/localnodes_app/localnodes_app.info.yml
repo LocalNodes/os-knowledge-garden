@@ -1,0 +1,10 @@
+name: 'LocalNodes App'
+type: module
+description: 'The JSON endpoints behind the LocalNodes website and phone app. Off by default.'
+core_version_requirement: ^10 || ^11
+package: 'LocalNodes'
+dependencies:
+  - group:group
+  - localnodes_platform:localnodes_platform
+  - social:social_event
+  - social:social_group_flexible_group
