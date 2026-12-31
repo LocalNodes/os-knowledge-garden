@@ -284,6 +284,25 @@
 }
 
 /*
+ * Scrolling down moves the round button out of the way of what it would
+ * cover, and scrolling up brings it back (js/launcher-aside.js). It stays
+ * where it is while the keyboard is on it.
+ */
+@media (max-width: 599px) {
+  .ai-deepchat.chat-container.chat-collapsed {
+    transition: transform 0.2s ease-out;
+  }
+  .ai-deepchat.chat-container.chat-collapsed.ln-aside:not(:has(:focus-visible)) {
+    transform: translateY(calc(100% + 32px + env(safe-area-inset-bottom, 0px)));
+  }
+}
+@media (max-width: 599px) and (prefers-reduced-motion: reduce) {
+  .ai-deepchat.chat-container.chat-collapsed {
+    transition: none;
+  }
+}
+
+/*
  * "Post" stands beside "who can see it" on a phone, not at the right edge,
  * so the round button never covers it, wherever the page is scrolled. Its
  * margin keeps the button's column free; where the row is too short for all
