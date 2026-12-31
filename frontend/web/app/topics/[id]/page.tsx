@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { load } from '@/lib/community'
 import { byline } from '@/lib/words'
 import { Comments } from '@/ui/comments'
@@ -6,8 +5,6 @@ import { startOf } from '@/ui/lists'
 import { InGroupLine, SignIn } from '@/ui/parts'
 import { Prose } from '@/ui/prose'
 import { Screen } from '@/ui/screen'
-
-export const metadata: Metadata = { title: 'Topic' }
 
 export default async function TopicPage({ params, searchParams }: PageProps<'/topics/[id]'>) {
   const [{ id }, query] = await Promise.all([params, searchParams])

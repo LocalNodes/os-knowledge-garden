@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { ApiError, memberSeats } from '@shared'
 import { load } from '@/lib/community'
 import { members, visibility } from '@/lib/words'
@@ -9,8 +8,6 @@ import { Prose } from '@/ui/prose'
 import { Ring } from '@/ui/ring'
 import { Screen } from '@/ui/screen'
 import { Membership } from './membership'
-
-export const metadata: Metadata = { title: 'Group' }
 
 export default async function GroupPage({ params, searchParams }: PageProps<'/groups/[id]'>) {
   const [{ id }, query] = await Promise.all([params, searchParams])
@@ -75,7 +72,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<'/gr
         <Heading add={place?.posts?.length ? { href: `/new/post?group=${id}`, words: 'Write a post' } : null}>Posts</Heading>
         <Listed listing={{ of: 'group-posts', id }} page={posts} after={postsFrom} empty="Nothing written yet." />
       </section>
-      <FullPage href={group.page}>{votes ? 'The shared fund is' : 'Votes and the shared fund are'} on the group&apos;s full page</FullPage>
+      <FullPage href={group.page}>{payments ? 'What the shared fund holds is' : votes ? 'The shared fund is' : 'Votes and the shared fund are'} on the group&apos;s full page</FullPage>
       {group.membership === 'member' && membership}
     </Screen>
   )

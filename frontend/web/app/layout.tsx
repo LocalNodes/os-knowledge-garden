@@ -12,7 +12,8 @@ const montserrat = localFont({
   weight: '100 900',
 })
 
-export const metadata: Metadata = { title: 'Your community', robots: { index: false } }
+// Each page draws its own <title>. One here as well would come first and win.
+export const metadata: Metadata = { robots: { index: false } }
 export const viewport: Viewport = { themeColor: '#042f2e' }
 
 // Every page is one person's own view of the site.

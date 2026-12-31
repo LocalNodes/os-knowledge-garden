@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { CreateOptions } from '@shared'
@@ -7,8 +6,6 @@ import { load } from '@/lib/community'
 import { NewForm, type NewKind } from '@/ui/new-forms'
 import { SignIn } from '@/ui/parts'
 import { Screen } from '@/ui/screen'
-
-export const metadata: Metadata = { title: 'New' }
 
 const TITLES: Record<NewKind, string> = { post: 'Write a post', topic: 'Start a topic', event: 'Plan an event', group: 'Start a group' }
 

@@ -7,6 +7,8 @@ interface Props {
   label?: { day: string; month: string }
   /** The one big ring on a page: it stands on the stage and opens when the page arrives. */
   big?: boolean
+  /** Without the mark in the person's own place. */
+  plain?: boolean
 }
 
 const BOX = 200
@@ -16,7 +18,7 @@ const BOX = 200
  *
  * The words beside a ring always say the same, so screen readers skip it.
  */
-export function Ring({ seats, label, big = false }: Props) {
+export function Ring({ seats, label, big = false, plain = false }: Props) {
   const seat = BOX * (seats.length > 16 ? 0.035 : 0.065)
   const middle = BOX * (label ? (big ? 0.23 : 0.27) : 0.12)
   return (
@@ -31,7 +33,7 @@ export function Ring({ seats, label, big = false }: Props) {
             {/* A new element for a new kind, so taking a place plays its own motion. */}
             <g key={kind} className={`seat seat-${kind.replace('your-', 'yours seat-')}`} style={from}>
               <circle r={kind.startsWith('you') ? seat * (big ? 1.4 : 1.25) : seat} />
-              {big && (kind === 'you' || kind === 'your-for') && <path d="M-7 .5-2.5 5 7-4.5" />}
+              {big && !plain && (kind === 'you' || kind === 'your-for') && <path d="M-7 .5-2.5 5 7-4.5" />}
               {big && kind.endsWith('against') && <path d={`M${-seat * 0.45} 0H${seat * 0.45}`} />}
               {big && kind.endsWith('abstain') && <path d="M0 0h.01" />}
             </g>

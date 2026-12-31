@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { eventSeats } from '@shared'
 import { load } from '@/lib/community'
@@ -12,8 +11,6 @@ import { Prose } from '@/ui/prose'
 import { Ring } from '@/ui/ring'
 import { Screen } from '@/ui/screen'
 import { Signup } from './signup'
-
-export const metadata: Metadata = { title: 'Event' }
 
 export default async function EventPage({ params, searchParams }: PageProps<'/events/[id]'>) {
   const [{ id }, query] = await Promise.all([params, searchParams])
