@@ -4,7 +4,7 @@
 # It needs no DDEV, network or database: it lists and splits tests, reads the
 # usage text, and merges small JUnit files it writes itself. It also runs php.sh
 # for real, with stand-ins for php, curl, docker and ddev, so the run steps
-# (set-up, stop signals, report) are checked. It never runs PHPUnit or the real
+# (set-up, stop signals, report) are checked. It never runs PHPUnit or core's
 # test bootstrap, and writes only under its own temp folder and test-results/php/.
 #
 # Usage: bash scripts/test/tests/php.test.sh
@@ -348,6 +348,7 @@ if [ "${1:-}" = -r ]; then
     echo $$ >>"@PIDS@"
   fi
   printf 'warm\n' >>"$S/calls"
+  [ -f "$S/warm.real" ] && exec "@REAL_PHP@" "$@"
   [ -f "$S/warm.sleep" ] && exec sleep "$(cat "$S/warm.sleep")"
   exit "$(cat "$S/warm.rc" 2>/dev/null || echo 0)"
 fi
@@ -441,6 +442,32 @@ STANDIN
   check "a failed warm-up still reports every selected unit as not finished" bash -c '
     [ "$1" -eq 1 ] && ! grep -q "^run" "$2/calls" && [ "$3" = "$4" ] && grep -q "RunUnitTest.php did not finish" "$4"' \
     _ "$RUN_RC" "$STUB" "$(last_line warmfail)" "$(report_of warmfail)"
+
+  # The warm-up against small stand-in bootstraps, run by the real php in a copy
+  # of the runner: the two copies are required only where core writes them.
+  MINI="$WORK/mini"
+  mkdir -p "$MINI/scripts/test" "$MINI/html/core/tests" "$MINI/html/sites" "$MINI/tests/phpunit" "$MINI/html/modules/custom/m/tests/src/Unit"
+  cp "$PHP_SH" "$MERGE" "$MINI/scripts/test/"
+  cp "$REPO/$UNIT_FIX" "$MINI/html/modules/custom/m/tests/src/Unit/"
+  mini_run() { # case, bootstrap body; sets RUN_RC
+    stub_reset
+    : >"$STUB/warm.real"
+    rm -rf "$MINI/html/sites/simpletest"
+    printf '<?php\n%s\n' "$2" >"$MINI/html/core/tests/bootstrap.php"
+    (cd "$MINI" && PATH="$SBIN:$PATH" PHP_STUB_DIR="$STUB" PHP_TEST_PARALLEL=1 \
+      bash scripts/test/php.sh --direct --run-id "$1" --kind unit html/modules/custom/m) >"$WORK/out-$1.txt" 2>&1
+    RUN_RC=$?
+  }
+  writer='final class ClassWriter { public static function mutateTestBase(array $f): void { $d = dirname(__DIR__, 2) . "/sites/simpletest"; mkdir($d); foreach ($f as $n) { file_put_contents("$d/$n", "x"); } } }'
+  mini_run mini-none '$ready = TRUE;'
+  check "a bootstrap that writes no copies (Drupal 11.4) lets the tests run" bash -c '[ "$1" -eq 0 ] && grep -q "^run" "$2/calls"' _ "$RUN_RC" "$STUB"
+  mini_run mini-both "$writer ClassWriter::mutateTestBase(['Assert.php', 'TestCase.php']); chdir(dirname(__DIR__, 2));"
+  check "a bootstrap that writes both copies (Drupal 10) lets the tests run" bash -c '[ "$1" -eq 0 ] && grep -q "^run" "$2/calls"' _ "$RUN_RC" "$STUB"
+  mini_run mini-one "$writer ClassWriter::mutateTestBase(['Assert.php']);"
+  check "a bootstrap that should write both copies and misses one stops the run" bash -c '
+    [ "$1" -eq 1 ] && ! grep -q "^run" "$2/calls" && grep -q "did not write .*/TestCase.php" "$3"' _ "$RUN_RC" "$STUB" "$WORK/out-mini-one.txt"
+  mini_run mini-broken 'throw new Exception("broken bootstrap");'
+  check "a bootstrap that fails stops the run" bash -c '[ "$1" -eq 1 ] && ! grep -q "^run" "$2/calls" && grep -q "broken bootstrap" "$3"' _ "$RUN_RC" "$STUB" "$WORK/out-mini-broken.txt"
 
   # Helpers for the signal cases.
   not_alive() { ! alive "$1"; }
