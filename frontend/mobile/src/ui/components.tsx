@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   side: { flexGrow: 0, flexShrink: 0, flexBasis: '42%', backgroundColor: stage.bg },
   above: { position: 'absolute', top: -1000, left: 0, right: 0, height: 1000, backgroundColor: stage.bg },
   stage: { backgroundColor: stage.bg, paddingHorizontal: space.md, paddingBottom: space.lg },
-  stageWide: { flexGrow: 1, justifyContent: 'center', padding: space.xl },
+  stageWide: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.xl, paddingBottom: space.xl },
   stageInner: { width: '100%', maxWidth: 608, alignSelf: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 88, paddingVertical: 12, borderRadius: radius.card },
   rowPressed: { backgroundColor: color.tint, transform: [{ scale: 0.98 }] },
