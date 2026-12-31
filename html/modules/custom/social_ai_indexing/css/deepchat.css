@@ -282,3 +282,22 @@
     margin: 0;
   }
 }
+
+/*
+ * "Post" stands beside "who can see it" on a phone, not at the right edge,
+ * so the round button never covers it, wherever the page is scrolled. Its
+ * margin keeps the button's column free; where the row is too short for all
+ * of it, "Post" goes to the start of the next line.
+ */
+@media (max-width: 599px) {
+  form.form--post-create {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  form.form--post-create .field--name-field-post-visibility {
+    flex: 0 1 auto;
+  }
+  form.form--post-create > .form-submit {
+    margin-inline: 0 40px;
+  }
+}

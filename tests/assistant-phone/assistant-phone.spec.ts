@@ -278,6 +278,20 @@ test.describe('the assistant button at 390 stays in the corner', () => {
   }
 });
 
+for (const width of [390, 320]) {
+  test(`"Post" stays out of the button's column at ${width} (member)`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { ...PHONE, width }, storageState: await signIn(browser, 'member') });
+    const page = await context.newPage();
+    await page.goto(`${BASE}/stream`);
+    await settle(page);
+    const post = page.locator('form.form--post-create > .form-submit');
+    await expect(post).toBeVisible();
+    const [postBox, button] = [(await post.boundingBox())!, (await page.locator(BUTTON).boundingBox())!];
+    await context.close();
+    expect(postBox.x + postBox.width, 'wherever the page is scrolled, the button can not cover "Post"').toBeLessThanOrEqual(button.x);
+  });
+}
+
 test('the button opens and closes the assistant at 390 (member)', async ({ browser }) => {
   const p = PAGES.find((x) => x.who === 'member')!;
   const context = await browser.newContext({ viewport: PHONE, storageState: await signIn(browser, 'member') });
