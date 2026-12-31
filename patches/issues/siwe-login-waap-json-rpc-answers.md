@@ -38,4 +38,4 @@ The connector library gets a new version (`1.x` to `1.1`), so a returning browse
 
 ## Remaining tasks
 
-- WaaP refuses `eth_getTransactionCount`, `eth_getBlockByNumber` and the fee reads as not implemented. The fund set-up doesn't need them.
+- WaaP refuses `eth_getTransactionCount`, `eth_getBlockByNumber` and the fee reads as not implemented. The fund set-up works without them: when the receipt isn't there on the first look, ethers asks for the transaction count and gives up, and the page leaves the check to the site, which reads the public record itself.

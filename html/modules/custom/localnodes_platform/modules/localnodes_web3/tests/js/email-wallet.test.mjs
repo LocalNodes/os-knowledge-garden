@@ -123,16 +123,17 @@ const HTML = `<!doctype html><html><head>
 </main></body></html>`;
 
 // Runs in the page after ethers, before every other script.
-function setUp({ connector, proven, onSwitch, codeRead, fundExists, safe, recipient, extensionAccount, deployment, libraries }) {
+function setUp({ connector, proven, onSwitch, codeRead, fundExists, receiptReady, safe, recipient, extensionAccount, deployment, libraries }) {
   const key = window.ethers.Wallet.createRandom();
   const abi = window.ethers.AbiCoder.defaultAbiCoder();
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   const contracts = [safe, deployment.safeProxyFactory, deployment.safeSingleton, deployment.fallbackHandler, ...libraries];
   const HASH = '0x' + 'ab'.repeat(32);
   const BLOCK = '0x' + 'cd'.repeat(32);
-  const looked = new Set();
+  const looked = new Set(receiptReady ? ['eth_getTransactionReceipt'] : []);
   let block = 16;
-  // Neither is there on the first look, as on a real network.
+  // Neither is there on the first look, as on a real network, unless the test
+  // asks for a receipt that is.
   const found = (method, params, what, value) => {
     if (!wallet.sent || params[0] !== HASH || !looked.has(method)) {
       looked.add(method);
@@ -250,7 +251,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function open(t, { connector = true, proven = true, onSwitch = 'follow', codeRead = 'works', fundExists = false } = {}) {
+async function open(t, { connector = true, proven = true, onSwitch = 'follow', codeRead = 'works', fundExists = false, receiptReady = false } = {}) {
   const page = await browser.newPage();
   t.after(() => page.close());
   page.setDefaultTimeout(20000);
@@ -263,7 +264,7 @@ async function open(t, { connector = true, proven = true, onSwitch = 'follow', c
   });
   await page.goto(SITE + '/');
   await page.addScriptTag({ url: '/ethers.umd.min.js' });
-  await page.evaluate(setUp, { connector, proven, onSwitch, codeRead, fundExists, safe: SAFE_ADDRESS, recipient: RECIPIENT, extensionAccount: EXTENSION_ACCOUNT, deployment: DEPLOYMENT, libraries: LIBRARIES });
+  await page.evaluate(setUp, { connector, proven, onSwitch, codeRead, fundExists, receiptReady, safe: SAFE_ADDRESS, recipient: RECIPIENT, extensionAccount: EXTENSION_ACCOUNT, deployment: DEPLOYMENT, libraries: LIBRARIES });
   for (const name of ['signer', 'bundle', 'wallet-errors', 'flow-panel', 'wallet', 'safe-sdk-manager', 'transaction-manager', 'safe-deployment', 'treasury-deployment', 'signature-proof']) {
     await page.addScriptTag({ url: `/${name}.js` });
   }
@@ -344,13 +345,17 @@ describe('a wallet that came with email sign-in', () => {
     });
   }
 
-  it('creates a group fund and reports the transaction it sent', async (t) => {
-    const page = await open(t);
+  // ethers reads the receipt itself when it is there at once. When it isn't,
+  // ethers asks for the account's transaction count, which WaaP refuses, and
+  // the page leaves the check to the site.
+  for (const [receiptReady, title] of [[true, 'ethers reads the receipt'], [false, 'the receipt comes later']]) it(`creates a group fund and reports the transaction it sent: ${title}`, async (t) => {
+    const page = await open(t, { receiptReady });
     await createFund(page);
     const panel = page.locator('#safe-deployment-status-container');
     await panel.getByText(/The group fund is ready|Something went wrong|couldn't confirm|different network/).first().waitFor();
     assert.match(await panel.innerText(), /The group fund is ready\./);
-    const { chain, opened, posted, address } = await state(page);
+    const { log, chain, opened, posted, address } = await state(page);
+    assert.equal(log.includes('eth_getTransactionCount'), !receiptReady);
     const { sent, fundAddress } = await page.evaluate(() => ({ sent: window.emailWallet.sent, fundAddress: window.emailWallet.fundAddress }));
     assert.equal(chain, '0xaa36a7');
     assert.deepEqual(opened, []);
