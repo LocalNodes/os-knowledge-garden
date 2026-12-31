@@ -89,7 +89,8 @@ final class Votes {
       $record = $this->record($group, $account);
       foreach ($record ? $this->proposals($record) : [] as $proposal) {
         if ($this->state($proposal) === 'open') {
-          $open[] = [$group, $record, $proposal];
+          // Groups that share a fund share its votes; one is enough here.
+          $open[$proposal->id()] ??= [$group, $record, $proposal];
         }
       }
     }
@@ -98,12 +99,14 @@ final class Votes {
   }
 
   /**
-   * A vote and the group it belongs to.
+   * A vote and the groups it belongs to: more than one may share a fund.
    *
-   * @return array{0: \Drupal\group\Entity\GroupInterface, 1: \Drupal\safe_governance\Entity\GovernanceProposalInterface}|null
-   *   Not checked against anyone yet.
+   * The person's own groups come first: outsiders are told less.
+   *
+   * @return array{0: \Drupal\group\Entity\GroupInterface[], 1: \Drupal\safe_governance\Entity\GovernanceProposalInterface}|null
+   *   Not checked against the person yet.
    */
-  public function find(string $uuid): ?array {
+  public function find(string $uuid, AccountInterface $account): ?array {
     $found = $this->entities->getStorage('governance_proposal')->loadByProperties(['uuid' => $uuid]);
     $proposal = reset($found);
     if (!$proposal instanceof GovernanceProposalInterface || !self::isRead($proposal)) {
@@ -117,13 +120,15 @@ final class Votes {
       'plugin_id' => 'group_safe_account:safe_account',
       'entity_id' => $record->getSafeAccountId(),
     ]);
+    $groups = [];
     foreach ($links as $link) {
       $group = $link->getGroup();
       if ($group && (int) $this->membership->readyRecord($group)?->id() === (int) $record->id()) {
-        return [$group, $proposal];
+        $groups[] = $group;
       }
     }
-    return NULL;
+    usort($groups, static fn (GroupInterface $a, GroupInterface $b): int => (bool) $b->getMember($account) <=> (bool) $a->getMember($account));
+    return $groups ? [$groups, $proposal] : NULL;
   }
 
   /**

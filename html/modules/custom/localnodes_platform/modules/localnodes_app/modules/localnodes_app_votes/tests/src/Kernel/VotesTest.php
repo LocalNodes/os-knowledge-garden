@@ -188,9 +188,9 @@ final class VotesTest extends GovernanceGroupKernelTestBase {
 
   public function testOnlySomeoneWhoMaySeeVotesSeesThem(): void {
     $proposal = $this->proposal();
-    [$group, $found] = $this->votes()->find($proposal->uuid());
-    $this->assertSame([(int) $this->group->id(), $proposal->id()], [(int) $group->id(), $found->id()]);
-    $this->assertNull($this->votes()->find('00000000-0000-4000-8000-000000000000'));
+    [$groups, $found] = $this->votes()->find($proposal->uuid(), $this->ana);
+    $this->assertSame([[(int) $this->group->id()], $proposal->id()], [array_map(static fn ($group): int => (int) $group->id(), $groups), $found->id()]);
+    $this->assertNull($this->votes()->find('00000000-0000-4000-8000-000000000000', $this->ana));
 
     foreach ($this->entityTypeManager->getStorage('group_role')->loadMultiple() as $role) {
       $role->revokePermission('view group votes')->save();
@@ -204,7 +204,7 @@ final class VotesTest extends GovernanceGroupKernelTestBase {
     $proposal = $this->proposal();
     $this->record->set('status', SafeGovernanceInterface::STATUS_DRAFT)->save();
     $this->assertNull($this->votes()->ofGroup($this->group, $this->ana, NULL));
-    $this->assertNull($this->votes()->find($proposal->uuid()));
+    $this->assertNull($this->votes()->find($proposal->uuid(), $this->ana));
   }
 
   public function testTheFirstScreenGetsOpenVotesOnly(): void {
@@ -213,6 +213,19 @@ final class VotesTest extends GovernanceGroupKernelTestBase {
     $this->proposal(['title' => 'Next week', 'voting_start' => $this->now + 60]);
     $this->proposal($this->ended());
     $this->assertSame(['Sooner', 'Later'], array_column($this->votes()->open([$this->group], $this->ana), 'title'));
+  }
+
+  public function testGroupsThatShareAFundShareItsVotes(): void {
+    $other = $this->entityTypeManager->getStorage('group')->create(['type' => self::GROUP_TYPE, 'label' => 'Second', 'uid' => $this->outsider->id()]);
+    $other->save();
+    $this->container->get('group_treasury.treasury_service')->addTreasury($other, $this->safe);
+    $proposal = $this->proposal();
+
+    $other->addMember($this->outsider);
+    $ids = fn (UserInterface $who): array => array_map(static fn ($group): int => (int) $group->id(), $this->votes()->find($proposal->uuid(), $who)[0]);
+    $this->assertSame([(int) $this->group->id(), (int) $other->id()], $ids($this->ana));
+    $this->assertSame([(int) $other->id(), (int) $this->group->id()], $ids($this->outsider));
+    $this->assertCount(1, $this->votes()->open([$this->group, $other], $this->ana));
   }
 
   private function votes(): Votes {

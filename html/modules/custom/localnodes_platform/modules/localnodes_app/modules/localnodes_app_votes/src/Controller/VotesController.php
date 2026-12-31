@@ -48,11 +48,18 @@ final class VotesController extends ControllerBase {
 
   public function vote(string $uuid): JsonResponse {
     return $this->signedIn(function () use ($uuid): ?array {
-      $found = Uuid::isValid($uuid) ? $this->votes->find($uuid) : NULL;
-      if (!$found || !$this->views->mayView($found[0], $this->currentUser())) {
+      $found = Uuid::isValid($uuid) ? $this->votes->find($uuid, $this->currentUser()) : NULL;
+      if (!$found) {
         return NULL;
       }
-      return $this->votes->vote($found[0], $found[1], $this->currentUser());
+      [$groups, $proposal] = $found;
+      foreach ($groups as $group) {
+        $vote = $this->views->mayView($group, $this->currentUser()) ? $this->votes->vote($group, $proposal, $this->currentUser()) : NULL;
+        if ($vote) {
+          return $vote;
+        }
+      }
+      return NULL;
     });
   }
 
