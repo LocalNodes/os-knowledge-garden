@@ -1,8 +1,10 @@
-import { votesCast } from './rules'
-import type { EventSummary, VoteSummary } from './types'
+import type { Choice, EventSummary, VoteSummary } from './types'
 
 /** A place in a ring: someone else's, the person's own, or one still open. */
 export type Seat = 'taken' | 'you' | 'open'
+
+/** A place in a vote's ring: a vote and what it was, the person's own, or one still needed. */
+export type VoteSeat = Choice | `your-${Choice}` | 'open'
 
 /** More circles than this run into each other. */
 export const MOST_SEATS = 16
@@ -21,12 +23,53 @@ export function eventSeats({ attendeeCount, spotsLeft, signup }: Pick<EventSumma
   return fill(people, people + Math.max(spotsLeft ?? 0, 0), going)
 }
 
-/** The votes cast, with an open place for each one still needed. Unread results show only the person's own. */
-export function voteSeats({ results, yourVote }: Pick<VoteSummary, 'results' | 'yourVote'>): Seat[] {
-  const voted = yourVote !== null
-  if (results === null) return voted ? ['you'] : []
-  const cast = Math.max(votesCast(results), voted ? 1 : 0)
-  return fill(cast, Math.max(cast, results.needed), voted)
+const CHOICES = ['for', 'against', 'abstain'] as const
+
+/**
+ * The votes cast, side by side by choice, with an open place for each one still needed.
+ *
+ * A bigger vote is drawn in proportion. Unread results show only the person's own vote.
+ */
+export function voteSeats({ results, yourVote }: Pick<VoteSummary, 'results' | 'yourVote'>): VoteSeat[] {
+  if (results === null) return yourVote ? [`your-${yourVote}`] : []
+  // The person's own vote may not be in the count yet.
+  const votes = CHOICES.map((choice) => Math.max(results[choice], choice === yourVote ? 1 : 0)) as [number, number, number]
+  const cast = votes[0] + votes[1] + votes[2]
+  const shown = inProportion([...votes, Math.max(results.needed - cast, 0)])
+  return [
+    ...CHOICES.flatMap((choice, i) =>
+      Array.from({ length: shown[i]! }, (_, n) => (choice === yourVote && n === shown[i]! - 1 ? (`your-${choice}` as const) : choice)),
+    ),
+    ...Array.from({ length: shown[3]! }, () => 'open' as const),
+  ]
+}
+
+/** For, against, abstain and open places, brought down to what a ring holds. */
+function inProportion(real: number[]): number[] {
+  const all = real.reduce((sum, n) => sum + n, 0)
+  if (all <= MOST_SEATS) return real
+  const exact = real.map((n) => (n / all) * MOST_SEATS)
+  // Whatever is there at all is seen.
+  const shown = exact.map((n) => (n > 0 ? Math.max(Math.floor(n), 1) : 0))
+  /** The one that is furthest from its share, too low (1) or too high (-1). */
+  const furthest = (way: 1 | -1, among: number[]) =>
+    among.reduce((best, i) => ((exact[i]! - shown[i]!) * way > (exact[best]! - shown[best]!) * way ? i : best))
+  const sum = () => shown.reduce((total, n) => total + n, 0)
+  const some = () => [0, 1, 2, 3].filter((i) => shown[i]! > 1)
+  while (sum() < MOST_SEATS) shown[furthest(1, [0, 1, 2, 3].filter((i) => real[i]! > 0))]!++
+  while (sum() > MOST_SEATS) shown[furthest(-1, some())]!--
+  // A close vote is not a tie.
+  if (real[0] !== real[1] && shown[0] === shown[1]) {
+    const [ahead, behind] = real[0]! > real[1]! ? [0, 1] : [1, 0]
+    shown[ahead]!++
+    shown[shown[behind]! > 1 ? behind : furthest(-1, some().filter((i) => i !== ahead))]!--
+  }
+  // And a tie is one. An odd place left over goes to the rest, which is there, or both would have eight.
+  if (real[0] === real[1] && shown[0] !== shown[1]) {
+    shown[shown[0]! > shown[1]! ? 0 : 1]!--
+    shown[furthest(1, [2, 3].filter((i) => real[i]! > 0))]!++
+  }
+  return shown
 }
 
 function fill(people: number, places: number, own: boolean): Seat[] {

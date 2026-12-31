@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 
-import { seatAt, type Seat } from '@/api';
+import { seatAt, type Seat, type VoteSeat } from '@/api';
 
 import { Icon } from './icon';
 import { native, settling, useAnimatedValue, useMotion } from './motion';
 import { color, duration, font, stage } from './theme';
 
 interface Props {
-  seats: Seat[];
+  seats: (Seat | VoteSeat)[];
   size: number;
   /** What the people gather around, such as a day and month. */
   label?: { day: string; month: string };
@@ -32,6 +32,7 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
 
   const small = size < 100;
   const person = onStage ? stage.person : color.primary;
+  const standout = onStage ? stage.text : stage.bg;
   const field = onStage ? stage.bg : color.surface;
   const line = size * 0.022;
   const seat = size * (seats.length > 16 ? 0.07 : 0.13);
@@ -58,7 +59,10 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
         ]}
       />
       {seats.map((kind, index) => {
-        const own = kind === 'you';
+        const own = kind.startsWith('you');
+        const vote = kind.replace('your-', '');
+        const open = kind === 'open';
+        const edge = own || open || (vote === 'against' && !onStage);
         const across = own ? seat * (small ? 1.25 : 1.4) : seat;
         const { x, y } = seatAt(index, seats.length, size);
         const from = (at: number) => opened.interpolate({ inputRange: [0, 1], outputRange: [(size / 2 - at) * 0.7, 0] });
@@ -72,14 +76,28 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
               {
                 left: x - across / 2,
                 top: y - across / 2,
-                backgroundColor: own ? (onStage ? stage.text : stage.bg) : kind === 'open' ? field : person,
-                borderWidth: own || kind === 'open' ? Math.max(line, 1.5) : 0,
-                borderColor: own ? field : person,
+                backgroundColor:
+                  kind === 'you'
+                    ? standout
+                    : open
+                      ? field
+                      : vote === 'against' || vote === 'abstain'
+                        ? voteColor[vote]
+                        : person,
+                borderWidth: edge ? Math.max(line, 1.5) : 0,
+                // Amber on white needs an edge to be seen.
+                borderColor: kind === 'you' ? field : own ? standout : open ? person : color.text,
                 opacity: own && arriving ? 0 : opened,
                 transform: [{ translateX: from(x) }, { translateY: from(y) }],
               },
             ]}>
-            {own && !small ? <Icon name="check" size={across * 0.6} color={onStage ? stage.bg : stage.text} /> : null}
+            {small ? null : vote === 'against' ? (
+              <View style={{ width: across * 0.45, height: across * 0.13, backgroundColor: stage.bg }} />
+            ) : vote === 'abstain' ? (
+              <View style={[round(across * 0.3), { backgroundColor: stage.bg }]} />
+            ) : own ? (
+              <Icon name="check" size={across * 0.6} color={kind === 'you' && !onStage ? stage.text : stage.bg} />
+            ) : null}
           </Animated.View>
         );
       })}
@@ -100,6 +118,9 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
     </View>
   );
 }
+
+/** Beside the marks on a big ring and the words next to every ring, never the only sign of a choice. */
+export const voteColor = { for: color.primary, against: color.highlight, abstain: color['border-control'] } as const;
 
 function round(across: number) {
   return { width: across, height: across, borderRadius: across / 2 };

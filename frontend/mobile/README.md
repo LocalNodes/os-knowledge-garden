@@ -57,6 +57,8 @@ It is called Joined up: people gathered around one thing, drawn from the LocalNo
 - The ring is for people around one thing: an event, a group or a vote, later an approval. Feeds, documents,
   lists and forms stay plain.
 - A ring always shows real numbers, and the words beside it say the same, because screen readers skip the ring.
+- A vote's ring shows each choice: plain for, amber with a bar against, gray with a dot abstaining, open for votes still
+  needed. Your own is bigger, with an edge. The bars below it use the same colors.
 - One ring opens per screen. A ring you press travels to its page instead. The only other big motion is the sign-up.
 - From 900 points wide the teal stage stands beside the content.
 
