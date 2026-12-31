@@ -1,19 +1,20 @@
 import type { ReactNode } from 'react'
-import type { Comment, Commentable, CommunityApi, EventSummary, FeedItem, GroupSummary, Page, Post, TopicSummary } from '@shared'
+import type { Comment, Commentable, CommunityApi, EventSummary, FeedItem, GroupSummary, Page, Post, TopicSummary, VoteSummary } from '@shared'
 import { CommentRows } from './comments'
 import { EventRows } from './events'
 import { GroupRows } from './groups'
 import { ItemRows } from './items'
 import { More } from './more'
+import { VoteRows } from './votes'
 
 /** Which long list this is, as the browser sends it back to get the next part. */
 export type Listing =
   | { of: 'feed' }
   | { of: 'groups' | 'events' | 'topics'; words: string }
-  | { of: 'group-topics' | 'group-posts'; id: string }
+  | { of: 'group-topics' | 'group-posts' | 'group-votes'; id: string }
   | { of: 'comments'; on: Commentable; id: string; canComment: boolean }
 
-type Listed = FeedItem | GroupSummary | EventSummary | TopicSummary | Post | Comment
+type Listed = FeedItem | GroupSummary | EventSummary | TopicSummary | Post | VoteSummary | Comment
 
 export function askFor(api: CommunityApi, listing: Listing, after?: string): Promise<Page<Listed>> {
   switch (listing.of) {
@@ -29,6 +30,8 @@ export function askFor(api: CommunityApi, listing: Listing, after?: string): Pro
       return api.groupTopics(listing.id, after)
     case 'group-posts':
       return api.groupPosts(listing.id, after)
+    case 'group-votes':
+      return api.groupVotes(listing.id, after)
     case 'comments':
       return api.comments(listing.on, listing.id, after)
   }
@@ -47,6 +50,8 @@ export function rowsOf(listing: Listing, items: Listed[], later: boolean): React
       return <ItemRows items={(items as TopicSummary[]).map((topic) => ({ kind: 'topic', at: topic.postedAt, topic }))} inGroup={listing.of === 'group-topics'} />
     case 'group-posts':
       return <ItemRows items={(items as Post[]).map((post) => ({ kind: 'post', at: post.postedAt, post }))} inGroup />
+    case 'group-votes':
+      return <VoteRows votes={items as VoteSummary[]} inGroup />
     case 'comments':
       return <CommentRows comments={items as Comment[]} about={listing} later={later} />
   }

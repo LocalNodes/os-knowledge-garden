@@ -1,0 +1,31 @@
+# Reading a group's votes. As in localnodes_app, the controller answers every
+# refusal itself and nothing may be cached.
+localnodes_app_votes.open_votes:
+  path: '/api/app/v1/votes'
+  defaults:
+    _controller: '\Drupal\localnodes_app_votes\Controller\VotesController::openVotes'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app_votes.group_votes:
+  path: '/api/app/v1/groups/{uuid}/votes'
+  defaults:
+    _controller: '\Drupal\localnodes_app_votes\Controller\VotesController::groupVotes'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app_votes.vote:
+  path: '/api/app/v1/votes/{uuid}'
+  defaults:
+    _controller: '\Drupal\localnodes_app_votes\Controller\VotesController::vote'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE

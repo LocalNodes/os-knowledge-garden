@@ -47,6 +47,19 @@ export function ago(iso: string, now = Date.now()): string {
   return new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC', ...(!thisYear && { year: 'numeric' }) }).format(clock(iso))
 }
 
+/** How far off a moment is, such as 'in 3 days', or the past as `ago` says it. */
+export function ahead(iso: string, now = Date.now()): string {
+  const minutes = Math.ceil((Date.parse(iso) - now) / 60_000)
+  if (minutes <= 0) return ago(iso, now)
+  const count = (n: number, unit: string) => `in ${n} ${unit}${n === 1 ? '' : 's'}`
+  if (minutes < 60) return count(minutes, 'minute')
+  if (minutes < 48 * 60) return count(Math.floor(minutes / 60), 'hour')
+  return count(Math.floor(minutes / (24 * 60)), 'day')
+}
+
+/** A moment by the person's own clock, such as 'Sun, Jan 3, 6:00 PM'. */
+export const moment = (iso: string) => startsShort({ startsAt: iso, allDay: false })
+
 const TEN_MONTHS = 300 * 86_400_000
 
 /** When an event starts, short enough for a list. Names the year only when it is far off. */
