@@ -8,6 +8,7 @@ use Drupal\Component\Serialization\Json;
 use Drupal\consumers\Entity\Consumer;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Form\FormState;
+use Drupal\Core\PageCache\ResponsePolicyInterface;
 use Drupal\Core\PathProcessor\InboundPathProcessorInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Routing\RouteSubscriberBase;
@@ -180,54 +181,21 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
   }
 
   /**
-   * Signing in on the app's page is the agreement: once, for that request.
+   * However the person signed in, the app's question is asked.
    */
-  public function testSigningInForTheAppIsNotAskedAgain(): void {
+  public function testSigningInNeverAnswersTheAppsQuestion(): void {
     $ask = $this->ask(PhoneApp::CLIENT_ID);
-    $other = $this->ask(PhoneApp::CLIENT_ID, 'b');
-    $page = static fn (string $path, ?string $to): string => 'http://localhost' . $path . '?' . http_build_query(['destination' => $to]);
-    $signed_in = function () use ($ask): Session {
-      $session = $this->browser($ask);
-      $this->landing($session, 'user.login', $ask);
-      return $session;
-    };
-    $session = $signed_in();
-    $this->assertStringStartsWith(PhoneApp::REDIRECT . '?code=', $this->authorize($session, $ask));
-    $this->assertNull($this->authorize($session, $ask), 'It counts once.');
-
-    $this->assertNull($this->authorize($signed_in(), $other), 'Another request is asked.');
-    $late = $signed_in();
-    $late->set('localnodes_app_sign_in.agreed', ['time' => $late->get('localnodes_app_sign_in.agreed')['time'] - 301] + $late->get('localnodes_app_sign_in.agreed'));
-    $this->assertNull($this->authorize($late, $ask), 'Five minutes later it is asked.');
-    $this->assertNull($this->authorize(new Session(new MockArraySessionStorage()), $ask), 'Someone signed in already is asked.');
-
-    // The sign-in button posts from the page it is on, and only the page that
-    // said what the app may do counts.
-    foreach ([
-      [$page('/user/login', $ask), TRUE],
-      [$page('/user/login', $other), FALSE],
-      [$page('/user/login', '/node/5'), FALSE],
-      [$page('/user/register', $ask), FALSE],
-      [str_replace('localhost', 'evil.example', $page('/user/login', $ask)), FALSE],
-      ['http://localhost/user/login?manager=1', FALSE],
-      [NULL, FALSE],
-    ] as [$from, $agreed]) {
-      $session = $this->browser($ask);
-      $this->landing($session, 'siwe_login.verify', NULL, $from);
-      $this->assertSame($agreed, $this->authorize($session, $ask) !== NULL, (string) $from);
+    $login = 'http://localhost/user/login?' . http_build_query(['destination' => $ask]);
+    foreach (['user.login', 'siwe_login.verify', 'siwe_login.username_creation_form', 'siwe_login.email_verification_confirm', 'user.reset.login'] as $route) {
+      foreach ([NULL, $ask] as $destination) {
+        $session = $this->browser($ask);
+        $this->landing($session, $route, $destination, $login);
+        $this->assertStringContainsString('Continue as member', $this->question($session, $ask), $route);
+      }
     }
-
-    // Other steps lead back to the app and are asked, whatever page they were
-    // opened from: the app may have asked in another tab meanwhile.
-    foreach (['user.login', 'siwe_login.username_creation_form', 'siwe_login.email_verification_confirm', 'user.reset.login'] as $route) {
-      $session = $this->browser($ask);
-      $this->landing($session, $route);
-      $this->assertNull($this->authorize($session, $ask), $route);
-    }
-    // A later sign-in takes back an agreement that was not used.
-    $session = $signed_in();
-    $this->landing($session, 'user.login', '/node/5');
-    $this->assertNull($this->authorize($session, $ask));
+    $session = new Session(new MockArraySessionStorage());
+    $this->question($session, $ask);
+    $this->assertStringContainsString('act for you there', $this->question($session, $ask), 'Each time.');
   }
 
   /**
@@ -242,7 +210,6 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $this->assertTrue($sheet('/user/login?manager=1'));
     $this->assertFalse($sheet($this->ask('other')));
     $this->assertFalse($sheet('/user/login?destination=/node/5'));
-    // It always says what signing in there agrees to.
     $this->assertTrue($sheet('/user/login?' . http_build_query(['destination' => $app]), new Session(new MockArraySessionStorage())));
     $this->assertFalse($sheet('/user/login?manager=1', new Session(new MockArraySessionStorage())));
 
@@ -286,16 +253,10 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
   /**
    * Signing in to vote is not signing in to the app.
    */
-  public function testSigningInToVoteAgreesToNothing(): void {
+  public function testSigningInToVoteIsNotSigningInToTheApp(): void {
     $ask = $this->ask(PhoneApp::CLIENT_ID);
     parse_str((string) parse_url($ask, PHP_URL_QUERY), $words);
     $vote = '/group/12/votes/3?' . http_build_query(['sheet' => '1'] + $words);
-    foreach ([['user.login', $vote, NULL], ['siwe_login.verify', NULL, 'http://localhost/user/login?' . http_build_query(['destination' => $vote])]] as [$route, $destination, $page]) {
-      $session = $this->browser($ask);
-      $this->landing($session, $route, $destination, $page);
-      $this->assertFalse($session->has('localnodes_app_sign_in.agreed'), $route);
-      $this->assertNull($this->authorize($session, $ask), $route);
-    }
     $this->assertFalse($this->browser($vote)->has('localnodes_app_sign_in.way_back'), 'A vote leaves nothing behind.');
 
     // The two sign-in pages say different things, so neither stands in for
@@ -361,16 +322,16 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
   }
 
   /**
-   * Opens the app's address signed in: where it leads, or NULL if it asks.
+   * Opens the app's address signed in: the page that asks.
    */
-  private function authorize(Session $session, string $path): ?string {
+  private function question(Session $session, string $path): string {
     $request = Request::create($path);
     $request->setSession($session);
     $this->container->get('current_user')->setAccount($this->member);
     $response = $this->container->get('http_kernel')->handle($request);
     $this->container->get('current_user')->setAccount(new AnonymousUserSession());
-    $this->assertContains($response->getStatusCode(), [200, 302]);
-    return $response->headers->get('Location');
+    $this->assertSame(200, $response->getStatusCode());
+    return (string) $response->getContent();
   }
 
   /**
@@ -383,6 +344,8 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     parse_str((string) parse_url((string) $location, PHP_URL_QUERY), $query);
     if ($location) {
       $this->assertStringStartsWith('/user/login?', $location);
+      $stored = $this->container->get('page_cache_kill_switch')->check(new Response(), $request);
+      $this->assertSame(ResponsePolicyInterface::DENY, $stored, 'It is not kept for the next visitor.');
     }
     return $query['destination'] ?? NULL;
   }

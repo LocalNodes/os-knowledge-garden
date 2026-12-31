@@ -6,13 +6,9 @@ services:
       - { name: event_subscriber }
   localnodes_app_sign_in.way_back:
     class: Drupal\localnodes_app_sign_in\WayBack
-    arguments: ['@current_user', '@current_route_match', '@datetime.time', '@path.validator']
+    arguments: ['@current_user', '@current_route_match', '@datetime.time', '@path.validator', '@page_cache_kill_switch']
     tags:
       - { name: event_subscriber }
-  localnodes_app_sign_in.known_clients:
-    class: Drupal\localnodes_app_sign_in\KnownClients
-    decorates: simple_oauth.known_clients
-    arguments: ['@.inner', '@localnodes_app_sign_in.way_back', '@request_stack']
   cache_context.localnodes_app_sheet:
     class: Drupal\localnodes_app_sign_in\SheetCacheContext
     arguments: ['@localnodes_app_sign_in.way_back', '@request_stack']

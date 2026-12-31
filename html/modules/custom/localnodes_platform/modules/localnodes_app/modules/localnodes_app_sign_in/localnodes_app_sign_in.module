@@ -135,12 +135,15 @@ function localnodes_app_sign_in_preprocess_page(array &$variables): void {
     ],
     'user.login' => [
       'title' => t('Sign in to @site', ['@site' => \Drupal::config('system.site')->get('name')]),
-      'asks' => $sheet === WayBack::FOR_VOTE ? t('Then you can vote.') : PhoneApp::asks(),
+      'asks' => $sheet === WayBack::FOR_VOTE ? t('Then you can vote.') : t('Then you go back to the LocalNodes app.'),
     ],
     WayBack::VOTE => [
       'title' => $title(),
       // The sheet may hold another person's sign-in than the app does.
-      'asks' => t("You're signed in here as @name.", ['@name' => \Drupal::currentUser()->getDisplayName()]),
+      'asks' => t("A vote in @group. You're signed in here as @name.", [
+        '@group' => \Drupal::entityTypeManager()->getStorage('group')->load($route->getRawParameter('group'))?->label() ?? '',
+        '@name' => \Drupal::currentUser()->getDisplayName(),
+      ]),
       'back' => PhoneApp::BACK,
     ],
     default => [
