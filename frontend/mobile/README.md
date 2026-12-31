@@ -2,7 +2,8 @@
 
 The iPhone and Android app, built with Expo. After signing in there are four tabs: Home (what is next, and what is new),
 Find (groups, events and topics), New (start one of those, or a post) and You (your groups, and signing out). Groups,
-events, topics and posts have pages of their own, the last three with their comments.
+events, topics, posts and votes have pages of their own; events, topics and posts have their comments there. People can
+read a group's votes, but still cast theirs on the community's site.
 
 It opens a made-up community that talks to no server, or a real one that has the `localnodes_app_sign_in` module on. No
 live site has it on by default.
@@ -53,9 +54,11 @@ someone who just joined, it takes a build of our own.
 
 It is called Joined up: people gathered around one thing, drawn from the LocalNodes mark.
 
-- The ring is for people around one thing: an event, a group, later a decision or an approval. Feeds, documents,
+- The ring is for people around one thing: an event, a group or a vote, later an approval. Feeds, documents,
   lists and forms stay plain.
 - A ring always shows real numbers, and the words beside it say the same, because screen readers skip the ring.
+- A vote's ring shows each choice: plain for, amber with a bar against, gray with a dot abstaining, open for votes still
+  needed. Your own is bigger, with an edge. The bars below it use the same colors.
 - One ring opens per screen. A ring you press travels to its page instead. The only other big motion is the sign-up.
 - From 900 points wide the teal stage stands beside the content.
 

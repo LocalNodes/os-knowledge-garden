@@ -2,7 +2,8 @@
 
 Next.js screens over a LocalNodes community site: sign in, a first page with your next events and what's new, finding
 groups, events and topics, joining and leaving, signing up for events, comments, and adding posts, topics, events and
-groups. Votes, shared funds, organizer tools and everything else stay on the Drupal pages, and these screens link to
+groups. A group's votes and their results show here too, on a site that has `localnodes_app_votes` enabled; voting
+itself, shared funds, organizer tools and everything else stay on the Drupal pages, and these screens link to
 them.
 
 The server asks the site's `localnodes_app` endpoints as the visitor, with the visitor's own Drupal session cookie.

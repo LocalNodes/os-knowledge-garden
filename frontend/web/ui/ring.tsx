@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
-import { seatAt, type Seat } from '@shared'
+import { seatAt, type Seat, type VoteSeat } from '@shared'
 
 interface Props {
-  seats: Seat[]
+  seats: (Seat | VoteSeat)[]
   /** What the people gather around, such as a day and month. */
   label?: { day: string; month: string }
   /** The one big ring on a page: it stands on the stage and opens when the page arrives. */
@@ -29,9 +29,11 @@ export function Ring({ seats, label, big = false }: Props) {
         return (
           <g key={index} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
             {/* A new element for a new kind, so taking a place plays its own motion. */}
-            <g key={kind} className={`seat seat-${kind}`} style={from}>
-              <circle r={kind === 'you' ? seat * (big ? 1.4 : 1.25) : seat} />
-              {kind === 'you' && big && <path d="M-7 .5-2.5 5 7-4.5" />}
+            <g key={kind} className={`seat seat-${kind.replace('your-', 'yours seat-')}`} style={from}>
+              <circle r={kind.startsWith('you') ? seat * (big ? 1.4 : 1.25) : seat} />
+              {big && (kind === 'you' || kind === 'your-for') && <path d="M-7 .5-2.5 5 7-4.5" />}
+              {big && kind.endsWith('against') && <path d={`M${-seat * 0.45} 0H${seat * 0.45}`} />}
+              {big && kind.endsWith('abstain') && <path d="M0 0h.01" />}
             </g>
           </g>
         )

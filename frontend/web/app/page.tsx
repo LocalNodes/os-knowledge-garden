@@ -7,16 +7,19 @@ import { Listed, startOf } from '@/ui/lists'
 import { Heading, SignIn } from '@/ui/parts'
 import { Ring } from '@/ui/ring'
 import { Screen } from '@/ui/screen'
+import { VoteRows } from '@/ui/votes'
 
 /** Enough to see what is on without burying what's new. */
 const SHOWN = 2
 
 export default async function Home({ searchParams }: PageProps<'/'>) {
   const after = startOf(await searchParams, 'feed')
-  const found = await load((api) => Promise.all([api.myEvents(), api.feed(after)]))
+  // A site without votes, or one that can't answer, only leaves that part out.
+  const found = await load((api) => Promise.all([api.myEvents(), api.feed(after), api.openVotes().catch(() => [])]))
   if (!found) return <SignIn returnTo="/" />
 
-  const [events, feed] = found
+  const [events, feed, votes] = found
+  const waiting = votes.filter((vote) => vote.needsVote)
   // Your own next event leads; without one, the community's.
   const next = events.find((event) => event.signup.state === 'going') ?? events[0]
   const rest = events.filter((event) => event !== next).slice(0, SHOWN)
@@ -32,6 +35,12 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
         </>
       }
     >
+      {waiting.length > 0 && (
+        <section>
+          <h2>Waiting for your vote</h2>
+          <VoteRows votes={waiting} />
+        </section>
+      )}
       {rest.length > 0 && (
         <section>
           <h2>Coming up</h2>

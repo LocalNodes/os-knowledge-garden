@@ -211,3 +211,77 @@ export interface NewComment {
   text: string
   replyTo: string | null
 }
+
+export type Choice = 'for' | 'against' | 'abstain'
+
+/**
+ * Where a vote stands. Counting: voting is over and the count isn't final.
+ * It passes with at least `needed` votes, abstentions included, and more for than against.
+ */
+export type VoteState = 'upcoming' | 'open' | 'counting' | 'passed' | 'not-passed'
+
+export interface VoteResults {
+  for: number
+  against: number
+  abstain: number
+  /** How many votes it takes to count at all. */
+  needed: number
+  /** When the site last read these. */
+  asOf: string
+}
+
+/** What a passed vote pays from the group's fund. */
+export interface VotePayment {
+  /** With its currency, such as '0.05 ETH'. Null when the site can't read it. */
+  amount: string | null
+  /** Who gets it. Null with an account: nobody in the group. Null without one: only the group's members see who. */
+  to: string | null
+  /** The whole address. */
+  account: string | null
+  /** True for test money, which is worth nothing. */
+  practice: boolean
+  /** Null until the vote has passed. */
+  progress: 'waiting' | 'sending' | 'paid' | 'stopped' | null
+}
+
+export interface VoteSummary {
+  id: string
+  title: string
+  /** A payment carries itself out when it passes. A decision is only words. */
+  kind: 'payment' | 'decision'
+  group: { id: string; title: string }
+  state: VoteState
+  startsAt: string
+  endsAt: string
+  /** Null while they are being counted, or when the site couldn't read them. */
+  results: VoteResults | null
+  yourVote: Choice | null
+  /** True when it is open and this person can vote, but hasn't. */
+  needsVote: boolean
+  payment: VotePayment | null
+}
+
+/**
+ * Whether the signed-in person can vote on it.
+ *
+ * - can: may vote, or change their vote
+ * - no-wallet: has to link a wallet to their account first
+ * - not-approved: an organizer has to let them vote first
+ * - too-recent: was let in after this vote started, so can vote on the next one
+ * - members-only: isn't in the group
+ * - closed: voting isn't open
+ * - unknown: the site couldn't check
+ */
+export type VoteStanding = 'can' | 'no-wallet' | 'not-approved' | 'too-recent' | 'members-only' | 'closed' | 'unknown'
+
+export interface Vote extends VoteSummary {
+  /** Null for people outside the group too. */
+  author: Author
+  /** A sentence from the site on what happens next, such as when a payment goes out. */
+  note: string | null
+  /** Plain text; paragraphs are separated by a blank line. */
+  description: string
+  standing: VoteStanding
+  /** Its page on the community site, as a path: '/group/12/votes/3'. People vote there. */
+  page: string
+}

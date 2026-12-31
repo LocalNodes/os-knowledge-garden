@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
-import type { CommunityApi, EventSummary, GroupSummary } from '@/api';
+import type { CommunityApi, EventSummary, GroupSummary, VoteSummary } from '@/api';
 import { useSession } from '@/session';
 
 import type { Point } from './flight';
@@ -21,7 +21,7 @@ import { native, settling, useAnimatedValue, useMotion } from './motion';
 import { Ring } from './ring';
 import { duration } from './theme';
 
-type Seen = EventSummary | GroupSummary;
+export type Seen = EventSummary | GroupSummary | VoteSummary;
 type Host = ComponentRef<typeof View>;
 type Look = Pick<ComponentProps<typeof Ring>, 'seats' | 'label' | 'onStage' | 'size'>;
 
@@ -107,16 +107,17 @@ export function TravelProvider({ children }: PropsWithChildren) {
   );
 }
 
-/** What a list already knew about this event or group, until the page has loaded it. */
+/** What a list already knew about this event, group or vote, until the page has loaded it. */
 export function useSeen(kind: 'event', id: string): EventSummary | null;
 export function useSeen(kind: 'group', id: string): GroupSummary | null;
-export function useSeen(kind: 'event' | 'group', id: string): Seen | null {
+export function useSeen(kind: 'vote', id: string): VoteSummary | null;
+export function useSeen(kind: 'event' | 'group' | 'vote', id: string): Seen | null {
   const { seen } = use(TravelContext);
   const { api } = useSession();
   // Never what another account saw.
   if (seen?.item.id !== id || seen.api !== api) return null;
   // A link can carry any id, so a group's could arrive on an event's page.
-  return ('signup' in seen.item ? 'event' : 'group') === kind ? seen.item : null;
+  return ('signup' in seen.item ? 'event' : 'needsVote' in seen.item ? 'vote' : 'group') === kind ? seen.item : null;
 }
 
 /** Where something is on the screen. Answered at once, so it still holds when the press has opened the next page. */

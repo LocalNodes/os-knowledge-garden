@@ -18,6 +18,8 @@ import type {
   Topic,
   TopicSummary,
   Visibility,
+  Vote,
+  VoteSummary,
 } from './types'
 
 /** Every place this code runs has it, but the language's own library does not declare it. */
@@ -204,6 +206,60 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
   say((posts[0] as StoredPost).id, 8, 'That was me, sorry. It sticks in the cold.', BO, 0.9)
   say((rows[0] as Row).event.id, 9, 'I can bring two wheelbarrows.', MINA, 1)
 
+  const vote = (n: number, group: Group, title: string, description: string, start: number, end: number, rest: Partial<Vote>): Vote => ({
+    id: `9d1f3c44-2b1e-4c55-8a77-0d3e5f6a7a0${n}`,
+    title,
+    description,
+    kind: 'decision',
+    group: { id: group.id, title: group.title },
+    author: BO,
+    state: 'open',
+    startsAt: at(start, 9),
+    endsAt: at(end, 18),
+    results: null,
+    yourVote: null,
+    needsVote: false,
+    payment: null,
+    standing: 'closed',
+    note: null,
+    // This community has no site to vote on.
+    page: '',
+    ...rest,
+  })
+  const asOf = now.toISOString()
+  const account = (last: string) => `0x${'5e1f'.repeat(9)}${last}`
+  const votes: Vote[] = [
+    vote(1, garden, 'Buy a second water barrel', 'The first one runs dry by July. A used barrel costs this much, tap included.', -2, 3, {
+      kind: 'payment',
+      results: { for: 4, against: 1, abstain: 0, needed: 8, asOf },
+      needsVote: true,
+      payment: { amount: '0.05 ETH', to: MINA.name, account: account('a001'), practice: true, progress: null },
+      standing: 'can',
+    }),
+    vote(2, garden, 'Open the garden on Wednesdays too', 'Two of us can be there every Wednesday from four to seven.', -1, 5, {
+      author: MINA,
+      results: { for: 5, against: 2, abstain: 1, needed: 8, asOf },
+      yourVote: 'for',
+      standing: 'can',
+    }),
+    vote(3, garden, 'Pay for the new gate lock', 'The old one sticks in the cold.', -20, -13, {
+      kind: 'payment',
+      state: 'passed',
+      results: { for: 9, against: 0, abstain: 1, needed: 8, asOf },
+      yourVote: 'for',
+      payment: { amount: '0.02 ETH', to: null, account: account('b002'), practice: true, progress: 'paid' },
+    }),
+    vote(4, garden, 'Keep bees on the shed roof', 'One hive to begin with. Idris has kept bees before.', -40, -33, {
+      state: 'not-passed',
+      author: IDRIS,
+      results: { for: 4, against: 6, abstain: 0, needed: 8, asOf },
+    }),
+  ]
+  const briefVote = (v: Vote): VoteSummary => {
+    const { author: _author, description: _description, standing: _standing, note: _note, page: _page, ...summary } = v
+    return summary
+  }
+
   const talk = ({ id, group }: { id: string; group: InGroup }) => ({
     commentCount: comments.get(id)?.length ?? 0,
     canComment: group === null || isMine(group),
@@ -375,6 +431,22 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
         const comment: Comment = { id: commentId, text: text.trim(), author: ME, postedAt: now.toISOString(), replyTo }
         comments.set(id, [...all, comment])
         return { ...comment }
+      }),
+    openVotes: () => answer(() => votes.filter((v) => v.state === 'open' && isMine(v.group)).map(briefVote)),
+    groupVotes: (id, after) =>
+      answer(() => {
+        findGroup(id)
+        const here = votes.filter((v) => v.group.id === id)
+        if (here.length === 0) throw new ApiError('not-found')
+        return part(here.map(briefVote), after)
+      }),
+    vote: (id) =>
+      answer(() => {
+        const v = votes.find((x) => x.id === id)
+        if (!v) throw new ApiError('not-found')
+        if (isMine(v.group)) return { ...v }
+        const payment = v.payment && { ...v.payment, to: null, account: null }
+        return { ...v, author: null, payment, needsVote: false, standing: v.state === 'open' ? 'members-only' : 'closed' }
       }),
     createOptions: () => answer(options),
     createGroup: ({ id, title, about, visibility, join }) =>

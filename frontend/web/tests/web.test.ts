@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sessionCookie, siteFetch } from '@/lib/site-fetch'
-import { ago, startDay, startsShort, when } from '@/lib/when'
-import { attendance, firstVisibility, standing } from '@/lib/words'
+import { ago, ahead, startDay, startsShort, when } from '@/lib/when'
+import { attendance, firstVisibility, payee, standing, turnout, voteStanding } from '@/lib/words'
 
 describe('asking the site', () => {
   it('passes on the session cookie and no other', () => {
@@ -92,5 +92,30 @@ describe('attendance', () => {
     expect(attendance({ attendeeCount: 1, spotsLeft: 0 })).toBe('1 person is going, no places left.')
     expect(attendance({ attendeeCount: null, spotsLeft: 3 })).toBe('3 places left.')
     expect(attendance({ attendeeCount: null, spotsLeft: null })).toBe('')
+  })
+})
+
+describe('votes', () => {
+  const payment = { amount: '0.05 ETH', to: null, account: null, practice: true, progress: null }
+  it('counts the time left', () => {
+    const now = Date.parse('2027-01-01T00:00:00Z')
+    expect(ahead('2027-01-01T00:20:00Z', now)).toBe('in 20 minutes')
+    expect(ahead('2027-01-02T12:00:00Z', now)).toBe('in 36 hours')
+    expect(ahead('2027-01-04T00:00:00Z', now)).toBe('in 3 days')
+  })
+  it("never says a payment went out when it didn't", () => {
+    const passed = (progress: 'waiting' | 'stopped' | 'paid') =>
+      voteStanding({ state: 'passed', startsAt: '', endsAt: '', yourVote: null, needsVote: false, payment: { ...payment, progress } })
+    expect(passed('waiting')).toBe("Passed. The payment hasn't gone out yet")
+    expect(passed('stopped')).toBe("Passed, but the payment didn't go out")
+    expect(passed('paid')).toBe('Passed and paid')
+  })
+  it('says who gets paid only as far as this person may know', () => {
+    expect(payee(payment)).toBe("someone only the group's members can see")
+    expect(payee({ to: null, account: '0x1' })).toBe('an account outside the group')
+    expect(payee({ to: 'Mina', account: '0x1' })).toBe('Mina')
+  })
+  it('counts abstaining toward the votes needed', () => {
+    expect(turnout({ state: 'open', results: { for: 3, against: 1, abstain: 1, needed: 8, asOf: '' } })).toBe('5 votes so far. It needs at least 8')
   })
 })

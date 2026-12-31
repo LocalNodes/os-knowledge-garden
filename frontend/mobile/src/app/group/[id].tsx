@@ -6,7 +6,7 @@ import { memberSeats, type Group } from '@/api';
 import { loadProblem, members, membershipProblem, visibilityLabel } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { Button, LinkRow, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
-import { EventLink, PagedRows, PostLink, Rows, TopicLink } from '@/ui/lists';
+import { EventLink, PagedRows, PostLink, Rows, TopicLink, VoteLink } from '@/ui/lists';
 import { space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
 import { toApiError, useLoad } from '@/use-load';
@@ -28,6 +28,7 @@ export default function GroupScreen() {
   const { data, error, refreshing, refresh } = useLoad(load);
   const topics = usePages(useCallback((after?: string) => api.groupTopics(id, after), [api, id]));
   const posts = usePages(useCallback((after?: string) => api.groupPosts(id, after), [api, id]));
+  const votes = usePages(useCallback((after?: string) => api.groupVotes(id, after), [api, id]));
   const { site, signOut } = useSession();
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -52,6 +53,7 @@ export default function GroupScreen() {
     refresh();
     topics.refresh();
     posts.refresh();
+    votes.refresh();
   };
 
   // What the list knew fills the page until the rest is here.
@@ -69,6 +71,7 @@ export default function GroupScreen() {
         refresh();
         topics.refresh();
         posts.refresh();
+        votes.refresh();
       }}
       footer={
         data?.group.membership === 'none' ? (
@@ -111,6 +114,18 @@ export default function GroupScreen() {
               ) : null}
             </Rows>
           </View>
+          {/* A group that doesn't vote says so as not found, and then has no such part. */}
+          {votes.items || (votes.error && votes.error.kind !== 'not-found') ? (
+            <View style={{ marginTop: space.md }}>
+              <Type tone="heading">Votes</Type>
+              <PagedRows
+                pages={votes}
+                thing="votes"
+                empty="Nothing to vote on yet."
+                row={(vote) => <VoteLink key={vote.id} vote={vote} />}
+              />
+            </View>
+          ) : null}
           <View style={{ marginTop: space.md }}>
             <Type tone="heading">Topics</Type>
             <PagedRows

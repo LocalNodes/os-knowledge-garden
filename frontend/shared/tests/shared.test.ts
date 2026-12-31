@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, createClient, eventSeats, madeUpApi, memberSeats, seatAt, signupAction, spotsLeft, type HttpResponse, type SignupState } from '../src/index'
+import { ApiError, createClient, eventSeats, madeUpApi, memberSeats, seatAt, voteSeats, signupAction, spotsLeft, type Choice, type HttpResponse, type SignupState } from '../src/index'
 
 const answer = (status: number, body: unknown = {}): HttpResponse => ({
   ok: status < 300,
@@ -179,6 +179,17 @@ describe('the made-up community', () => {
     await expect(api.createTopic({ ...topic, id: ID.replace('9d', '9e'), title: ' ' })).rejects.toMatchObject({ field: 'title' })
   })
 
+  it('lists the open votes and keeps from outsiders who gets paid', async () => {
+    const api = madeUpApi()
+    const open = await api.openVotes()
+    expect(open.map(({ needsVote }) => needsVote)).toEqual([true, false])
+    const { items } = await api.groupVotes(open[0]!.group.id)
+    expect(items.map(({ state }) => state)).toEqual(['open', 'open', 'passed', 'not-passed'])
+    await api.leaveGroup(open[0]!.group.id)
+    expect(await api.openVotes()).toEqual([])
+    expect(await api.vote(open[0]!.id)).toMatchObject({ standing: 'members-only', payment: { to: null, account: null } })
+  })
+
   it('refuses everything when signed out', async () => {
     await expect(madeUpApi({ signedIn: false }).me()).rejects.toBeInstanceOf(ApiError)
   })
@@ -212,6 +223,37 @@ describe('the ring of people', () => {
     expect(drawn(1, 199)).toBe('#...............')
     expect(drawn(199, 1)).toBe('###############.')
     expect(drawn(0, 200)).toBe('................')
+  })
+
+  const drawnVotes = (yes: number, no: number, abstain: number, needed: number, yourVote: Choice | null = null) =>
+    voteSeats({ results: { for: yes, against: no, abstain, needed, asOf: '' }, yourVote })
+      .map((seat) => ({ for: '+', against: '-', abstain: '0', open: '.', 'your-for': 'F', 'your-against': 'A', 'your-abstain': 'N' })[seat])
+      .join('')
+
+  it('a vote shows each choice and the places still needed', () => {
+    expect(drawnVotes(4, 1, 0, 8)).toBe('++++-...')
+    expect(drawnVotes(2, 2, 1, 8, 'against')).toBe('++-A0...')
+    expect(drawnVotes(5, 0, 2, 5)).toBe('+++++00')
+    expect(drawnVotes(0, 0, 0, 3, 'for')).toBe('F..')
+    expect(voteSeats({ results: null, yourVote: null })).toEqual([])
+    expect(voteSeats({ results: null, yourVote: 'against' })).toEqual(['your-against'])
+  })
+
+  it('a big vote never looks tied, turned around or without a choice that is there', () => {
+    expect(drawnVotes(51, 49, 0, 50)).toBe('+++++++++-------')
+    expect(drawnVotes(199, 1, 0, 50)).toBe('+++++++++++++++-')
+    const sizes = [0, 1, 2, 3, 8, 9, 20, 21, 100, 101]
+    for (const a of sizes)
+      for (const b of sizes)
+        for (const c of sizes)
+          for (const needed of [1, 17, 150, 5000]) {
+            const seats = drawnVotes(a, b, c, needed)
+            const [yes, no, none, open] = [...'+-0.'].map((mark) => seats.split(mark).length - 1) as [number, number, number, number]
+            const places = Math.max(a + b + c, needed)
+            expect(seats).toHaveLength(Math.min(places, 16))
+            expect(Math.sign(yes - no)).toBe(Math.sign(a - b))
+            expect([yes > 0, no > 0, none > 0, open > 0]).toEqual([a > 0, b > 0, c > 0, places > a + b + c])
+          }
   })
 
   it('a big group shows as many circles as fit', () => {

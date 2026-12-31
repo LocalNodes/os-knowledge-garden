@@ -19,6 +19,12 @@ const drawn = {
       <circle cx="12" cy="9.5" r="2.3" />
     </>
   ),
+  payment: (
+    <>
+      <path d="M3 7h18v11H3z" />
+      <circle cx="12" cy="12.5" r="2.3" />
+    </>
+  ),
   people: (
     <>
       <circle cx="9" cy="8" r="3.5" />
