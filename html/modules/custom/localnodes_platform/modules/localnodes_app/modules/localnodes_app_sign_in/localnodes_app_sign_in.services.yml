@@ -4,3 +4,8 @@ services:
     arguments: ['@current_user', '@current_route_match']
     tags:
       - { name: event_subscriber }
+  localnodes_app_sign_in.way_back:
+    class: Drupal\localnodes_app_sign_in\WayBack
+    arguments: ['@current_user', '@current_route_match', '@datetime.time']
+    tags:
+      - { name: event_subscriber }

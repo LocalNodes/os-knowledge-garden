@@ -27,7 +27,10 @@ With a local Drupal site that has `localnodes_app` enabled, in two terminals:
 
 ## On a real site
 
-Not deployed anywhere yet. The site's web server has to send `/app` here and every other path to Drupal, on one domain.
-Then a session started on Drupal's sign-in page works here too.
+The site's web server has to send `/app` here, with the path left as it is, and every other path to Drupal, on one
+domain. Then a session started on Drupal's sign-in page works here too.
+
+`Dockerfile` builds the image from the repository's root. It listens on port 3000 and reads `SITE_URL` and `SITE_NAME`
+when it starts.
 
 `npm test`, `npm run typecheck` and `npm run build` run in `.github/workflows/web-app.yml`.
