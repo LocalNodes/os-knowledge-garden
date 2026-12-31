@@ -74,8 +74,14 @@ function _localnodes_app_sign_in_sheet(): ?string {
  */
 function localnodes_app_sign_in_page_attachments(array &$attachments): void {
   $attachments['#cache']['contexts'][] = 'localnodes_app_sheet';
-  if (_localnodes_app_sign_in_sheet()) {
+  $attachments['#attached']['library'][] = 'localnodes_app_sign_in/way_back';
+  if ($sheet = _localnodes_app_sign_in_sheet()) {
     $attachments['#attached']['library'][] = 'localnodes_app_sign_in/sheet';
+    // The tab remembers this one, for the ordinary pages its links lead to.
+    $attachments['#cache']['contexts'][] = 'url';
+    if ($address = \Drupal::service('localnodes_app_sign_in.way_back')->opened(\Drupal::request())) {
+      $attachments['#attached']['drupalSettings']['localnodesAppOpened'] = ['address' => $address, 'for' => $sheet];
+    }
   }
 }
 

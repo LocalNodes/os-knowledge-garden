@@ -247,6 +247,7 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
       $html = (string) $this->container->get('http_kernel')->handle(Request::create($path))->getContent();
       $this->assertStringContainsString('What it does', $html);
       $this->assertSame($shown, str_contains($html, 'Back to the group'), $path);
+      $this->assertSame($shown ? NULL : ['address' => "$vote", 'for' => 'vote'], $this->opened($html), $path);
     }
   }
 
@@ -269,6 +270,7 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
       $html = (string) $this->container->get('http_kernel')->handle(Request::create($path))->getContent();
       $this->assertStringContainsString('What it does', $html);
       $this->assertSame($shown, str_contains($html, 'Back to the group'), $path);
+      $this->assertSame($shown ? NULL : ['address' => "$payment?sheet=1", 'for' => 'payment'], $this->opened($html), $path);
     }
   }
 
@@ -354,6 +356,14 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $this->container->get('current_user')->setAccount(new AnonymousUserSession());
     $this->assertSame(200, $response->getStatusCode());
     return (string) $response->getContent();
+  }
+
+  /**
+   * What a page tells the browser tab to remember.
+   */
+  private function opened(string $html): ?array {
+    preg_match('~data-drupal-selector="drupal-settings-json"[^>]*>(.*?)</script>~s', $html, $found);
+    return Json::decode($found[1] ?? '{}')['localnodesAppOpened'] ?? NULL;
   }
 
   /**
