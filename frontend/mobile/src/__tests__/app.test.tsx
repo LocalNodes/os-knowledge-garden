@@ -13,7 +13,7 @@ jest.mock('expo-secure-store', () => {
     deleteItemAsync: jest.fn(async (key: string) => void kept.delete(key)),
   };
 });
-jest.mock('@expo-google-fonts/montserrat', () => ({ useFonts: () => [true, null] }));
+jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
 
 const SAVED = JSON.stringify({ kind: 'demo', site: 'maple-street.example' });
 const KEY = 'localnodes.session';
