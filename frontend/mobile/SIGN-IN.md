@@ -1,7 +1,8 @@
 # Phone sign-in design
 
-Status: the site's half is built, in the module `localnodes_app_sign_in`, and is off on every site. The app's half isn't
-built yet.
+Status: both halves are built. The site's is the module `localnodes_app_sign_in`, off by default; the app's is
+`src/oauth.ts` and `src/connect.ts`. They were tested together on a throwaway site on 2026-12-31. A real wallet sign-in
+and a real phone are still to be tried.
 
 ## The idea
 
@@ -41,20 +42,26 @@ new pair would live on; tokens tied to the community that issued them; a refused
 
 **Payments and votes stay on the website.** A token must never count as the wallet proof those pages ask for.
 
-## To settle before building
+## Built in the app
+
+- **Signing out while offline.** The app notes the sign-in and ends it on the site at the next start, or when the person
+  returns to the app. It holds four such notes; without room it tries once.
+- **A phone that refuses to delete the session.** The same note marks the session as signed out, so it isn't used again.
+- **Coming back by link.** A first-time member's answer can arrive from the phone's browser after the sheet has closed. The
+  app keeps `state` and the verifier for an hour, and uses each answer once.
+- **Only the refresh token is stored**, in the keychain or keystore. The access token stays in memory.
+- **The site having trouble** (5xx, no connection) never signs anyone out. Only a refusal does.
+
+## Still open
 
 1. **Coming back after sign-in.** Someone who already has an account should come back by themselves: the sign-in page
    reloads and sends them on to `/oauth/authorize`. The page's side of that was tested on 2026-12-31, a real WaaP
    sign-in was not. A first-time member goes through the email and username pages, which don't keep the return address,
    so they would have to start again from the app. "Manager sign-in" loses it too.
-2. **Signing out while offline.** The call can't go through, and the tokens live until they expire. The app has to keep
-   the refresh token and try again.
-3. **Sign-out that can't clear the phone.** If the phone refuses to delete the saved session, the app signs out only
-   until it restarts. Harmless with a made-up community; with real tokens it must be fixed first.
-4. **Redirect address.** Any app can claim `localnodes://`. PKCE stops another app from using a stolen code, and the
+2. **Redirect address.** Any app can claim `localnodes://`. PKCE stops another app from using a stolen code, and the
    Allow step stops one from signing in unseen. A verified https link is stronger, but needs a domain and the final app
    identity.
-5. **Store rules.** Apple requires an app that lets people create accounts to let them start deleting them in the app.
+3. **Store rules.** Apple requires an app that lets people create accounts to let them start deleting them in the app.
    A reviewer will also need a community to sign in to.
 
 Fine for a first version: if the answer to a refresh gets lost, the phone holds a spent refresh token and goes back to

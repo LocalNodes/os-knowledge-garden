@@ -2,7 +2,7 @@
 import { Montserrat_400Regular } from '@expo-google-fonts/montserrat/400Regular';
 import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat/600SemiBold';
 import { useFonts } from 'expo-font';
-import { Link, Stack } from 'expo-router';
+import { Link, Stack, useCanGoBack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -28,15 +28,6 @@ export default function RootLayout() {
   );
 }
 
-/** A page opened straight from a link has nothing to go back to, so it leads to Home instead. */
-const page =
-  (title: string) =>
-  ({ navigation }: { navigation: { canGoBack: () => boolean } }) => ({
-    title,
-    animation: 'fade' as const,
-    ...(navigation.canGoBack() ? {} : { headerLeft: () => <ToHome /> }),
-  });
-
 function ToHome() {
   return (
     <Link href="/" replace style={{ minHeight: touchTarget, paddingHorizontal: space.sm, lineHeight: touchTarget }}>
@@ -55,6 +46,15 @@ function Screens() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
+  const canGoBack = useCanGoBack();
+  /** These fade in, so that the ring that was pressed is the thing that moves. */
+  const page = (title: string) => ({
+    title,
+    animation: 'fade' as const,
+    // Opened straight from a link, a page has nothing to go back to, so it leads to Home instead.
+    headerLeft: canGoBack ? undefined : () => <ToHome />,
+  });
+
   if (!ready) return null;
   return (
     <Stack
@@ -68,7 +68,6 @@ function Screens() {
       }}>
       <Stack.Protected guard={api !== null}>
         <Stack.Screen name="index" options={{ title: 'Home' }} />
-        {/* These fade in, so that the ring that was pressed is the thing that moves. */}
         <Stack.Screen name="group/[id]" options={page('Group')} />
         <Stack.Screen name="event/[id]" options={page('Event')} />
       </Stack.Protected>

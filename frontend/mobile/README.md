@@ -1,7 +1,8 @@
 # LocalNodes phone app
 
 The iPhone and Android app, built with Expo. This first version has four screens (sign in, home, a group, an
-event with sign-up) and shows a made-up community. It talks to no server.
+event with sign-up). It opens a made-up community that talks to no server, or a real one that has the
+`localnodes_app_sign_in` module on. No live site has it on by default.
 
 Types, rules and the client come from [`frontend/shared`](../shared), imported through `src/api/index.ts`. Screens are
 the app's own; the website has separate ones.
@@ -16,18 +17,31 @@ npm test
 npm run bundle     # builds the iPhone and Android JavaScript, not an installable app
 ```
 
+`src/__tests__/real-site.test.tsx` runs the real screens against a throwaway Drupal site with made-up people. It is
+skipped unless you name one:
+
+```bash
+SITE_URL=http://localhost:8088 SITE_USER=alice SITE_PASS=… npx jest real-site
+```
+
+Sign-in to a real site comes back to `localnodes://sign-in`. Expo Go doesn't own that address. The iPhone and iPad sheet
+is told to wait for it, so it should work there (not yet tried on a device). On Android, and for the emailed link of
+someone who just joined, it takes a build of our own.
+
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
 | `src/app/` | One file per screen (Expo Router) |
-| `src/connect.ts` | How a person signs in and where data comes from. The only file real sign-in has to replace |
+| `src/connect.ts` | Signing in and out, what is kept on the phone, and where a session's data comes from |
+| `src/oauth.ts` | The sign-in requests, and `Keeper`, which adds the token to each request and renews it |
+| `src/phone.ts` | What sign-in needs from the phone: the browser sheet, random numbers and the network |
 | `src/use-load.ts` | Loading, refreshing and errors for every screen |
 | `src/ui/ring.tsx` | The ring of people around an event or in a group. Who sits where is in `frontend/shared` |
 | `src/ui/travel.tsx` | The ring's trip from a list to the page it opens, and what the list already knew while the page loads |
 | `src/ui/motion.tsx`, `flight.tsx` | Motion, and the circle that joins the ring at sign-up. Off when the phone asks for less motion |
 | `src/ui/theme.ts` | Colours and sizes, checked against the LocalNodes token source by a test |
-| `SIGN-IN.md` | The design for real sign-in, not built yet |
+| `SIGN-IN.md` | How real sign-in works, and what is still open |
 
 ## The look
 

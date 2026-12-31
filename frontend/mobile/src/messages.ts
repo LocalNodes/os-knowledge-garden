@@ -1,4 +1,6 @@
-import type { ApiError, EventSummary, GroupSummary, Visibility } from '@/api';
+import { ApiError, type EventSummary, type GroupSummary, type Visibility } from '@/api';
+import { StaleSignIn } from '@/connect';
+import { Declined, NoAppSignIn } from '@/oauth';
 
 export function loadProblem(error: ApiError, thing: string): { title: string; detail: string; canRetry: boolean } {
   switch (error.kind) {
@@ -11,6 +13,18 @@ export function loadProblem(error: ApiError, thing: string): { title: string; de
     default:
       return { title: 'Something went wrong', detail: `We couldn't load ${thing}.`, canRetry: true };
   }
+}
+
+export function signInProblem(error: unknown, site = 'your community'): string {
+  if (error instanceof NoAppSignIn)
+    return `${site} doesn't offer sign-in from this app. You can still use it in your browser.`;
+  if (error instanceof Declined) return "You didn't allow the app to sign you in. Press Sign in to try again.";
+  if (error instanceof StaleSignIn)
+    return 'That sign-in took too long or was already used. Press Sign in to start again.';
+  if (error instanceof ApiError && error.kind === 'offline') {
+    return `We couldn't reach ${site}. Check the address and your connection.`;
+  }
+  return "We couldn't sign you in. Nothing was saved.";
 }
 
 export function signUpProblem(error: ApiError): string {
@@ -39,8 +53,16 @@ export function members({ memberCount }: GroupSummary): string {
 }
 
 /** Who is going and what room is left, or null when the site tells neither. */
-export function attendance({ attendeeCount, spotsLeft }: Pick<EventSummary, 'attendeeCount' | 'spotsLeft'>): string | null {
-  const places = spotsLeft === null ? null : spotsLeft <= 0 ? 'No places left' : `${spotsLeft === 1 ? '1 place' : `${spotsLeft} places`} left`;
+export function attendance({
+  attendeeCount,
+  spotsLeft,
+}: Pick<EventSummary, 'attendeeCount' | 'spotsLeft'>): string | null {
+  const places =
+    spotsLeft === null
+      ? null
+      : spotsLeft <= 0
+        ? 'No places left'
+        : `${spotsLeft === 1 ? '1 place' : `${spotsLeft} places`} left`;
   if (attendeeCount === null) return places;
   const going = attendeeCount === 1 ? '1 person is going' : `${attendeeCount} people are going`;
   return places ? `${going}. ${places}` : going;
@@ -60,6 +82,11 @@ export function standing(event: EventSummary): string {
     case 'members-only':
       return 'For group members';
     case 'open':
-      return attendance({ attendeeCount: event.spotsLeft === null ? event.attendeeCount : null, spotsLeft: event.spotsLeft }) ?? 'Open';
+      return (
+        attendance({
+          attendeeCount: event.spotsLeft === null ? event.attendeeCount : null,
+          spotsLeft: event.spotsLeft,
+        }) ?? 'Open'
+      );
   }
 }

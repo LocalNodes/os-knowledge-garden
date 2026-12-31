@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { ApiError, madeUpApi, type CommunityApi } from '@/api';
-import * as connect from '@/connect';
+import * as phone from '@/phone';
 
 jest.mock('expo-secure-store', () => {
   const kept = new Map<string, string>();
@@ -14,16 +14,20 @@ jest.mock('expo-secure-store', () => {
     deleteItemAsync: jest.fn(async (key: string) => void kept.delete(key)),
   };
 });
+// The made-up community is replaced per test, so that a test can change what it answers.
+jest.mock('@/api', () => ({ ...jest.requireActual('@/api'), madeUpApi: jest.fn() }));
+jest.mock('@/phone');
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
 
 const SAVED = JSON.stringify({ kind: 'demo', site: 'maple-street.example' });
 const KEY = 'localnodes.session';
 
+const { madeUpApi: realMadeUpApi } = jest.requireActual<typeof import('@/api')>('@/api');
 let api: CommunityApi;
 
 beforeEach(async () => {
-  api = madeUpApi({ now: new Date('2027-03-01T12:00:00Z') });
-  jest.spyOn(connect, 'openApi').mockImplementation(() => api);
+  api = realMadeUpApi({ now: new Date('2027-03-01T12:00:00Z') });
+  jest.mocked(madeUpApi).mockImplementation(() => api);
   await SecureStore.deleteItemAsync(KEY);
 });
 
@@ -98,12 +102,13 @@ test('looks again after a sign-up whose answer was lost', async () => {
 });
 
 test('refuses a community it cannot open and saves nothing', async () => {
+  jest.mocked(phone.send).mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
   const user = await open('/', false);
   const field = await screen.findByLabelText('Community address');
   await user.clear(field);
   await user.type(field, 'other.example');
   await user.press(screen.getByRole('button', { name: 'Sign in' }));
-  expect(await screen.findByText(/only opens the sample community/)).toBeOnTheScreen();
+  expect(await screen.findByText(/other.example doesn't offer sign-in from this app/)).toBeOnTheScreen();
   expect(await SecureStore.getItemAsync(KEY)).toBeNull();
 });
 
@@ -115,7 +120,7 @@ test('signing out forgets the saved session', async () => {
 });
 
 test('goes to sign-in when the site says the session is over', async () => {
-  api = madeUpApi({ signedIn: false });
+  api = realMadeUpApi({ signedIn: false });
   await open();
   expect(await screen.findByText('Sign in to your community')).toBeOnTheScreen();
   expect(await SecureStore.getItemAsync(KEY)).toBeNull();
