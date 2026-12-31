@@ -2,7 +2,7 @@ import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
-import { Linking } from 'react-native';
+import { AppState } from 'react-native';
 
 import { ApiError, madeUpApi, type CommunityApi } from '@/api';
 import * as phone from '@/phone';
@@ -28,6 +28,7 @@ let api: CommunityApi;
 
 beforeEach(async () => {
   let made = 0;
+  jest.mocked(phone.openSheet).mockReset();
   jest.mocked(phone.newId).mockImplementation(() => `9d1f3c44-2b1e-4c55-8a77-0d3e5f6a7f0${++made}`);
   api = realMadeUpApi({ now: new Date('2027-03-01T12:00:00Z') });
   jest.mocked(madeUpApi).mockImplementation(() => api);
@@ -357,25 +358,163 @@ test('a vote waiting for you stands on Home and says what it pays, to whom, and 
   expect(screen.getByText(/^0x5e1f.*a001$/)).toBeOnTheScreen();
   expect(screen.getByText(/practice money/)).toBeOnTheScreen();
   expect(screen.getByText('5 votes so far. It needs at least 8')).toBeOnTheScreen();
-  expect(await screen.findByText(/You can vote on this/)).toBeOnTheScreen();
+  expect(await screen.findByText(/You can only vote in a real community/)).toBeOnTheScreen();
   // The made-up community has no site to vote on.
   expect(screen.queryByRole('button', { name: /^Vote on/ })).toBeNull();
 });
 
-test("voting opens this community's own page, and never another site's", async () => {
-  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
-  const [{ id }] = await api.openVotes();
+const onSite = (page: string) => {
   const load = api.vote;
-  api.vote = async (vote) => ({ ...(await load(vote)), page: '/group/1/votes/3' });
-  const user = await open(`/vote/${id}`);
-  await user.press(await screen.findByRole('button', { name: /^Vote on maple-street.example/ }));
-  expect(openURL).toHaveBeenCalledWith('https://maple-street.example/group/1/votes/3');
+  const answer = { page } as Partial<Awaited<ReturnType<typeof load>>>;
+  api.vote = async (id) => ({ ...(await load(id)), ...answer });
+  return answer;
+};
+/** The phone comes back to the app. */
+let wake: () => void;
+beforeEach(() => {
+  const listeners = new Set<(state: 'active') => void>();
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+    listeners.add(listener);
+    return { remove: () => void listeners.delete(listener) } as ReturnType<typeof AppState.addEventListener>;
+  });
+  wake = () => listeners.forEach((listener) => listener('active'));
+});
+const VOTE_PAGE = 'https://maple-street.example/group/1/votes/3?sheet=1';
 
-  api.vote = async (vote) => ({ ...(await load(vote)), page: '//evil.example/3' });
-  await act(async () => router.replace('/'));
+test("voting opens this community's page in the sheet, and counts only once the site has it", async () => {
+  const answer = onSite('/group/1/votes/3');
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+
+  // Closed by hand, or signed in there as someone else.
+  jest.mocked(phone.openSheet).mockResolvedValue(null);
+  await user.press(await screen.findByRole('button', { name: /^Vote\. / }));
+  expect(await screen.findByText(/We don't see your vote yet/)).toBeOnTheScreen();
+  expect(phone.openSheet).toHaveBeenLastCalledWith(VOTE_PAGE, 'localnodes://back');
+
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    Object.assign(answer, { yourVote: 'against', needsVote: false });
+    return 'localnodes://back';
+  });
+  await user.press(screen.getByRole('button', { name: /^Vote\. / }));
+  expect(await screen.findByText(/You voted Against\. You can change it/)).toBeOnTheScreen();
+  expect(screen.queryByText(/pull down to look again/)).toBeNull();
+  expect(phone.openSheet).toHaveBeenCalledTimes(2);
+});
+
+test('a vote seen only later settles the doubt for good', async () => {
+  const answer = onSite('/group/1/votes/3');
+  answer.yourVote = 'for';
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+  jest.mocked(phone.openSheet).mockResolvedValue(null);
+  await user.press(await screen.findByRole('button', { name: /^Change your vote\. / }));
+  expect(await screen.findByText(/If you just changed it/)).toBeOnTheScreen();
+
+  answer.yourVote = 'against';
+  await act(async () => wake());
+  expect(await screen.findByText(/You voted Against/)).toBeOnTheScreen();
+  expect(screen.queryByText(/If you just changed it/)).toBeNull();
+
+  // Changed back on another phone.
+  answer.yourVote = 'for';
+  await act(async () => wake());
+  expect(await screen.findByText(/You voted For/)).toBeOnTheScreen();
+  expect(screen.queryByText(/If you just changed it/)).toBeNull();
+});
+
+test('a look that hangs after voting blocks nothing, and its late answer replaces nothing', async () => {
+  onSite('/group/1/votes/3');
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+  const old = await api.vote(id);
+  let answerOld = () => {};
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    api.vote = () => new Promise((resolve) => (answerOld = () => resolve(old)));
+    return null;
+  });
+  await user.press(await screen.findByRole('button', { name: /^Vote\. / }));
+  expect(screen.queryByText(/We don't see your vote yet/)).toBeNull();
+  api.vote = async () => old;
+  await act(async () => wake());
+  expect(await screen.findByText(/We don't see your vote yet/)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^Vote\. / })).toBeEnabled();
+
+  api.vote = async () => ({ ...old, yourVote: 'against', needsVote: false });
+  await act(async () => wake());
+  await act(async () => answerOld());
+  expect(await screen.findByText(/You voted Against/)).toBeOnTheScreen();
+});
+
+test('a late answer to an ended sign-in never ends the one after it', async () => {
+  onSite('/group/1/votes/3');
+  const [{ id, group }] = await api.openVotes();
+  const user = await open('/you');
   await act(async () => router.push(`/vote/${id}`));
-  expect(await screen.findByText(/You can vote on this/)).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: /^Vote on/ })).toBeNull();
+  await screen.findByRole('button', { name: /^Vote\. / });
+  await act(async () => router.push(`/group/${group.id}`));
+  let refuse = () => {};
+  const load = api.vote;
+  api.vote = () => new Promise((_, reject) => (refuse = () => reject(new ApiError('signed-out'))));
+  await act(async () => wake());
+  api.vote = load;
+
+  await act(async () => router.dismissAll());
+  await user.press(await screen.findByRole('button', { name: 'Sign out' }));
+  await user.press(await screen.findByRole('button', { name: 'Sign in' }));
+  expect(await screen.findByText('Latest')).toBeOnTheScreen();
+  await act(async () => refuse());
+  expect(screen.getByText('Latest')).toBeOnTheScreen();
+  expect(await SecureStore.getItemAsync(KEY)).toBe(SAVED);
+});
+
+test('a page that will not open says so', async () => {
+  onSite('/group/1/votes/3');
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+  jest.mocked(phone.openSheet).mockRejectedValue(new Error('no browser'));
+  await user.press(await screen.findByRole('button', { name: /^Vote\. / }));
+  expect(await screen.findByText(/We couldn't open the page of maple-street.example/)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^Vote\. / })).toBeEnabled();
+});
+
+test.each(['//evil.example/3', '/\\evil.example', 'https://evil.example/3', '/votes/3?choice=for', '.evil.example/3'])(
+  'never opens %s to vote',
+  async (page) => {
+    onSite(page);
+    const [{ id }] = await api.openVotes();
+    await open(`/vote/${id}`);
+    expect(await screen.findByText(/You can only vote in a real community/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Vote/ })).toBeNull();
+  },
+);
+
+test('someone without a wallet links one in the same sheet', async () => {
+  const answer = onSite('/group/1/votes/3');
+  answer.standing = 'no-wallet';
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    answer.standing = 'can';
+    return null;
+  });
+  await user.press(await screen.findByRole('button', { name: 'Link a wallet' }));
+  expect(await screen.findByRole('button', { name: /^Vote\. / })).toBeOnTheScreen();
+  expect(screen.queryByText(/We don't see your vote yet/)).toBeNull();
+  expect(phone.openSheet).toHaveBeenLastCalledWith(VOTE_PAGE, 'localnodes://back');
+});
+
+test('the way back from the sheet only leads to the page before it', async () => {
+  const [{ id }] = await api.openVotes();
+  await open(`/vote/${id}`);
+  await screen.findByText(/You can only vote/);
+  await act(async () => router.push('/back'));
+  expect(await screen.findByText(/You can only vote/)).toBeOnTheScreen();
+});
+
+test('the way back leads to Home when the app was closed meanwhile', async () => {
+  await open('/back');
+  expect(await screen.findByText('Latest')).toBeOnTheScreen();
 });
 
 test('a group shows how its votes ended, and one that does not vote has no such part', async () => {
