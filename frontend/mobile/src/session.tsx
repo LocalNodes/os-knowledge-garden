@@ -34,13 +34,19 @@ export function useCommunityApi(): CommunityApi {
 export function SessionProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(true);
   const [connection, setConnection] = useState<Connection | null>(null);
+  // The connection in use right now, so that a late answer to an old one can't end it.
+  const current = useRef<Connection | null>(null);
+  const connect = useCallback((next: Connection | null) => {
+    current.current = next;
+    setConnection(next);
+  }, []);
   const leaving = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     restore()
-      .then(setConnection)
+      .then(connect)
       // An unreadable keychain means signing in again, not a stuck launch.
-      .catch(() => setConnection(null))
+      .catch(() => connect(null))
       .finally(() => setLoading(false));
     void endWaiting();
     // Someone who signed out offline is signed out on the site once the phone is back.
@@ -48,28 +54,34 @@ export function SessionProvider({ children }: PropsWithChildren) {
       if (state === 'active') void endWaiting();
     });
     return () => watch.remove();
-  }, []);
+  }, [connect]);
 
-  const signIn = useCallback(async (site: string) => {
-    // Signing out clears the phone last, and must not clear the new session.
-    await leaving.current;
-    const next = await signInTo(site);
-    if (next) setConnection(next);
-    return next !== null;
-  }, []);
+  const signIn = useCallback(
+    async (site: string) => {
+      // Signing out clears the phone last, and must not clear the new session.
+      await leaving.current;
+      const next = await signInTo(site);
+      if (next) connect(next);
+      return next !== null;
+    },
+    [connect],
+  );
 
-  const finish = useCallback(async (url: string) => {
-    await leaving.current;
-    setConnection(await finishSignIn(url));
-  }, []);
+  const finish = useCallback(
+    async (url: string) => {
+      await leaving.current;
+      connect(await finishSignIn(url));
+    },
+    [connect],
+  );
 
   const signOut = useCallback(() => {
-    if (connection) {
-      setConnection(null);
+    if (connection && current.current === connection) {
+      connect(null);
       leaving.current = forget(connection);
     }
     return leaving.current;
-  }, [connection]);
+  }, [connection, connect]);
 
   const value = useMemo(
     () => ({ loading, site: connection?.site ?? null, api: connection?.api ?? null, signIn, finish, signOut }),

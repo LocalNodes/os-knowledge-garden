@@ -1,23 +1,12 @@
-import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, StyleSheet, View } from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 
-import { voteSeats, votesCast, type Choice, type Vote, type VotePayment, type VoteResults } from '@/api';
+import { voteSeats, votesCast, type Choice, type VotePayment, type VoteResults } from '@/api';
 import { byline, choiceLabel, loadProblem, payee, price, turnout, voteStanding, votingTime } from '@/messages';
-import { useCommunityApi, useSession } from '@/session';
-import {
-  Button,
-  Fact,
-  LinkRow,
-  Loading,
-  Notice,
-  Problem,
-  StageScreen,
-  Type,
-  Waiting,
-  Where,
-  useWide,
-} from '@/ui/components';
+import { useCommunityApi } from '@/session';
+import { Ballot } from '@/ui/ballot';
+import { Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, Where, useWide } from '@/ui/components';
 import { voteColor } from '@/ui/ring';
 import { color, radius, space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
@@ -32,7 +21,7 @@ export default function VoteScreen() {
   const seen = useSeen('vote', id);
   const vote = loaded ?? (error ? null : seen);
 
-  // People vote on the site for now, so look again when they come back from there.
+  // Counts move on while the phone is away.
   useEffect(() => {
     const watch = AppState.addEventListener('change', (state) => {
       if (state === 'active') refresh();
@@ -64,7 +53,11 @@ export default function VoteScreen() {
           ) : null}
         </View>
       }
-      footer={loaded && loaded.standing !== 'closed' ? <Ballot vote={loaded} /> : null}>
+      footer={
+        loaded && loaded.standing !== 'closed' ? (
+          <Ballot vote={loaded} unchecked={error !== null} looking={refreshing} look={refresh} />
+        ) : null
+      }>
       <Stack.Screen options={{ title: vote.title, headerTitle: '' }} />
       {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
       {over ? (
@@ -135,67 +128,6 @@ function Tally({ results, yours, over }: { results: VoteResults; over: boolean; 
       </Type>
     </View>
   );
-}
-
-function Ballot({ vote }: { vote: Vote }) {
-  const { site } = useSession();
-  const [failed, setFailed] = useState(false);
-  // Only ever a page of this community, whatever the answer holds.
-  const page = site && /^\/(?![/\\])/.test(vote.page) ? `https://${site}${vote.page}` : null;
-  const onSite = (label: string) =>
-    page ? (
-      <>
-        {failed ? <Notice tone="danger">We couldn&apos;t open your browser. Go to {page}</Notice> : null}
-        <Button
-          label={label}
-          description={`${label}. Opens ${site} in your browser`}
-          onPress={() => {
-            setFailed(false);
-            Linking.openURL(page).catch(() => setFailed(true));
-          }}
-        />
-      </>
-    ) : null;
-
-  switch (vote.standing) {
-    case 'can':
-      return (
-        <>
-          <Notice tone={vote.yourVote ? 'success' : 'info'}>
-            {vote.yourVote
-              ? `You voted ${choiceLabel[vote.yourVote]}. You can change it until voting ends.`
-              : page
-                ? "Voting in the app isn't ready yet, so you vote on your community's site."
-                : 'You can vote on this. Voting in the app is on its way.'}
-          </Notice>
-          {onSite(vote.yourVote ? `Change it on ${site}` : `Vote on ${site}`)}
-        </>
-      );
-    case 'no-wallet':
-      return (
-        <>
-          <Notice>Voting needs a wallet linked to your account. It&apos;s free, and you do it once.</Notice>
-          {onSite(`Link one on ${site}`)}
-        </>
-      );
-    case 'not-approved':
-      return <Notice>You can vote once an organizer approves you.</Notice>;
-    case 'too-recent':
-      return <Notice>You were approved after this vote started, so you can vote on the next one.</Notice>;
-    case 'members-only':
-      return (
-        <>
-          <Notice>Only members of {vote.group.title} can vote.</Notice>
-          <Link href={{ pathname: '/group/[id]', params: { id: vote.group.id } }} asChild>
-            <LinkRow title="See the group" />
-          </Link>
-        </>
-      );
-    case 'unknown':
-      return <Notice>We couldn&apos;t check whether you can vote. Pull down to try again.</Notice>;
-    default:
-      return null;
-  }
 }
 
 const styles = StyleSheet.create({

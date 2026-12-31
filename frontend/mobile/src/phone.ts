@@ -18,8 +18,8 @@ export const send: Send = (url, init) => fetch(url, { ...init, redirect: 'error'
  * Opens a site's page in the phone's secure browser sheet and returns the address it sent back to the app, or null
  * when the person closed it. It shares the browser's cookies, so that a second try goes on where the first one stopped.
  */
-export async function openSheet(url: string): Promise<string | null> {
-  const result = await WebBrowser.openAuthSessionAsync(url, REDIRECT);
+export async function openSheet(url: string, back = REDIRECT): Promise<string | null> {
+  const result = await WebBrowser.openAuthSessionAsync(url, back);
   return result.type === 'success' ? result.url : null;
 }
 
