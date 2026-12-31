@@ -15,6 +15,10 @@ services:
       - '@localnodes_app.event_signup'
       - '@datetime.time'
       - '@localnodes_app.membership'
+      - '@localnodes_app.comments'
+  localnodes_app.comments:
+    class: Drupal\localnodes_app\Comments
+    arguments: ['@entity_type.manager', '@database', '@localnodes_platform.departed_author_access']
   localnodes_app.membership:
     class: Drupal\localnodes_app\Membership
     arguments:
@@ -36,3 +40,4 @@ services:
       - '@database'
       - '@lock'
       - '@social_group.set_groups_for_node_service'
+      - '@localnodes_app.comments'

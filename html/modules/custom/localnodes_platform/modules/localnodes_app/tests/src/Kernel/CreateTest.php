@@ -79,7 +79,7 @@ final class CreateTest extends AppKernelTestBase {
     $open = $this->placeWith('Hillside Builders', 'public', ['public', 'community', 'group']);
     $this->assertSame([NULL, 'Evening Hosts', 'Hillside Builders'], array_map(static fn (array $place): ?string => $place['group']['title'] ?? NULL, $this->ask($this->member, 'createOptions')['places']));
     $theirs = $this->ask($this->outsider, 'createOptions');
-    $this->assertSame([['group' => NULL, 'events' => ['public', 'community'], 'topics' => ['public', 'community']]], $theirs['places']);
+    $this->assertSame([['group' => NULL, 'events' => ['public', 'community'], 'topics' => ['public', 'community'], 'posts' => []]], $theirs['places']);
 
     $refused = fn (AccountInterface $who, array $values): array => array_slice($this->send($who, 'createTopic', $this->newTopic($values), 422), 1);
     $hidden = $refused($this->outsider, ['groupId' => $secret->uuid(), 'visibility' => 'members']);

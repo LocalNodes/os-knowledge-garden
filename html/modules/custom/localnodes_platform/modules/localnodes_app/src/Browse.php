@@ -13,6 +13,7 @@ use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Entity\GroupMembership;
 use Drupal\node\NodeInterface;
 use Drupal\social_event\Entity\Node\EventInterface;
+use Drupal\social_post\Entity\PostInterface;
 
 /**
  * The feed, and finding groups, events and topics.
@@ -100,6 +101,17 @@ final class Browse {
     return $this->pages->page(['topic' => $stream], 'DESC', $after, fn (string $kind, NodeInterface $topic): array => $this->views->topicSummary($topic, $account));
   }
 
+  /**
+   * A group's posts that the person may see, newest first.
+   */
+  public function groupPosts(AccountInterface $account, ?string $after, GroupInterface $group): array {
+    if (!$this->views->hasPosts()) {
+      return ['items' => [], 'next' => NULL];
+    }
+    $stream = ['query' => static fn (QueryInterface $query) => $query->condition('status', 1)->condition('field_recipient_group', $group->id())] + $this->posts($account);
+    return $this->pages->page(['post' => $stream], 'DESC', $after, fn (string $kind, PostInterface $post): array => $this->views->post($post, $account));
+  }
+
   private function events(AccountInterface $account): array {
     return [
       'type' => 'node',
@@ -123,8 +135,7 @@ final class Browse {
    * Posts to the whole community and to groups the person may see.
    *
    * Post queries know nothing of access, so this asks only for those the
-   * person can expect to see, and each one is still checked. Posts on
-   * someone's profile are left out: they make no sense away from it.
+   * person can expect to see, and each one is still checked.
    */
   private function posts(AccountInterface $account): array {
     $mine = array_map(static fn (GroupMembership $membership): int => (int) $membership->getGroupId(), GroupMembership::loadByUser($account)) ?: [0];
@@ -144,12 +155,7 @@ final class Browse {
               ->condition('field_visibility', [self::POST_RECIPIENT, self::POST_GROUP], 'IN')
               ->condition('field_recipient_group', $mine, 'IN')));
       },
-      'keep' => function (EntityInterface $post) use ($account): bool {
-        $recipient = $post->get('field_recipient_group');
-        $group = $recipient->entity;
-        return $post->access('view', $account)
-          && ($recipient->isEmpty() || ($group instanceof GroupInterface && $this->views->mayView($group, $account)));
-      },
+      'keep' => fn (EntityInterface $post): bool => $post instanceof PostInterface && $this->views->mayViewPost($post, $account),
     ];
   }
 

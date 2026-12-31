@@ -208,3 +208,57 @@ localnodes_app.create_topic:
     _csrf_request_header_token: 'TRUE'
   options:
     no_cache: TRUE
+
+localnodes_app.post:
+  path: '/api/app/v1/posts/{uuid}'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::post'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.group_posts:
+  path: '/api/app/v1/groups/{uuid}/posts'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::groupPosts'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.create_post:
+  path: '/api/app/v1/posts'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::createPost'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.comments:
+  path: '/api/app/v1/{kind}/{uuid}/comments'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::comments'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+    kind: 'topics|events|posts'
+  options:
+    no_cache: TRUE
+
+localnodes_app.create_comment:
+  path: '/api/app/v1/{kind}/{uuid}/comments'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::createComment'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+    kind: 'topics|events|posts'
+  options:
+    no_cache: TRUE

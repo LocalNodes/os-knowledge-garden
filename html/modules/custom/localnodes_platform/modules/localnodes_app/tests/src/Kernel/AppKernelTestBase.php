@@ -51,12 +51,14 @@ abstract class AppKernelTestBase extends GroupAccessKernelTestBase {
   }
 
   protected function ask(AccountInterface $who, string $call, ?string $uuid = NULL, int $status = 200, array $query = [], ?array $body = NULL): array {
-    foreach (['node', 'group', 'event_enrollment'] as $type) {
+    foreach (array_filter(['node', 'group', 'event_enrollment', 'comment', 'post'], $this->container->get('entity_type.manager')->hasDefinition(...)) as $type) {
       $this->container->get('entity_type.manager')->getAccessControlHandler($type)->resetCache();
     }
+    // Each call stands for a request of its own.
+    $this->container->get('entity.memory_cache')->deleteAll();
     $this->container->get('current_user')->setAccount($who);
     $controller = AppController::create($this->container);
-    $given = $uuid === NULL ? [] : [$uuid];
+    $given = $uuid === NULL ? [] : explode('/', $uuid);
     foreach ((new \ReflectionMethod($controller, $call))->getParameters() as $parameter) {
       if ((string) $parameter->getType() === Request::class) {
         $given[] = Request::create('/', 'GET', array_filter($query, static fn (mixed $value): bool => $value !== NULL), content: $body === NULL ? NULL : json_encode($body));

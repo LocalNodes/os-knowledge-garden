@@ -6,6 +6,7 @@ namespace Drupal\localnodes_app\Controller;
 
 use Drupal\Component\Uuid\Uuid;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\group\Entity\GroupInterface;
 use Drupal\localnodes_app\AppViews;
 use Drupal\localnodes_app\Browse;
@@ -111,6 +112,25 @@ final class AppController extends ControllerBase {
     });
   }
 
+  public function post(string $uuid): JsonResponse {
+    return $this->signedIn(function () use ($uuid): ?array {
+      $post = Uuid::isValid($uuid) ? $this->views->findPost($uuid, $this->currentUser()) : NULL;
+      return $post ? $this->views->post($post, $this->currentUser()) : NULL;
+    });
+  }
+
+  public function groupPosts(string $uuid, Request $request): JsonResponse {
+    return $this->withGroup($uuid, fn (GroupInterface $group): array => $this->browse->groupPosts($this->currentUser(), $this->given($request, 'after'), $group));
+  }
+
+  public function comments(string $kind, string $uuid, Request $request): JsonResponse {
+    return $this->withItem($kind, $uuid, fn (FieldableEntityInterface $item): array => $this->views->commentsOn($item, $this->currentUser(), $this->given($request, 'after')));
+  }
+
+  public function createComment(string $kind, string $uuid, Request $request): JsonResponse {
+    return $this->withItem($kind, $uuid, fn (FieldableEntityInterface $item): array => $this->views->comment($this->create->comment($item, $this->sent($request), $this->currentUser())), 201);
+  }
+
   public function join(string $uuid): JsonResponse {
     return $this->withGroup($uuid, function (GroupInterface $group): array {
       $this->membership->join($group, $this->currentUser());
@@ -146,6 +166,10 @@ final class AppController extends ControllerBase {
     return $this->signedIn(fn (): array => $this->views->topic($this->create->topic($this->sent($request), $this->currentUser()), $this->currentUser()), 201);
   }
 
+  public function createPost(Request $request): JsonResponse {
+    return $this->signedIn(fn (): array => $this->views->post($this->create->post($this->sent($request), $this->currentUser()), $this->currentUser()), 201);
+  }
+
   /**
    * What the app sent, as an array.
    */
@@ -163,6 +187,20 @@ final class AppController extends ControllerBase {
       throw new InvalidInput($name, 'This has to be text.');
     }
     return $value === '' ? NULL : $value;
+  }
+
+  /**
+   * Answers about something that can have comments.
+   */
+  private function withItem(string $kind, string $uuid, callable $answer, int $status = 200): JsonResponse {
+    return $this->signedIn(function () use ($kind, $uuid, $answer): ?array {
+      $item = !Uuid::isValid($uuid) ? NULL : match ($kind) {
+        'topics' => $this->views->findTopic($uuid, $this->currentUser()),
+        'events' => $this->views->findEvent($uuid, $this->currentUser()),
+        'posts' => $this->views->findPost($uuid, $this->currentUser()),
+      };
+      return $item ? $answer($item) : NULL;
+    }, $status);
   }
 
   private function withGroup(string $uuid, callable $answer): JsonResponse {

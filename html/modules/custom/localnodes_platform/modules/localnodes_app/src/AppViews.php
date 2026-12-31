@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\localnodes_app;
 
+use Drupal\comment\CommentInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\Unicode;
@@ -19,6 +20,7 @@ use Drupal\group\Entity\GroupRelationship;
 use Drupal\localnodes_app\Event\EventSignup;
 use Drupal\node\NodeInterface;
 use Drupal\social_event\Entity\Node\EventInterface;
+use Drupal\social_post\Entity\PostInterface;
 use Drupal\user\EntityOwnerInterface;
 
 /**
@@ -47,6 +49,7 @@ final class AppViews {
     private readonly EventSignup $signup,
     private readonly TimeInterface $time,
     private readonly Membership $membership,
+    private readonly Comments $comments,
   ) {}
 
   /**
@@ -84,6 +87,24 @@ final class AppViews {
     return $topic instanceof NodeInterface && $topic->bundle() === 'topic' && $topic->access('view', $account) ? $topic : NULL;
   }
 
+  public function findPost(string $uuid, AccountInterface $account): ?PostInterface {
+    $post = $this->hasPosts() ? $this->find('post', $uuid) : NULL;
+    return $post instanceof PostInterface && $this->mayViewPost($post, $account) ? $post : NULL;
+  }
+
+  /**
+   * Whether the apps show the person this post.
+   *
+   * One in a group they may not see would name that group. One on someone's
+   * profile makes no sense away from it.
+   */
+  public function mayViewPost(PostInterface $post, AccountInterface $account): bool {
+    $recipient = $post->get('field_recipient_group');
+    $group = $recipient->entity;
+    return $post->isPublished() && $post->get('field_recipient_user')->isEmpty() && $post->access('view', $account)
+      && ($recipient->isEmpty() || ($group instanceof GroupInterface && $this->mayView($group, $account)));
+  }
+
   public function group(GroupInterface $group, AccountInterface $account): array {
     return $this->groupSummary($group) + [
       'about' => $this->text($group, 'field_group_description'),
@@ -104,6 +125,8 @@ final class AppViews {
   public function event(EventInterface $event, AccountInterface $account): array {
     return $this->eventSummary($event, $account) + [
       'description' => $this->text($event, 'body'),
+      'commentCount' => $this->comments->count($event, $account),
+      'canComment' => $this->comments->mayAdd($event, $account),
       'page' => $event->toUrl()->toString(),
     ];
   }
@@ -111,6 +134,7 @@ final class AppViews {
   public function topic(NodeInterface $topic, AccountInterface $account): array {
     return $this->topicSummary($topic, $account) + [
       'body' => $this->text($topic, 'body'),
+      'canComment' => $this->comments->mayAdd($topic, $account),
       'page' => $topic->toUrl()->toString(),
     ];
   }
@@ -125,7 +149,7 @@ final class AppViews {
       'author' => $this->author($topic),
       'postedAt' => $this->moment((int) $topic->getCreatedTime()),
       'group' => $this->groupOf($topic, $account),
-      'commentCount' => $topic->hasField('field_topic_comments') ? (int) $topic->get('field_topic_comments')->comment_count : 0,
+      'commentCount' => $this->comments->count($topic, $account),
     ];
   }
 
@@ -137,9 +161,9 @@ final class AppViews {
   }
 
   /**
-   * A short post. The caller has checked its group too.
+   * A short post. The caller has asked mayViewPost().
    */
-  public function post(FieldableEntityInterface $post, AccountInterface $account): array {
+  public function post(PostInterface $post, AccountInterface $account): array {
     $group = $post->get('field_recipient_group')->entity;
     return [
       'id' => $post->uuid(),
@@ -147,8 +171,25 @@ final class AppViews {
       'text' => $this->text($post, 'field_post'),
       'postedAt' => $this->moment((int) $post->get('created')->value),
       'group' => $group instanceof GroupInterface && $this->mayView($group, $account) ? ['id' => $group->uuid(), 'title' => (string) $group->label()] : NULL,
+      'commentCount' => $this->comments->count($post, $account),
+      'canComment' => $this->comments->mayAdd($post, $account),
       'page' => $post->toUrl()->toString(),
     ];
+  }
+
+  public function comment(CommentInterface $comment): array {
+    $answered = $comment->getParentComment();
+    return [
+      'id' => $comment->uuid(),
+      'text' => $this->text($comment, 'field_comment_body'),
+      'author' => $this->author($comment),
+      'postedAt' => $this->moment((int) $comment->getCreatedTime()),
+      'replyTo' => $answered?->isPublished() ? $answered->uuid() : NULL,
+    ];
+  }
+
+  public function commentsOn(FieldableEntityInterface $item, AccountInterface $account, ?string $after): array {
+    return $this->comments->page($item, $account, $after, $this->comment(...));
   }
 
   /**

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\localnodes_app;
 
+use Drupal\comment\CommentInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Uuid\Uuid;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
@@ -17,10 +19,11 @@ use Drupal\group\Entity\GroupInterface;
 use Drupal\localnodes_platform\SiteGuide;
 use Drupal\node\NodeInterface;
 use Drupal\social_group\SetGroupsForNodeService;
+use Drupal\social_post\Entity\PostInterface;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Starts groups, and adds events and topics, by the rules of the site's forms.
+ * Starts groups, and adds events, topics, posts and comments, by the rules of the site's forms.
  *
  * Open Social keeps many of those rules in the forms themselves, so what may
  * be added where is worked out here once, in options(), and whatever is sent is
@@ -33,6 +36,8 @@ final class Create {
    * The app's word for who may see something, and Open Social's.
    */
   private const CONTENT_VISIBILITY = ['public' => 'public', 'community' => 'community', 'members' => 'group'];
+
+  private const POST_VISIBILITY = ['public' => '1', 'community' => '2', 'members' => '3'];
 
   private const GROUP_VISIBILITY = ['public' => 'public', 'community' => 'community', 'members' => 'members'];
 
@@ -56,6 +61,7 @@ final class Create {
     private readonly Connection $database,
     private readonly LockBackendInterface $lock,
     private readonly SetGroupsForNodeService $placing,
+    private readonly Comments $comments,
   ) {}
 
   /**
@@ -73,7 +79,7 @@ final class Create {
           'joins' => $this->groupValues('field_group_allowed_join_method', self::JOIN),
         ]
         : NULL,
-      'places' => array_values(array_filter($places, static fn (array $place): bool => $place['events'] || $place['topics'])),
+      'places' => array_values(array_filter($places, static fn (array $place): bool => $place['events'] || $place['topics'] || $place['posts'])),
       'topicTypes' => array_map(static fn (TermInterface $type): array => ['id' => $type->uuid(), 'name' => (string) $type->label()], $this->topicTypes($account)),
     ];
   }
@@ -136,6 +142,67 @@ final class Create {
   }
 
   /**
+   * @throws \Drupal\localnodes_app\InvalidInput
+   * @throws \Drupal\localnodes_app\Conflict
+   */
+  public function post(array $sent, AccountInterface $account): PostInterface {
+    return $this->once('post', $this->postType(), $sent, $account, function () use ($sent, $account): PostInterface {
+      $group = $this->groupFrom($sent, $account);
+      $visibilities = $this->place($group, $account)['posts'] ?: throw new Conflict('The person may not post there.');
+      $post = $this->entities->getStorage('post')->create([
+        'type' => $this->postType(),
+        'uuid' => $sent['id'],
+        'user_id' => $account->id(),
+        'field_post' => $this->words($sent, 'text'),
+        'field_visibility' => self::POST_VISIBILITY[$this->choice($sent, 'visibility', $visibilities)],
+      ]);
+      $this->check($post, ['field_post' => 'text', 'field_visibility' => 'visibility']);
+      // The site's form sets it at the same point: its list of groups to pick
+      // from is for another screen.
+      $post->set('field_recipient_group', $group?->id());
+      $post->save();
+      return $post;
+    });
+  }
+
+  /**
+   * Adds a comment to an item the person may view.
+   *
+   * @throws \Drupal\localnodes_app\InvalidInput
+   * @throws \Drupal\localnodes_app\Conflict
+   */
+  public function comment(FieldableEntityInterface $item, array $sent, AccountInterface $account): CommentInterface {
+    $field = $this->comments->field($item) ?? throw new Conflict('Nothing can be said there.');
+    $bundle = $item->getFieldDefinition($field)->getSetting('comment_type');
+    $comment = $this->once('comment', $bundle, $sent, $account, function () use ($item, $field, $bundle, $sent, $account): CommentInterface {
+      if (!$this->comments->mayAdd($item, $account)) {
+        throw new Conflict('The person may not comment there.');
+      }
+      $answers = $sent['replyTo'] ?? NULL;
+      $answered = is_string($answers) ? $this->comments->answerable($item, $answers, $account) : NULL;
+      if ($answers !== NULL && !$answered) {
+        throw new InvalidInput('replyTo', "That comment can't be answered.");
+      }
+      $comment = $this->entities->getStorage('comment')->create([
+        'comment_type' => $bundle,
+        'uuid' => $sent['id'],
+        'uid' => $account->id(),
+        'entity_type' => $item->getEntityTypeId(),
+        'entity_id' => $item->id(),
+        'field_name' => $field,
+        'pid' => $answered?->id(),
+        // What the site's form saves too.
+        'subject' => '(No subject)',
+        'field_comment_body' => $this->words($sent, 'text'),
+      ]);
+      $this->check($comment, ['field_comment_body' => 'text', 'pid' => 'replyTo']);
+      $comment->save();
+      return $comment;
+    });
+    return $this->comments->isOn($comment, $item) ? $comment : throw new Conflict('The id is taken.');
+  }
+
+  /**
    * Adds an event or a topic, in its group if it has one.
    */
   private function node(string $bundle, array $sent, AccountInterface $account, callable $values, array $names): NodeInterface {
@@ -166,7 +233,7 @@ final class Create {
   }
 
   /**
-   * Who could be allowed to see an event or a topic added there.
+   * Who could be allowed to see an event, a topic or a post added there.
    */
   private function place(?GroupInterface $group, AccountInterface $account): array {
     $allowed = social_group_get_allowed_visibility_options_per_group_type($group?->bundle(), $account, NULL, $group);
@@ -178,7 +245,27 @@ final class Create {
       'group' => $group ? ['id' => $group->uuid(), 'title' => (string) $group->label()] : NULL,
       'events' => $may('event') ? $visibilities : [],
       'topics' => $may('topic') ? $visibilities : [],
+      'posts' => $this->mayPost($group, $account) ? $visibilities : [],
     ];
+  }
+
+  /**
+   * As Open Social's post form in the stream (PostGroupBlock).
+   */
+  private function mayPost(?GroupInterface $group, AccountInterface $account): bool {
+    if (!$this->views->hasPosts() || !$this->entities->getAccessControlHandler('post')->createAccess($this->postType(), $account)) {
+      return FALSE;
+    }
+    $switch = $group?->hasField('field_group_posts_enabled') ? $group->get('field_group_posts_enabled') : NULL;
+    $off = $switch && !$switch->isEmpty() && !$switch->value;
+    return !$group || ($group->hasPermission('add post entities in group', $account) && (!$off || $group->hasPermission('edit group', $account)));
+  }
+
+  /**
+   * The kind of post the site's own form makes: with photos, if it can.
+   */
+  private function postType(): string {
+    return $this->entities->hasDefinition('post_type') && $this->entities->getStorage('post_type')->load('photo') ? 'photo' : 'post';
   }
 
   /**
@@ -221,7 +308,7 @@ final class Create {
     try {
       $found = $this->entities->getStorage($type)->loadByProperties(['uuid' => $id]);
       if ($made = reset($found)) {
-        if ($made->bundle() !== $bundle || (string) $made->getOwnerId() !== (string) $account->id() || !$made->access('view', $account)) {
+        if ($made->bundle() !== $bundle || (string) $made->getOwnerId() !== (string) $account->id() || !($type === 'comment' || $made->access('view', $account))) {
           throw new Conflict('The id is taken.');
         }
         return $made;
@@ -300,6 +387,19 @@ final class Create {
    * Plain text as the site keeps it: escaped, with its paragraphs.
    */
   private function text(array $sent, string $name, AccountInterface $account): array {
+    $value = $this->words($sent, $name);
+    $format = $this->entities->getStorage('filter_format')->load('basic_html');
+    if (!$format?->access('use', $account)) {
+      return ['value' => $value, 'format' => 'plain_text'];
+    }
+    $paragraphs = preg_split('/\n\s*\n/', Html::escape($value));
+    return ['value' => '<p>' . implode("</p>\n<p>", array_map(static fn (string $some): string => str_replace("\n", "<br>", $some), $paragraphs)) . '</p>', 'format' => 'basic_html'];
+  }
+
+  /**
+   * Plain text, however many lines.
+   */
+  private function words(array $sent, string $name): string {
     $value = $sent[$name] ?? NULL;
     if (!is_string($value) || trim($value) === '') {
       throw new InvalidInput($name, 'This is needed.');
@@ -307,13 +407,7 @@ final class Create {
     if (mb_strlen($value) > self::LONGEST_TEXT) {
       throw new InvalidInput($name, 'This is too long.');
     }
-    $value = trim(str_replace(["\r\n", "\r"], "\n", $value));
-    $format = $this->entities->getStorage('filter_format')->load('basic_html');
-    if (!$format?->access('use', $account)) {
-      return ['value' => $value, 'format' => 'plain_text'];
-    }
-    $paragraphs = preg_split('/\n\s*\n/', Html::escape($value));
-    return ['value' => '<p>' . implode("</p>\n<p>", array_map(static fn (string $some): string => str_replace("\n", "<br>", $some), $paragraphs)) . '</p>', 'format' => 'basic_html'];
+    return trim(str_replace(["\r\n", "\r"], "\n", $value));
   }
 
   /**
