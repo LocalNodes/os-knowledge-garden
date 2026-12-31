@@ -246,6 +246,39 @@ h2 {
   stroke-linejoin: round;
 }
 
+/* A vote's ring. The marks on a big one say the same as the colors, and so do the words beside every ring. */
+.seat-against circle {
+  fill: var(--ln-color-highlight);
+}
+
+.ring:not(.ring-big) .seat-against circle {
+  stroke: var(--ln-color-text);
+  stroke-width: 4.4;
+}
+
+.seat-abstain circle {
+  fill: var(--ln-color-border-control);
+}
+
+.ring .seat-yours circle {
+  stroke: var(--own);
+  stroke-width: 4.4;
+}
+
+.seat-yours path,
+.seat-against path,
+.seat-abstain path {
+  fill: none;
+  stroke: var(--ln-color-stage);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seat-abstain path {
+  stroke-width: 7;
+}
+
 .ring-middle {
   fill: var(--ln-color-highlight);
 }
@@ -711,6 +744,28 @@ summary:hover {
   font-weight: 600;
 }
 
+.tally li > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: var(--ln-space-sm);
+  border-radius: 50%;
+  background: var(--choice);
+}
+
+.tally-for {
+  --choice: var(--ln-color-primary);
+}
+
+.tally-against {
+  --choice: var(--ln-color-highlight);
+}
+
+.tally-abstain {
+  --choice: var(--ln-color-border-control);
+}
+
 .track {
   grid-column: 1 / -1;
   height: 8px;
@@ -722,7 +777,7 @@ summary:hover {
 .track > span {
   display: block;
   height: 100%;
-  background: var(--ln-color-primary);
+  background: var(--choice);
 }
 
 .signup {
@@ -907,7 +962,8 @@ summary:hover {
     animation: gather var(--ln-motion-arrive) var(--ln-motion-settle) backwards;
   }
 
-  .ring-big .seat-you {
+  .ring-big .seat-you,
+  .ring-big .seat-yours {
     animation: take-place var(--ln-motion-arrive) var(--ln-motion-settle) backwards;
   }
 

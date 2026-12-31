@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, createClient, eventSeats, madeUpApi, memberSeats, seatAt, voteSeats, signupAction, spotsLeft, type HttpResponse, type SignupState } from '../src/index'
+import { ApiError, createClient, eventSeats, madeUpApi, memberSeats, seatAt, voteSeats, signupAction, spotsLeft, type Choice, type HttpResponse, type SignupState } from '../src/index'
 
 const answer = (status: number, body: unknown = {}): HttpResponse => ({
   ok: status < 300,
@@ -225,16 +225,35 @@ describe('the ring of people', () => {
     expect(drawn(0, 200)).toBe('................')
   })
 
-  it('votes fill the places that are still needed', () => {
-    const drawnVotes = (cast: number, needed: number, yourVote: 'for' | null = null) =>
-      voteSeats({ results: { for: cast, against: 0, abstain: 0, needed, asOf: '' }, yourVote })
-        .map((seat) => ({ taken: '#', you: '@', open: '.' })[seat])
-        .join('')
-    expect(drawnVotes(3, 5)).toBe('###..')
-    expect(drawnVotes(3, 5, 'for')).toBe('##@..')
-    expect(drawnVotes(7, 5)).toBe('#######')
+  const drawnVotes = (yes: number, no: number, abstain: number, needed: number, yourVote: Choice | null = null) =>
+    voteSeats({ results: { for: yes, against: no, abstain, needed, asOf: '' }, yourVote })
+      .map((seat) => ({ for: '+', against: '-', abstain: '0', open: '.', 'your-for': 'F', 'your-against': 'A', 'your-abstain': 'N' })[seat])
+      .join('')
+
+  it('a vote shows each choice and the places still needed', () => {
+    expect(drawnVotes(4, 1, 0, 8)).toBe('++++-...')
+    expect(drawnVotes(2, 2, 1, 8, 'against')).toBe('++-A0...')
+    expect(drawnVotes(5, 0, 2, 5)).toBe('+++++00')
+    expect(drawnVotes(0, 0, 0, 3, 'for')).toBe('F..')
     expect(voteSeats({ results: null, yourVote: null })).toEqual([])
-    expect(voteSeats({ results: null, yourVote: 'against' })).toEqual(['you'])
+    expect(voteSeats({ results: null, yourVote: 'against' })).toEqual(['your-against'])
+  })
+
+  it('a big vote never looks tied, turned around or without a choice that is there', () => {
+    expect(drawnVotes(51, 49, 0, 50)).toBe('+++++++++-------')
+    expect(drawnVotes(199, 1, 0, 50)).toBe('+++++++++++++++-')
+    const sizes = [0, 1, 2, 3, 8, 9, 20, 21, 100, 101]
+    for (const a of sizes)
+      for (const b of sizes)
+        for (const c of sizes)
+          for (const needed of [1, 17, 150, 5000]) {
+            const seats = drawnVotes(a, b, c, needed)
+            const [yes, no, none, open] = [...'+-0.'].map((mark) => seats.split(mark).length - 1) as [number, number, number, number]
+            const places = Math.max(a + b + c, needed)
+            expect(seats).toHaveLength(Math.min(places, 16))
+            expect(Math.sign(yes - no)).toBe(Math.sign(a - b))
+            expect([yes > 0, no > 0, none > 0, open > 0]).toEqual([a > 0, b > 0, c > 0, places > a + b + c])
+          }
   })
 
   it('a big group shows as many circles as fit', () => {
