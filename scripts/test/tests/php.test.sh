@@ -230,6 +230,41 @@ XML
   check "merge shows the crashed unit as an error that names it" bash -c 'grep -q "<error" "$1" && grep -qF "Foo/CrashTest.php" "$1" && grep -qF "it crashed" "$1"' _ "$run/report.xml"
   check "merge prints one line per red unit and a totals line" bash -c 'test "$(grep -c "RED" <<<"$1")" -eq 2 && grep -q "^php tests: 3 units, 4 tests" <<<"$1"' _ "$out"
 
+  # A test that passed its checks but triggered a PHP warning ends non-zero, and
+  # PHPUnit 11 names the warning in its log only.
+  warned="$WORK/warned"
+  mk_unit "$warned" www Foo/WarnTest.php 1 2
+  cp "$run/units/aaa.xml" "$warned/units/www.xml"
+  cat > "$warned/units/www.log" <<'LOG'
+W                                                                   1 / 1 (100%)
+
+1 test triggered 1 PHP warning:
+
+1) /x/core/lib/FileSystem.php:266
+rmdir(sites/simpletest/123): Directory not empty
+
+Triggered by:
+
+* Foo\WarnTest::testA
+  /x/WarnTest.php:5
+
+--
+
+1 test triggered 2 deprecations:
+
+1) /x/old.php:1
+old() is deprecated
+
+OK, but there were issues!
+Tests: 1, Assertions: 1, Warnings: 1, Deprecations: 2.
+LOG
+  out="$(php "$MERGE" "$warned" "$warned/report.xml")"
+  check "a unit red for a PHP warning says which warning, in the log line and the report" bash -c '
+    want="rmdir(sites/simpletest/123): Directory not empty (/x/core/lib/FileSystem.php:266)"
+    grep "RED" <<<"$1" | grep -qF "$want" && grep -qF "$want" "$2"' _ "$out" "$warned/report.xml"
+  sed -i -e '/PHP warning:$/,/^--$/d' "$warned/units/www.log"
+  check "a deprecation is not named as the reason" bash -c 'grep -q "no error text found" <<<"$1"' _ "$(php "$MERGE" "$warned" "$warned/report.xml")"
+
   green="$WORK/run2"
   mk_unit "$green" aaa Foo/PassTest.php 0 1
   cp "$run/units/aaa.xml" "$green/units/aaa.xml"
