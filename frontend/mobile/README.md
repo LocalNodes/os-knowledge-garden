@@ -3,7 +3,8 @@
 The iPhone and Android app, built with Expo. After signing in there are four tabs: Home (what is next, and what is new),
 Find (groups, events and topics), New (start one of those, or a post) and You (your groups, and signing out). Groups,
 events, topics, posts, votes and payments have pages of their own; events, topics and posts have their comments there.
-People vote from the app too: the community's own page opens in the browser sheet, and they choose and confirm there.
+People vote, and approve and send payments, from the app too: the community's own page opens in the browser sheet, and
+they choose and confirm there.
 
 It opens a made-up community that talks to no server, or a real one that has the `localnodes_app_sign_in` module on. No
 live site has it on by default.
@@ -46,7 +47,8 @@ someone who just joined, it takes a build of our own.
 | `src/ui/new-screen.tsx`, `fields.tsx` | The frame and the fields of the forms |
 | `src/ui/ring.tsx` | The ring of people around an event or in a group. Who sits where is in `frontend/shared` |
 | `src/ui/travel.tsx` | The ring's trip from a list to the page it opens, and what the list already knew while the page loads |
-| `src/ui/ballot.tsx` | The way to the site's page that takes a vote. The app only asks afterwards what it recorded |
+| `src/ui/trip.ts` | The way to the site's page that takes a vote or an approval. The app only asks afterwards what it recorded |
+| `src/ui/ballot.tsx` | What someone can do about a vote |
 | `src/ui/motion.tsx`, `flight.tsx` | Motion, and the circle that joins the ring at sign-up. Off when the phone asks for less motion |
 | `src/ui/theme.ts` | Colours and sizes, checked against the LocalNodes token source by a test |
 | `SIGN-IN.md` | How real sign-in works, and what is still open |

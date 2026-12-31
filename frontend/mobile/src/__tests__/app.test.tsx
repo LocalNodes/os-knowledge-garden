@@ -2,7 +2,7 @@ import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
-import { AppState } from 'react-native';
+import { AppState, Dimensions } from 'react-native';
 
 import { ApiError, madeUpApi, type CommunityApi } from '@/api';
 import * as phone from '@/phone';
@@ -434,7 +434,9 @@ test('a look that hangs after voting blocks nothing, and its late answer replace
     return null;
   });
   await user.press(await screen.findByRole('button', { name: /^Vote\. / }));
+  expect(await screen.findByText('Checking your vote…')).toBeOnTheScreen();
   expect(screen.queryByText(/We don't see your vote yet/)).toBeNull();
+  expect(screen.getByRole('button', { name: /^Vote\. / })).toBeEnabled();
   api.vote = async () => old;
   await act(async () => wake());
   expect(await screen.findByText(/We don't see your vote yet/)).toBeOnTheScreen();
@@ -444,6 +446,78 @@ test('a look that hangs after voting blocks nothing, and its late answer replace
   await act(async () => wake());
   await act(async () => answerOld());
   expect(await screen.findByText(/You voted Against/)).toBeOnTheScreen();
+});
+
+test('an old vote is not shown as confirmed while the new one is unchecked', async () => {
+  const answer = onSite('/group/1/votes/3');
+  answer.yourVote = 'for';
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+  expect(await screen.findByText('For (your vote)')).toBeOnTheScreen();
+  const load = api.vote;
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    api.vote = async () => Promise.reject(new ApiError('offline'));
+    return null;
+  });
+  await user.press(screen.getByRole('button', { name: /^Change your vote\. / }));
+  expect(await screen.findByText(/We couldn't check your vote. Last we knew, it was For/)).toBeOnTheScreen();
+  expect(screen.queryByText(/You voted For/)).toBeNull();
+  expect(screen.queryByText('For (your vote)')).toBeNull();
+
+  answer.yourVote = 'against';
+  api.vote = load;
+  await act(async () => wake());
+  expect(await screen.findByText(/You voted Against\. You can change it/)).toBeOnTheScreen();
+  expect(screen.getByText('Against (your vote)')).toBeOnTheScreen();
+});
+
+test('coming back by the link waits for the site before it doubts the vote', async () => {
+  onSite('/group/1/votes/3');
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+  const old = await api.vote(id);
+  const answers: (() => void)[] = [];
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    api.vote = () => new Promise((resolve) => answers.push(() => resolve({ ...old })));
+    return null;
+  });
+  await user.press(await screen.findByRole('button', { name: /^Vote\. / }));
+  await act(async () => router.push('/back'));
+  await waitFor(() => expect(answers).toHaveLength(2));
+  expect(await screen.findByText('Checking your vote…')).toBeOnTheScreen();
+  await act(async () => answers[1]());
+  expect(await screen.findByText(/We don't see your vote yet/)).toBeOnTheScreen();
+});
+
+test('a second try that never opens leaves the first one unchecked', async () => {
+  const answer = onSite('/group/1/votes/3');
+  answer.yourVote = 'for';
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+  jest.mocked(phone.openSheet).mockImplementationOnce(async () => {
+    api.vote = async () => Promise.reject(new ApiError('offline'));
+    return null;
+  });
+  await user.press(await screen.findByRole('button', { name: /^Change your vote\. / }));
+  expect(await screen.findByText(/We couldn't check your vote/)).toBeOnTheScreen();
+  jest.mocked(phone.openSheet).mockRejectedValue(new Error('no browser'));
+  await user.press(screen.getByRole('button', { name: /^Change your vote\. / }));
+  expect(await screen.findByText(/We couldn't open the page/)).toBeOnTheScreen();
+  expect(screen.getByText(/We couldn't check your vote/)).toBeOnTheScreen();
+  expect(screen.queryByText(/You voted For/)).toBeNull();
+});
+
+test('turning the phone keeps what is known about a vote just tried', async () => {
+  onSite('/group/1/votes/3');
+  const [{ id }] = await api.openVotes();
+  const user = await open(`/vote/${id}`);
+  jest.mocked(phone.openSheet).mockResolvedValue(null);
+  await user.press(await screen.findByRole('button', { name: /^Vote\. / }));
+  expect(await screen.findByText(/We don't see your vote yet/)).toBeOnTheScreen();
+  const size = Dimensions.get('window');
+  await act(async () => Dimensions.set({ window: { ...size, width: 844, height: 390 } }));
+  expect(screen.getByText(/We don't see your vote yet/)).toBeOnTheScreen();
+  await act(async () => Dimensions.set({ window: size }));
 });
 
 test('a late answer to an ended sign-in never ends the one after it', async () => {
@@ -545,7 +619,195 @@ test('a payment waiting for you stands on Home and says what it pays, to whom, a
   expect(screen.getByText('2 of 3 approvals')).toBeOnTheScreen();
   expect(await screen.findByText('Ana Reyes (you)')).toBeOnTheScreen();
   expect(screen.getAllByText("Hasn't approved")).toHaveLength(2);
-  expect(screen.getByText(/You can't approve it in the app yet, so do it on maple-street.example/)).toBeOnTheScreen();
+  expect(screen.getByText(/You can only approve this in a real community/)).toBeOnTheScreen();
+});
+
+test("approving opens the payment's own page in the sheet, and counts only once the site has it", async () => {
+  const load = api.payment;
+  let answer = {};
+  api.payment = async (id) => ({ ...(await load(id)), page: '/group/1/treasury/7', ...answer });
+  const [{ id }] = await api.waitingPayments();
+  const user = await open(`/payment/${id}`);
+  jest.mocked(phone.openSheet).mockResolvedValue(null);
+  await user.press(await screen.findByRole('button', { name: /^Approve\. / }));
+  expect(await screen.findByText(/The site doesn't show your approval/)).toBeOnTheScreen();
+  expect(phone.openSheet).toHaveBeenLastCalledWith(
+    'https://maple-street.example/group/1/treasury/7?sheet=1',
+    'localnodes://back',
+  );
+
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    answer = { state: 'ready', approvals: 3, youApproved: true, yourStep: 'send' };
+    return 'localnodes://back';
+  });
+  expect(screen.queryByRole('button', { name: /^Approve/ })).toBeNull();
+  await user.press(screen.getByRole('button', { name: /^Open its page/ }));
+  expect(await screen.findByText('Approved and ready to send.')).toBeOnTheScreen();
+  expect(screen.queryByText(/The site doesn't show/)).toBeNull();
+  // It may have been sent on the same trip, with the site still recording that.
+  expect(screen.getByText(/If you haven't sent it yet, you can on its page/)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^Send/ })).toBeNull();
+
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    answer = { state: 'unconfirmed', approvals: 3, youApproved: true, yourStep: null };
+    return null;
+  });
+  await user.press(screen.getByRole('button', { name: /^Open its page/ }));
+  expect(await screen.findByText("Couldn't confirm whether it went out.")).toBeOnTheScreen();
+  expect(screen.getByText('Was to pay 0.03 ETH to Idris Kaya')).toBeOnTheScreen();
+  expect(screen.queryByText(/^Paid/)).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Send/ })).toBeNull();
+});
+
+/** The first payment of the made-up community as the site has it now. */
+async function toSend() {
+  const load = api.payment;
+  const answer: Partial<Awaited<ReturnType<typeof load>>> = {
+    page: '/group/1/treasury/7',
+    state: 'ready',
+    approvals: 3,
+    youApproved: true,
+    yourStep: 'send',
+  };
+  const now: typeof load = async (id) => ({ ...(await load(id)), ...answer });
+  api.payment = now;
+  const [{ id }] = await api.waitingPayments();
+  return { id, answer, now, user: await open(`/payment/${id}`) };
+}
+
+const noSend = () => {
+  expect(screen.queryByRole('button', { name: /^Send/ })).toBeNull();
+  expect(screen.queryByText(/You can send it now/)).toBeNull();
+};
+
+test('nobody is asked to send again before the site has said what came of the first time', async () => {
+  const { answer, now, user } = await toSend();
+  let late = () => {};
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    api.payment = () => new Promise((_, reject) => (late = () => reject(new ApiError('offline'))));
+    return null;
+  });
+  await user.press(await screen.findByRole('button', { name: /^Send\. / }));
+  expect(await screen.findByText('Checking where this stands…')).toBeOnTheScreen();
+  noSend();
+  await act(async () => late());
+  expect(await screen.findByText(/We couldn't check where this stands/)).toBeOnTheScreen();
+  noSend();
+
+  api.payment = now;
+  await user.press(screen.getByRole('button', { name: 'Check again' }));
+  expect(await screen.findByText(/The site doesn't show this as sent/)).toBeOnTheScreen();
+  // The site may still be recording it.
+  noSend();
+
+  Object.assign(answer, { state: 'sent', yourStep: null });
+  await act(async () => wake());
+  expect(await screen.findByText('Sent.')).toBeOnTheScreen();
+  expect(screen.queryByText(/The site doesn't show/)).toBeNull();
+});
+
+test('an answer that lands as the sheet closes is not taken for one from afterwards', async () => {
+  const { id, now, user } = await toSend();
+  let close = () => {};
+  jest.mocked(phone.openSheet).mockImplementation(() => new Promise((resolve) => (close = () => resolve(null))));
+  await user.press(await screen.findByRole('button', { name: /^Send\. / }));
+  const old = await now(id);
+  let early = () => {};
+  api.payment = () => new Promise((resolve) => (early = () => resolve(old)));
+  await act(async () => wake());
+  api.payment = () => new Promise(() => {});
+  await act(async () => {
+    early();
+    close();
+  });
+  expect(await screen.findByText('Checking where this stands…')).toBeOnTheScreen();
+  noSend();
+});
+
+test('the same payment opened twice offers nothing on the first page either', async () => {
+  const { id, user } = await toSend();
+  await screen.findByRole('button', { name: /^Send\. / });
+  await act(async () => router.push(`/group/${(await api.myGroups())[0].id}`));
+  await act(async () => router.push(`/payment/${id}`));
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    api.payment = () => new Promise(() => {});
+    return null;
+  });
+  await user.press(await screen.findByRole('button', { name: /^Send\. / }));
+  await act(async () => router.back());
+  await act(async () => router.back());
+  expect(await screen.findByText('Checking where this stands…')).toBeOnTheScreen();
+  noSend();
+});
+
+test('no page of a payment just tried offers it again while the site shows no change', async () => {
+  const { id, answer, user } = await toSend();
+  await screen.findByRole('button', { name: /^Send\. / });
+  await act(async () => router.push(`/group/${(await api.myGroups())[0].id}`));
+  await act(async () => router.push(`/payment/${id}`));
+  jest.mocked(phone.openSheet).mockResolvedValue(null);
+  await user.press(await screen.findByRole('button', { name: /^Send\. / }));
+  expect(await screen.findByText(/The site doesn't show this as sent/)).toBeOnTheScreen();
+  noSend();
+  await act(async () => router.back());
+  await act(async () => router.back());
+  expect(await screen.findByText(/The site doesn't show this as sent/)).toBeOnTheScreen();
+  noSend();
+
+  Object.assign(answer, { state: 'failed', yourStep: null });
+  await user.press(screen.getByRole('button', { name: 'Check again' }));
+  expect(await screen.findByText("Didn't go through, so no money moved.")).toBeOnTheScreen();
+  expect(screen.queryByText(/The site doesn't show/)).toBeNull();
+});
+
+test('a site that never answers counts as no answer after a while', async () => {
+  const { user } = await toSend();
+  await screen.findByRole('button', { name: /^Send\. / });
+  const timers = jest.spyOn(globalThis, 'setTimeout');
+  jest.mocked(phone.openSheet).mockImplementation(async () => {
+    api.payment = () => new Promise(() => {});
+    return null;
+  });
+  await user.press(screen.getByRole('button', { name: /^Send\. / }));
+  const giveUp = timers.mock.calls.find(([, wait]) => wait === 30_000)![0] as () => void;
+  timers.mockRestore();
+  await act(async () => giveUp());
+  expect(await screen.findByRole('button', { name: 'Check again' })).toBeEnabled();
+  noSend();
+});
+
+test('a payment seen as sent while the sheet was still open is not doubted afterwards', async () => {
+  const { answer, user } = await toSend();
+  let close = () => {};
+  jest.mocked(phone.openSheet).mockImplementation(() => new Promise((resolve) => (close = () => resolve(null))));
+  await user.press(await screen.findByRole('button', { name: /^Send\. / }));
+  Object.assign(answer, { state: 'sent', yourStep: null });
+  await act(async () => wake());
+  await act(async () => close());
+  expect(await screen.findByText('Sent.')).toBeOnTheScreen();
+  expect(screen.queryByText(/doesn't show|Checking|couldn't check/)).toBeNull();
+});
+
+test('a longer list of payments shows on the way back what changed meanwhile', async () => {
+  const [{ id }] = await api.myGroups();
+  const all = (await api.groupPayments(id)).items;
+  let changed = false;
+  api.groupPayments = async (_, after) => {
+    const items = all.map((payment, n) =>
+      changed && n === 0 ? { ...payment, state: 'sent' as const, yourStep: null } : payment,
+    );
+    return after ? { items: items.slice(2), next: null } : { items: items.slice(0, 2), next: 'more' };
+  };
+  const user = await open(`/group/${id}`);
+  expect(await screen.findByText(/^Waiting for you/)).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: 'Show more' }));
+  expect(await screen.findByText('A second wheelbarrow')).toBeOnTheScreen();
+  await user.press(screen.getByText('Two loads of compost'));
+  await screen.findByText('Who can approve');
+  changed = true;
+  await act(async () => router.back());
+  await waitFor(() => expect(screen.queryByText(/^Waiting for you/)).toBeNull());
+  expect(screen.getByText('A second wheelbarrow')).toBeOnTheScreen();
 });
 
 test('a group shows its payments, a stranger sees no details, and a group without a fund has no such part', async () => {
