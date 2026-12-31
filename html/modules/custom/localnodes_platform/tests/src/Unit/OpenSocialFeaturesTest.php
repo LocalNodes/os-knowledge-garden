@@ -63,7 +63,7 @@ final class OpenSocialFeaturesTest extends UnitTestCase {
     $this->assertSame(1, $saves, 'Running the install helper again needs no second write.');
   }
 
-  public function calendarSettings(): array {
+  public static function calendarSettings(): array {
     return [
       'new settings' => [[]],
       'outside calendars replaced' => [[

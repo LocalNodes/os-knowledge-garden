@@ -116,6 +116,10 @@ abstract class GroupAccessKernelTestBase extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
+    // As on a site: Open Social is the install profile. Without one, Drupal
+    // 11 rebuilds the container with no profile, and the modules inside
+    // Open Social's profile drop out of the module list.
+    $this->setInstallProfile('social');
 
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
@@ -152,7 +156,11 @@ abstract class GroupAccessKernelTestBase extends KernelTestBase {
     // Topic node type with every shipped field (social_topic hooks read
     // field_topic_type during view), and the search_index view display the
     // shipped social_posts index renders.
+    // Drupal 11's node module no longer ships the body storage or the
+    // search_index view mode; Open Social's social_node does.
     $this->installShippedConfig('social_node', [
+      'core.entity_view_mode.node.search_index',
+      'field.storage.node.body',
       'field.storage.node.field_content_visibility',
       'field.storage.node.field_files',
     ]);

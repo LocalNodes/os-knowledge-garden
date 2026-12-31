@@ -565,6 +565,11 @@ final class OrganizerActivationTest extends LocalNodesEmailKernelTestBase {
 
       public function resetCache() {}
 
+      // Drupal 11 adds this to the interface.
+      public function getValuesSetDuringRequest(string $key): ?array {
+        return NULL;
+      }
+
     };
     $state->set(OrganizerActivation::STATE_ORGANIZER_UID, $uid);
     $state->set(OrganizerActivation::STATE_INSTALL_COMPLETE, '2026-11-09T10:00:00Z');

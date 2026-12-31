@@ -1,7 +1,7 @@
 name: 'Group Agreements'
 type: module
 description: 'Lets a group publish named rules and keeps a record of who accepted which rules.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - group:group

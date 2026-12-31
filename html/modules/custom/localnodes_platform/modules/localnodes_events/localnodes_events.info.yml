@@ -1,7 +1,7 @@
 name: 'LocalNodes Events'
 type: module
 description: 'Events: who may open an event''s attendee list, the calendar file, the organizer''s notice.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - social:social_event

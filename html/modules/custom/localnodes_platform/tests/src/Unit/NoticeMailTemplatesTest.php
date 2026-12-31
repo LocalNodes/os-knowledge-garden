@@ -247,7 +247,7 @@ final class NoticeMailTemplatesTest extends UnitTestCase {
     $this->assertSame($before['third_party_settings']['activity_logger']['email_subject'], $subject['#markup']);
   }
 
-  public function replacementIds(): array {
+  public static function replacementIds(): array {
     $cases = [];
     foreach (array_keys(NoticeMailTemplates::replacements()) as $id) {
       foreach (['en', 'ar', 'ca', 'de', 'es', 'eu', 'fr', 'gl', 'it', 'ja', 'nl', 'pt_BR', 'uk', 'zh_Hans'] as $langcode) {

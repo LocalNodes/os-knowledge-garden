@@ -135,7 +135,8 @@ final class EmailLinkSwitchTest extends KernelTestBase {
       $listeners,
     ), 'is_int'));
     $switch = $priority('Drupal\localnodes_web3\EventSubscriber\EmailLinkSwitch');
-    $router = $priority('Symfony\Component\HttpKernel\EventListener\RouterListener');
+    // Core 11 routes with its own listener, no longer Symfony's.
+    $router = $priority('Drupal\Core\Http\EventListener\RouterListener');
     $this->assertIsInt($switch);
     $this->assertIsInt($router);
     $this->assertGreaterThan($router, $switch);

@@ -1,7 +1,7 @@
 name: 'LocalNodes Proposal Feed test'
 type: module
 description: 'A fixture proposal source for the proposal feed tests.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'Testing'
 hidden: true
 dependencies:

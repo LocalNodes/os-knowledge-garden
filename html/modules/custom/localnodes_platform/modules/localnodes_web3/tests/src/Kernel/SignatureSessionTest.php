@@ -772,7 +772,9 @@ final class SignatureSessionTest extends KernelTestBase {
   /**
    * A session started the way Drupal starts one for a request with no cookie.
    *
-   * It holds data but has no id until it is saved (SessionManager::start()).
+   * It holds data but has no id until it is saved (SessionManager::start()),
+   * and the sign-in's session migrate leaves it without one, as
+   * SessionManager::regenerate() does for a session that is not active.
    */
   private function lazySession(): Session {
     return new Session(new class extends MockArraySessionStorage {
@@ -785,6 +787,14 @@ final class SignatureSessionTest extends KernelTestBase {
           $this->loadSession();
         }
         return TRUE;
+      }
+
+      /**
+       * {@inheritdoc}
+       */
+      public function regenerate(bool $destroy = FALSE, ?int $lifetime = NULL): bool {
+        $this->metadataBag->stampNew($lifetime);
+        return FALSE;
       }
 
     });

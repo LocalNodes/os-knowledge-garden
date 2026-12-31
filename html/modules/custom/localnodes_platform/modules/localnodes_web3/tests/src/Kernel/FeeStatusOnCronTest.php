@@ -95,7 +95,7 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
 
     // A fund the sponsor doesn't cover: the organizer may cover the fee and
     // send from their own wallet.
-    $this->sponsorAnswers($this->status([]));
+    $this->sponsorAnswers($this->sponsorStatus([]));
     localnodes_web3_cron();
     [$text, $settings, $html] = $this->page(2);
     $this->assertStringContainsString(self::COVER_YOURSELF, $text);
@@ -105,7 +105,7 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
     $this->assertArrayNotHasKey('sponsorUnknown', $settings['safeSmartAccounts'] ?? []);
 
     // A fund the sponsor covers: the community's Send.
-    $this->sponsorAnswers($this->status([[self::CHAIN_ID, self::SAFE]]));
+    $this->sponsorAnswers($this->sponsorStatus([[self::CHAIN_ID, self::SAFE]]));
     localnodes_web3_cron();
     [$text, $settings, $html] = $this->page(2);
     $this->assertStringContainsString(self::COMMUNITY_FEE, $text);
@@ -121,7 +121,7 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
    * after hand-over.
    */
   public function testZeroBalanceIsStored(): void {
-    $this->sponsorAnswers($this->status([], '0'));
+    $this->sponsorAnswers($this->sponsorStatus([], '0'));
     localnodes_web3_cron();
     $stored = $this->container->get('gas_sponsor.status_memory')->lastKnown();
     $this->assertInstanceOf(SponsorStatus::class, $stored['status']);
@@ -157,7 +157,7 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
    * A failed read keeps the last good one, as the network fee page does.
    */
   public function testFailedReadKeepsTheLastGoodRead(): void {
-    $this->sponsorAnswers($this->status([]));
+    $this->sponsorAnswers($this->sponsorStatus([]));
     localnodes_web3_cron();
     $before = $this->container->get('state')->get(StatusMemory::KEY);
     $this->assertIsArray($before);
@@ -175,7 +175,7 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
    */
   public function testNoSendWithoutEnoughApprovals(): void {
     foreach (['not covered' => [], 'covered' => [[self::CHAIN_ID, self::SAFE]]] as $case => $groups) {
-      $this->sponsorAnswers($this->status($groups));
+      $this->sponsorAnswers($this->sponsorStatus($groups));
       localnodes_web3_cron();
       foreach ([0, 1] as $approvals) {
         [$text, , $html] = $this->page($approvals);
@@ -211,7 +211,7 @@ final class FeeStatusOnCronTest extends SafeKernelTestBase {
    * @param string $balance
    *   The fee account's balance in wei.
    */
-  private function status(array $groups, string $balance = '42000000000000000'): SponsorStatus {
+  private function sponsorStatus(array $groups, string $balance = '42000000000000000'): SponsorStatus {
     return SponsorStatus::fromRelayer([
       'configured' => TRUE,
       'address' => '0xa0Ee7A142d267C1f36714E4a8F75612F20a79720',

@@ -198,7 +198,7 @@ final class StartingGroupsTest extends GroupAccessKernelTestBase {
       $this->assertSame($this->commonsRecord(), $this->state(self::TEMPLATE_STATE), $value);
       $this->container->get('state')->delete(self::MARKER);
       $this->container->get('state')->delete(self::TEMPLATE_STATE);
-      foreach ($this->groups() as $group) {
+      foreach ($this->startingGroups() as $group) {
         $group->delete();
       }
     }
@@ -700,7 +700,7 @@ final class StartingGroupsTest extends GroupAccessKernelTestBase {
    * The one group with this name.
    */
   private function groupNamed(string $label): GroupInterface {
-    $groups = array_values(array_filter($this->groups(), static fn ($group) => $group->label() === $label));
+    $groups = array_values(array_filter($this->startingGroups(), static fn ($group) => $group->label() === $label));
     $this->assertCount(1, $groups, "One group is named $label.");
     return $groups[0];
   }
@@ -712,7 +712,7 @@ final class StartingGroupsTest extends GroupAccessKernelTestBase {
    *   The labels.
    */
   private function labels(): array {
-    return array_values(array_map(static fn ($group) => $group->label(), $this->groups()));
+    return array_values(array_map(static fn ($group) => $group->label(), $this->startingGroups()));
   }
 
   /**
@@ -721,7 +721,7 @@ final class StartingGroupsTest extends GroupAccessKernelTestBase {
    * @return \Drupal\group\Entity\GroupInterface[]
    *   The groups.
    */
-  private function groups(): array {
+  private function startingGroups(): array {
     $storage = $this->container->get('entity_type.manager')->getStorage('group');
     $storage->resetCache();
     $groups = $storage->loadMultiple();
@@ -733,7 +733,7 @@ final class StartingGroupsTest extends GroupAccessKernelTestBase {
    * How many memberships all groups hold together.
    */
   private function membershipCount(): int {
-    return array_sum(array_map(static fn ($group) => count($group->getMembers()), $this->groups()));
+    return array_sum(array_map(static fn ($group) => count($group->getMembers()), $this->startingGroups()));
   }
 
   /**

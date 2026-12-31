@@ -18,12 +18,15 @@
  * manager and no other members, so the member's own group lists stay as they
  * were.
  *
+ * Also seeds "A11y Open Garden", the one fixture group a visitor can open
+ * without signing in.
+ *
  * Also seeds two fictional events in "A11y Garden" for the event cards, one
  * with the generated cover picture and one with a long title and no picture.
  *
  * Prints machine-readable lines, "LN_GROUP=<id>", "LN_COVER_GROUP=<id>",
- * "LN_FOOTER_GROUP=<id>", "LN_EVENT=<nid>" and "LN_EVENT_LONG=<nid>", which
- * tests/a11y/global-setup.ts reads.
+ * "LN_FOOTER_GROUP=<id>", "LN_PUBLIC_GROUP=<id>", "LN_EVENT=<nid>" and
+ * "LN_EVENT_LONG=<nid>", which tests/a11y/global-setup.ts reads.
  */
 
 use Drupal\Core\File\FileExists;
@@ -87,7 +90,7 @@ $member = a11y_seed_user('a11y-member', 'Rowan', 'Member');
  * Loads a fixture group by label, creating it if needed, with the steward as
  * its manager and, when given, the member as a plain member.
  */
-function a11y_seed_group(string $label, User $steward, ?User $member = NULL): Group {
+function a11y_seed_group(string $label, User $steward, ?User $member = NULL, string $visibility = 'community'): Group {
   $groups = \Drupal::entityTypeManager()
     ->getStorage('group')
     ->loadByProperties(['type' => A11Y_GROUP_TYPE, 'label' => $label]);
@@ -100,7 +103,7 @@ function a11y_seed_group(string $label, User $steward, ?User $member = NULL): Gr
       'type' => A11Y_GROUP_TYPE,
       'label' => $label,
       'uid' => $steward->id(),
-      'field_flexible_group_visibility' => 'community',
+      'field_flexible_group_visibility' => $visibility,
       'field_group_allowed_visibility' => ['public', 'community', 'group'],
       'field_group_allowed_join_method' => ['direct'],
     ]);
@@ -193,9 +196,13 @@ if ($dirty) {
 }
 a11y_seed_description($footer, '<p>&nbsp;</p><p>Raised beds &amp; a rain barrel, open to every neighbor on the block who wants a plot this spring and summer, with work days on the first Saturday of each month and a shared tool shed.</p>');
 
+// A group anyone can open without signing in.
+$public = a11y_seed_group('A11y Open Garden', $steward, NULL, 'public');
+
 print 'LN_GROUP=' . $group->id() . PHP_EOL;
 print 'LN_COVER_GROUP=' . $cover->id() . PHP_EOL;
 print 'LN_FOOTER_GROUP=' . $footer->id() . PHP_EOL;
+print 'LN_PUBLIC_GROUP=' . $public->id() . PHP_EOL;
 
 /**
  * Loads a fixture event in the group by title, creating it if needed.

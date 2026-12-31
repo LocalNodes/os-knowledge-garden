@@ -133,7 +133,7 @@ final class NoticeMailDispatchTest extends UnitTestCase {
     return $time;
   }
 
-  public function mailStages(): array {
+  public static function mailStages(): array {
     return ['immediate' => ['immediately'], 'daily' => ['daily'], 'weekly' => ['weekly'], 'queued digest' => ['digest']];
   }
 

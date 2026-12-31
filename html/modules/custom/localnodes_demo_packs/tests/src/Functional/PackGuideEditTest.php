@@ -265,7 +265,7 @@ final class PackGuideEditTest extends BrowserTestBase {
   /**
    * The status code of a page, requested as the signed-in account.
    */
-  private function status(string $path): int {
+  private function pageStatus(string $path): int {
     $this->drupalGet($path);
     return (int) $this->getSession()->getStatusCode();
   }
@@ -344,16 +344,16 @@ final class PackGuideEditTest extends BrowserTestBase {
     // A member reads a guide page but cannot change it. The read comes first,
     // so the refusal below is about editing.
     $this->drupalLogin($member);
-    $this->assertSame(200, $this->status("/node/$nid"), 'A member reads the guide page.');
-    $this->assertSame(403, $this->status("/node/$nid/edit"), 'A member cannot edit the guide page.');
+    $this->assertSame(200, $this->pageStatus("/node/$nid"), 'A member reads the guide page.');
+    $this->assertSame(403, $this->pageStatus("/node/$nid/edit"), 'A member cannot edit the guide page.');
 
     // The member's own topic: the edit form opens and carries no line.
-    $this->assertSame(200, $this->status('/node/' . $own_topic->id() . '/edit'), 'A member edits their own topic.');
+    $this->assertSame(200, $this->pageStatus('/node/' . $own_topic->id() . '/edit'), 'A member edits their own topic.');
     $this->assertSame([0, 0], $this->noteCount(), "A member's own topic form carries no line.");
     $this->assertSame(array_values(array_diff($allowed, [$guide])), $this->offered(), "A member's own topic form offers every type but Site guide.");
 
     // The add form: no line, and no Site guide option for a member.
-    $this->assertSame(200, $this->status('/node/add/topic'));
+    $this->assertSame(200, $this->pageStatus('/node/add/topic'));
     $this->assertSame([0, 0], $this->noteCount(), 'The add form carries no line.');
     $this->assertSame(array_values(array_diff($allowed, [$guide])), $this->offered(), "A member's add form offers every type but Site guide.");
     $this->assertNotEmpty($this->offered(), 'The member form does offer other types.');
@@ -363,8 +363,8 @@ final class PackGuideEditTest extends BrowserTestBase {
     foreach ([$organizer, $manager] as $account) {
       $this->drupalLogin($account);
       $role = implode(',', array_intersect($account->getRoles(), self::EDITOR_ROLES));
-      $this->assertSame(200, $this->status("/node/$nid"), "$role reads the guide page.");
-      $this->assertSame(200, $this->status("/node/$nid/edit"), "$role edits the guide page.");
+      $this->assertSame(200, $this->pageStatus("/node/$nid"), "$role reads the guide page.");
+      $this->assertSame(200, $this->pageStatus("/node/$nid/edit"), "$role edits the guide page.");
       $this->assertSame([1, 1], $this->noteCount(), "$role sees the line once on the guide page's form.");
       $this->assertNotNull(
         $this->getSession()->getPage()->find('xpath', '//p[contains(concat(" ", normalize-space(@class), " "), " localnodes-guide-note ")]/following::input[@name="title[0][value]"]'),
@@ -376,7 +376,7 @@ final class PackGuideEditTest extends BrowserTestBase {
 
     // A site manager's add form offers Site guide and carries no line.
     $this->drupalLogin($organizer);
-    $this->assertSame(200, $this->status('/node/add/topic'));
+    $this->assertSame(200, $this->pageStatus('/node/add/topic'));
     $this->assertSame($allowed, $this->offered(), "A site manager's add form offers every type, Site guide included.");
     $this->assertSame([0, 0], $this->noteCount());
 
@@ -393,7 +393,7 @@ final class PackGuideEditTest extends BrowserTestBase {
     $this->assertSame([$guide], array_map('intval', array_column($saved->get('field_topic_type')->getValue(), 'target_id')), 'The page is still a Site guide page.');
 
     // The note on the saved page is still there, so a second edit is warned too.
-    $this->assertSame(200, $this->status("/node/$nid/edit"));
+    $this->assertSame(200, $this->pageStatus("/node/$nid/edit"));
     $this->assertSame([1, 1], $this->noteCount(), 'The line shows again on the next edit.');
   }
 
@@ -413,11 +413,11 @@ final class PackGuideEditTest extends BrowserTestBase {
     $plain_nid = (int) $plain->id();
     foreach ($editors as $role => $account) {
       $this->drupalLogin($account);
-      $this->assertSame(200, $this->status("/node/$plain_nid"), "$role reads a member's topic.");
-      $this->assertSame(403, $this->status("/node/$plain_nid/edit"), "$role cannot edit a member's topic.");
+      $this->assertSame(200, $this->pageStatus("/node/$plain_nid"), "$role reads a member's topic.");
+      $this->assertSame(403, $this->pageStatus("/node/$plain_nid/edit"), "$role cannot edit a member's topic.");
     }
     $this->drupalLogin($this->member($context));
-    $this->assertSame(200, $this->status("/node/$plain_nid/edit"), 'The topic is editable by its owner, so the refusal above is the editors\'.');
+    $this->assertSame(200, $this->pageStatus("/node/$plain_nid/edit"), 'The topic is editable by its owner, so the refusal above is the editors\'.');
 
     // Guide pages in a closed house and in a secret house, where nobody here is
     // a member: the editors cannot read or edit them.
@@ -432,8 +432,8 @@ final class PackGuideEditTest extends BrowserTestBase {
       $id = (int) $node->id();
       foreach ($editors as $role => $account) {
         $this->drupalLogin($account);
-        $this->assertSame(403, $this->status("/node/$id"), "$role cannot read '{$node->label()}'.");
-        $this->assertSame(403, $this->status("/node/$id/edit"), "$role cannot edit '{$node->label()}'.");
+        $this->assertSame(403, $this->pageStatus("/node/$id"), "$role cannot read '{$node->label()}'.");
+        $this->assertSame(403, $this->pageStatus("/node/$id/edit"), "$role cannot edit '{$node->label()}'.");
       }
     }
 
@@ -448,8 +448,8 @@ final class PackGuideEditTest extends BrowserTestBase {
     $this->drupalLogin($housemate);
     foreach ([$in_closed, $in_secret] as $node) {
       $id = (int) $node->id();
-      $this->assertSame(200, $this->status("/node/$id"), "A member of the house reads '{$node->label()}'.");
-      $this->assertSame(403, $this->status("/node/$id/edit"), "A member of the house cannot edit '{$node->label()}'.");
+      $this->assertSame(200, $this->pageStatus("/node/$id"), "A member of the house reads '{$node->label()}'.");
+      $this->assertSame(403, $this->pageStatus("/node/$id/edit"), "A member of the house cannot edit '{$node->label()}'.");
     }
 
     // An unpublished guide page, in no group, that the editors cannot read:
@@ -467,8 +467,8 @@ final class PackGuideEditTest extends BrowserTestBase {
       }
       $this->assertNotSame((int) $account->id(), $context['guide_uid'], "$role does not own the draft.");
       $this->drupalLogin($account);
-      $this->assertSame(403, $this->status("/node/$draft_id"), "$role cannot read the draft.");
-      $this->assertSame(403, $this->status("/node/$draft_id/edit"), "$role cannot edit a draft it cannot read.");
+      $this->assertSame(403, $this->pageStatus("/node/$draft_id"), "$role cannot read the draft.");
+      $this->assertSame(403, $this->pageStatus("/node/$draft_id/edit"), "$role cannot edit a draft it cannot read.");
     }
   }
 
@@ -492,8 +492,8 @@ final class PackGuideEditTest extends BrowserTestBase {
     // Before: the owner edits and deletes their page. The same account is the
     // control for the refusals below.
     $this->drupalLogin($member);
-    $this->assertSame(200, $this->status("/node/$page_id/edit"), 'The owner edits the page before it is a guide page.');
-    $this->assertSame(200, $this->status("/node/$page_id/delete"), 'The owner reaches the delete form before the page is a guide page.');
+    $this->assertSame(200, $this->pageStatus("/node/$page_id/edit"), 'The owner edits the page before it is a guide page.');
+    $this->assertSame(200, $this->pageStatus("/node/$page_id/delete"), 'The owner reaches the delete form before the page is a guide page.');
 
     // An organizer retags it: the owner is unchanged.
     $this->asAdmin(function () use ($page, $guide): void {
@@ -505,9 +505,9 @@ final class PackGuideEditTest extends BrowserTestBase {
     $this->assertTrue(\Drupal\localnodes_platform\SiteGuide::isGuide(Node::load($page_id)), 'The page is a guide page now.');
 
     $this->drupalLogin($member);
-    $this->assertSame(200, $this->status("/node/$page_id"), 'The owner still reads the guide page.');
-    $this->assertSame(403, $this->status("/node/$page_id/edit"), 'The owner cannot edit the page once it is a guide page.');
-    $this->assertSame(403, $this->status("/node/$page_id/delete"), 'The owner cannot delete the page once it is a guide page.');
+    $this->assertSame(200, $this->pageStatus("/node/$page_id"), 'The owner still reads the guide page.');
+    $this->assertSame(403, $this->pageStatus("/node/$page_id/edit"), 'The owner cannot edit the page once it is a guide page.');
+    $this->assertSame(403, $this->pageStatus("/node/$page_id/delete"), 'The owner cannot delete the page once it is a guide page.');
     $fresh = Node::load($page_id);
     $this->assertFalse($fresh->access('update', $member), 'Update is refused to the owner through the access API.');
     $this->assertFalse($fresh->access('delete', $member), 'Delete is refused to the owner through the access API.');
@@ -516,12 +516,12 @@ final class PackGuideEditTest extends BrowserTestBase {
 
     // Controls: the same member still controls a plain topic of their own, and
     // an editor still edits the guide page.
-    $this->assertSame(200, $this->status("/node/$plain_id/edit"), "The member still edits a plain topic of their own.");
-    $this->assertSame(200, $this->status("/node/$plain_id/delete"), 'The member still reaches the delete form of a plain topic.');
+    $this->assertSame(200, $this->pageStatus("/node/$plain_id/edit"), "The member still edits a plain topic of their own.");
+    $this->assertSame(200, $this->pageStatus("/node/$plain_id/delete"), 'The member still reaches the delete form of a plain topic.');
     $this->assertTrue(Node::load($plain_id)->access('update', $member), 'Update on a plain topic is still allowed to its owner.');
     $this->assertTrue(Node::load($plain_id)->access('delete', $member), 'Delete on a plain topic is still allowed to its owner.');
     $this->drupalLogin($organizer);
-    $this->assertSame(200, $this->status("/node/$page_id/edit"), 'An editor still edits the guide page.');
+    $this->assertSame(200, $this->pageStatus("/node/$page_id/edit"), 'An editor still edits the guide page.');
   }
 
   /**
@@ -581,20 +581,20 @@ final class PackGuideEditTest extends BrowserTestBase {
     foreach ([$organizer, $manager] as $account) {
       $this->drupalLogin($account);
       $role = implode(',', array_intersect($account->getRoles(), self::EDITOR_ROLES));
-      $this->assertSame(200, $this->status('/node/' . $topic->id()), "$role reads the untyped topic.");
-      $this->assertSame(403, $this->status('/node/' . $topic->id() . '/edit'), "$role cannot edit a topic that has no type.");
+      $this->assertSame(200, $this->pageStatus('/node/' . $topic->id()), "$role reads the untyped topic.");
+      $this->assertSame(403, $this->pageStatus('/node/' . $topic->id() . '/edit'), "$role cannot edit a topic that has no type.");
       // The page that used to carry the type is only a topic now.
-      $this->assertSame(403, $this->status('/node/' . $context['nid'] . '/edit'), "$role cannot edit the old guide page.");
-      $this->assertSame(200, $this->status('/node/add/topic'));
+      $this->assertSame(403, $this->pageStatus('/node/' . $context['nid'] . '/edit'), "$role cannot edit the old guide page.");
+      $this->assertSame(200, $this->pageStatus('/node/add/topic'));
       $this->assertSame($allowed, $this->offered(), "$role's add form offers exactly the field's own types.");
       $this->assertSame([0, 0], $this->noteCount(), 'No form shows the line.');
     }
 
     $this->drupalLogin($member);
-    $this->assertSame(200, $this->status('/node/' . $topic->id() . '/edit'), 'The owner edits the untyped topic.');
+    $this->assertSame(200, $this->pageStatus('/node/' . $topic->id() . '/edit'), 'The owner edits the untyped topic.');
     $this->assertSame([0, 0], $this->noteCount(), "A member's topic form shows no line.");
     $this->assertSame($allowed, $this->offered(), "A member's edit form offers exactly the field's own types.");
-    $this->assertSame(200, $this->status('/node/add/topic'));
+    $this->assertSame(200, $this->pageStatus('/node/add/topic'));
     $this->assertSame($allowed, $this->offered(), "A member's add form offers exactly the field's own types.");
   }
 

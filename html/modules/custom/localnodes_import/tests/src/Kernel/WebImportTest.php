@@ -134,7 +134,7 @@ final class WebImportTest extends ImportKernelTestBase {
    * @return array
    *   [outcome, reason].
    */
-  private function result(ImportItem $item): array {
+  private function itemResult(ImportItem $item): array {
     return [$item->get('outcome')->value, $item->get('reason')->value];
   }
 
@@ -318,7 +318,7 @@ final class WebImportTest extends ImportKernelTestBase {
     }
     $before = $this->groupTopicIds($this->group);
     $items = $this->importWeb($this->group, ['https://wiki.p2pfoundation.net/Commons_Transition']);
-    $this->assertSame([ImportItem::OUTCOME_FAILED, 'unknown'], $this->result($items[0]), 'With only Site guide left, a non-editor page fails');
+    $this->assertSame([ImportItem::OUTCOME_FAILED, 'unknown'], $this->itemResult($items[0]), 'With only Site guide left, a non-editor page fails');
     $this->assertSame($before, $this->groupTopicIds($this->group), 'and no Topic is saved');
   }
 
@@ -339,13 +339,13 @@ final class WebImportTest extends ImportKernelTestBase {
       'http://127.0.0.1/admin',
       'https://wiki.p2pfoundation.net/No_Such_Page',
     ]);
-    $this->assertSame([ImportItem::OUTCOME_FAILED, 'bot_challenge'], $this->result($items[0]));
+    $this->assertSame([ImportItem::OUTCOME_FAILED, 'bot_challenge'], $this->itemResult($items[0]));
     $this->assertNull($items[0]->get('nid')->target_id);
-    $this->assertSame([ImportItem::OUTCOME_NOT_SEARCHABLE, 'no_text'], $this->result($items[1]));
+    $this->assertSame([ImportItem::OUTCOME_NOT_SEARCHABLE, 'no_text'], $this->itemResult($items[1]));
     $this->assertSame('Empty Page', $this->topicOf($items[1])->label());
     $this->assertSame(ImportItem::OUTCOME_IMPORTED, $items[2]->get('outcome')->value, 'The run continues after a failure');
-    $this->assertSame([ImportItem::OUTCOME_FAILED, 'blocked_address'], $this->result($items[3]));
-    $this->assertSame([ImportItem::OUTCOME_FAILED, 'not_found'], $this->result($items[4]));
+    $this->assertSame([ImportItem::OUTCOME_FAILED, 'blocked_address'], $this->itemResult($items[3]));
+    $this->assertSame([ImportItem::OUTCOME_FAILED, 'not_found'], $this->itemResult($items[4]));
     $this->assertSame(1, $this->web->requestsTo('blocked.example'), 'A challenge is never retried');
   }
 

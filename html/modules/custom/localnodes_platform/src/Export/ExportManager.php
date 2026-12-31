@@ -49,7 +49,7 @@ class ExportManager {
   }
 
   protected function save(string $key, array $value): void {
-    $this->database->merge('localnodes_site_export')->key(['id' => $key])->fields(['data' => serialize($value)])->execute();
+    $this->database->merge('localnodes_site_export')->keys(['id' => $key])->fields(['data' => serialize($value)])->execute();
   }
 
   private function locked(callable $operation): mixed {

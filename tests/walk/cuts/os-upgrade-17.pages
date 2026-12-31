@@ -1,0 +1,23 @@
+# Pages the move from Open Social 16 to 17 (Drupal 11) changes for our walkers.
+#
+# A page line: <walkers> <path> [<neighbour path>] (format: tests/walk/README.md).
+# No approved screen exists for these: Open Social's own pages and ours, on the
+# new core. Compared with their neighbour only.
+
+# The home page: the top bar with the search pill.
+member,organizer /
+  expect open
+
+# The Content overview with Open Social's Group column; it lists only the
+# groups the reader may see. The administrator here is in no group.
+admin-none /admin/content /admin/people
+  expect open
+
+# The walk's group (its address leads to its stream) still opens for its
+# organizer after the move.
+organizer /group/{group}/stream /group/{group}/about
+  expect open
+
+# The group's quick polls: Poll 2.0 changes the answers' table underneath them.
+member,organizer /group/{group}/quick-polls /group/{group}/about
+  expect open

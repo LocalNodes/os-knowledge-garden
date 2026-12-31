@@ -58,7 +58,7 @@ final class SearchStatusTest extends ImportKernelTestBase {
     $this->createItem($run, 'copy-of-pdf-01.pdf', ImportItem::OUTCOME_DUPLICATE, $this->nidOf($scan));
     $this->createItem($run, 'locked-budget.pdf', ImportItem::OUTCOME_FAILED);
 
-    $status = $this->status()->forGroup((int) $this->group->id());
+    $status = $this->searchStatus()->forGroup((int) $this->group->id());
     $this->assertSame(3, $status['total'], 'M counts imported and imported-not-searchable pages, not duplicates or failures');
     $this->assertSame(1, $status['searchable'], 'N counts imported pages the tracker has indexed');
     $this->assertSame(1, $status['waiting'], 'Waiting counts imported pages the tracker still has to index');
@@ -73,7 +73,7 @@ final class SearchStatusTest extends ImportKernelTestBase {
   public function testUntrackedPageIsWaiting(): void {
     $run = $this->createRun();
     $this->importedItem($run, 'Rainwater Barrels', ImportItem::OUTCOME_IMPORTED, NULL);
-    $status = $this->status()->forGroup((int) $this->group->id());
+    $status = $this->searchStatus()->forGroup((int) $this->group->id());
     $this->assertSame(1, $status['total']);
     $this->assertSame(0, $status['searchable'], 'No tracker row, so not in search');
     $this->assertSame(1, $status['waiting']);
@@ -92,7 +92,7 @@ final class SearchStatusTest extends ImportKernelTestBase {
     $other_run = $this->createRun($other);
     $this->importedItem($other_run, 'Beekeeping Log', ImportItem::OUTCOME_IMPORTED, 0, NULL, $other);
 
-    $status = $this->status()->forGroup((int) $this->group->id());
+    $status = $this->searchStatus()->forGroup((int) $this->group->id());
     $this->assertSame(1, $status['total'], "Only this group's items");
     $this->assertSame(0, $status['searchable'], 'Only social_posts decides searchable');
     $this->assertSame(1, $status['waiting']);
@@ -111,13 +111,13 @@ final class SearchStatusTest extends ImportKernelTestBase {
     $this->importedItem($second, 'Repair Cafe Flyer', ImportItem::OUTCOME_IMPORTED, 1);
     $this->importedItem($second, 'Meadow Survey', ImportItem::OUTCOME_IMPORTED, 1);
 
-    $status = $this->status()->forRun((int) $first->id());
+    $status = $this->searchStatus()->forRun((int) $first->id());
     $this->assertSame([3, 1, 1, 1], [$status['total'], $status['searchable'], $status['waiting'], $status['no_text']], "The first run's numbers only");
 
-    $status = $this->status()->forRun((int) $second->id());
+    $status = $this->searchStatus()->forRun((int) $second->id());
     $this->assertSame([2, 0, 2, 0], [$status['total'], $status['searchable'], $status['waiting'], $status['no_text']], "The second run's numbers only");
 
-    $status = $this->status()->forGroup((int) $this->group->id());
+    $status = $this->searchStatus()->forGroup((int) $this->group->id());
     $this->assertSame([5, 1, 3, 1], [$status['total'], $status['searchable'], $status['waiting'], $status['no_text']], 'The group adds both runs');
   }
 
@@ -129,17 +129,17 @@ final class SearchStatusTest extends ImportKernelTestBase {
     $item = $this->importedItem($run, 'Compost Troubleshooting', ImportItem::OUTCOME_IMPORTED, 1);
 
     $this->age($item, 59 * 60);
-    $this->assertFalse($this->status()->forGroup((int) $this->group->id())['stale'], '59 minutes is not stale');
-    $this->assertFalse($this->status()->forRun((int) $run->id())['stale']);
+    $this->assertFalse($this->searchStatus()->forGroup((int) $this->group->id())['stale'], '59 minutes is not stale');
+    $this->assertFalse($this->searchStatus()->forRun((int) $run->id())['stale']);
 
     $this->age($item, 61 * 60);
-    $this->assertTrue($this->status()->forGroup((int) $this->group->id())['stale'], '61 minutes is stale');
-    $this->assertTrue($this->status()->forRun((int) $run->id())['stale']);
+    $this->assertTrue($this->searchStatus()->forGroup((int) $this->group->id())['stale'], '61 minutes is stale');
+    $this->assertTrue($this->searchStatus()->forRun((int) $run->id())['stale']);
 
     // An old page that is already searchable is not waiting.
     $this->track($item, 0);
     $this->age($item, 61 * 60);
-    $this->assertFalse($this->status()->forGroup((int) $this->group->id())['stale'], 'Searchable pages never make the panel stale');
+    $this->assertFalse($this->searchStatus()->forGroup((int) $this->group->id())['stale'], 'Searchable pages never make the panel stale');
   }
 
   /**
@@ -150,7 +150,7 @@ final class SearchStatusTest extends ImportKernelTestBase {
     $item = $this->importedItem($run, 'Childcare Rota', ImportItem::OUTCOME_IMPORTED, 1);
     // Imported two days ago, marked changed again by a refresh a minute ago.
     $this->age($item, 2 * 86400, 60);
-    $this->assertFalse($this->status()->forGroup((int) $this->group->id())['stale'], 'The tracker row changed a minute ago');
+    $this->assertFalse($this->searchStatus()->forGroup((int) $this->group->id())['stale'], 'The tracker row changed a minute ago');
   }
 
   /**
@@ -168,19 +168,19 @@ final class SearchStatusTest extends ImportKernelTestBase {
     $this->importedItem($run, 'Blank page', ImportItem::OUTCOME_NOT_SEARCHABLE, 0, 'no_text');
 
     $gid = (int) $this->group->id();
-    $page = $this->status()->waitingList($gid, 1);
+    $page = $this->searchStatus()->waitingList($gid, 1);
     $this->assertCount(50, $page, 'Page 1 of the waiting list holds 50');
     $this->assertSame('Waiting page 01', (string) $page[0]['title'], 'Submitted order');
     $this->assertSame('/node/' . $this->nidOf($first), $page[0]['url'], 'Each title links its page');
     $this->assertSame(2, $this->container->get('pager.manager')->getPager(1)?->getTotalPages(), 'Two pages in all');
 
     $this->onPage(',1');
-    $page = $this->status()->waitingList($gid, 1);
+    $page = $this->searchStatus()->waitingList($gid, 1);
     $this->assertCount(1, $page, 'Page 2 holds the 51st');
     $this->assertSame('Waiting page 51', (string) $page[0]['title']);
 
     $this->onPage('');
-    $no_text = $this->status()->noTextList($gid, 2);
+    $no_text = $this->searchStatus()->noTextList($gid, 2);
     $this->assertSame(['Garden Committee Minutes, March', 'Blank page'], array_map(static fn(array $row): string => (string) $row['title'], $no_text));
     $this->assertSame("This may be an image-only scan. Members can open it, but we couldn't read enough text for search and the AI assistant. Add a copy whose text you can select and copy.", (string) $no_text[0]['reason']);
     $this->assertSame("We couldn't read enough text in this file. Members can open it, but search and the AI assistant may not find it. Add a copy whose text you can select and copy.", (string) $no_text[1]['reason']);
@@ -197,7 +197,7 @@ final class SearchStatusTest extends ImportKernelTestBase {
     $duplicate = $this->createItem($run, 'copy-of-orchard.pdf', ImportItem::OUTCOME_DUPLICATE, $this->nidOf($gone));
 
     $gid = (int) $this->group->id();
-    $this->assertSame(2, $this->status()->forGroup($gid)['total']);
+    $this->assertSame(2, $this->searchStatus()->forGroup($gid)['total']);
 
     $nid = $this->nidOf($gone);
     $this->container->get('entity_type.manager')->getStorage('node')->load($nid)->delete();
@@ -213,7 +213,7 @@ final class SearchStatusTest extends ImportKernelTestBase {
     $this->assertSame(ImportItem::OUTCOME_DUPLICATE, $copy->get('outcome')->value, 'but keeps its own outcome');
     $this->assertSame((string) $this->nidOf($keep), (string) $storage->load($keep)->get('nid')->target_id, 'Other items are untouched');
 
-    $status = $this->status()->forGroup($gid);
+    $status = $this->searchStatus()->forGroup($gid);
     $this->assertSame(1, $status['total'], 'M drops by one');
     $this->assertSame(0, $status['waiting'], 'The deleted page no longer waits');
   }
@@ -221,7 +221,7 @@ final class SearchStatusTest extends ImportKernelTestBase {
   /**
    * The service.
    */
-  private function status(): object {
+  private function searchStatus(): object {
     return $this->container->get('localnodes_import.search_status');
   }
 

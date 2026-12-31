@@ -1,7 +1,7 @@
 name: 'LocalNodes Web3'
 type: module
 description: 'Optional Web3 stack: SIWE login, Safe smart accounts, and group treasuries. Enable per-instance (the Docker entrypoint enables it when WEB3_ENABLED=true).'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - localnodes_platform:localnodes_platform

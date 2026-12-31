@@ -66,6 +66,12 @@ function first_problem(?DOMDocument $doc, string $log): string {
   if ($text !== FALSE && preg_match('/^(PHP (?:Fatal|Parse) error:.*|Fatal error:.*|There w(?:as|ere) \d+ (?:error|failure).*)$/mi', $text, $m)) {
     return trim($m[1]);
   }
+  // A test can pass every check and still end red, because a PHP warning, a
+  // notice or a risky test counts as a failure. PHPUnit 11 says so in its log
+  // only: a heading, then "1) <file:line or test>" and the message.
+  if ($text !== FALSE && preg_match('/^((?:\d+ tests? triggered \d+ |There (?:was|were) \d+ )(?:[\w ]*\b)?(?:warning|notice|error|risky test)s?):\s+1\) (.+)\R\s*(.*)$/mi', $text, $m)) {
+    return trim($m[1]) . ': ' . trim($m[3]) . ' (' . trim($m[2]) . ')';
+  }
   return 'no error text found';
 }
 
@@ -182,7 +188,7 @@ foreach ($unit_files as $unit_file) {
     $case->setAttribute('classname', $unit);
     $case->setAttribute('assertions', '0');
     $case->setAttribute('time', (string) $wall);
-    $message = sprintf("Unit %s %s (rc=%s, %d seconds). Log: %s\n%s", $unit, $reason, $rc === NULL ? 'none' : $rc, $wall, $log, last_lines($log, 40));
+    $message = sprintf("Unit %s %s (rc=%s, %d seconds). First problem: %s. Log: %s\n%s", $unit, $reason, $rc === NULL ? 'none' : $rc, $wall, first_problem(NULL, $log), $log, last_lines($log, 40));
     $error = $out->createElement('error');
     $error->setAttribute('type', 'UnitError');
     $error->appendChild($out->createTextNode($message));

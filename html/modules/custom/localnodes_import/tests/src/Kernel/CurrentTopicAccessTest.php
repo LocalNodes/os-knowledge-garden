@@ -171,18 +171,18 @@ final class CurrentTopicAccessTest extends ImportKernelTestBase {
     $gid = (int) $this->group->id();
 
     $this->setCurrentUser($this->colleague);
-    $this->assertSame(2, $this->status()->forGroup($gid)['total'], 'Positive control: both Topics count before the move');
-    $this->assertSame(1, $this->status()->forRun((int) $run->id())['total']);
+    $this->assertSame(2, $this->searchStatus()->forGroup($gid)['total'], 'Positive control: both Topics count before the move');
+    $this->assertSame(1, $this->searchStatus()->forRun((int) $run->id())['total']);
 
     $this->moveToSecret($moved, self::SECRET_TITLE);
 
-    $status = $this->status()->forGroup($gid);
+    $status = $this->searchStatus()->forGroup($gid);
     $this->assertSame(1, $status['total'], 'The moved Topic no longer counts for G');
     $this->assertSame(1, $status['waiting']);
-    $this->assertSame(0, $this->status()->forRun((int) $run->id())['total'], 'Nor for its import run');
-    $titles = array_map(static fn (array $row): string => (string) $row['title'], $this->status()->waitingList($gid));
+    $this->assertSame(0, $this->searchStatus()->forRun((int) $run->id())['total'], 'Nor for its import run');
+    $titles = array_map(static fn (array $row): string => (string) $row['title'], $this->searchStatus()->waitingList($gid));
     $this->assertSame(['Orchard Pruning Notes'], $titles, 'Only the Topic still in G is listed');
-    $urls = array_column($this->status()->waitingList($gid), 'url');
+    $urls = array_column($this->searchStatus()->waitingList($gid), 'url');
     $this->assertNotContains('/node/' . $nid, $urls, 'No link to the moved Topic');
 
     // Someone who can still view the moved Topic (an organizer of G who is
@@ -191,8 +191,8 @@ final class CurrentTopicAccessTest extends ImportKernelTestBase {
     $this->addManager($this->group, $both);
     $this->addMember($this->secret, $both);
     $this->assertTrue($this->reloadNode($nid)->access('view', $both), 'Precondition: a member of H can view the moved Topic');
-    $this->assertSame(1, $this->status()->forGroup($gid, $both)['total'], 'Only Topics currently in G count');
-    $this->assertSame(['Orchard Pruning Notes'], array_map(static fn (array $row): string => (string) $row['title'], $this->status()->waitingList($gid, 1, $both)));
+    $this->assertSame(1, $this->searchStatus()->forGroup($gid, $both)['total'], 'Only Topics currently in G count');
+    $this->assertSame(['Orchard Pruning Notes'], array_map(static fn (array $row): string => (string) $row['title'], $this->searchStatus()->waitingList($gid, 1, $both)));
   }
 
   /**
@@ -759,7 +759,7 @@ final class CurrentTopicAccessTest extends ImportKernelTestBase {
   /**
    * The search status service.
    */
-  private function status(): object {
+  private function searchStatus(): object {
     return $this->container->get('localnodes_import.search_status');
   }
 

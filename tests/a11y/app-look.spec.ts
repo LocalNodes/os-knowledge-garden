@@ -34,7 +34,8 @@ type Known = { rule: string; shape: RegExp; widths: number[]; count?: number; wh
 // socialbase's account menu at desktop width: an <li> under a <ul> whose role is navigation.
 const MENU: Known = {
   rule: 'listitem',
-  shape: /^(?:(?:ul|\.main\.navbar-nav|\.nav)(?:\[role="navigation"\])? > li:nth-child\(1\)|\.expanded)$/,
+  // axe names the list by its classes in either order (Open Social 17 swapped them).
+  shape: /^(?:(?:ul|\.main\.navbar-nav|\.navbar-nav\.main|\.nav)(?:\[role="navigation"\])? > li:nth-child\(1\)|\.expanded)$/,
   widths: [1280],
   count: 2,
   why: "socialbase's account menu puts an <li> under a list whose role is navigation",

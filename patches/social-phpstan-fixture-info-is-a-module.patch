@@ -1,0 +1,10 @@
+--- a/tests/phpstan/data/private_function_example/private_function_example.info.yml
++++ b/tests/phpstan/data/private_function_example/private_function_example.info.yml
+@@ -1 +1,7 @@
+ # Used to detect the module
++# Drupal reads this file as a module whenever it scans test folders (tests
++# and sites that set extension_discovery_scan_tests), so it must be one.
++name: 'Private function example (phpstan fixture)'
++type: module
++core_version_requirement: ^11
++hidden: true

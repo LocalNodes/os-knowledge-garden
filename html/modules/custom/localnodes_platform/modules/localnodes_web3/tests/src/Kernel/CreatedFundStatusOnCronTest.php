@@ -49,7 +49,7 @@ final class CreatedFundStatusOnCronTest extends SafeKernelTestBase {
    */
   public function testCronRefreshKeepsCreatedFunds(): void {
     $funds = [['chainId' => self::CHAIN_ID, 'safe' => self::FUND]];
-    $this->sponsorAnswers($this->status($funds));
+    $this->sponsorAnswers($this->sponsorStatus($funds));
 
     localnodes_web3_cron();
 
@@ -68,7 +68,7 @@ final class CreatedFundStatusOnCronTest extends SafeKernelTestBase {
    * A status from an older fee service covers no created fund.
    */
   public function testOldRelayerStatusCoversNoCreatedFund(): void {
-    $this->sponsorAnswers($this->status(NULL));
+    $this->sponsorAnswers($this->sponsorStatus(NULL));
 
     localnodes_web3_cron();
 
@@ -93,7 +93,7 @@ final class CreatedFundStatusOnCronTest extends SafeKernelTestBase {
    * @param list<array{chainId: int, safe: string}>|null $created_funds
    *   The created funds, or NULL to leave the key out, as an older service.
    */
-  private function status(?array $created_funds): SponsorStatus {
+  private function sponsorStatus(?array $created_funds): SponsorStatus {
     $body = [
       'configured' => TRUE,
       'address' => '0xa0Ee7A142d267C1f36714E4a8F75612F20a79720',
