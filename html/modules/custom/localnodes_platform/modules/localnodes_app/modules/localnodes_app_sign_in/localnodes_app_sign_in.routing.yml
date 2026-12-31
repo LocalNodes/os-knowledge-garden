@@ -1,0 +1,12 @@
+# The refresh token in the body is the proof, so the phone can still sign out
+# once its access token has expired. It sends no Authorization header here.
+localnodes_app_sign_in.sign_out:
+  path: '/api/app/v1/sign-out'
+  defaults:
+    _controller: '\Drupal\localnodes_app_sign_in\Controller\SignOut'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE

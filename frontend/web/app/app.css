@@ -1,0 +1,603 @@
+/* Colours, spacing and shape come from the community site's own ln-tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  accent-color: var(--ln-color-primary);
+}
+
+body {
+  margin: 0;
+  background: var(--ln-color-surface);
+  color: var(--ln-color-text);
+  font: 400 1rem/1.55 var(--font-montserrat), var(--ln-font-sans);
+  font-variant-numeric: lining-nums;
+}
+
+::selection {
+  background: var(--ln-color-tint-line);
+  color: var(--ln-color-text-strong);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ln-color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+a {
+  color: var(--ln-color-link);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--ln-color-primary-strong);
+  text-decoration-thickness: 2px;
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+h1,
+h2 {
+  color: var(--ln-color-text-strong);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The stage: a deep teal field that holds the ring of people. */
+
+.top {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ln-space-md);
+  max-width: 42rem;
+  margin-inline: auto;
+  padding-inline: var(--ln-space-md);
+}
+
+.top a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ln-color-stage-text);
+  font-size: 0.9375rem;
+}
+
+.top a:first-child {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.top a:last-child {
+  flex: none;
+}
+
+.top a:hover {
+  text-decoration: underline 2px;
+}
+
+.top :focus-visible,
+.stage :focus-visible {
+  outline-color: var(--ln-color-focus-on-dark);
+}
+
+.stage {
+  padding: 60px var(--ln-space-md) var(--ln-space-lg);
+  background: var(--ln-color-stage);
+  color: var(--ln-color-stage-text);
+}
+
+.stage-inner {
+  display: grid;
+  justify-items: center;
+  gap: var(--ln-space-xs);
+  max-width: 40rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.stage-inner > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.stage h1,
+.stage a {
+  color: var(--ln-color-stage-text);
+}
+
+.stage p,
+.stage-muted {
+  color: var(--ln-color-stage-text-muted);
+}
+
+.stage p {
+  text-wrap: balance;
+}
+
+.stage p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.next {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ln-space-md);
+  justify-self: stretch;
+  border-radius: var(--ln-radius-card);
+  text-align: start;
+  text-decoration: none;
+}
+
+.next-words {
+  display: grid;
+  gap: 2px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.next strong {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.next:hover strong {
+  text-decoration: underline 2px;
+}
+
+/* Rings */
+
+.ring {
+  display: block;
+  width: 64px;
+  height: auto;
+  overflow: visible;
+  --person: var(--ln-color-primary);
+  --field: var(--ln-color-surface);
+  --own: var(--ln-color-stage);
+}
+
+.ring-big {
+  width: 13rem;
+  --person: var(--ln-color-stage-person);
+  --field: var(--ln-color-stage);
+  --own: var(--ln-color-stage-text);
+}
+
+.next .ring-big {
+  width: 100%;
+}
+
+.ring-line {
+  fill: none;
+  stroke: var(--ln-color-tint-line);
+  stroke-width: 4.4;
+}
+
+.ring-big .ring-line {
+  stroke: var(--ln-color-stage-line);
+}
+
+.seat circle {
+  fill: var(--person);
+}
+
+.seat-open circle {
+  fill: var(--field);
+  stroke: var(--person);
+  stroke-width: 4.4;
+}
+
+.seat-you circle {
+  fill: var(--own);
+  stroke: var(--field);
+  stroke-width: 4.4;
+}
+
+.seat-you path {
+  fill: none;
+  stroke: var(--field);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ring-middle {
+  fill: var(--ln-color-highlight);
+}
+
+.ring-label {
+  fill: var(--ln-color-on-highlight);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* The white side */
+
+.content {
+  display: grid;
+  align-content: start;
+  gap: var(--ln-space-md);
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: var(--ln-space-lg) var(--ln-space-md) var(--ln-space-3xl);
+}
+
+.content > * {
+  min-width: 0;
+}
+
+.content section:not(:first-child) {
+  margin-block-start: var(--ln-space-sm);
+}
+
+.content h2 {
+  margin-block-end: var(--ln-space-xs);
+}
+
+.muted {
+  color: var(--ln-color-text-muted);
+}
+
+.prose {
+  display: grid;
+  gap: 0.75em;
+}
+
+.prose p {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+
+.rows,
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li + li {
+  border-block-start: 1px solid var(--ln-color-divider);
+}
+
+.rows a {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ln-space-md);
+  min-height: 88px;
+  padding-block: 12px;
+  color: var(--ln-color-text-muted);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.row-words {
+  display: grid;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.rows strong {
+  color: var(--ln-color-text-strong);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.rows a:hover strong {
+  color: var(--ln-color-link);
+  text-decoration: underline 2px;
+}
+
+.standing {
+  display: flex;
+  align-items: center;
+  gap: var(--ln-space-xs);
+}
+
+.standing .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.standing-going {
+  color: var(--ln-color-link);
+  font-weight: 600;
+}
+
+.stage .standing {
+  color: var(--ln-color-stage-text-muted);
+  font-weight: 600;
+}
+
+.icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.facts {
+  display: grid;
+  gap: 12px;
+}
+
+.facts li {
+  display: flex;
+  gap: 12px;
+}
+
+.facts .icon {
+  margin-block-start: 1px;
+  color: var(--ln-color-primary);
+}
+
+.facts li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts li > span > * {
+  display: block;
+}
+
+.signup {
+  display: grid;
+  gap: var(--ln-space-md);
+  width: 100%;
+  margin-block: var(--ln-space-sm);
+}
+
+.signup > :empty {
+  display: none;
+}
+
+.signup [role='status'] {
+  display: grid;
+  gap: var(--ln-space-sm);
+}
+
+.notice {
+  padding: 12px var(--ln-space-md);
+  border-radius: var(--ln-radius-card);
+  background: var(--ln-color-canvas);
+}
+
+.notice-success {
+  background: var(--ln-color-success-bg);
+  color: var(--ln-color-success);
+  font-weight: 600;
+}
+
+.notice-danger {
+  background: var(--ln-color-danger-bg);
+  color: var(--ln-color-danger);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 48px;
+  padding: 10px var(--ln-space-lg);
+  border: 1px solid var(--ln-color-primary);
+  border-radius: var(--ln-radius-control);
+  background: var(--ln-color-primary);
+  color: var(--ln-color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--ln-color-primary-strong);
+  background: var(--ln-color-primary-strong);
+  color: var(--ln-color-on-primary);
+}
+
+.button-quiet {
+  border-color: var(--ln-color-border-control);
+  background: var(--ln-color-surface);
+  color: var(--ln-color-link);
+}
+
+.button-quiet:hover {
+  background: var(--ln-color-canvas);
+  color: var(--ln-color-primary-strong);
+}
+
+.button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.account,
+.full-page {
+  margin-block-start: var(--ln-space-md);
+}
+
+@media (max-width: 30rem) {
+  .button {
+    width: 100%;
+  }
+}
+
+/* A wide screen stands the stage beside the content. */
+
+@media (min-width: 60rem) {
+  .top {
+    inset-inline-end: auto;
+    z-index: 1;
+    width: 42%;
+    max-width: none;
+    padding-inline: var(--ln-space-xl);
+  }
+
+  .screen {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+  }
+
+  .stage {
+    position: sticky;
+    inset-block-start: 0;
+    display: grid;
+    align-items: center;
+    height: 100dvh;
+    min-height: 34rem;
+    padding: 60px var(--ln-space-xl) var(--ln-space-xl);
+    overflow-y: auto;
+  }
+
+  .stage-inner {
+    width: 100%;
+    max-width: 30rem;
+    gap: var(--ln-space-sm);
+  }
+
+  .stage h1 {
+    font-size: 2.25rem;
+  }
+
+  .ring-big,
+  .next .ring-big {
+    width: min(21rem, 48dvh);
+    justify-self: center;
+  }
+
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ln-space-lg);
+    text-align: center;
+  }
+
+  .next-words {
+    justify-items: center;
+    font-size: 1rem;
+  }
+
+  .next strong {
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .content {
+    width: 100%;
+    padding: 60px var(--ln-space-xl) var(--ln-space-3xl);
+  }
+
+  .content:has(> .content-middle) {
+    align-content: center;
+  }
+}
+
+/* Motion: only position, size and opacity, and only for people who don't mind it. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring-big .ring-line,
+  .ring-big .ring-middle {
+    transform-origin: 100px 100px;
+    animation: open var(--ln-motion-arrive) var(--ln-motion-settle) backwards;
+  }
+
+  .ring-big .seat {
+    animation: gather var(--ln-motion-arrive) var(--ln-motion-settle) backwards;
+  }
+
+  .ring-big .seat-you {
+    animation: take-place var(--ln-motion-arrive) var(--ln-motion-settle) backwards;
+  }
+
+  .notice {
+    animation: appear var(--ln-motion-move) var(--ln-motion-settle) backwards;
+  }
+
+  .button,
+  .rows a,
+  .next {
+    transition: transform var(--ln-motion-fast) ease-out;
+  }
+
+  .button:active,
+  .rows a:active,
+  .next:active {
+    transform: scale(0.98);
+  }
+
+  @keyframes open {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+
+  @keyframes gather {
+    from {
+      opacity: 0;
+      transform: translate(var(--x), var(--y));
+    }
+  }
+
+  @keyframes take-place {
+    from {
+      opacity: 0;
+      transform: translate(var(--x), var(--y)) scale(3);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

@@ -1,0 +1,77 @@
+<?php
+
+/**
+ * @file
+ * Sets up phone sign-in when the module is turned on, and clears it after.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\File\FileSystemInterface;
+use Drupal\localnodes_app_sign_in\PhoneApp;
+
+/**
+ * Implements hook_requirements().
+ */
+function localnodes_app_sign_in_requirements(string $phase): array {
+  if ($phase !== 'install' || \Drupal::service('stream_wrapper_manager')->isValidScheme('private')) {
+    return [];
+  }
+  return [
+    'localnodes_app_sign_in_private' => [
+      'title' => t('Phone sign-in'),
+      'description' => t('Phone sign-in keeps its signing keys in the private files folder. Set file_private_path first.'),
+      'severity' => REQUIREMENT_ERROR,
+    ],
+  ];
+}
+
+/**
+ * Implements hook_install().
+ */
+function localnodes_app_sign_in_install(bool $is_syncing): void {
+  _localnodes_app_sign_in_keys();
+  user_role_grant_permissions('verified', ['grant simple_oauth codes']);
+  \Drupal::entityTypeManager()->getStorage('consumer')->create([
+    'client_id' => PhoneApp::CLIENT_ID,
+    'label' => 'LocalNodes phone app',
+    'grant_types' => ['authorization_code', 'refresh_token'],
+    // An app can't keep a secret. PKCE takes its place.
+    'confidential' => FALSE,
+    'pkce' => TRUE,
+    'redirect' => [PhoneApp::REDIRECT],
+    'authorization_code_scopes' => [['scope_id' => PhoneApp::SCOPE]],
+    'access_token_expiration' => 15 * 60,
+    'refresh_token_expiration' => 60 * 24 * 60 * 60,
+    // Any app can claim localnodes://, so the person confirms every time.
+    'automatic_authorization' => FALSE,
+    'remember_approval' => FALSE,
+  ])->save();
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Simple OAuth deletes the client's tokens with it.
+ */
+function localnodes_app_sign_in_uninstall(bool $is_syncing): void {
+  $storage = \Drupal::entityTypeManager()->getStorage('consumer');
+  $storage->delete($storage->loadByProperties(['client_id' => PhoneApp::CLIENT_ID]));
+  \Drupal::configFactory()->getEditable('simple_oauth.oauth2_scope.' . PhoneApp::SCOPE)->delete();
+}
+
+/**
+ * Makes this site's own key pair, unless it already has one.
+ */
+function _localnodes_app_sign_in_keys(): void {
+  $settings = \Drupal::configFactory()->getEditable('simple_oauth.settings');
+  if ($settings->get('private_key') || $settings->get('public_key')) {
+    return;
+  }
+  $folder = 'private://phone-sign-in';
+  if (!file_exists("$folder/private.key") || !file_exists("$folder/public.key")) {
+    \Drupal::service('file_system')->prepareDirectory($folder, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
+    \Drupal::service('simple_oauth.key.generator')->generateKeys($folder);
+  }
+  $settings->set('private_key', "$folder/private.key")->set('public_key', "$folder/public.key")->save();
+}

@@ -150,10 +150,13 @@
     "motion": {
       "duration": {
         "fast": { "$value": "150ms", "$type": "duration" },
-        "progress": { "$value": "200ms", "$type": "duration" }
+        "progress": { "$value": "200ms", "$type": "duration" },
+        "move": { "$value": "420ms", "$type": "duration", "$description": "Something changes place or opens on the page (Joined up, 2026-12-31)." },
+        "arrive": { "$value": "620ms", "$type": "duration", "$description": "The one big moment on a screen: a ring opening, a person joining it." }
       },
       "easing": {
-        "standard": { "$value": "ease-out", "$type": "cubicBezier" }
+        "standard": { "$value": "ease-out", "$type": "cubicBezier" },
+        "settle": { "$value": "cubic-bezier(0.16, 1, 0.3, 1)", "$type": "cubicBezier", "$description": "Fast start, long soft stop. For the move and arrive durations." }
       }
     },
     "layout": {
@@ -214,6 +217,18 @@
     "focus-on-dark": { "$value": "{semantic.highlight}" },
     "on-primary": { "$value": "{primitive.color.neutral.white}" },
     "on-danger": { "$value": "{primitive.color.neutral.white}" },
+    "stage": {
+      "$description": "Joined up, the look of the phone app and the new website (chosen 2026-12-31): the deep teal field at the top or side of a screen, where the ring of people sits. An open place in a ring is a stage-coloured circle with a person-coloured outline, so person on bg is measured at 3:1.",
+      "bg": { "$value": "{primitive.color.brand.950}" },
+      "text": { "$value": "{primitive.color.neutral.white}" },
+      "text-muted": { "$value": "{primitive.color.brand.200}" },
+      "person": { "$value": "{primitive.color.brand.300}" },
+      "line": {
+        "$value": "{primitive.color.brand.700}",
+        "decorative": true,
+        "$description": "The line that joins the people in a ring. The people and the text beside the ring carry the meaning, so it has no contrast pairing."
+      }
+    },
     "dark": {
       "$description": "Nuxt UI's .dark role values. The sign-up site's task pages are all light; these serve the landing page's dark bands only. The page, text, muted text, button text and primary roles are the semantic.band values; the answer card (band.answer-card) is drawn with the ln-brand-900 palette utility, because pointing --ui-bg-elevated at it would put the primary and error text roles under 4.5:1 on that fill (P9).",
       "primary": { "$value": "{semantic.band.button}" },
@@ -319,6 +334,11 @@
       "--ln-color-paper-link": "{semantic.paper-link}",
       "--ln-color-paper-rule": "{semantic.paper-rule}",
       "--ln-color-mark": "{semantic.mark}",
+      "--ln-color-stage": "{semantic.stage.bg}",
+      "--ln-color-stage-text": "{semantic.stage.text}",
+      "--ln-color-stage-text-muted": "{semantic.stage.text-muted}",
+      "--ln-color-stage-person": "{semantic.stage.person}",
+      "--ln-color-stage-line": "{semantic.stage.line}",
       "--ln-space-xs": "{primitive.space.xs}",
       "--ln-space-sm": "{primitive.space.sm}",
       "--ln-space-md": "{primitive.space.md}",
@@ -331,6 +351,10 @@
       "--ln-radius-pill": "{primitive.radius.pill}",
       "--ln-font-sans": "{primitive.font.sans}",
       "--ln-font-mono": "{primitive.font.mono}",
+      "--ln-motion-fast": "{primitive.motion.duration.fast}",
+      "--ln-motion-move": "{primitive.motion.duration.move}",
+      "--ln-motion-arrive": "{primitive.motion.duration.arrive}",
+      "--ln-motion-settle": "{primitive.motion.easing.settle}",
       "--ln-chat-clearance": "{primitive.layout.chat-clearance}"
     },
     "nuxt": {

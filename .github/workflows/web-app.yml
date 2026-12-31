@@ -1,0 +1,54 @@
+name: Website app
+
+# Type check, tests and a production build of frontend/web, and the tests of the code it shares
+# with the phone app. No secret, and nothing is deployed.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'frontend/web/**'
+      - 'frontend/shared/**'
+      - 'html/modules/custom/localnodes_platform/css/ln-tokens.css'
+      - '.github/workflows/web-app.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  shared:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/shared
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/shared/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/web
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

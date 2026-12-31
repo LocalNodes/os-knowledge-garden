@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * @file
+ * Takes new members back to the app, and ends sign-ins that are not safe.
+ */
+
+declare(strict_types=1);
+
+use Drupal\localnodes_app_sign_in\PhoneApp;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_update().
+ *
+ * Simple OAuth drops the access tokens here but keeps the refresh tokens, so a
+ * lost phone would stay signed in after its owner changed the password.
+ */
+function localnodes_app_sign_in_user_update(UserInterface $user): void {
+  $before = $user->original ?? NULL;
+  if ($before && $before->getPassword() === $user->getPassword() && !$user->isBlocked()) {
+    return;
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('oauth2_token');
+  $tokens = $storage->loadByProperties(['auth_user_id' => $user->id(), 'client_id' => PhoneApp::CLIENT_ID]);
+  $storage->delete($tokens);
+}
+
+/**
+ * Implements hook_user_login().
+ *
+ * Runs before the platform's own landing, which keeps a destination it finds.
+ */
+function localnodes_app_sign_in_user_login(UserInterface $account): void {
+  \Drupal::service('localnodes_app_sign_in.way_back')->afterSignIn(\Drupal::request());
+}
+
+/**
+ * Implements hook_module_implements_alter().
+ */
+function localnodes_app_sign_in_module_implements_alter(array &$implementations, string $hook): void {
+  if ($hook === 'user_login' && isset($implementations['localnodes_app_sign_in'])) {
+    $implementations = ['localnodes_app_sign_in' => $implementations['localnodes_app_sign_in']] + $implementations;
+  }
+}
