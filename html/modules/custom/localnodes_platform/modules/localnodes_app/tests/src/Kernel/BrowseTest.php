@@ -158,6 +158,19 @@ final class BrowseTest extends AppKernelTestBase {
     $this->assertSame([], $this->ids('findGroups', $this->member));
   }
 
+  public function testTheOnlyOrganizerStays(): void {
+    // Whoever makes a group is its first organizer.
+    $group = $this->withWay($this->group('Hillside Builders', 'public'), 'direct');
+    $this->assertTrue($this->ask($this->member, 'group', $group->uuid())['canLeave']);
+    $this->assertFalse($this->ask($this->siteOwner, 'group', $group->uuid())['canLeave']);
+    $this->ask($this->siteOwner, 'leave', $group->uuid(), 409);
+    $this->assertTrue((bool) $group->getMember($this->siteOwner));
+
+    $group->addMember($this->outsider, ['group_roles' => ['flexible_group-group_manager']]);
+    $this->assertSame('none', $this->ask($this->siteOwner, 'leave', $group->uuid())['membership']);
+    $this->assertFalse($this->ask($this->outsider, 'group', $group->uuid())['canLeave']);
+  }
+
   private function membership(array $group): array {
     return [$group['join'], $group['canLeave']];
   }

@@ -43,8 +43,14 @@ final class Membership {
     return in_array('request', $ways, TRUE) ? self::REQUEST_ONLY : self::CLOSED;
   }
 
+  /**
+   * Whether the person may take themselves out.
+   *
+   * The site's page lets a group's only organizer go, which leaves a group
+   * nobody runs. The apps don't.
+   */
   public function canLeave(GroupInterface $group, AccountInterface $account): bool {
-    return $this->allows('entity.group.leave', $group, $account);
+    return $this->allows('entity.group.leave', $group, $account) && !$this->isOnlyOrganizer($group, $account);
   }
 
   /**
@@ -84,6 +90,17 @@ final class Membership {
     $membership->getGroupRelationship()->delete();
     // As the site's own page does: it ends the group's notices to the person.
     $this->departures->remove((int) $account->id(), (int) $group->id());
+  }
+
+  private function isOnlyOrganizer(GroupInterface $group, AccountInterface $account): bool {
+    $organizers = [];
+    foreach ($group->getMembers([$group->bundle() . '-group_manager']) as $membership) {
+      $user = $membership->getUser();
+      if ($user?->isActive()) {
+        $organizers[] = (int) $user->id();
+      }
+    }
+    return $organizers === [(int) $account->id()];
   }
 
   private function mayJoin(GroupInterface $group, AccountInterface $account): bool {

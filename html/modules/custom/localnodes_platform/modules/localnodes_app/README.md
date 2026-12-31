@@ -14,7 +14,7 @@ The JSON endpoints behind `frontend/web` and `frontend/mobile`. Off by default; 
 | `GET /feed` | new topics, posts and events, newest first |
 | `GET /find/groups`, `/find/events`, `/find/topics` | everything they may see; `?q=` keeps to words in the title |
 | `GET /topics/{uuid}`, `GET /groups/{uuid}/topics` | one topic, and a group's topics |
-| `PUT` or `DELETE /groups/{uuid}/membership` | joins or leaves, and answers with the group |
+| `PUT` or `DELETE /groups/{uuid}/membership` | joins or leaves, and answers with the group. A group's only organizer can't leave (409) |
 | `GET /posts/{uuid}`, `GET /groups/{uuid}/posts` | one post, and a group's posts |
 | `GET /topics/{uuid}/comments`, and for `/events` and `/posts` | its comments, oldest first, answers after their comment |
 | `POST` to the same | adds a comment, and answers 201 with it |
