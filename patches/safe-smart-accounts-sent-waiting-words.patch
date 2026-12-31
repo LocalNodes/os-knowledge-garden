@@ -97,15 +97,24 @@ index 2065d1d..d27c4a1 100644
      js/wallet-errors.js: {}
      js/flow-panel.js: {}
 diff --git a/src/Ui/PaymentView.php b/src/Ui/PaymentView.php
-index fe99448..656be21 100644
+index fe99448..cd1f05f 100644
 --- a/src/Ui/PaymentView.php
 +++ b/src/Ui/PaymentView.php
-@@ -756,7 +756,7 @@ final class PaymentView implements TrustedCallbackInterface {
+@@ -754,9 +754,14 @@ final class PaymentView implements TrustedCallbackInterface {
+         $sponsored = is_array($state['send_held']) || $this->sponsorship($context, $safe, $network) === self::SPONSOR_COVERED;
+         $step = $sponsored ? 2 : 3;
          $receipt = SafeUi::receiptPanel($sponsored ? 'sponsored' : 'receipt', new TranslatableMarkup('Sending the payment'), $step);
-         $receipt['#steps'][$step - 1]['help'] = is_array($state['send_held'])
-           ? $this->heldLine($state['send_held'])
+-        $receipt['#steps'][$step - 1]['help'] = is_array($state['send_held'])
+-          ? $this->heldLine($state['send_held'])
 -          : new TranslatableMarkup("Waiting for the public record to confirm this. We'll check again when you open this page.");
-+          : new TranslatableMarkup("Sent, waiting for final confirmation. This can take about 15 minutes. We'll check again when you open this page.");
++        // "Sent" only with a transaction id to show for it: this state is also
++        // a payment whose place in line was used before the search for its own
++        // send was complete.
++        $receipt['#steps'][$step - 1]['help'] = match (TRUE) {
++          is_array($state['send_held']) => $this->heldLine($state['send_held']),
++          (string) $tx->get('blockchain_tx_hash')->value !== '' => new TranslatableMarkup("Sent, waiting for final confirmation. This can take about 15 minutes. We'll check again when you open this page."),
++          default => new TranslatableMarkup("Waiting for the public record to confirm this. We'll check again when you open this page."),
++        };
          $panel['receipt'] = $receipt;
          break;
  
@@ -196,7 +205,7 @@ index 2a62280..5d8d8a3 100644
    const LIMIT = "The community's fee account has reached its limit for now, so it can't cover this payment until 2:30 PM MST.";
    const CASES = [
 diff --git a/tests/src/Kernel/PaymentViewTest.php b/tests/src/Kernel/PaymentViewTest.php
-index f3e1266..ae082ee 100644
+index f3e1266..4d45d7d 100644
 --- a/tests/src/Kernel/PaymentViewTest.php
 +++ b/tests/src/Kernel/PaymentViewTest.php
 @@ -544,7 +544,7 @@ class PaymentViewTest extends SafeKernelTestBase {
@@ -208,6 +217,17 @@ index f3e1266..ae082ee 100644
      $this->assertCount(0, $this->primaries($xpath));
      // 21-25 fix 10: a reload mid-send never offers "Send payment" again.
      $this->assertSame(0, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " safe-transaction-execute ")]')->length);
+@@ -638,6 +638,10 @@ class PaymentViewTest extends SafeKernelTestBase {
+     $next = $this->payment(['nonce' => 4, 'signed_by' => [self::OWNER, self::COSIGNER]]);
+     // 21-25 fix 17: not "Replaced" before its own execution was looked for.
+     $this->assertSame('waiting_confirmation', $this->view()->status($old, $this->safe, self::OWNER)['key']);
++    // It has no transaction id, so its page never says it was sent.
++    $waiting = self::squash(strip_tags($this->renderHtml($this->view()->page($old, $this->safe, $this->context()))));
++    $this->assertStringContainsString("Waiting for the public record to confirm this. We'll check again when you open this page.", $waiting);
++    $this->assertStringNotContainsString('Sent, waiting', $waiting);
+     $this->markReplacedSearched($old);
+     $this->resetPaymentState();
+ 
 diff --git a/tests/src/Kernel/SafeUiRenderTest.php b/tests/src/Kernel/SafeUiRenderTest.php
 index aa59427..7c3566f 100644
 --- a/tests/src/Kernel/SafeUiRenderTest.php
