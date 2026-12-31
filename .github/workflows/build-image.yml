@@ -13,6 +13,29 @@ env:
   IMAGE_NAME: localnodes/os-knowledge-garden
 
 jobs:
+  # On main: has this exact code (the same git tree) already passed every test,
+  # in the pull request's run? Then the two test jobs are skipped and the image
+  # is built at once. On any other answer, and when this job fails, they run.
+  # A manual run always tests.
+  already-passed:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Look for a green run on the same code
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/tests-already-passed.sh >> "$GITHUB_OUTPUT"
+
   # Phase 22 tests (plan 22-29, AI-SPEC §5 CI/CD). Recorded fixtures and
   # mocks only, on SQLite: no provider key is referenced anywhere in this
   # workflow, and the egress guard fails the job if any test attempts a
@@ -21,6 +44,8 @@ jobs:
   # What runs and what's left out: scripts/ci/phase22-evals.sh and
   # 22-29-PROGRESS.md.
   phase22-evals:
+    needs: [already-passed]
+    if: ${{ !cancelled() && needs.already-passed.outputs.passed != 'true' }}
     # Two parallel jobs (orchestrator, 2026-11-07); the build needs both.
     strategy:
       fail-fast: false
@@ -108,6 +133,8 @@ jobs:
   # own check. It uses the same egress guard steps as the job above.
   php-tests:
     name: php-tests (${{ matrix.kind }} ${{ matrix.shard }} of ${{ matrix.of }})
+    needs: [already-passed]
+    if: ${{ !cancelled() && needs.already-passed.outputs.passed != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -225,6 +252,7 @@ jobs:
           bash scripts/test/tests/php.test.sh
           bash scripts/tests/php-tests-workflow.test.sh
           bash scripts/ci/tests/composer-install.test.sh
+          bash scripts/ci/tests/tests-already-passed.test.sh
 
       - name: Per-job hash salt
         run: echo "DRUPAL_HASH_SALT=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
@@ -280,9 +308,37 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  build:
+  # Marks the code as tested. It runs only when every test job is green.
+  tests-passed:
     needs: [phase22-evals, php-tests]
-    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Name the tested code
+        id: tree
+        run: |
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          echo "Run ${{ github.run_id }}, commit $GITHUB_SHA" > tests-passed.txt
+
+      - name: Leave the mark
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-passed-${{ steps.tree.outputs.tree }}
+          path: tests-passed.txt
+          overwrite: true
+          retention-days: 7
+
+  build:
+    needs: [already-passed, phase22-evals, php-tests]
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' &&
+      (needs.already-passed.outputs.passed == 'true' ||
+      (needs.phase22-evals.result == 'success' && needs.php-tests.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
