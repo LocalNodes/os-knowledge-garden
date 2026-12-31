@@ -35,6 +35,18 @@ export function startDay({ startsAt }: Pick<EventSummary, 'startsAt'>): { day: s
   return { day: String(start.getUTCDate()), month: month.format(start) }
 }
 
+/** How long ago something was added, or the day when that is more than a week. */
+export function ago(iso: string, now = Date.now()): string {
+  const minutes = Math.floor((now - Date.parse(iso)) / 60_000)
+  const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'} ago`
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return count(minutes, 'minute')
+  if (minutes < 24 * 60) return count(Math.floor(minutes / 60), 'hour')
+  if (minutes < 7 * 24 * 60) return count(Math.floor(minutes / (24 * 60)), 'day')
+  const thisYear = iso.slice(0, 4) === new Date(now).toISOString().slice(0, 4)
+  return new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC', ...(!thisYear && { year: 'numeric' }) }).format(clock(iso))
+}
+
 const TEN_MONTHS = 300 * 86_400_000
 
 /** When an event starts, short enough for a list. Names the year only when it is far off. */

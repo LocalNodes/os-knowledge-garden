@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sessionCookie, siteFetch } from '@/lib/site-fetch'
-import { startDay, startsShort, when } from '@/lib/when'
-import { attendance, standing } from '@/lib/words'
+import { ago, startDay, startsShort, when } from '@/lib/when'
+import { attendance, firstVisibility, standing } from '@/lib/words'
 
 describe('asking the site', () => {
   it('passes on the session cookie and no other', () => {
@@ -23,6 +23,34 @@ describe('asking the site', () => {
     expect(sent[0]?.headers).toEqual({ Cookie: 'SESS1=x' })
     expect(sent[2]?.headers).toEqual({ Cookie: 'SESS1=x', 'X-CSRF-Token': 'proof' })
     expect(sent.every(({ redirect }) => redirect === 'manual')).toBe(true)
+  })
+})
+
+describe('sending something new', () => {
+  it('passes on what is sent, but not to the page that gives the proof', async () => {
+    const bodies: unknown[] = []
+    const send = (async (_url: string, init: RequestInit) => {
+      bodies.push(init.body)
+      return new Response('proof')
+    }) as typeof fetch
+    await siteFetch('https://site.test', 'SESS1=x', send)('https://site.test/a', { method: 'POST', headers: {}, body: '{"a":1}' })
+    expect(bodies).toEqual([undefined, '{"a":1}'])
+  })
+  it('never starts with a wider audience than the community, unless nothing else is allowed', () => {
+    expect(firstVisibility(['public', 'community', 'members'])).toBe('community')
+    expect(firstVisibility(['public', 'members'])).toBe('members')
+    expect(firstVisibility(['public'])).toBe('public')
+    expect(firstVisibility(['public', 'members'], 'public')).toBe('public')
+    expect(firstVisibility([])).toBeUndefined()
+  })
+})
+
+describe('how long ago', () => {
+  it('counts for a week, then names the day', () => {
+    const now = Date.parse('2027-01-08T12:00:00Z')
+    expect(['2027-01-08T11:59:40Z', '2027-01-08T11:59:00Z', '2027-01-08T10:00:00Z', '2027-01-05T10:00:00Z', '2027-01-01T10:00:00Z', '2026-12-01T10:00:00Z'].map((at) => ago(at, now))).toEqual([
+      'just now', '1 minute ago', '2 hours ago', '3 days ago', 'Jan 1', 'Dec 1, 2026',
+    ])
   })
 })
 

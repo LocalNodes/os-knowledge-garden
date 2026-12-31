@@ -13,7 +13,7 @@ export default function NotFound() {
     >
       <p>It may have been moved or deleted, or it may be only for a group&apos;s members.</p>
       <p>
-        <Link href="/">Go to your events and groups</Link>
+        <Link href="/">Go to the first page</Link>
       </p>
     </Screen>
   )

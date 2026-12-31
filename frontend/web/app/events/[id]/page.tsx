@@ -5,18 +5,23 @@ import { load } from '@/lib/community'
 import { startDay, when } from '@/lib/when'
 import { attendance } from '@/lib/words'
 import { Icon } from '@/ui/icon'
-import { FullPage, Prose, SignIn } from '@/ui/parts'
+import { Comments } from '@/ui/comments'
+import { startOf } from '@/ui/lists'
+import { FullPage, SignIn } from '@/ui/parts'
+import { Prose } from '@/ui/prose'
 import { Ring } from '@/ui/ring'
 import { Screen } from '@/ui/screen'
 import { Signup } from './signup'
 
 export const metadata: Metadata = { title: 'Event' }
 
-export default async function EventPage({ params }: PageProps<'/events/[id]'>) {
-  const { id } = await params
-  const event = await load((api) => api.event(id))
-  if (!event) return <SignIn returnTo={`/events/${id}`} />
+export default async function EventPage({ params, searchParams }: PageProps<'/events/[id]'>) {
+  const [{ id }, query] = await Promise.all([params, searchParams])
+  const after = startOf(query, 'comments')
+  const found = await load((api) => Promise.all([api.event(id), api.comments('events', id, after)]))
+  if (!found) return <SignIn returnTo={`/events/${id}`} />
 
+  const [event, comments] = found
   const { day, hours } = when(event)
   const going = attendance(event)
   return (
@@ -57,7 +62,8 @@ export default async function EventPage({ params }: PageProps<'/events/[id]'>) {
       </ul>
       <Signup event={{ id: event.id, signup: event.signup, group: event.group, page: event.page }} />
       <Prose text={event.description} />
-      <FullPage href={event.page}>Comments and organizer tools are on the event&apos;s full page</FullPage>
+      <Comments about={{ on: 'events', id, canComment: event.canComment }} page={comments} after={after} />
+      <FullPage href={event.page}>Organizer tools are on the event&apos;s full page</FullPage>
     </Screen>
   )
 }
