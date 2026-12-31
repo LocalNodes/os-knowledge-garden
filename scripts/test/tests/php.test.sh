@@ -424,6 +424,17 @@ STANDIN
     [ "$1" -eq 0 ] && [ "$(grep -c "^run" "$2/calls")" -eq 1 ] && grep "^run" "$2/calls" | grep -q RunUnitTest.php \
       && [ "$3" = "$4" ] && [ -f "$4" ]' _ "$RUN_RC" "$STUB" "$(last_line direct)" "$(report_of direct)"
 
+  # PHP_TEST_JOBS sets the number of calls at once, up to the pool's own limit.
+  for jobs in "3 3" "50 6"; do
+    stub_reset
+    echo 0 >"$STUB/warm.rc"
+    WRAP=(env -u PHP_TEST_PARALLEL PHP_TEST_JOBS="${jobs% *}")
+    run_php "jobs${jobs% *}" --kind unit "$UNIT_FIX"
+    WRAP=()
+    check "PHP_TEST_JOBS=${jobs% *} runs ${jobs#* } light calls at a time" \
+      grep -q "from pool-light, ${jobs#* } at a time" "$WORK/out-jobs${jobs% *}.txt"
+  done
+
   stub_reset
   echo 1 >"$STUB/warm.rc"
   run_php warmfail --kind unit "$UNIT_FIX"

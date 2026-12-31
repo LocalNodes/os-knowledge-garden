@@ -59,6 +59,9 @@ Environment
   PHP_TEST_FILE_TIMEOUT  Seconds one phpunit call may run (default 900).
   PHP_TEST_VOCAB_TIMEOUT  Seconds the tokenizer vocab download may take (default 120).
   PHP_TEST_PARALLEL      Lowers the number of parallel calls; it never raises it.
+  PHP_TEST_JOBS          Runs this many calls at once, whatever the machine's load
+                         (at most 6 light and 4 Functional calls). For a
+                         machine that does nothing else, such as a CI runner.
   PHP_TEST_FAIL_ON_SKIPPED  1 makes a skipped or incomplete test red (CI sets it).
 
 Browser test files
@@ -332,7 +335,7 @@ for line in sys.stdin:
   EXEC_USER="$(id -u):$(id -g)"
   docker exec --user "$EXEC_USER" -e HOME=/tmp \
     -e SIMPLETEST_DB=mysql://db:db@db:3306/db -e SIMPLETEST_BASE_URL=http://localhost \
-    -e PHP_TEST_INNER=1 -e PHP_TEST_FILE_TIMEOUT -e PHP_TEST_VOCAB_TIMEOUT -e PHP_TEST_PARALLEL -e PHP_TEST_FAIL_ON_SKIPPED \
+    -e PHP_TEST_INNER=1 -e PHP_TEST_FILE_TIMEOUT -e PHP_TEST_VOCAB_TIMEOUT -e PHP_TEST_PARALLEL -e PHP_TEST_JOBS -e PHP_TEST_FAIL_ON_SKIPPED \
     -w /var/www/html "$CONTAINER" bash scripts/test/php.sh "${INNER_ARGS[@]}" &
   EXEC_PID=$!
 
@@ -460,12 +463,17 @@ run_unit() {
 }
 export -f run_unit kind_of
 
-# How many calls at once: half of the idle cores, at most $1.
+# How many calls at once: half of the idle cores, or PHP_TEST_JOBS when it is
+# set, at most $1.
 parallel_cap() {
   local load cores c
   load="$(cut -d' ' -f1 /proc/loadavg)"
   cores="$(nproc)"
   c="$(awk -v n="$cores" -v l="$load" -v m="$1" 'BEGIN { c = int((n - l) / 2); if (c < 1) c = 1; if (c > m) c = m; print c }')"
+  if [[ "${PHP_TEST_JOBS:-}" =~ ^[0-9]+$ ]] && [ "$PHP_TEST_JOBS" -ge 1 ]; then
+    c="$PHP_TEST_JOBS"
+    [ "$c" -gt "$1" ] && c="$1"
+  fi
   if [[ "${PHP_TEST_PARALLEL:-}" =~ ^[0-9]+$ ]] && [ "$PHP_TEST_PARALLEL" -ge 1 ] && [ "$PHP_TEST_PARALLEL" -lt "$c" ]; then
     c="$PHP_TEST_PARALLEL"
   fi

@@ -13,6 +13,31 @@ env:
   IMAGE_NAME: localnodes/os-knowledge-garden
 
 jobs:
+  # On main: has this exact code (the same git tree) already passed every test,
+  # in the pull request's run? The script proves it from GitHub's own records.
+  # Then the two test jobs are skipped and the image is built at once. On any
+  # other answer, and when this job fails, they run. A manual run always tests.
+  already-passed:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Look for a green run on the same code
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: bash scripts/ci/tests-already-passed.sh >> "$GITHUB_OUTPUT"
+
   # Phase 22 tests (plan 22-29, AI-SPEC §5 CI/CD). Recorded fixtures and
   # mocks only, on SQLite: no provider key is referenced anywhere in this
   # workflow, and the egress guard fails the job if any test attempts a
@@ -21,6 +46,8 @@ jobs:
   # What runs and what's left out: scripts/ci/phase22-evals.sh and
   # 22-29-PROGRESS.md.
   phase22-evals:
+    needs: [already-passed]
+    if: ${{ !cancelled() && needs.already-passed.outputs.passed != 'true' }}
     # Two parallel jobs (orchestrator, 2026-11-07); the build needs both.
     strategy:
       fail-fast: false
@@ -66,8 +93,24 @@ jobs:
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock', 'patches/**') }}
           restore-keys: composer-${{ runner.os }}-
 
+      # The installed and patched code itself, so a job does not fetch about a
+      # hundred patches from other people's servers again. Only an exact match
+      # is used. The install step still runs: with nothing to do it takes a
+      # few seconds, and it writes the scaffold files.
+      - name: Cache the installed and patched code
+        uses: actions/cache@v4
+        with:
+          path: |
+            vendor
+            html/core
+            html/modules/contrib
+            html/profiles/contrib
+            html/themes/contrib
+            html/libraries
+          key: installed-php8.3-${{ runner.os }}-${{ hashFiles('composer.json', 'composer.lock', 'patches/**') }}
+
       - name: Composer install (from the committed lock, with dev for PHPUnit)
-        run: composer install --no-interaction --no-progress
+        run: bash scripts/ci/composer-install.sh --no-interaction --no-progress
 
       - name: Phase 22 tests (fixtures and mocks, SQLite)
         env:
@@ -92,6 +135,8 @@ jobs:
   # own check. It uses the same egress guard steps as the job above.
   php-tests:
     name: php-tests (${{ matrix.kind }} ${{ matrix.shard }} of ${{ matrix.of }})
+    needs: [already-passed]
+    if: ${{ !cancelled() && needs.already-passed.outputs.passed != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -133,9 +178,9 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
-    # php.sh runs at most half of the idle cores at once, which is one call on
-    # these runners, so a Functional shard runs its methods one after another.
-    # How long a shard takes on a runner is not measured yet.
+    # By itself php.sh runs one call at a time on these 4-core runners, and a
+    # Functional shard then took 30 to 60 minutes. PHP_TEST_JOBS below sets it
+    # to 3, because nothing else runs on the machine.
     timeout-minutes: 120
     permissions:
       contents: read
@@ -180,18 +225,36 @@ jobs:
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock', 'patches/**') }}
           restore-keys: composer-${{ runner.os }}-
 
+      # The installed and patched code itself, so a job does not fetch about a
+      # hundred patches from other people's servers again. Only an exact match
+      # is used. The install step still runs: with nothing to do it takes a
+      # few seconds, and it writes the scaffold files.
+      - name: Cache the installed and patched code
+        uses: actions/cache@v4
+        with:
+          path: |
+            vendor
+            html/core
+            html/modules/contrib
+            html/profiles/contrib
+            html/themes/contrib
+            html/libraries
+          key: installed-php8.3-${{ runner.os }}-${{ hashFiles('composer.json', 'composer.lock', 'patches/**') }}
+
       - name: Composer install (from the committed lock, with dev for PHPUnit)
-        run: composer install --no-interaction --no-progress
+        run: bash scripts/ci/composer-install.sh --no-interaction --no-progress
 
       # settings.php will not start without a hash salt. The container makes
       # one at startup; this makes a random throwaway one that ends with the
       # job. It is its own step because a value written to GITHUB_ENV reaches
       # only later steps.
-      - name: Self-test of the PHP test runner and its shards
+      - name: Self-tests of the PHP test runner, its shards and the install script
         if: matrix.kind == 'unit'
         run: |
           bash scripts/test/tests/php.test.sh
           bash scripts/tests/php-tests-workflow.test.sh
+          bash scripts/ci/tests/composer-install.test.sh
+          bash scripts/ci/tests/tests-already-passed.test.sh
 
       - name: Per-job hash salt
         run: echo "DRUPAL_HASH_SALT=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
@@ -219,6 +282,7 @@ jobs:
           PHP_TESTS_KIND: ${{ matrix.kind }}
           # A skipped or incomplete test is red here: a skip would let untested code into the image.
           PHP_TEST_FAIL_ON_SKIPPED: '1'
+          PHP_TEST_JOBS: '3'
           PHP_TESTS_SHARD: ${{ matrix.shard }}/${{ matrix.of }}
           SIMPLETEST_DB: ${{ matrix.kind == 'functional' && 'mysql://db:db@127.0.0.1:3306/db' || '' }}
           SIMPLETEST_BASE_URL: ${{ matrix.kind == 'functional' && 'http://127.0.0.1:8080' || 'http://localhost' }}
@@ -247,8 +311,11 @@ jobs:
           retention-days: 14
 
   build:
-    needs: [phase22-evals, php-tests]
-    if: github.event_name != 'pull_request'
+    needs: [already-passed, phase22-evals, php-tests]
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' &&
+      (needs.already-passed.outputs.passed == 'true' ||
+      (needs.phase22-evals.result == 'success' && needs.php-tests.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
