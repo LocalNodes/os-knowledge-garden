@@ -39,6 +39,7 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
   return {
     me: () => call('GET', '/me'),
     myGroups: () => call('GET', '/groups'),
+    myEvents: () => call('GET', '/events'),
     group: (id) => call('GET', at('groups', id)),
     groupEvents: (id) => call('GET', `${at('groups', id)}/events`),
     event: (id) => call('GET', at('events', id)),

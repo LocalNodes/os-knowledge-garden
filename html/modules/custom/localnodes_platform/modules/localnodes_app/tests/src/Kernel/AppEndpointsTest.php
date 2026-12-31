@@ -71,7 +71,10 @@ final class AppEndpointsTest extends GroupAccessKernelTestBase {
       }
     }
     $this->assertSame([], $this->ask($this->outsider, 'myGroups'));
+    $this->assertSame([$event->uuid()], array_column($this->ask($this->member, 'myEvents'), 'id'));
+    $this->assertSame([], $this->ask($this->outsider, 'myEvents'));
     $this->ask(new AnonymousUserSession(), 'myGroups', NULL, 401);
+    $this->ask(new AnonymousUserSession(), 'myEvents', NULL, 401);
     $this->ask(new AnonymousUserSession(), 'me', NULL, 401);
     $this->assertSame(0, $this->enrollments($event));
   }
@@ -94,6 +97,41 @@ final class AppEndpointsTest extends GroupAccessKernelTestBase {
     $this->ask($this->member, 'event', $event->uuid(), 404);
     $this->ask($this->member, 'signUp', $event->uuid(), 404);
     $this->assertSame([], $this->ask($this->member, 'myGroups'));
+    $this->assertSame([], $this->ask($this->member, 'myEvents'));
+  }
+
+  public function testMyEventsAreTheNextOnesOfMyGroupsAndThoseISignedUpFor(): void {
+    $mine = $this->group('Hillside Builders', 'public');
+    $on = fn (string $day): array => ['title' => $day, 'field_event_date' => "{$day}T10:00:00", 'field_event_date_end' => "{$day}T12:00:00"];
+    $this->event($mine, $on('2090-03-01'));
+    $this->event($mine, $on('2090-01-01'));
+    $this->event($mine, $on('2020-01-01'));
+    $this->event($mine, ['status' => 0] + $on('2090-01-02'));
+    $this->event($mine, ['field_event_date_end' => '2090-02-02T12:00:00'] + $on('2020-02-02'));
+    $other = $this->createFlexibleGroup('Creek Walkers', 'public');
+    $this->event($other, $on('2090-02-01'));
+    $joined = $this->event($other, ['field_event_enroll_outside_group' => 1] + $on('2090-02-02'));
+    $this->ask($this->member, 'signUp', $joined->uuid());
+
+    $events = $this->ask($this->member, 'myEvents');
+    $this->assertSame(['2020-02-02', '2090-01-01', '2090-02-02', '2090-03-01'], array_column($events, 'title'));
+    $this->assertSame(['open', 'open', 'going', 'open'], array_column(array_column($events, 'signup'), 'state'));
+    $this->assertSame('Creek Walkers', $events[2]['group']['title']);
+    // A list and the event itself never disagree.
+    $this->assertSame($events[2], array_intersect_key($this->ask($this->member, 'event', $joined->uuid()), $events[2]));
+
+    $joined->set('field_content_visibility', 'group')->save();
+    $this->assertNotContains('2090-02-02', array_column($this->ask($this->member, 'myEvents'), 'title'));
+  }
+
+  public function testMyEventsStopAtTwenty(): void {
+    $group = $this->group('Hillside Builders', 'public');
+    foreach (range(1, 22) as $day) {
+      $this->event($group, ['title' => "Day $day", 'field_event_date' => sprintf('2090-01-%02dT10:00:00', $day)]);
+    }
+    $titles = array_column($this->ask($this->member, 'myEvents'), 'title');
+    $this->assertCount(20, $titles);
+    $this->assertSame(['Day 1', 'Day 20'], [$titles[0], $titles[19]]);
   }
 
   public function testSigningUpAndCancellingLeaveOneEnrollmentOrNone(): void {

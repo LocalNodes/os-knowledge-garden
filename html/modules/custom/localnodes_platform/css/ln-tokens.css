@@ -46,6 +46,11 @@
   --ln-color-paper-link: #115e59;
   --ln-color-paper-rule: #d9d0bb;
   --ln-color-mark: #fde68a;
+  --ln-color-stage: #042f2e;
+  --ln-color-stage-text: #ffffff;
+  --ln-color-stage-text-muted: #99f6e4;
+  --ln-color-stage-person: #5eead4;
+  --ln-color-stage-line: #0f766e;
 
   /* Spacing scale (multiples of 4) */
   --ln-space-xs: 4px;
@@ -67,4 +72,10 @@
 
   /* Floating DeepChat toggle clearance (WCAG 2.2 SC 2.4.11) */
   --ln-chat-clearance: 96px;
+
+  /* Other */
+  --ln-motion-fast: 150ms;
+  --ln-motion-move: 420ms;
+  --ln-motion-arrive: 620ms;
+  --ln-motion-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -92,6 +92,23 @@ final class EventSignup {
   }
 
   /**
+   * The ids of the events the person has signed up for.
+   */
+  public function eventIds(AccountInterface $account): array {
+    if ($account->isAnonymous()) {
+      return [];
+    }
+    $rows = $this->entities->getStorage('event_enrollment')->getAggregateQuery()
+      // Always the person's own, which stock access hides from them too.
+      ->accessCheck(FALSE)
+      ->condition('field_account', $account->id())
+      ->condition('field_enrollment_status', EventEnrollmentInterface::STATUS_ENROLLED)
+      ->groupBy('field_event')
+      ->execute();
+    return array_column($rows, 'field_event_target_id');
+  }
+
+  /**
    * How many people are going.
    */
   public function attendees(EventInterface $event): int {

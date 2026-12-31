@@ -13,3 +13,4 @@ services:
     arguments:
       - '@entity_type.manager'
       - '@localnodes_app.event_signup'
+      - '@datetime.time'

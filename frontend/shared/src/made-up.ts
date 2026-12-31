@@ -99,6 +99,14 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
           : r.mode
     return { ...r.event, attendeeCount, spotsLeft: left, signup: { state, canCancel: r.going && !over(r) } }
   }
+  const upcoming = (): EventSummary[] =>
+    rows
+      .filter((r) => !over(r))
+      .sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt))
+      .map((r) => {
+        const { description: _description, page: _page, ...summary } = view(r)
+        return summary
+      })
   const answer = async <T>(make: () => T): Promise<T> => {
     if (delay) await new Promise<void>((done) => setTimeout(done, delay))
     if (!signedIn) throw new ApiError('signed-out')
@@ -122,13 +130,11 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
         groups.map(({ id, title, summary, memberCount, visibility }) => ({ id, title, summary, memberCount, visibility })),
       ),
     group: (id) => answer(() => findGroup(id)),
+    myEvents: () => answer(() => upcoming().slice(0, 20)),
     groupEvents: (id) =>
-      answer((): EventSummary[] => {
+      answer(() => {
         findGroup(id)
-        return rows
-          .filter((r) => r.event.group?.id === id && !over(r))
-          .sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt))
-          .map(({ event: { id: eventId, title, startsAt, endsAt, allDay, location } }) => ({ id: eventId, title, startsAt, endsAt, allDay, location }))
+        return upcoming().filter((event) => event.group?.id === id)
       }),
     event: (id) => answer(() => view(findRow(id))),
     signUp: (id) =>

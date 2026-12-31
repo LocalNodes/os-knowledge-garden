@@ -21,6 +21,16 @@ localnodes_app.groups:
   options:
     no_cache: TRUE
 
+localnodes_app.events:
+  path: '/api/app/v1/events'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::myEvents'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
 localnodes_app.group:
   path: '/api/app/v1/groups/{uuid}'
   defaults:

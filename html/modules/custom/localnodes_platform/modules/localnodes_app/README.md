@@ -6,6 +6,7 @@ The JSON endpoints behind `frontend/web` and `frontend/mobile`. Off by default; 
 |---|---|
 | `GET /me` | who is signed in |
 | `GET /groups` | the groups they belong to |
+| `GET /events` | the next 20 events of their groups, and any others they signed up for |
 | `GET /groups/{uuid}` | one group |
 | `GET /groups/{uuid}/events` | its events that are not over |
 | `GET /events/{uuid}` | one event, and what the person can do about it |

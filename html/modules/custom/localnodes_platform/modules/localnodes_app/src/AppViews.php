@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\localnodes_app;
 
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Entity\GroupMembership;
 use Drupal\group\Entity\GroupRelationship;
@@ -30,26 +32,37 @@ final class AppViews {
    */
   private const MAX_EVENTS = 50;
 
+  /**
+   * The most events the first screen gets.
+   */
+  private const MAX_MY_EVENTS = 20;
+
   private const BUNDLE = 'flexible_group';
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entities,
     private readonly EventSignup $signup,
+    private readonly TimeInterface $time,
   ) {}
 
   /**
    * The groups the person belongs to, by name.
    */
   public function myGroups(AccountInterface $account): array {
-    $groups = [];
-    foreach (GroupMembership::loadByUser($account) as $membership) {
-      $group = $membership->getGroup();
-      if ($group && $this->mayView($group, $account)) {
-        $groups[$group->id()] = $this->groupSummary($group);
-      }
-    }
+    $groups = array_map($this->groupSummary(...), $this->groupsOf($account));
     usort($groups, static fn (array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
     return $groups;
+  }
+
+  /**
+   * The next events of the person's groups, and any others they signed up for.
+   */
+  public function myEvents(AccountInterface $account): array {
+    $ids = array_merge(
+      $this->eventIds(array_keys($this->groupsOf($account))),
+      $this->signup->eventIds($account),
+    );
+    return $this->upcoming($ids, $account, self::MAX_MY_EVENTS);
   }
 
   public function findGroup(string $uuid, AccountInterface $account): ?GroupInterface {
@@ -74,29 +87,82 @@ final class AppViews {
    * The group's events that are not over, soonest first.
    */
   public function groupEvents(GroupInterface $group, AccountInterface $account): array {
-    $events = [];
-    foreach ($group->getRelatedEntities('group_node:event') as $event) {
-      if ($event instanceof EventInterface && $event->isPublished() && !$event->isEnded() && $event->access('view', $account)) {
-        $events[] = $event;
-      }
-    }
-    usort($events, static fn (EventInterface $a, EventInterface $b): int =>
-      strcmp((string) $a->get('field_event_date')->value, (string) $b->get('field_event_date')->value));
-    return array_map($this->eventSummary(...), array_slice($events, 0, self::MAX_EVENTS));
+    return $this->upcoming($this->eventIds([$group->id()]), $account, self::MAX_EVENTS);
   }
 
   public function event(EventInterface $event, AccountInterface $account): array {
-    return $this->eventSummary($event) + [
+    return $this->eventSummary($event, $account) + [
       'description' => $this->text($event, 'body'),
-      'group' => $this->groupOf($event, $account),
-      'attendeeCount' => $event->showEnrollments() ? $this->signup->attendees($event) : NULL,
-      'spotsLeft' => $this->signup->spotsLeft($event),
-      'signup' => [
-        'state' => $this->signup->state($event, $account),
-        'canCancel' => $this->signup->canCancel($event, $account),
-      ],
       'page' => $event->toUrl()->toString(),
     ];
+  }
+
+  /**
+   * The groups the person belongs to and may see, by id.
+   *
+   * @return \Drupal\group\Entity\GroupInterface[]
+   */
+  private function groupsOf(AccountInterface $account): array {
+    $groups = [];
+    foreach (GroupMembership::loadByUser($account) as $membership) {
+      $group = $membership->getGroup();
+      if ($group && $this->mayView($group, $account)) {
+        $groups[$group->id()] = $group;
+      }
+    }
+    return $groups;
+  }
+
+  /**
+   * The ids of every event in these groups, whoever may see them.
+   */
+  private function eventIds(array $group_ids): array {
+    if (!$group_ids) {
+      return [];
+    }
+    $rows = $this->entities->getStorage('group_content')->getAggregateQuery()
+      // upcoming() checks each event.
+      ->accessCheck(FALSE)
+      ->condition('gid', $group_ids, 'IN')
+      ->condition('type', self::BUNDLE . '-group_node-event')
+      ->groupBy('entity_id')
+      ->execute();
+    return array_column($rows, 'entity_id');
+  }
+
+  /**
+   * Those of the events that the person may see and that are not over.
+   */
+  private function upcoming(array $ids, AccountInterface $account, int $limit): array {
+    if (!$ids) {
+      return [];
+    }
+    $storage = $this->entities->getStorage('node');
+    $query = $storage->getQuery()->accessCheck(FALSE);
+    // An all-day event lasts until its day ends where the person is.
+    $recent = gmdate(DateTimeItemInterface::DATETIME_STORAGE_FORMAT, $this->time->getRequestTime() - 2 * 86400);
+    $found = $query
+      ->condition('type', 'event')
+      ->condition('status', 1)
+      ->condition('nid', array_unique($ids), 'IN')
+      ->condition($query->orConditionGroup()
+        ->condition('field_event_date', $recent, '>=')
+        ->condition('field_event_date_end', $recent, '>='))
+      ->sort('field_event_date')
+      ->sort('nid')
+      ->execute();
+    $events = [];
+    foreach (array_chunk($found, $limit) as $some) {
+      foreach ($storage->loadMultiple($some) as $event) {
+        if ($event instanceof EventInterface && !$event->isEnded() && $event->access('view', $account)) {
+          $events[] = $this->eventSummary($event, $account);
+          if (count($events) === $limit) {
+            return $events;
+          }
+        }
+      }
+    }
+    return $events;
   }
 
   private function groupSummary(GroupInterface $group): array {
@@ -112,14 +178,21 @@ final class AppViews {
     ];
   }
 
-  private function eventSummary(EventInterface $event): array {
+  private function eventSummary(EventInterface $event, AccountInterface $account): array {
     return [
       'id' => $event->uuid(),
       'title' => (string) $event->label(),
-      'startsAt' => $this->time($event, 'field_event_date'),
-      'endsAt' => $this->time($event, 'field_event_date_end'),
+      'startsAt' => $this->localTime($event, 'field_event_date'),
+      'endsAt' => $this->localTime($event, 'field_event_date_end'),
       'allDay' => (bool) $event->get('field_event_all_day')->value,
       'location' => $this->location($event),
+      'group' => $this->groupOf($event, $account),
+      'attendeeCount' => $event->showEnrollments() ? $this->signup->attendees($event) : NULL,
+      'spotsLeft' => $this->signup->spotsLeft($event),
+      'signup' => [
+        'state' => $this->signup->state($event, $account),
+        'canCancel' => $this->signup->canCancel($event, $account),
+      ],
     ];
   }
 
@@ -149,7 +222,7 @@ final class AppViews {
   /**
    * A date field in the person's own time zone, with its offset.
    */
-  private function time(EventInterface $event, string $field): ?string {
+  private function localTime(EventInterface $event, string $field): ?string {
     $date = $event->get($field)->isEmpty() ? NULL : $event->get($field)->date;
     return $date instanceof DrupalDateTime
       ? $date->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('c')

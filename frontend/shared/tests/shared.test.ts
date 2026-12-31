@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, createClient, madeUpApi, signupAction, spotsLeft, type HttpResponse } from '../src/index'
+import { ApiError, createClient, eventSeats, madeUpApi, memberSeats, seatAt, signupAction, spotsLeft, type HttpResponse, type SignupState } from '../src/index'
 
 const answer = (status: number, body: unknown = {}): HttpResponse => ({
   ok: status < 300,
@@ -18,10 +18,12 @@ describe('the client', () => {
       },
     })
     await api.groupEvents('a/b')
+    await api.myEvents()
     await api.signUp('e1')
     await api.cancelSignUp('e1')
     expect(calls).toEqual([
       'GET https://example.test/api/app/v1/groups/a%2Fb/events',
+      'GET https://example.test/api/app/v1/events',
       'PUT https://example.test/api/app/v1/events/e1/signup',
       'DELETE https://example.test/api/app/v1/events/e1/signup',
     ])
@@ -80,12 +82,59 @@ describe('the made-up community', () => {
     const api = madeUpApi()
     const [garden] = await api.myGroups()
     const events = await api.groupEvents(garden!.id)
-    const states = await Promise.all(events.map(async (e) => (await api.event(e.id)).signup.state))
-    expect(states).toEqual(['open', 'full', 'request-only'])
+    expect(events.map((e) => e.signup.state)).toEqual(['open', 'full', 'request-only'])
     await expect(api.signUp(events[1]!.id)).rejects.toMatchObject({ kind: 'conflict' })
+  })
+
+  it('lists the next events of every group in one answer', async () => {
+    const events = await madeUpApi().myEvents()
+    expect(events.map((e) => e.title)).toEqual(['Garden work day', 'Sharpening evening', 'Stock count', 'Seed swap', 'Compost workshop'])
+    expect(events[1]).toMatchObject({ group: { title: 'Tool Library Crew' }, attendeeCount: 4, signup: { state: 'going' } })
   })
 
   it('refuses everything when signed out', async () => {
     await expect(madeUpApi({ signedIn: false }).me()).rejects.toBeInstanceOf(ApiError)
+  })
+})
+
+function drawn(attendeeCount: number | null, spotsLeft: number | null, state: SignupState = 'open') {
+  const seats = eventSeats({ attendeeCount, spotsLeft, signup: { state, canCancel: false } })
+  return seats.map((seat) => ({ taken: '#', you: '@', open: '.' })[seat]).join('')
+}
+
+describe('the ring of people', () => {
+  it('draws one circle for each person and each open place', () => {
+    expect(drawn(4, 8)).toBe('####........')
+    expect(drawn(5, 7, 'going')).toBe('####@.......')
+    expect(drawn(3, null)).toBe('###')
+    expect(drawn(0, null)).toBe('')
+    expect(drawn(8, 0, 'full')).toBe('########')
+  })
+
+  it('a hidden attendee count shows only yourself', () => {
+    expect(drawn(null, 8)).toBe('')
+    expect(drawn(null, 8, 'going')).toBe('@')
+  })
+
+  it('a big event is filled in proportion', () => {
+    expect(drawn(30, 30)).toBe('########........')
+    expect(drawn(60, null, 'going')).toBe('###############@')
+  })
+
+  it('a big event never looks empty with someone in it, or full with a place left', () => {
+    expect(drawn(1, 199)).toBe('#...............')
+    expect(drawn(199, 1)).toBe('###############.')
+    expect(drawn(0, 200)).toBe('................')
+  })
+
+  it('a big group shows as many circles as fit', () => {
+    expect(memberSeats(7)).toHaveLength(7)
+    expect(memberSeats(400)).toHaveLength(30)
+  })
+
+  it('the first seat is at the top and the ring stays inside its box', () => {
+    expect(seatAt(0, 4, 100).x).toBeCloseTo(50)
+    expect(seatAt(0, 4, 100).y).toBeCloseTo(11)
+    expect(seatAt(2, 4, 100).y).toBeCloseTo(89)
   })
 })

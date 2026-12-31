@@ -33,6 +33,13 @@ export interface EventSummary {
   /** Show the date without a time. */
   allDay: boolean
   location: string | null
+  /** Null when it is in no group, or in one this person may not see. */
+  group: { id: string; title: string } | null
+  /** Null when the organizer hides who is going. */
+  attendeeCount: number | null
+  /** Null when the event has no limit. */
+  spotsLeft: number | null
+  signup: Signup
 }
 
 /**
@@ -56,12 +63,6 @@ export interface Signup {
 export interface Event extends EventSummary {
   /** Plain text; paragraphs are separated by a blank line. */
   description: string
-  group: { id: string; title: string } | null
-  /** Null when the organizer hides who is going. */
-  attendeeCount: number | null
-  /** Null when the event has no limit. */
-  spotsLeft: number | null
-  signup: Signup
   /** Its page on the community site, as a path: '/node/12'. */
   page: string
 }

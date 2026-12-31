@@ -45,6 +45,10 @@ final class AppController extends ControllerBase {
     return $this->signedIn(fn (): array => $this->views->myGroups($this->currentUser()));
   }
 
+  public function myEvents(): JsonResponse {
+    return $this->signedIn(fn (): array => $this->views->myEvents($this->currentUser()));
+  }
+
   public function group(string $uuid): JsonResponse {
     return $this->withGroup($uuid, fn (GroupInterface $group): array => $this->views->group($group, $this->currentUser()));
   }

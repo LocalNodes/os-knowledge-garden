@@ -34,6 +34,7 @@
  *   P13     the colours the module stylesheets draw (ln-overrides.css, import.css, ai-overview.css, deepchat.css),
  *           P13.<stylesheet>.<kind>; lib/stylesheet_pairs.mjs holds the partner map (22.1-17, review WR-06)
  *   PB      the landing page's dark hero band
+ *   PS      the stage: the deep teal field of the phone app and the new website (Joined up)
  *   P2 also holds the text roles on the three light surfaces.
  */
 import { readFileSync } from 'node:fs';
@@ -377,6 +378,18 @@ function band() {
   ];
 }
 
+/** PS: the stage, where the ring of people sits in the phone app and the new website. */
+function stage() {
+  const t = (n) => `semantic.stage.${n}`;
+  const src = 'stage';
+  return [
+    ...product('PS', 'text', [t('text'), t('text-muted')], [t('bg')], `${src}: text and muted text`),
+    pairing('PS', 'non-text', t('person'), t('bg'), `${src}: a person in the ring, and the outline of an open place`),
+    pairing('PS', 'non-text', t('text'), t('bg'), `${src}: your own place in the ring`),
+    pairing('PS', 'non-text', 'semantic.highlight', t('bg'), `${src}: the disc in the middle of the ring`),
+  ];
+}
+
 /**
  * What the five module stylesheets draw (lib/stylesheet_pairs.mjs): the P13 pairs and the OVERRIDDEN rings.
  * `overridesFile` is the ln-overrides.css under test (check_contrast.mjs --overrides).
@@ -403,6 +416,7 @@ export function declaredPairings(resolved, { overridesFile = OVERRIDES_FILE, tre
     ...deepchat(),
     ...email(),
     ...band(),
+    ...stage(),
     ...sheets.pairs,
   ];
   const seen = new Map();
