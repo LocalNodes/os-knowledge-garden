@@ -60,11 +60,11 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
   /**
    * {@inheritdoc}
    *
-   * The votes' module needs a chain, so a page of the same route stands in.
+   * Votes and payments need a chain, so pages of the same routes stand in.
    */
   public function register(ContainerBuilder $container): void {
     parent::register($container);
-    $container->register('test.vote_page', VotePageForTest::class)->addTag('event_subscriber')->addTag('path_processor_inbound', ['priority' => 100]);
+    $container->register('test.group_pages', GroupPagesForTest::class)->addTag('event_subscriber')->addTag('path_processor_inbound', ['priority' => 100]);
   }
 
   /**
@@ -246,7 +246,29 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     foreach ([$vote => FALSE, '/group/12/votes/3' => TRUE] as $path => $shown) {
       $html = (string) $this->container->get('http_kernel')->handle(Request::create($path))->getContent();
       $this->assertStringContainsString('What it does', $html);
-      $this->assertSame($shown, str_contains($html, 'Back to votes'), $path);
+      $this->assertSame($shown, str_contains($html, 'Back to the group'), $path);
+    }
+  }
+
+  /**
+   * A payment opens the same way, and only its own page does.
+   */
+  public function testAPaymentOpensInTheSheet(): void {
+    $payment = '/group/12/treasury/transaction/7';
+    $this->assertSame("$payment?sheet=1", $this->signInFirst("$payment?sheet=1&choice=approve&destination=/user/1"));
+    foreach ([$payment, '/group/12/treasury/propose?sheet=1'] as $other) {
+      $this->assertNull($this->signInFirst($other), $other);
+    }
+    $session = new Session(new MockArraySessionStorage());
+    foreach (["$payment?sheet=1" => WayBack::FOR_PAYMENT, $payment => NULL] as $path => $expected) {
+      $this->assertSame($expected, $this->sheet('/user/login?' . http_build_query(['destination' => $path]), $session), $path);
+      $this->assertSame($expected, $this->sheet($path, $session), $path);
+    }
+    $this->container->get('current_user')->setAccount($this->member);
+    foreach (["$payment?sheet=1" => FALSE, $payment => TRUE] as $path => $shown) {
+      $html = (string) $this->container->get('http_kernel')->handle(Request::create($path))->getContent();
+      $this->assertStringContainsString('What it does', $html);
+      $this->assertSame($shown, str_contains($html, 'Back to the group'), $path);
     }
   }
 
@@ -436,19 +458,25 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
 }
 
 /**
- * A vote's page for members, with an address of its own as an alias gives it.
+ * A vote's and a payment's page for members. The vote has an alias too.
  */
-final class VotePageForTest extends RouteSubscriberBase implements InboundPathProcessorInterface {
+final class GroupPagesForTest extends RouteSubscriberBase implements InboundPathProcessorInterface {
 
   protected function alterRoutes(RouteCollection $collection): void {
     $collection->add(WayBack::VOTE, new Route('/group/{group}/votes/{governance_proposal}', [
       '_controller' => self::class . '::page',
       '_title' => 'A vote',
     ], ['_user_is_logged_in' => 'TRUE', 'group' => '\d+', 'governance_proposal' => '\d+']));
+    foreach ([WayBack::PAYMENT => '/{safe_transaction}', 'test.propose' => NULL] as $name => $end) {
+      $collection->add($name, new Route('/group/{group}/treasury/' . ($end ? "transaction$end" : 'propose'), [
+        '_controller' => self::class . '::page',
+        '_title' => 'A payment',
+      ], ['_user_is_logged_in' => 'TRUE']));
+    }
   }
 
   public static function page(): array {
-    return ['back' => ['#markup' => 'Back to votes'], 'what' => ['#markup' => 'What it does']];
+    return ['back' => ['#markup' => 'Back to the group'], 'what' => ['#markup' => 'What it does']];
   }
 
   public function processInbound($path, Request $request): string {

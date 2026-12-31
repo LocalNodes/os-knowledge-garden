@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 /**
  * What the app's sheet is open for on a page, if it is shown there.
  *
- * Signing in to the app and signing in to vote say different things.
+ * Signing in to the app, to vote and for a payment say different things.
  */
 final class SheetCacheContext implements CacheContextInterface {
 
