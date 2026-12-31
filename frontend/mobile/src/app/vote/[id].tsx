@@ -5,19 +5,21 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { voteSeats, votesCast, type Choice, type VoteResults } from '@/api';
 import { byline, choiceLabel, loadProblem, turnout, voteStanding, votingTime } from '@/messages';
 import { useCommunityApi } from '@/session';
-import { Ballot } from '@/ui/ballot';
+import { Ballot, voteMark } from '@/ui/ballot';
 import { Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, Where, useWide } from '@/ui/components';
 import { PaymentFacts } from '@/ui/payment-facts';
 import { voteColor } from '@/ui/ring';
 import { color, radius, space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
+import { useTrip } from '@/ui/trip';
 import { useLoad } from '@/use-load';
 
 export default function VoteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();
   const wide = useWide();
-  const { data: loaded, error, refreshing, refresh } = useLoad(useCallback(() => api.vote(id), [api, id]));
+  const { data: loaded, error, answer, refreshing, refresh } = useLoad(useCallback(() => api.vote(id), [api, id]));
+  const trip = useTrip(loaded, answer, refresh, voteMark);
   // What the list knew fills the page until the rest is here.
   const seen = useSeen('vote', id);
   const vote = loaded ?? (error ? null : seen);
@@ -35,6 +37,8 @@ export default function VoteScreen() {
     const problem = loadProblem(error, 'this vote');
     return <Problem {...problem} onRetry={problem.canRetry ? refresh : undefined} />;
   }
+  // After a trip to the site's page, an older answer about the person's own vote may be wrong.
+  const yours = trip.check === 'checking' || trip.check === 'failed' ? null : vote.yourVote;
   const over = vote.state !== 'open' && vote.state !== 'upcoming';
   return (
     <StageScreen
@@ -42,7 +46,12 @@ export default function VoteScreen() {
       onRefresh={refresh}
       stage={
         <View style={styles.stage}>
-          <Destination id={id} onStage size={wide ? 300 : 184} seats={voteSeats(vote)} />
+          <Destination
+            id={id}
+            onStage
+            size={wide ? 300 : 184}
+            seats={voteSeats({ results: vote.results, yourVote: yours })}
+          />
           <Where what={vote.kind === 'payment' ? 'Payment' : 'Decision'} group={vote.group} onStage />
           <Type tone="display" style={[styles.centred, { color: stage.text }]}>
             {vote.title}
@@ -54,11 +63,7 @@ export default function VoteScreen() {
           ) : null}
         </View>
       }
-      footer={
-        loaded && loaded.standing !== 'closed' ? (
-          <Ballot vote={loaded} unchecked={error !== null} looking={refreshing} look={refresh} />
-        ) : null
-      }>
+      footer={loaded && loaded.standing !== 'closed' ? <Ballot vote={loaded} trip={trip} /> : null}>
       <Stack.Screen options={{ title: vote.title, headerTitle: '' }} />
       {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
       {over ? (
@@ -75,7 +80,7 @@ export default function VoteScreen() {
         {loaded?.note ? <Type>{loaded.note}</Type> : null}
       </View>
       {loaded ? <Type>{loaded.description}</Type> : <Waiting label="Loading this vote" />}
-      {vote.results ? <Tally results={vote.results} yours={vote.yourVote} over={over} /> : null}
+      {vote.results ? <Tally results={vote.results} yours={yours} over={over} /> : null}
     </StageScreen>
   );
 }

@@ -28,8 +28,14 @@ export default function GroupScreen() {
   const { data, error, refreshing, refresh } = useLoad(load);
   const topics = usePages(useCallback((after?: string) => api.groupTopics(id, after), [api, id]));
   const posts = usePages(useCallback((after?: string) => api.groupPosts(id, after), [api, id]));
-  const votes = usePages(useCallback((after?: string) => api.groupVotes(id, after), [api, id]));
-  const payments = usePages(useCallback((after?: string) => api.groupPayments(id, after), [api, id]));
+  const votes = usePages(
+    useCallback((after?: string) => api.groupVotes(id, after), [api, id]),
+    true,
+  );
+  const payments = usePages(
+    useCallback((after?: string) => api.groupPayments(id, after), [api, id]),
+    true,
+  );
   const { site, signOut } = useSession();
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);

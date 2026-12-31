@@ -2,26 +2,32 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
-import { type Approver } from '@/api';
+import type { ApiError, Approver, Payment, PaymentSummary } from '@/api';
 import { approvals, byline, loadProblem, paymentSeats, paymentStanding, paymentTitle, paymentVerb } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, Where, useWide } from '@/ui/components';
+import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, Where, useWide } from '@/ui/components';
 import { Icon } from '@/ui/icon';
 import { Rows } from '@/ui/lists';
 import { PaymentFacts } from '@/ui/payment-facts';
 import { color, space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
-import { useLoad } from '@/use-load';
+import { useTrip, type Trip } from '@/ui/trip';
+import { useLoad, type Answer } from '@/use-load';
 import { formatMoment } from '@/when';
+
+/** On one trip someone can approve and then send, so it is settled only once nothing is theirs to do. */
+const nothingLeft = ({ yourStep }: Payment) => yourStep === null;
+/** What a trip to the site's page can change about a payment. */
+const paymentMark = ({ state, youApproved, yourStep }: Payment) => `${state} ${youApproved} ${yourStep}`;
 
 const WHAT = { payment: 'Payment', change: 'Change', other: 'Request' } as const;
 
 export default function PaymentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();
-  const { site } = useSession();
   const wide = useWide();
-  const { data: loaded, error, refreshing, refresh } = useLoad(useCallback(() => api.payment(id), [api, id]));
+  const { data: loaded, error, answer, refreshing, refresh } = useLoad(useCallback(() => api.payment(id), [api, id]));
+  const trip = useTrip(loaded, answer, refresh, paymentMark, nothingLeft);
   // What the list knew fills the page until the rest is here.
   const seen = useSeen('payment', id);
   const payment = loaded ?? (error ? null : seen);
@@ -39,7 +45,7 @@ export default function PaymentScreen() {
     const problem = loadProblem(error, 'this payment');
     return <Problem {...problem} onRetry={problem.canRetry ? refresh : undefined} />;
   }
-  const { state, kind } = payment;
+  const { kind } = payment;
   return (
     <StageScreen
       refreshing={refreshing}
@@ -58,20 +64,10 @@ export default function PaymentScreen() {
           ) : null}
         </View>
       }
-      footer={
-        loaded?.yourStep ? (
-          <Notice>
-            This waits for you. You can&apos;t {loaded.yourStep} it in the app yet, so do it on {site}.
-          </Notice>
-        ) : null
-      }>
+      footer={loaded?.yourStep ? <Step payment={loaded} answer={answer} trip={trip} again={refresh} /> : null}>
       <Stack.Screen options={{ title: paymentTitle(payment), headerTitle: '' }} />
-      {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
-      {state === 'needs-approvals' ? null : (
-        <Notice tone={state === 'sent' ? 'success' : state === 'failed' ? 'danger' : 'info'}>
-          {paymentStanding(payment)}.
-        </Notice>
-      )}
+      {/* After a trip, the next step may be done already, so it isn't called this person's to do. */}
+      <Standing payment={trip.check ? { ...payment, yourStep: null } : payment} answer={answer} error={error} />
       <View style={{ gap: 12 }}>
         <Fact icon="people">{approvals(payment)}</Fact>
         {kind === 'payment' ? (
@@ -88,7 +84,7 @@ export default function PaymentScreen() {
       {loaded ? (
         <>
           {loaded.description ? <Type>{loaded.description}</Type> : null}
-          {loaded.approvers ? <Approvers approvers={loaded.approvers} /> : null}
+          {loaded.approvers ? <Approvers approvers={loaded.approvers} answer={answer} /> : null}
         </>
       ) : (
         <Waiting label="Loading this payment" />
@@ -97,7 +93,30 @@ export default function PaymentScreen() {
   );
 }
 
-function Approvers({ approvers }: { approvers: Approver[] }) {
+/** Where it stands: only while the site has just said so, unless that can't change any more. */
+function Standing({ payment, answer, error }: { payment: PaymentSummary; answer: Answer; error: ApiError | null }) {
+  const { state } = payment;
+  const final = state === 'sent' || state === 'failed' || state === 'cancelled';
+  if (answer === 'failed' && error)
+    return (
+      <Notice tone="danger">
+        {final ? `${paymentStanding(payment)}. ` : "We couldn't check where this stands now. "}
+        {loadProblem(error, 'the latest').detail}
+      </Notice>
+    );
+  // The approvals say it already.
+  if (state === 'needs-approvals') return null;
+  if (!final && answer === 'awaited') return <Notice>Checking where this stands…</Notice>;
+  return (
+    <Notice tone={state === 'sent' ? 'success' : state === 'failed' ? 'danger' : 'info'}>
+      {paymentStanding(payment)}.
+    </Notice>
+  );
+}
+
+function Approvers({ approvers, answer }: { approvers: Approver[]; answer: Answer }) {
+  const missing =
+    answer === 'fresh' ? "Hasn't approved" : answer === 'awaited' ? 'Checking…' : "Hadn't approved when we last looked";
   return (
     <View style={{ marginTop: space.md }}>
       <Type tone="heading">Who can approve</Type>
@@ -107,7 +126,7 @@ function Approvers({ approvers }: { approvers: Approver[] }) {
             <View style={{ flex: 1 }}>
               <Type tone="label">{you ? `${name} (you)` : name}</Type>
               <Type tone="small">
-                {approved ? (approvedAt ? `Approved ${formatMoment(approvedAt)}` : 'Approved') : "Hasn't approved"}
+                {approved ? (approvedAt ? `Approved ${formatMoment(approvedAt)}` : 'Approved') : missing}
               </Type>
             </View>
             {approved ? <Icon name="check" color={color.primary} /> : null}
@@ -115,6 +134,73 @@ function Approvers({ approvers }: { approvers: Approver[] }) {
         ))}
       </Rows>
     </View>
+  );
+}
+
+/**
+ * Approving and sending happen on the site's page, where the wallet is asked. The app never signs.
+ *
+ * It only offers them while the site has just said they are this person's to do. Coming back from the sheet, from
+ * another screen or to the app asks the site again. The site may still be recording what was just signed, so after a trip
+ * it only offers to look again, or to open the page, where the site itself knows, until nothing is left to do.
+ */
+function Step({
+  payment: { yourStep },
+  answer,
+  trip: { page, open, failed, check, go },
+  again,
+}: {
+  payment: Payment;
+  answer: Answer;
+  trip: Trip;
+  again: () => void;
+}) {
+  const { site } = useSession();
+  const problem = failed ? <Notice tone="danger">We couldn&apos;t open the page of {site}. Try again.</Notice> : null;
+  if (answer === 'failed')
+    return (
+      <>
+        {problem}
+        <Button label="Check again" kind="quiet" onPress={again} />
+      </>
+    );
+  const label = yourStep === 'send' ? 'Send' : 'Approve';
+  if (!page) return <Notice>You can only {label.toLowerCase()} this in a real community.</Notice>;
+  if (check === 'unchanged' || check === 'changed')
+    return (
+      <>
+        {problem}
+        <Notice>
+          {check === 'changed' && yourStep === 'send'
+            ? "It has enough approvals. If you haven't sent it yet, you can on its page."
+            : yourStep === 'send'
+              ? "The site doesn't show this as sent. If you just sent it, give it a moment."
+              : "The site doesn't show your approval. If you just approved it, give it a moment."}
+        </Notice>
+        <Button label="Check again" busy={open} onPress={again} />
+        <Button
+          label="Open its page"
+          description={`Open its page on ${site}`}
+          kind="quiet"
+          busy={open}
+          onPress={() => void go()}
+        />
+      </>
+    );
+  return (
+    <>
+      {problem}
+      {answer === 'fresh' ? (
+        <Button
+          label={label}
+          description={`${label}. Opens ${site}, where you confirm with your wallet`}
+          busy={open}
+          onPress={() => void go()}
+        />
+      ) : (
+        <Button label="Checking" busy onPress={again} />
+      )}
+    </>
   );
 }
 
