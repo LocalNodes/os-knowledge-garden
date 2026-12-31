@@ -1,42 +1,47 @@
-import { Link, Stack } from 'expo-router';
+import { Link } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import { useCallback } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
-import { eventSeats, type EventSummary } from '@/api';
+import { eventSeats, type EventSummary, type FeedItem } from '@/api';
 import { loadProblem, standing } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { Button, EventRow, GroupRow, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
+import { LinkRow, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
+import { EventLink, FeedRow, PagedRows, Rows } from '@/ui/lists';
 import { Ring } from '@/ui/ring';
-import { color, font, radius, space, stage } from '@/ui/theme';
+import { font, radius, space, stage } from '@/ui/theme';
 import { useDeparture } from '@/ui/travel';
 import { useLoad } from '@/use-load';
+import { usePages } from '@/use-pages';
 import { formatStart, startDay } from '@/when';
 
-/** Enough to see what is on without burying your groups. */
-const SHOWN = 5;
+/** Enough to see what is on without burying what's new. All events are under Find, your groups under You. */
+const SHOWN = 2;
 
 export default function Home() {
   const api = useCommunityApi();
-  const { site, signOut } = useSession();
-  const load = useCallback(async () => {
-    const [me, groups, events] = await Promise.all([api.me(), api.myGroups(), api.myEvents()]);
-    return { me, groups, events };
-  }, [api]);
-  const { data, error, refreshing, refresh } = useLoad(load);
+  const { site } = useSession();
+  const { data: events, error, refreshing, refresh } = useLoad(useCallback(() => api.myEvents(), [api]));
+  const feed = usePages(useCallback((after?: string) => api.feed(after), [api]));
 
-  if (!data) {
+  if (!events) {
     if (!error) return <Loading label="Loading your community" />;
     const problem = loadProblem(error, 'your community');
     return <Problem {...problem} onRetry={problem.canRetry ? refresh : undefined} />;
   }
-  const { me, groups, events } = data;
   // Your own next event leads; without one, the community's.
   const next = events.find((event) => event.signup.state === 'going') ?? events[0];
   const rest = events.filter((event) => event !== next).slice(0, SHOWN);
+  /** An event that already stands above isn't news. */
+  const unseen = (item: FeedItem) =>
+    item.kind !== 'event' || (item.event.id !== next?.id && !rest.some(({ id }) => id === item.event.id));
   return (
     <StageScreen
       refreshing={refreshing}
-      onRefresh={refresh}
+      onRefresh={() => {
+        refresh();
+        feed.refresh();
+      }}
       stage={
         next ? (
           <Link href={{ pathname: '/event/[id]', params: { id: next.id } }} asChild>
@@ -46,39 +51,29 @@ export default function Home() {
           <Type style={{ color: stage.text }}>Nothing is planned yet. New events in your groups show up here.</Type>
         )
       }>
-      <Stack.Screen options={{ title: site ?? 'Home' }} />
+      <Tabs.Screen options={{ headerTitle: site ?? 'Home' }} />
       {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
       {rest.length > 0 ? (
         <View>
           <Type tone="heading">Coming up</Type>
-          {rest.map((event, index) => (
-            <View key={event.id} style={index > 0 && styles.divided}>
-              <Link href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
-                <EventRow event={event} />
-              </Link>
-            </View>
-          ))}
+          <Rows>
+            {rest.map((event) => (
+              <EventLink key={event.id} event={event} />
+            ))}
+          </Rows>
         </View>
       ) : null}
       <View style={{ marginTop: rest.length > 0 ? space.md : 0 }}>
-        <Type tone="heading">Your groups</Type>
-        {groups.length === 0 ? (
-          <Type tone="muted">You haven&apos;t joined a group yet. Groups you join on {site} show up here.</Type>
-        ) : (
-          groups.map((group, index) => (
-            <View key={group.id} style={index > 0 && styles.divided}>
-              <Link href={{ pathname: '/group/[id]', params: { id: group.id } }} asChild>
-                <GroupRow group={group} />
-              </Link>
-            </View>
-          ))
-        )}
-      </View>
-      <View style={styles.account}>
-        <Type tone="muted">
-          Signed in to {site} as {me.name}
-        </Type>
-        <Button label="Sign out" kind="quiet" onPress={() => void signOut()} />
+        <Type tone="heading">Latest</Type>
+        <Link href="/new/post" asChild>
+          <LinkRow title="Write a post" icon="plus" />
+        </Link>
+        <PagedRows
+          pages={{ ...feed, items: feed.items?.filter(unseen) ?? null }}
+          thing="what's new"
+          empty="Nothing yet. New topics, posts and events show up here."
+          row={(item) => <FeedRow key={`${item.kind}-${item.at}`} item={item} />}
+        />
       </View>
     </StageScreen>
   );
@@ -119,8 +114,6 @@ function NextUp({ event, onPress, ...props }: Omit<PressableProps, 'children'> &
 }
 
 const styles = StyleSheet.create({
-  divided: { borderTopWidth: 1, borderTopColor: color.divider },
-  account: { marginTop: space.lg, gap: space.md },
   next: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.card },
   nextWide: { flexDirection: 'column', gap: space.xl },
   nextPressed: { transform: [{ scale: 0.98 }] },

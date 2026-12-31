@@ -8,8 +8,7 @@ function wallClock(iso: string): { date: Date; offsetMinutes: number } | null {
   if (!match) return null;
   const [, year, month, day, hour, minute, zone] = match;
   const date = new Date(Date.UTC(+year, +month - 1, +day, +hour, +minute));
-  const offsetMinutes =
-    zone === 'Z' ? 0 : (zone[0] === '-' ? -1 : 1) * (+zone.slice(1, 3) * 60 + +zone.slice(-2));
+  const offsetMinutes = zone === 'Z' ? 0 : (zone[0] === '-' ? -1 : 1) * (+zone.slice(1, 3) * 60 + +zone.slice(-2));
   return { date, offsetMinutes };
 }
 
@@ -59,7 +58,10 @@ export function formatWhen(
 }
 
 /** The day number and short month an event starts on, in its own time zone, for the middle of a ring. */
-export function startDay({ startsAt }: Pick<EventSummary, 'startsAt'>, locale?: string): { day: string; month: string } {
+export function startDay(
+  { startsAt }: Pick<EventSummary, 'startsAt'>,
+  locale?: string,
+): { day: string; month: string } {
   const start = wallClock(startsAt);
   if (!start) return { day: '', month: '' };
   return {
@@ -86,6 +88,43 @@ export function formatStart(
     timeZone: 'UTC',
   }).format(start.date);
   if (allDay) return day;
-  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(start.date);
+  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(
+    start.date,
+  );
   return `${day}, ${time}${zoneLabel(startsAt, start.offsetMinutes)}`;
+}
+
+const MINUTE = 60_000;
+
+/** How long ago something was added, or the day when that is more than a week. */
+export function ago(iso: string, now = Date.now(), locale?: string): string {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return '';
+  const minutes = Math.floor((now - time) / MINUTE);
+  const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return count(minutes, 'minute');
+  if (minutes < 24 * 60) return count(Math.floor(minutes / 60), 'hour');
+  if (minutes < 7 * 24 * 60) return count(Math.floor(minutes / (24 * 60)), 'day');
+  const year = new Date(time).getFullYear() === new Date(now).getFullYear() ? undefined : 'numeric';
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year }).format(time);
+}
+
+/** A picked moment as the site wants it: the phone's own clock time with its offset, such as 2027-03-01T18:00:00+01:00. */
+export function withOffset(date: Date): string {
+  const offset = -date.getTimezoneOffset();
+  const two = (n: number) => String(n).padStart(2, '0');
+  const clock = new Date(date.getTime() + offset * MINUTE).toISOString().slice(0, 19);
+  const size = Math.abs(offset);
+  return `${clock}${offset < 0 ? '-' : '+'}${two(Math.floor(size / 60))}:${two(size % 60)}`;
+}
+
+/** A picked day or time, for a button. */
+export function shownDate(date: Date, mode: 'date' | 'time', locale?: string): string {
+  return new Intl.DateTimeFormat(
+    locale,
+    mode === 'date'
+      ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
+      : { hour: 'numeric', minute: '2-digit' },
+  ).format(date);
 }
