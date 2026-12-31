@@ -139,6 +139,6 @@ with no contract addresses passed in:
 
 The `send` test still fails on Base Sepolia, as it does on Ethereum Sepolia, for a product
 bug that isn't about addresses: the server's receipt check reads the Safe 1.3.0 log layout,
-so a v1.4.1 payment stays "Waiting for the public record to confirm this." and never shows
+so a v1.4.1 payment stays "Sent, waiting for final confirmation." and never shows
 "Sent" (21-43-SUMMARY, finding 1). The per-step values are in
 `e2e-evidence/runs/20261107T062045Z/base_sepolia/results-base_sepolia.json`.

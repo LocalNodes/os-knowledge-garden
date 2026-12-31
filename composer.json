@@ -132,7 +132,14 @@
                 "Test bootstrap: scan extension directories in sorted order, so a duplicated extension name resolves the same on every machine": "patches/core-tests-bootstrap-sorted-extension-scan.patch"
             },
             "drupal/safe_smart_accounts": {
-                "Ask the wallet for the Safe's network before refusing it, so an email sign-in wallet can approve": "patches/safe-smart-accounts-ask-wallet-for-network.patch"
+                "Ask the wallet for the Safe's network before refusing it, so an email sign-in wallet can approve": "patches/safe-smart-accounts-ask-wallet-for-network.patch",
+                "Say a sent payment waits for its final confirmation, and that it can take about 15 minutes": "patches/safe-smart-accounts-sent-waiting-words.patch"
+            },
+            "drupal/group_treasury": {
+                "Ask the wallet for the fund's network before refusing it, so an email sign-in wallet can create a fund": "patches/group-treasury-ask-wallet-for-network.patch"
+            },
+            "drupal/safe_governance": {
+                "Ask the wallet for the fund's network before refusing it, so an email sign-in wallet can approve the voting setup and new members": "patches/safe-governance-ask-wallet-for-network.patch"
             }
         },
         "patches-ignore": {
