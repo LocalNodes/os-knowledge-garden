@@ -34,32 +34,33 @@ final class SearchPillTest extends KernelTestBase {
   private const MODULE = 'modules/custom/localnodes_platform/templates/block/block--system-menu-block--main--localnodes--sky.html.twig';
 
   /**
-   * The stock search control: a round icon link with a tooltip.
+   * The stock search control: a round icon link with a tooltip and an
+   * accessible name (Open Social 14).
    */
   private const STOCK_CONTROL = <<<'TWIG'
-    <div class="navbar__open-search-control">
-      <a href="{{ '/search/all' }}" class="navbar__open-search-block" rel="search" title="{{ 'Click to open search box'|t }}">
-        <svg class="navbar-nav__icon navbar-nav__icon--search" aria-hidden="true">
-          <title>{{ 'Search'|t }}</title>
-          <use xlink:href="#icon-search"></use>
-        </svg>
-      </a>
-    </div>
+      <div class="navbar__open-search-control">
+        <a href="{{ path('view.search_all.page_no_value') }}" class="navbar__open-search-block" rel="search" title="{{ 'Click to open search box'|t }}" aria-label="{{ 'Open search'|t }}">
+          <svg class="navbar-nav__icon navbar-nav__icon--search" aria-hidden="true">
+            <use xlink:href="#icon-search"></use>
+          </svg>
+        </a>
+      </div>
 
 TWIG;
 
   /**
-   * The pill: the same link, now with its label as visible text.
+   * The pill: the same link, now with its label as visible text. It has no
+   * aria-label: the visible label is its name.
    */
   private const PILL_CONTROL = <<<'TWIG'
-    <div class="navbar__open-search-control ln-search-pill-control">
-      <a href="{{ '/search/all' }}" class="navbar__open-search-block ln-search-pill" rel="search">
-        <svg class="navbar-nav__icon navbar-nav__icon--search" aria-hidden="true">
-          <use xlink:href="#icon-search"></use>
-        </svg>
-        <span class="ln-search-pill__label">{{ ln_search_label }}</span>
-      </a>
-    </div>
+      <div class="navbar__open-search-control ln-search-pill-control">
+        <a href="{{ path('view.search_all.page_no_value') }}" class="navbar__open-search-block ln-search-pill" rel="search">
+          <svg class="navbar-nav__icon navbar-nav__icon--search" aria-hidden="true">
+            <use xlink:href="#icon-search"></use>
+          </svg>
+          <span class="ln-search-pill__label">{{ ln_search_label }}</span>
+        </a>
+      </div>
 
 TWIG;
 

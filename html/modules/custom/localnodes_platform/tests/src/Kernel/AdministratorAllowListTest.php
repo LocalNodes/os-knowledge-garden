@@ -171,6 +171,30 @@ final class AdministratorAllowListTest extends GroupAccessKernelTestBase {
   }
 
   /**
+   * Open Social's optional sharing, analytics and API settings stay withheld.
+   *
+   * No module of this site turns them on, so the fresh-install inventory does
+   * not include them. Turning one on is the host's choice, so its settings
+   * stay with the host too.
+   */
+  public function testOptionalOpenSocialSettingsAreWithheld(): void {
+    $this->config('core.extension')->set('profile', NULL)->save(TRUE);
+    $this->enableModules(['social_sharing', 'social_analytics', 'social_graphql']);
+    $permissions = $this->container->get('user.permissions')->getPermissions();
+    $settings = [
+      'administer social sharing settings',
+      'administer social_analytics settings',
+      'administer social_graphql settings',
+    ];
+    foreach ($settings as $permission) {
+      $this->assertArrayHasKey($permission, $permissions);
+      $this->assertNotNull(AdministratorPermissions::withheldReason($permission), "$permission is withheld.");
+      $this->assertArrayNotHasKey($permission, AdministratorPermissions::allowed(), "$permission is not on the allowed list.");
+    }
+    $this->assertSame([], AdministratorPermissions::unclassified(array_keys($permissions)), 'Every permission these modules bring is classified.');
+  }
+
+  /**
    * The optional list builder's permissions are classified.
    *
    * Views UI is turned on by no module of this site, so the fresh-install
