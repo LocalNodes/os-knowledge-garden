@@ -1,0 +1,31 @@
+import type { ApiErrorKind, Event, GroupSummary, Visibility } from '@shared'
+
+export const visibility: Record<Visibility, string> = {
+  public: 'Anyone can see this group',
+  community: 'Community members can see this group',
+  members: 'Only its members can see this group',
+}
+
+export const members = ({ memberCount }: Pick<GroupSummary, 'memberCount'>) =>
+  memberCount === 1 ? '1 member' : `${memberCount} members`
+
+/** How many are going and how many places are left, as far as the organizer shows it. */
+export function attendance({ attendeeCount, spotsLeft }: Pick<Event, 'attendeeCount' | 'spotsLeft'>): string {
+  const going = attendeeCount === null ? null : attendeeCount === 0 ? 'nobody has signed up yet' : attendeeCount === 1 ? '1 person is going' : `${attendeeCount} people are going`
+  const left = spotsLeft === null ? null : spotsLeft === 0 ? 'no places left' : spotsLeft === 1 ? '1 place left' : `${spotsLeft} places left`
+  const all = [going, left].filter(Boolean).join(', ')
+  return all && `${all[0]?.toUpperCase()}${all.slice(1)}.`
+}
+
+export function signupProblem(kind: ApiErrorKind): string {
+  switch (kind) {
+    case 'conflict':
+      return 'This event changed while you were looking. This page now shows how it is.'
+    case 'not-found':
+      return 'This event is no longer here.'
+    case 'not-allowed':
+      return "The site didn't accept that. Reload this page and try again."
+    default:
+      return "We couldn't tell whether that worked. Reload this page to see if you're signed up before you try again."
+  }
+}

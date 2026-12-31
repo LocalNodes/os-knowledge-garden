@@ -1,0 +1,75 @@
+# What the website and the phone app ask a site. The controller answers every
+# refusal itself, as JSON with a status the apps know, so the routes stay open
+# to visitors who are not signed in and none of them may be cached.
+localnodes_app.me:
+  path: '/api/app/v1/me'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::me'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.groups:
+  path: '/api/app/v1/groups'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::myGroups'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.group:
+  path: '/api/app/v1/groups/{uuid}'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::group'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.group_events:
+  path: '/api/app/v1/groups/{uuid}/events'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::groupEvents'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.event:
+  path: '/api/app/v1/events/{uuid}'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::event'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+# A signed-in browser must also send the X-CSRF-Token header (/session/token).
+localnodes_app.sign_up:
+  path: '/api/app/v1/events/{uuid}/signup'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::signUp'
+  methods: [PUT]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.cancel_sign_up:
+  path: '/api/app/v1/events/{uuid}/signup'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::cancelSignUp'
+  methods: [DELETE]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
