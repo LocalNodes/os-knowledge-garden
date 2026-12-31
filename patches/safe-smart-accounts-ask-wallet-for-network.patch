@@ -83,6 +83,46 @@ index 1bec917..2e3ccab 100644
      if (!await Drupal.safeSDK.isCorrectNetwork(provider, networkId)) {
        throw codedError(Drupal.t('The wallet is on another network.'), Drupal.safeSmartAccounts.walletErrors.WRONG_NETWORK);
      }
+diff --git a/safe_smart_accounts.libraries.yml b/safe_smart_accounts.libraries.yml
+index 1cd87ec..2065d1d 100644
+--- a/safe_smart_accounts.libraries.yml
++++ b/safe_smart_accounts.libraries.yml
+@@ -40,7 +40,7 @@ transaction_form:
+     - safe_smart_accounts/flow
+ 
+ transaction_manager:
+-  version: 1.x
++  version: 1.1
+   js:
+     js/transaction-manager.js: {}
+   dependencies:
+@@ -51,7 +51,7 @@ transaction_manager:
+     - safe_smart_accounts/flow
+ 
+ safe_deployment:
+-  version: 1.x
++  version: 1.1
+   js:
+     js/safe-deployment.js: {}
+   css:
+@@ -67,7 +67,7 @@ safe_deployment:
+     - safe_smart_accounts/flow
+ 
+ configuration_manager:
+-  version: 1.x
++  version: 1.1
+   js:
+     js/safe-configuration-manager.js: {}
+   dependencies:
+@@ -80,7 +80,7 @@ configuration_manager:
+ 
+ # SDK Manager - async singleton for Safe Protocol Kit initialization
+ sdk_manager:
+-  version: 1.x
++  version: 1.1
+   js:
+     js/safe-sdk-manager.js: {}
+   dependencies:
 diff --git a/tests/js/safe-deployment.test.mjs b/tests/js/safe-deployment.test.mjs
 index dc91215..a84c6f3 100644
 --- a/tests/js/safe-deployment.test.mjs

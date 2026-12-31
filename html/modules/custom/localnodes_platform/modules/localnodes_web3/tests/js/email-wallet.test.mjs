@@ -40,7 +40,8 @@ const SAFE = process.env.SAFE_MODULE || resolve(CONTRIB, 'safe_smart_accounts');
 const SIWE = process.env.SIWE_MODULE || resolve(CONTRIB, 'siwe_login');
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
-const ETHERS = process.env.ETHERS_DIST || resolve(dirname(require.resolve('ethers/package.json')), 'dist');
+// The package exports only its entry point, <root>/lib.commonjs/index.js.
+const ETHERS = process.env.ETHERS_DIST || resolve(dirname(require.resolve('ethers')), '../dist');
 
 // Loopback, so nothing could leave the machine even if a request got past the
 // page's own answers.

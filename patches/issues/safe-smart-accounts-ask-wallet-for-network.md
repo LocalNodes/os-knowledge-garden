@@ -20,6 +20,8 @@ Add `Drupal.safeSDK.requestNetwork(provider, networkId)` and call it right befor
 - It decides nothing. `isCorrectNetwork()` still runs after it, so a wallet that refuses, can't change, or says yes and stays where it is gets the same message as before and signs nothing.
 - It talks to the wallet behind the ethers `BrowserProvider`, before anything calls `getNetwork()`. ethers 6 keeps the first network it reads.
 
+- The four changed libraries get a new version (`1.x` to `1.1`). Drupal builds script addresses from that version, not from the file, so without it a returning member's browser can keep the old script.
+
 A browser wallet such as MetaMask now shows its own "change network" question instead of our message. The held browser wallet used without a sign-in module still refuses chain changes (`js/wallet.js`), so there the message stays.
 
 ## Tests
