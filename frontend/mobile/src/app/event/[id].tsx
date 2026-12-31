@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View, type ScrollView } from 'react-native';
 
-import { eventSeats, seatAt, signupAction, type Event, type EventSummary } from '@/api';
+import { eventSeats, seatAt, signupAction, type Event } from '@/api';
 import { attendance, loadProblem, signUpProblem } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
@@ -19,7 +19,7 @@ export default function EventScreen() {
   const { site, signOut } = useSession();
   const { data: loaded, error, refreshing, refresh, replace } = useLoad(useCallback(() => api.event(id), [api, id]));
   // What the list knew fills the page until the rest is here.
-  const seen = useSeen<EventSummary>(id);
+  const seen = useSeen('event', id);
   const event = loaded ?? (error ? null : seen);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export default function EventScreen() {
       }
       setProblem(signUpProblem(failure));
       // The answer may have been lost after the change was made, so look again.
-      if (failure.kind !== 'offline') refresh();
+      refresh();
     } finally {
       setBusy(false);
     }

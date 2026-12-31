@@ -108,11 +108,15 @@ export function TravelProvider({ children }: PropsWithChildren) {
 }
 
 /** What a list already knew about this event or group, until the page has loaded it. */
-export function useSeen<T extends Seen>(id: string): T | null {
+export function useSeen(kind: 'event', id: string): EventSummary | null;
+export function useSeen(kind: 'group', id: string): GroupSummary | null;
+export function useSeen(kind: 'event' | 'group', id: string): Seen | null {
   const { seen } = use(TravelContext);
   const { api } = useSession();
   // Never what another account saw.
-  return seen?.item.id === id && seen.api === api ? (seen.item as T) : null;
+  if (seen?.item.id !== id || seen.api !== api) return null;
+  // A link can carry any id, so a group's could arrive on an event's page.
+  return ('signup' in seen.item ? 'event' : 'group') === kind ? seen.item : null;
 }
 
 /** Where something is on the screen. Answered at once, so it still holds when the press has opened the next page. */

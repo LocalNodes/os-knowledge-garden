@@ -18,7 +18,7 @@ export function signUpProblem(error: ApiError): string {
     case 'conflict':
       return 'This event changed while you were looking. Here is how it is now.';
     case 'offline':
-      return "You're offline, so nothing was changed.";
+      return "The connection dropped. Once you're back online, check whether you're signed up before you press again.";
     case 'not-allowed':
       return "You can't sign up for this event.";
     case 'not-found':

@@ -35,6 +35,12 @@ test("leaves the zone out when the phone is in the event's zone", () => {
   expect(plain(timed(`2027-03-20T10:00:00${offset}`, null)).hours).toBe('10:00 AM');
 });
 
+test('names both zones when the clocks change during an event', () => {
+  expect(plain(timed('2027-03-14T00:30:00-07:15', '2027-03-14T04:00:00-06:15')).hours).toBe(
+    '12:30 AM (UTC-7:15) to 4:00 AM (UTC-6:15)',
+  );
+});
+
 test('names the day an event ends when it runs past midnight', () => {
   expect(plain(timed('2027-03-20T22:00:00+07:15', '2027-03-21T01:00:00+07:15')).hours).toContain('March 21');
 });

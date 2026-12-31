@@ -1,5 +1,6 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { ApiError, madeUpApi, type CommunityApi } from '@/api';
@@ -65,6 +66,35 @@ test('shows what the list knew while the event loads, but no way to sign up yet'
 
   finish();
   expect(await screen.findByRole('button', { name: 'Sign up' })).toBeOnTheScreen();
+});
+
+test("never shows a group as an event when a link carries the group's id", async () => {
+  const user = await open();
+  await user.press(await screen.findByText('Maple Street Garden'));
+  await screen.findByText('Community members can see this group');
+  const [{ id }] = await api.myGroups();
+  await act(async () => router.push(`/event/${id}`));
+  expect(await screen.findByText("We can't find this")).toBeOnTheScreen();
+});
+
+test('a link straight to an event still leads to Home', async () => {
+  const user = await open(`/event/${(await garden()).id}`);
+  await screen.findByRole('button', { name: 'Sign up' });
+  await user.press(screen.getByRole('link', { name: 'Home' }));
+  expect(await screen.findByText('Coming up')).toBeOnTheScreen();
+});
+
+test('looks again after a sign-up whose answer was lost', async () => {
+  const { id } = await garden();
+  const user = await open(`/event/${id}`);
+  const real = api.signUp;
+  api.signUp = async (event) => {
+    await real(event);
+    throw new ApiError('offline');
+  };
+  await user.press(await screen.findByRole('button', { name: 'Sign up' }));
+  expect(await screen.findByText("You're going.")).toBeOnTheScreen();
+  expect(screen.getByText(/The connection dropped/)).toBeOnTheScreen();
 });
 
 test('refuses a community it cannot open and saves nothing', async () => {

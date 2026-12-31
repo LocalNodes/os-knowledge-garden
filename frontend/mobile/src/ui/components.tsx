@@ -39,6 +39,9 @@ export function Type({ tone = 'body', style, ...props }: TextProps & { tone?: To
 /** From this width the stage stands beside the content instead of above it: an iPad on its side. */
 const WIDE = 900;
 
+/** Below this height, divided by the text size setting, the footer scrolls: a phone on its side, or very large text. */
+const FIXED_FOOTER = 480;
+
 export function useWide(): boolean {
   return useWindowDimensions().width >= WIDE;
 }
@@ -65,6 +68,9 @@ export function StageScreen({
 }>) {
   const insets = useSafeAreaInsets();
   const wide = useWide();
+  const { height, fontScale } = useWindowDimensions();
+  // On a short screen or with very large text, a fixed footer would leave no room to read, so it scrolls along.
+  const fixed = height / fontScale >= FIXED_FOOTER;
   const content = useRef<ComponentRef<typeof View>>(null);
   const top = topInset ? insets.top : 0;
   const field = (
@@ -102,12 +108,13 @@ export function StageScreen({
             wide && { paddingTop: top + space.xl },
             // Without a header, a short form lines up with what the stage says.
             wide && topInset && { flexGrow: 1, justifyContent: 'center' },
-            { paddingBottom: space.xl + (footer ? 0 : insets.bottom) },
+            { paddingBottom: space.xl + (footer && fixed ? 0 : insets.bottom) },
           ]}>
           {children}
+          {footer && !fixed ? <View style={{ gap: space.sm }}>{footer}</View> : null}
         </View>
       </ScrollView>
-      {footer ? (
+      {footer && fixed ? (
         <View style={[styles.footer, { paddingBottom: space.md + insets.bottom }]}>
           <View style={styles.footerInner}>{footer}</View>
         </View>
