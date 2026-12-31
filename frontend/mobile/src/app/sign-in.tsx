@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 
+import { lastSite } from '@/connect';
 import { signInProblem } from '@/messages';
 import { REDIRECT } from '@/oauth';
 import { useSession } from '@/session';
@@ -14,10 +15,15 @@ export default function SignIn() {
   const { signIn, finish } = useSession();
   // Someone who joined through their email comes back here from the phone's own browser.
   const { state, code, error } = useLocalSearchParams<{ state?: string; code?: string; error?: string }>();
-  const [address, setAddress] = useState(SAMPLE_SITE);
+  const [address, setAddress] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [unfinished, setUnfinished] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    // Whatever the person typed meanwhile stays.
+    void lastSite().then((site) => setAddress((typed) => typed ?? site ?? SAMPLE_SITE));
+  }, []);
 
   useEffect(() => {
     if (!state) return;
@@ -31,7 +37,7 @@ export default function SignIn() {
   }, [state, code, error, finish]);
 
   const submit = async () => {
-    const site = parseSiteAddress(address);
+    const site = parseSiteAddress(address ?? '');
     if (!site) {
       setProblem(`Enter your community's web address, such as ${SAMPLE_SITE}.`);
       return;
@@ -68,7 +74,7 @@ export default function SignIn() {
           <TextInput
             aria-label="Community address"
             aria-labelledby="address-label"
-            value={address}
+            value={address ?? ''}
             onChangeText={setAddress}
             onSubmitEditing={submit}
             autoCapitalize="none"

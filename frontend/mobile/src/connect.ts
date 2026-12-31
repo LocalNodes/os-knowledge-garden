@@ -37,6 +37,7 @@ export class StaleSignIn extends Error {}
 
 const SESSION = 'localnodes.session';
 const STARTED = 'localnodes.sign-in';
+const LAST_SITE = 'localnodes.last-site';
 /** Sign-ins to end on their site once it can be reached. One key each, because a phone may refuse long values. */
 const ENDED = [0, 1, 2, 3].map((slot) => `localnodes.ended.${slot}`);
 /** Joining a community takes a detour through the person's email. */
@@ -79,6 +80,12 @@ export async function restore(): Promise<Connection | null> {
   // Signed out, but the phone didn't delete it.
   if (saved.kind === 'site' && (await waiting()).some(({ ended }) => ended.refresh === saved.refresh)) return null;
   return connect(saved);
+}
+
+/** The community this phone last signed in to, so that nobody types its address twice. */
+export async function lastSite(): Promise<string | null> {
+  const site = await storage.get(LAST_SITE).catch(() => null);
+  return site !== null && parseSiteAddress(site) === site ? site : null;
 }
 
 /** Signs in through the site's own page. Null when the person closed it before the end. */
@@ -126,6 +133,8 @@ async function use(url: string): Promise<Connection> {
     await end(send, site, tokens.refresh).catch(() => undefined);
     throw error;
   }
+  // Only a convenience: signing in works without it.
+  await storage.set(LAST_SITE, site).catch(() => undefined);
   return connect(saved, tokens);
 }
 

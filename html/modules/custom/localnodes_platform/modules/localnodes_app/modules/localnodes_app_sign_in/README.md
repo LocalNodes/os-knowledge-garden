@@ -13,5 +13,6 @@ What it holds to:
 - **The app's token opens `/api/app/v1` and nothing else.** Simple OAuth accepts a token on every page, so `TokenLimit` answers 403 everywhere else. Tokens of other integrations can't open `/api/app/v1`. Never put payments, votes or wallets under that path, and never take a token as wallet proof.
 - **`POST /api/app/v1/sign-out`** with `{"refreshToken": "…"}` ends that phone's two tokens. It needs no access token, so send no `Authorization` header. The answer is 204, also for a token that had already ended.
 - An ended or expired access token answers 401.
+- Someone who came from the app goes back to it after signing in, also when joining took them through other pages. The session remembers it for an hour.
 - A new password or a blocked account ends the person's phone sign-ins. So does signing out on the website (Simple OAuth does that).
 - Uninstalling deletes the client, its tokens and the scope. The keys stay.

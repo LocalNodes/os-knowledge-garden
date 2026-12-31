@@ -6,6 +6,7 @@ namespace Drupal\Tests\localnodes_app_sign_in\Kernel;
 
 use Drupal\Component\Serialization\Json;
 use Drupal\consumers\Entity\Consumer;
+use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\localnodes_app_sign_in\PhoneApp;
 use Drupal\simple_oauth\Entities\UserEntity;
@@ -16,6 +17,9 @@ use GuzzleHttp\Psr7\Response as PsrResponse;
 use GuzzleHttp\Psr7\ServerRequest;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Routing\Route;
 
 /**
  * A phone's sign-in opens the app's own data only, and signing out ends it.
@@ -133,6 +137,40 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $this->assertSame(0600, fileperms($this->siteDirectory . '/private/phone-sign-in/private.key') & 0777);
   }
 
+  /**
+   * Joining takes a new member off the sign-in page and its address.
+   */
+  public function testSigningInGoesBackToTheApp(): void {
+    $ask = fn (string $client): string => '/oauth/authorize?' . http_build_query([
+      'response_type' => 'code',
+      'client_id' => $client,
+      'redirect_uri' => PhoneApp::REDIRECT,
+      'scope' => PhoneApp::SCOPE,
+      'state' => 'x&y',
+      'code_challenge' => str_repeat('a', 43),
+      'code_challenge_method' => 'S256',
+    ]);
+    $name_step = 'siwe_login.username_creation_form';
+
+    $session = $this->browser($ask(PhoneApp::CLIENT_ID));
+    $back = $this->landing($session, $name_step);
+    parse_str((string) parse_url($back, PHP_URL_QUERY), $query);
+    $this->assertStringStartsWith('/oauth/authorize?', $back);
+    $this->assertSame(['x&y', PhoneApp::REDIRECT], [$query['state'], $query['redirect_uri']]);
+    $this->assertNotSame($back, $this->landing($session, $name_step), 'It is used once.');
+
+    // An address that already says where to go wins, and other sign-ins and
+    // other clients are left alone.
+    $this->assertSame('/node/5', $this->landing($this->browser($ask(PhoneApp::CLIENT_ID)), $name_step, '/node/5'));
+    $this->assertStringNotContainsString('oauth', (string) $this->landing($this->browser($ask(PhoneApp::CLIENT_ID)), 'user.reset.login'));
+    $this->assertStringNotContainsString('oauth', (string) $this->landing($this->browser($ask('other')), $name_step));
+
+    $late = $this->browser($ask(PhoneApp::CLIENT_ID));
+    $kept = $late->get('localnodes_app_sign_in.way_back');
+    $late->set('localnodes_app_sign_in.way_back', ['time' => $kept['time'] - 3601] + $kept);
+    $this->assertStringNotContainsString('oauth', (string) $this->landing($late, $name_step));
+  }
+
   public function testTurningItOffLeavesNoSignInBehind(): void {
     $this->signIn();
     localnodes_app_sign_in_uninstall(FALSE);
@@ -199,6 +237,32 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
    */
   private function assertEnded(array $tokens): void {
     $this->assertSame(401, $this->get('/api/app/v1/me?_format=json', $tokens)->getStatusCode());
+  }
+
+  /**
+   * Opens a page signed out, and answers with that browser's session.
+   */
+  private function browser(string $path): Session {
+    $request = Request::create($path);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $this->container->get('http_kernel')->handle($request);
+    return $request->getSession();
+  }
+
+  /**
+   * Signs the member in on a route, and answers where the site sends them.
+   */
+  private function landing(Session $session, string $route, ?string $destination = NULL): ?string {
+    $request = Request::create('/sign-in', 'GET', $destination ? ['destination' => $destination] : []);
+    $request->setSession($session);
+    $request->attributes->set(RouteObjectInterface::ROUTE_NAME, $route);
+    $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, new Route('/sign-in'));
+    $stack = $this->container->get('request_stack');
+    $stack->push($request);
+    user_login_finalize($this->member);
+    $stack->pop();
+    $this->container->get('current_user')->setAccount(new AnonymousUserSession());
+    return $request->query->get('destination');
   }
 
   private function client(string $id): Consumer {

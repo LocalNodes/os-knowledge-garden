@@ -75,9 +75,9 @@ const allowed = (url: string) =>
 const home = () => screen.findByText(`Signed in to ${SITE} as Alice`);
 const signedOut = () => screen.findByText('Sign in to your community');
 
-test('signs in through the site and keeps only the refresh token', async () => {
+test('signs in through the site, keeps only the refresh token, and knows the community next time', async () => {
   jest.mocked(phone.openSheet).mockImplementation(async (url) => allowed(url));
-  await signIn();
+  const user = await signIn();
   expect(await home()).toBeOnTheScreen();
 
   const query = new URLSearchParams(jest.mocked(phone.openSheet).mock.calls[0][0].split('?')[1]);
@@ -86,7 +86,14 @@ test('signs in through the site and keeps only the refresh token', async () => {
   const sent = new URLSearchParams(asked.find(({ path }) => path === '/oauth/token')!.body);
   expect(sent.get('code')).toBe('the-code');
   expect(query.get('code_challenge')).toBe(`hash_of-${sent.get('code_verifier')}`);
-  expect([...kept]).toEqual([[SESSION, JSON.stringify({ kind: 'site', site: SITE, refresh: 'refresh-1' })]]);
+  expect([...kept]).toEqual([
+    [SESSION, JSON.stringify({ kind: 'site', site: SITE, refresh: 'refresh-1' })],
+    ['localnodes.last-site', SITE],
+  ]);
+
+  await user.press(screen.getByRole('button', { name: 'Sign out' }));
+  await signedOut();
+  expect(await screen.findByDisplayValue(SITE)).toBeOnTheScreen();
 });
 
 test('goes on when the answer comes as a link after the sheet was closed, once', async () => {
