@@ -151,6 +151,9 @@
             "drupal/group_treasury": {
                 "Ask the wallet for the fund's network before refusing it, so an email sign-in wallet can create a fund": "patches/group-treasury-ask-wallet-for-network.patch"
             },
+            "drupal/siwe_login": {
+                "Give WaaP's network answers their JSON-RPC form, so an email sign-in wallet can create a group fund": "patches/siwe-login-waap-json-rpc-answers.patch"
+            },
             "drupal/safe_governance": {
                 "Ask the wallet for the fund's network before refusing it, so an email sign-in wallet can approve the voting setup and new members": "patches/safe-governance-ask-wallet-for-network.patch"
             }
