@@ -83,3 +83,128 @@ localnodes_app.cancel_sign_up:
     _csrf_request_header_token: 'TRUE'
   options:
     no_cache: TRUE
+
+localnodes_app.feed:
+  path: '/api/app/v1/feed'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::feed'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.find_groups:
+  path: '/api/app/v1/find/groups'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::findGroups'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.find_events:
+  path: '/api/app/v1/find/events'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::findEvents'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.find_topics:
+  path: '/api/app/v1/find/topics'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::findTopics'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.topic:
+  path: '/api/app/v1/topics/{uuid}'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::topic'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.group_topics:
+  path: '/api/app/v1/groups/{uuid}/topics'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::groupTopics'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.join:
+  path: '/api/app/v1/groups/{uuid}/membership'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::join'
+  methods: [PUT]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.leave:
+  path: '/api/app/v1/groups/{uuid}/membership'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::leave'
+  methods: [DELETE]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.create:
+  path: '/api/app/v1/create'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::createOptions'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.create_group:
+  path: '/api/app/v1/groups'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::createGroup'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.create_event:
+  path: '/api/app/v1/events'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::createEvent'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app.create_topic:
+  path: '/api/app/v1/topics'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::createTopic'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE

@@ -11,6 +11,7 @@ use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Entity\GroupRelationship;
+use Drupal\localnodes_app\Conflict;
 use Drupal\localnodes_platform\Access\DepartedAuthorAccess;
 use Drupal\social_event\Entity\Node\EventInterface;
 use Drupal\social_event\EventEnrollmentInterface;
@@ -136,7 +137,7 @@ final class EventSignup {
   /**
    * Signs the person up. Does nothing when they already are.
    *
-   * @throws \Drupal\localnodes_app\Event\SignupConflict
+   * @throws \Drupal\localnodes_app\Conflict
    */
   public function signUp(EventInterface $event, AccountInterface $account): void {
     $this->exclusively($event, function () use ($event, $account): void {
@@ -145,7 +146,7 @@ final class EventSignup {
         return;
       }
       if ($state !== self::OPEN) {
-        throw new SignupConflict($state);
+        throw new Conflict($state);
       }
       $enrollment = $this->enrollment($event, $account);
       if ($enrollment) {
@@ -170,7 +171,7 @@ final class EventSignup {
   /**
    * Cancels the person's sign-up. Does nothing when they have none.
    *
-   * @throws \Drupal\localnodes_app\Event\SignupConflict
+   * @throws \Drupal\localnodes_app\Conflict
    */
   public function cancel(EventInterface $event, AccountInterface $account): void {
     $this->exclusively($event, function () use ($event, $account): void {
@@ -179,7 +180,7 @@ final class EventSignup {
         return;
       }
       if (!$this->canCancel($event, $account)) {
-        throw new SignupConflict(self::CLOSED);
+        throw new Conflict(self::CLOSED);
       }
       $enrollment->delete();
       $this->invalidate($event, $account);
@@ -194,7 +195,7 @@ final class EventSignup {
     if (!$this->lock->acquire($name)) {
       $this->lock->wait($name, 5);
       if (!$this->lock->acquire($name)) {
-        throw new SignupConflict('busy');
+        throw new Conflict('busy');
       }
     }
     try {
