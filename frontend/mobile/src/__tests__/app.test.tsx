@@ -535,3 +535,41 @@ test('a site without votes still shows Home', async () => {
   expect(await screen.findByText('Latest')).toBeOnTheScreen();
   expect(screen.queryByText('Waiting for your vote')).toBeNull();
 });
+
+test('a payment waiting for you stands on Home and says what it pays, to whom, and who approved', async () => {
+  const user = await open();
+  expect(await screen.findByText('Payments waiting for you')).toBeOnTheScreen();
+  await user.press(screen.getByText('Two loads of compost'));
+  expect(await screen.findByText('Pays 0.03 ETH to Idris Kaya')).toBeOnTheScreen();
+  expect(await screen.findByText(/^0x5e1f.*c001$/)).toBeOnTheScreen();
+  expect(screen.getByText('2 of 3 approvals')).toBeOnTheScreen();
+  expect(await screen.findByText('Ana Reyes (you)')).toBeOnTheScreen();
+  expect(screen.getAllByText("Hasn't approved")).toHaveLength(2);
+  expect(screen.getByText(/You can't approve it in the app yet, so do it on maple-street.example/)).toBeOnTheScreen();
+});
+
+test('a group shows its payments, a stranger sees no details, and a group without a fund has no such part', async () => {
+  const [{ id }, tools] = await api.myGroups();
+  await open(`/group/${id}`);
+  expect(await screen.findByText('Let Noor approve payments')).toBeOnTheScreen();
+  expect(screen.getByText("Couldn't confirm whether it went out")).toBeOnTheScreen();
+  await act(async () => router.push(`/group/${tools.id}`));
+  expect(await screen.findByText('Sharpening evening')).toBeOnTheScreen();
+  expect(screen.queryByText('Payments')).toBeNull();
+
+  const [{ id: payment }] = await api.waitingPayments();
+  await api.leaveGroup(id);
+  await act(async () => router.push(`/payment/${payment}`));
+  expect(await screen.findByText('A payment')).toBeOnTheScreen();
+  expect(screen.getByText(/an amount we can't show right now to someone only/)).toBeOnTheScreen();
+  expect(screen.queryByText('Who can approve')).toBeNull();
+});
+
+test('a site without payments still shows Home', async () => {
+  api.waitingPayments = async () => {
+    throw new ApiError('not-found');
+  };
+  await open();
+  expect(await screen.findByText('Latest')).toBeOnTheScreen();
+  expect(screen.queryByText('Payments waiting for you')).toBeNull();
+});

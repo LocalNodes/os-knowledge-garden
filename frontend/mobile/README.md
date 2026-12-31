@@ -2,8 +2,8 @@
 
 The iPhone and Android app, built with Expo. After signing in there are four tabs: Home (what is next, and what is new),
 Find (groups, events and topics), New (start one of those, or a post) and You (your groups, and signing out). Groups,
-events, topics, posts and votes have pages of their own; events, topics and posts have their comments there. People
-vote from the app too: the community's own page opens in the browser sheet, and they choose and confirm there.
+events, topics, posts, votes and payments have pages of their own; events, topics and posts have their comments there.
+People vote from the app too: the community's own page opens in the browser sheet, and they choose and confirm there.
 
 It opens a made-up community that talks to no server, or a real one that has the `localnodes_app_sign_in` module on. No
 live site has it on by default.

@@ -28,9 +28,19 @@ import {
   type EventSummary,
   type GroupSummary,
   type InGroup,
+  type PaymentSummary,
   type VoteSummary,
 } from '@/api';
-import { members, price, standing, voteStanding } from '@/messages';
+import {
+  members,
+  paymentSeats,
+  paymentStanding,
+  paymentTitle,
+  paymentVerb,
+  price,
+  standing,
+  voteStanding,
+} from '@/messages';
 import { formatStart, startDay } from '@/when';
 
 import { Icon } from './icon';
@@ -145,7 +155,7 @@ export function StageScreen({
   );
 }
 
-/** A list row that opens an event, a group or a vote: its small ring, a title and a line or two. The ring travels to the page. */
+/** A list row that opens an event, a group, a vote or a payment: its small ring, a title and a line or two. The ring travels to the page. */
 function Row({
   item,
   seats,
@@ -212,6 +222,21 @@ export function VoteRow({ vote, ...props }: Omit<PressableProps, 'children'> & {
       {vote.payment ? <Type tone="small">Pays {price(vote.payment)}</Type> : null}
       <Type tone="small" style={vote.needsVote && { fontFamily: font.strong, color: color.link }}>
         {voteStanding(vote)}
+      </Type>
+    </Row>
+  );
+}
+
+export function PaymentRow({ payment, ...props }: Omit<PressableProps, 'children'> & { payment: PaymentSummary }) {
+  return (
+    <Row {...props} item={payment} title={paymentTitle(payment)} seats={paymentSeats(payment)}>
+      {payment.amount ? (
+        <Type tone="small">
+          {paymentVerb(payment)} {price(payment)}
+        </Type>
+      ) : null}
+      <Type tone="small" style={payment.yourStep && { fontFamily: font.strong, color: color.link }}>
+        {paymentStanding(payment)}
       </Type>
     </Row>
   );

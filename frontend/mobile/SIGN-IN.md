@@ -27,7 +27,7 @@ Why this way:
 
 - **Client** `localnodes_app`: public (no secret, since an app can't keep one), PKCE required, redirect address
   `localnodes://sign-in` exactly. The person agrees every time, because any app can claim that
-  address: by signing in on the sheet's one page, or with one button when they are already signed in.
+  address: they press "Continue as ..." after signing in, also when they were signed in already.
 - **Scope** `localnodes_app`. The token opens `/api/app/v1` and nothing else; every other page answers 403, including
   `/oauth/userinfo`. Use `GET /api/app/v1/me` for the person.
 - **Lifetimes**: access token 15 minutes, refresh token 60 days, replaced at each use.

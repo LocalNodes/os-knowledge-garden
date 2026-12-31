@@ -2,11 +2,12 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
-import { voteSeats, votesCast, type Choice, type VotePayment, type VoteResults } from '@/api';
-import { byline, choiceLabel, loadProblem, payee, price, turnout, voteStanding, votingTime } from '@/messages';
+import { voteSeats, votesCast, type Choice, type VoteResults } from '@/api';
+import { byline, choiceLabel, loadProblem, turnout, voteStanding, votingTime } from '@/messages';
 import { useCommunityApi } from '@/session';
 import { Ballot } from '@/ui/ballot';
 import { Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, Where, useWide } from '@/ui/components';
+import { PaymentFacts } from '@/ui/payment-facts';
 import { voteColor } from '@/ui/ring';
 import { color, radius, space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
@@ -68,33 +69,14 @@ export default function VoteScreen() {
       <View style={{ gap: 12 }}>
         <Fact icon="clock">{votingTime(vote)}</Fact>
         <Fact icon="people">{turnout(vote)}</Fact>
-        {vote.payment ? <Payment payment={vote.payment} /> : null}
+        {vote.payment ? (
+          <PaymentFacts verb={vote.payment.progress === 'paid' ? 'Paid' : 'Pays'} payment={vote.payment} />
+        ) : null}
         {loaded?.note ? <Type>{loaded.note}</Type> : null}
       </View>
       {loaded ? <Type>{loaded.description}</Type> : <Waiting label="Loading this vote" />}
       {vote.results ? <Tally results={vote.results} yours={vote.yourVote} over={over} /> : null}
     </StageScreen>
-  );
-}
-
-/** All of what a yes pays, and to which account, so that nobody votes on something they can't check. */
-function Payment({ payment }: { payment: VotePayment }) {
-  return (
-    <>
-      <Fact icon="payment">
-        {payment.progress === 'paid' ? 'Paid' : 'Pays'} {price(payment)} to {payee(payment)}
-      </Fact>
-      {payment.account ? (
-        <Type tone="small" selectable style={styles.under}>
-          {payment.account}
-        </Type>
-      ) : null}
-      {payment.practice ? (
-        <Type tone="small" style={styles.under}>
-          This is practice money. It has no real value.
-        </Type>
-      ) : null}
-    </>
   );
 }
 
@@ -133,8 +115,6 @@ function Tally({ results, yours, over }: { results: VoteResults; over: boolean; 
 const styles = StyleSheet.create({
   stage: { alignItems: 'center', gap: space.xs },
   centred: { textAlign: 'center' },
-  // Lines up with the words beside a fact's drawing.
-  under: { marginLeft: 34, marginTop: -space.sm },
   count: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   swatch: { width: 12, height: 12, borderRadius: 6 },
   track: { height: 8, borderRadius: radius.pill, backgroundColor: color['tint-line'], overflow: 'hidden' },
