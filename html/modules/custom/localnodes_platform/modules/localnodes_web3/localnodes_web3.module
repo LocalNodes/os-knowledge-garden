@@ -30,6 +30,7 @@ use Drupal\localnodes_web3\Votes\PublicVotes;
 use Drupal\localnodes_web3\Votes\PublicVotesQueueHold;
 use Drupal\safe_smart_accounts\Entity\SafeAccountInterface;
 use Drupal\safe_smart_accounts\Entity\SafeTransactionInterface;
+use Drupal\siwe_login\SignerAttachments;
 use Drupal\user\UserInterface;
 
 /**
@@ -205,6 +206,12 @@ function _localnodes_web3_signature_proof_form(array &$form): void {
   }
   $form['#attributes']['data-ln-signature-proof'] = '';
   $form['#attached']['library'][] = 'localnodes_web3/signature_proof';
+  // The panel asks the member's own wallet to sign. A member who signed in by
+  // email has that wallet only through the sign-in module's connector; without
+  // it the page falls back to whatever browser wallet happens to be installed.
+  if (!isset($form['#attached']['drupalSettings']['siweSigner']['connectorUrl']) && class_exists(SignerAttachments::class)) {
+    SignerAttachments::attach($form);
+  }
 }
 
 /**
