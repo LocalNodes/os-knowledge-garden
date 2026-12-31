@@ -98,7 +98,7 @@ The rule:
 - **Two reads of the candidate, then one fix round and one confirm read.** The candidate gets a first read and a second, independent read in a fresh session, even when the first is clean. Fix the HIGH findings from both in their own commit, then have one confirm read of that fix. If a HIGH is still open after it, stop: the change is re-planned or cut. There is no third read.
 - **Record the review with the change:** the reviewer's model, its provider, the commits it read (from which commit to which), and its verdict. A review without that record does not count.
 - **If no other provider can review, the change waits.** When the provider that should read it is signed out, out of quota or not installed, and no other eligible one can run, the change is not pushed. A Claude review never stands in for the missing one.
-- Tests still gate: they pass on the same commit that is published.
+- Tests still gate: they pass on the same code that is published. The same code means the same git tree, with every file identical; the commit may differ. A push to `main` skips its tests only when a green run of `build-image.yml` in this repository passed them all on that tree in the last 7 days. Otherwise they run.
 
 The review needs a local machine with Codex (or Antigravity) signed in. A cloud session has neither, so a change that moves money is made in a local session.
 
