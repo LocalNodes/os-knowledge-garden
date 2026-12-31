@@ -46,9 +46,11 @@ refresh returns to the sign-in screen.
    `/oauth/authorize`, checked on a test site for email, wallet, and a first-time member.
 2. **Signing out.** `simple_oauth` 6.1 has no route for an app to revoke its own token. Deleting it from the phone
    isn't enough, so `localnodes_app` will get a sign-out call that revokes both tokens.
-3. **Redirect address.** Any app can claim `localnodes://`. PKCE stops another app from using a stolen code. A verified
+3. **Sign-out that can't clear the phone.** If the phone refuses to delete the saved session, the app signs out only
+   until it restarts. Harmless with a made-up community; with real tokens it must be fixed first.
+4. **Redirect address.** Any app can claim `localnodes://`. PKCE stops another app from using a stolen code. A verified
    https link is stronger, but needs a domain and the final app identity.
-4. **Store rules.** Apple requires an app that lets people create accounts to let them start deleting them in the app.
+5. **Store rules.** Apple requires an app that lets people create accounts to let them start deleting them in the app.
    A reviewer will also need a community to sign in to.
 
 ## The WaaP React Native SDK

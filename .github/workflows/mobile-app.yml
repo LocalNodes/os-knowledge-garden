@@ -31,7 +31,12 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: frontend/mobile/package-lock.json
+          cache-dependency-path: |
+            frontend/mobile/package-lock.json
+            frontend/shared/package-lock.json
+      - name: Shared code
+        working-directory: frontend/shared
+        run: npm ci && npm run typecheck && npm test
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

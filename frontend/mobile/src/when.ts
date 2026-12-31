@@ -49,10 +49,13 @@ export function formatWhen(
   const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
   const from = time.format(start.date);
   const zone = zoneLabel(startsAt, start.offsetMinutes);
+  // The clocks can change during an event; then each end names its own zone.
+  const endZone = endsAt && end ? zoneLabel(endsAt, end.offsetMinutes) : zone;
+  const fromZone = endZone === zone ? '' : zone;
   if (!end) return { day: day.format(start.date), hours: from + zone };
 
   const until = sameDay ? time.format(end.date) : `${day.format(end.date)}, ${time.format(end.date)}`;
-  return { day: day.format(start.date), hours: `${from} to ${until}${zone}` };
+  return { day: day.format(start.date), hours: `${from}${fromZone} to ${until}${endZone}` };
 }
 
 /** The day number and short month an event starts on, in its own time zone, for the middle of a ring. */

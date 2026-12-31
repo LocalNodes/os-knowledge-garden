@@ -2,7 +2,7 @@ import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { memberSeats, type GroupSummary } from '@/api';
+import { memberSeats } from '@/api';
 import { loadProblem, members, visibilityLabel } from '@/messages';
 import { useCommunityApi } from '@/session';
 import { EventRow, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
@@ -21,7 +21,7 @@ export default function GroupScreen() {
   const { data, error, refreshing, refresh } = useLoad(load);
 
   // What the list knew fills the page until the rest is here.
-  const seen = useSeen<GroupSummary>(id);
+  const seen = useSeen('group', id);
   const group = data?.group ?? (error ? null : seen);
   if (!group) {
     if (!error) return <Loading label="Loading this group" />;
