@@ -1,20 +1,28 @@
 import type { ReactNode } from 'react'
 import { communityName } from '@/lib/community'
+import { Ring } from './ring'
+import { Screen } from './screen'
 
 /** Signing in happens on the community site, which brings the person back here. */
 export function SignIn({ returnTo }: { returnTo: string }) {
   const name = communityName()
   return (
-    <main>
-      <title>Sign in</title>
-      <h1>Sign in to {name}</h1>
-      <p>See your groups and what they have planned, and say when you&apos;re coming.</p>
-      <p>
+    <Screen
+      stage={
+        <>
+          <title>Sign in</title>
+          <Ring big seats={['taken', 'taken', 'taken']} />
+          <h1>Sign in to {name}</h1>
+          <p>See your groups and what they have planned, and say when you&apos;re coming.</p>
+        </>
+      }
+    >
+      <p className="content-middle">
         <a className="button" href={`/user/login?destination=${encodeURIComponent(`/app${returnTo === '/' ? '' : returnTo}`)}`}>
           Sign in
         </a>
       </p>
-    </main>
+    </Screen>
   )
 }
 

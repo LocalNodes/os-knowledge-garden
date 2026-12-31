@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { memberSeats } from '@shared'
 import { load } from '@/lib/community'
-import { when } from '@/lib/when'
 import { members, visibility } from '@/lib/words'
+import { EventRows } from '@/ui/events'
 import { FullPage, Prose, SignIn } from '@/ui/parts'
+import { Ring } from '@/ui/ring'
+import { Screen } from '@/ui/screen'
 
 export const metadata: Metadata = { title: 'Group' }
 
@@ -14,33 +16,26 @@ export default async function GroupPage({ params }: PageProps<'/groups/[id]'>) {
 
   const [group, events] = found
   return (
-    <main>
-      <title>{group.title}</title>
-      <h1>{group.title}</h1>
-      <p className="muted">
-        {members(group)}. {visibility[group.visibility]}.
-      </p>
+    <Screen
+      stage={
+        <>
+          <title>{group.title}</title>
+          <Ring big seats={memberSeats(group.memberCount)} />
+          <h1>{group.title}</h1>
+          <p>
+            {members(group)}
+            {group.membership === 'member' && ", and you're one of them"}
+          </p>
+        </>
+      }
+    >
       <Prose text={group.about} />
-      <h2>Upcoming events</h2>
-      {events.length === 0 ? (
-        <p>Nothing is planned yet.</p>
-      ) : (
-        <ul className="rows">
-          {events.map((event) => {
-            const { day, hours } = when(event)
-            return (
-              <li key={event.id}>
-                <Link href={`/events/${event.id}`}>
-                  <strong>{event.title}</strong>
-                  <span>{[day, hours].filter(Boolean).join(', ')}</span>
-                  {event.location && <span className="muted">{event.location}</span>}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      <p className="muted">{visibility[group.visibility]}.</p>
+      <section>
+        <h2>Upcoming events</h2>
+        {events.length === 0 ? <p>Nothing is planned yet.</p> : <EventRows events={events} />}
+      </section>
       <FullPage href={group.page}>Posts, topics, votes and shared funds are on the group&apos;s full page</FullPage>
-    </main>
+    </Screen>
   )
 }

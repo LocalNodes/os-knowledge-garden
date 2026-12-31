@@ -1,6 +1,7 @@
 # The website
 
-Next.js screens over a LocalNodes community site: sign in, my groups, a group, an event with sign up and cancel.
+Next.js screens over a LocalNodes community site: sign in, a first page with your next events and groups, a group,
+and an event with sign up and cancel.
 Everything else stays on the Drupal pages, and these screens link to them.
 
 The server asks the site's `localnodes_app` endpoints as the visitor, with the visitor's own Drupal session cookie.

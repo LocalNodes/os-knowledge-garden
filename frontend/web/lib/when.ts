@@ -25,3 +25,22 @@ export function when({ startsAt, endsAt, allDay }: Times): { day: string; hours:
     hours: `${time.format(start)} to ${sameDay ? time.format(end) : `${time.format(end)} on ${date.format(end)}`}`,
   }
 }
+
+const month = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' })
+const shortDate = { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' } as const
+
+/** The day an event starts on, for the middle of a ring. */
+export function startDay({ startsAt }: Pick<EventSummary, 'startsAt'>): { day: string; month: string } {
+  const start = clock(startsAt)
+  return { day: String(start.getUTCDate()), month: month.format(start) }
+}
+
+const TEN_MONTHS = 300 * 86_400_000
+
+/** When an event starts, short enough for a list. Names the year only when it is far off. */
+export function startsShort({ startsAt, allDay }: Pick<EventSummary, 'startsAt' | 'allDay'>, now = Date.now()): string {
+  const start = clock(startsAt)
+  const far = Math.abs(start.getTime() - now) > TEN_MONTHS
+  const day = new Intl.DateTimeFormat('en', { ...shortDate, ...(far && { year: 'numeric' }) }).format(start)
+  return allDay ? day : `${day}, ${time.format(start)}`
+}

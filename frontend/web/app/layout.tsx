@@ -12,8 +12,8 @@ const montserrat = localFont({
   weight: '100 900',
 })
 
-export const metadata: Metadata = { title: 'My groups', robots: { index: false } }
-export const viewport: Viewport = { themeColor: '#ffffff' }
+export const metadata: Metadata = { title: 'Your community', robots: { index: false } }
+export const viewport: Viewport = { themeColor: '#042f2e' }
 
 // Every page is one person's own view of the site.
 export const dynamic = 'force-dynamic'

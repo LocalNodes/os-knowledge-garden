@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sessionCookie, siteFetch } from '@/lib/site-fetch'
-import { when } from '@/lib/when'
-import { attendance } from '@/lib/words'
+import { startDay, startsShort, when } from '@/lib/when'
+import { attendance, standing } from '@/lib/words'
 
 describe('asking the site', () => {
   it('passes on the session cookie and no other', () => {
@@ -35,6 +35,27 @@ describe('times', () => {
   it('names both days when they differ, and no hour for an all-day event', () => {
     expect(when({ ...event, endsAt: '2027-01-04T01:00:00-07:00' }).hours).toBe('6:30 PM to 1:00 AM on Monday, January 4, 2027')
     expect(when({ ...event, allDay: true })).toEqual({ day: 'Sunday, January 3, 2027', hours: '' })
+  })
+})
+
+describe('short times', () => {
+  it('uses the day the site sent, and names a far-off year', () => {
+    const now = Date.parse('2026-12-31T00:00:00Z')
+    const late = { startsAt: '2027-01-03T23:30:00-07:00', allDay: false }
+    expect(startDay(late)).toEqual({ day: '3', month: 'Jan' })
+    expect(startsShort(late, now)).toBe('Sun, Jan 3, 11:30 PM')
+    expect(startsShort({ startsAt: '2028-01-03T00:00:00-07:00', allDay: true }, now)).toBe('Mon, Jan 3, 2028')
+  })
+})
+
+describe('standing', () => {
+  it('leads with what matters to this person', () => {
+    const at = (state: 'open' | 'going', attendeeCount: number | null, spotsLeft: number | null) =>
+      standing({ signup: { state, canCancel: false }, attendeeCount, spotsLeft })
+    expect(at('going', 4, 2)).toBe("You're going")
+    expect(at('open', 4, 2)).toBe('2 places left')
+    expect(at('open', 4, null)).toBe('4 people are going')
+    expect(at('open', null, null)).toBe('Open for sign-up')
   })
 })
 
