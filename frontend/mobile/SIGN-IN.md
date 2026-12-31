@@ -43,10 +43,11 @@ new pair would live on; tokens tied to the community that issued them; a refused
 
 ## To settle before building
 
-1. **Coming back after sign-in.** Someone who already has an account should come back by themselves: the sign-in page
-   reloads and sends them on to `/oauth/authorize`. The page's side of that was tested on 2026-12-31, a real WaaP
-   sign-in was not. A first-time member goes through the email and username pages, which don't keep the return address,
-   so they would have to start again from the app. "Manager sign-in" loses it too.
+1. **Coming back after sign-in.** The site remembers for an hour that the person came from the app, so they return to
+   `/oauth/authorize` after signing in, also when joining took them through the email and username pages. Tested on
+   2026-12-31 without a real WaaP sign-in, which is still to do. On a phone the emailed link opens in the normal
+   browser, so the app must also accept `localnodes://sign-in` as an ordinary link and keep its `state` and PKCE
+   verifier until then.
 2. **Signing out while offline.** The call can't go through, and the tokens live until they expire. The app has to keep
    the refresh token and try again.
 3. **Sign-out that can't clear the phone.** If the phone refuses to delete the saved session, the app signs out only
