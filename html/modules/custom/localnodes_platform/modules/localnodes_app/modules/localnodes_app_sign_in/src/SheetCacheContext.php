@@ -9,7 +9,9 @@ use Drupal\Core\Cache\Context\CacheContextInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * Whether a page is shown in the app's sign-in sheet.
+ * What the app's sheet is open for on a page, if it is shown there.
+ *
+ * Signing in to the app and signing in to vote say different things.
  */
 final class SheetCacheContext implements CacheContextInterface {
 
@@ -22,7 +24,7 @@ final class SheetCacheContext implements CacheContextInterface {
    * {@inheritdoc}
    */
   public static function getLabel() {
-    return t('In the phone app’s sign-in sheet');
+    return t('In the phone app’s sheet');
   }
 
   /**
@@ -30,7 +32,7 @@ final class SheetCacheContext implements CacheContextInterface {
    */
   public function getContext() {
     $request = $this->requestStack->getCurrentRequest();
-    return $request !== NULL && $this->wayBack->isUnderWay($request) ? '1' : '0';
+    return ($request ? $this->wayBack->sheet($request) : NULL) ?? 'none';
   }
 
   /**

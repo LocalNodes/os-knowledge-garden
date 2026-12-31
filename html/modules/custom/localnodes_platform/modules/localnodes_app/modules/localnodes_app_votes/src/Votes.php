@@ -85,7 +85,7 @@ final class Votes {
    */
   public function open(array $groups, AccountInterface $account): array {
     $open = [];
-    foreach ($groups as $group) {
+    foreach ($this->ownFirst($groups, $account) as $group) {
       $record = $this->record($group, $account);
       foreach ($record ? $this->proposals($record) : [] as $proposal) {
         if ($this->state($proposal) === 'open') {
@@ -101,7 +101,7 @@ final class Votes {
   /**
    * A vote and the groups it belongs to: more than one may share a fund.
    *
-   * The person's own groups come first: outsiders are told less.
+   * Those where the person may vote come first: elsewhere they are told less.
    *
    * @return array{0: \Drupal\group\Entity\GroupInterface[], 1: \Drupal\safe_governance\Entity\GovernanceProposalInterface}|null
    *   Not checked against the person yet.
@@ -127,8 +127,22 @@ final class Votes {
         $groups[] = $group;
       }
     }
-    usort($groups, static fn (GroupInterface $a, GroupInterface $b): int => (bool) $b->getMember($account) <=> (bool) $a->getMember($account));
-    return $groups ? [$groups, $proposal] : NULL;
+    return $groups ? [$this->ownFirst($groups, $account), $proposal] : NULL;
+  }
+
+  /**
+   * Groups where the person may vote, then their other groups, then the rest.
+   *
+   * @param \Drupal\group\Entity\GroupInterface[] $groups
+   *   Groups that may share a fund, and so its votes.
+   *
+   * @return \Drupal\group\Entity\GroupInterface[]
+   *   The same groups.
+   */
+  private function ownFirst(array $groups, AccountInterface $account): array {
+    $rank = fn (GroupInterface $group): int => $this->isVoter($group, $account) ? 0 : ($group->getMember($account) ? 1 : 2);
+    usort($groups, static fn (GroupInterface $a, GroupInterface $b): int => $rank($a) <=> $rank($b));
+    return $groups;
   }
 
   /**

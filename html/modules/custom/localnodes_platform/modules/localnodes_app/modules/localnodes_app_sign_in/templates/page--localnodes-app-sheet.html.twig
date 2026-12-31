@@ -22,5 +22,7 @@
     {% if sheet.asks %}<p>{{ sheet.asks }}</p>{% endif %}
   </header>
   <a id="main-content" tabindex="-1"></a>
-  <div class="ln-sheet__content">{{ page.content }}</div>
+  <div class="ln-sheet__content">{{ page.content }}
+    {% if sheet.back %}<p><a class="btn btn-default ln-sheet__back" href="{{ sheet.back }}">{{ 'Back to the app'|t }}</a></p>{% endif %}
+  </div>
 </main>

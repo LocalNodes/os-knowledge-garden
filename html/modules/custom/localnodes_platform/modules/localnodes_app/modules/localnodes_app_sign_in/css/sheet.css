@@ -122,3 +122,15 @@ main.ln-sheet .ln-sheet__content .card__block {
   align-items: center;
   min-height: 44px;
 }
+
+.ln-sheet .ln-sheet__back,
+.ln-sheet [data-safe-governance-cast] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-block: var(--ln-space-md);
+  font-size: 1rem;
+  font-weight: 600;
+}

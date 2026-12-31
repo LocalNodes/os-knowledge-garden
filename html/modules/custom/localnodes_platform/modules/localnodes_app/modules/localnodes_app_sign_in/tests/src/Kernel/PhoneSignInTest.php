@@ -6,9 +6,14 @@ namespace Drupal\Tests\localnodes_app_sign_in\Kernel;
 
 use Drupal\Component\Serialization\Json;
 use Drupal\consumers\Entity\Consumer;
+use Drupal\Core\DependencyInjection\ContainerBuilder;
+use Drupal\Core\Form\FormState;
+use Drupal\Core\PathProcessor\InboundPathProcessorInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
+use Drupal\Core\Routing\RouteSubscriberBase;
 use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\localnodes_app_sign_in\PhoneApp;
+use Drupal\localnodes_app_sign_in\WayBack;
 use Drupal\simple_oauth\Entities\UserEntity;
 use Drupal\simple_oauth\Entity\Oauth2Scope;
 use Drupal\Tests\social_ai_indexing\Kernel\GroupAccessKernelTestBase;
@@ -20,6 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
 
 /**
  * A phone's sign-in opens the app's own data only, and signing out ends it.
@@ -48,6 +54,16 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $this->container->get('router.builder')->rebuild();
     $this->member = $this->createUser([], 'member', FALSE, ['roles' => ['verified']]);
     $this->container->get('current_user')->setAccount(new AnonymousUserSession());
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * The votes' module needs a chain, so a page of the same route stands in.
+   */
+  public function register(ContainerBuilder $container): void {
+    parent::register($container);
+    $container->register('test.vote_page', VotePageForTest::class)->addTag('event_subscriber')->addTag('path_processor_inbound', ['priority' => 100]);
   }
 
   /**
@@ -168,30 +184,49 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
    */
   public function testSigningInForTheAppIsNotAskedAgain(): void {
     $ask = $this->ask(PhoneApp::CLIENT_ID);
-    $joined = function () use ($ask): Session {
+    $other = $this->ask(PhoneApp::CLIENT_ID, 'b');
+    $page = static fn (string $path, ?string $to): string => 'http://localhost' . $path . '?' . http_build_query(['destination' => $to]);
+    $signed_in = function () use ($ask): Session {
       $session = $this->browser($ask);
-      $this->landing($session, 'siwe_login.username_creation_form');
+      $this->landing($session, 'user.login', $ask);
       return $session;
     };
-    $session = $joined();
+    $session = $signed_in();
     $this->assertStringStartsWith(PhoneApp::REDIRECT . '?code=', $this->authorize($session, $ask));
     $this->assertNull($this->authorize($session, $ask), 'It counts once.');
 
-    $this->assertNull($this->authorize($joined(), $this->ask(PhoneApp::CLIENT_ID, 'b')), 'Another request is asked.');
-    $late = $joined();
+    $this->assertNull($this->authorize($signed_in(), $other), 'Another request is asked.');
+    $late = $signed_in();
     $late->set('localnodes_app_sign_in.agreed', ['time' => $late->get('localnodes_app_sign_in.agreed')['time'] - 301] + $late->get('localnodes_app_sign_in.agreed'));
     $this->assertNull($this->authorize($late, $ask), 'Five minutes later it is asked.');
     $this->assertNull($this->authorize(new Session(new MockArraySessionStorage()), $ask), 'Someone signed in already is asked.');
 
-    // The sign-in button posts from the page it is on.
-    foreach ([[$ask, TRUE], [$this->ask(PhoneApp::CLIENT_ID, 'b'), FALSE], ['/node/5', FALSE]] as [$destination, $agreed]) {
+    // The sign-in button posts from the page it is on, and only the page that
+    // said what the app may do counts.
+    foreach ([
+      [$page('/user/login', $ask), TRUE],
+      [$page('/user/login', $other), FALSE],
+      [$page('/user/login', '/node/5'), FALSE],
+      [$page('/user/register', $ask), FALSE],
+      [str_replace('localhost', 'evil.example', $page('/user/login', $ask)), FALSE],
+      ['http://localhost/user/login?manager=1', FALSE],
+      [NULL, FALSE],
+    ] as [$from, $agreed]) {
       $session = $this->browser($ask);
-      $this->landing($session, 'siwe_login.verify', NULL, 'http://localhost/user/login?' . http_build_query(['destination' => $destination]));
-      $this->assertSame($agreed, $this->authorize($session, $ask) !== NULL, $destination);
+      $this->landing($session, 'siwe_login.verify', NULL, $from);
+      $this->assertSame($agreed, $this->authorize($session, $ask) !== NULL, (string) $from);
     }
-    // Signing in elsewhere on the site agrees to nothing.
-    $session = $this->browser($ask);
-    $this->landing($session, 'user.reset.login');
+
+    // Other steps lead back to the app and are asked, whatever page they were
+    // opened from: the app may have asked in another tab meanwhile.
+    foreach (['user.login', 'siwe_login.username_creation_form', 'siwe_login.email_verification_confirm', 'user.reset.login'] as $route) {
+      $session = $this->browser($ask);
+      $this->landing($session, $route);
+      $this->assertNull($this->authorize($session, $ask), $route);
+    }
+    // A later sign-in takes back an agreement that was not used.
+    $session = $signed_in();
+    $this->landing($session, 'user.login', '/node/5');
     $this->assertNull($this->authorize($session, $ask));
   }
 
@@ -201,16 +236,82 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
   public function testTheSheetIsOnlyForTheApp(): void {
     $app = $this->ask(PhoneApp::CLIENT_ID);
     $session = $this->browser($app);
-    $sheet = fn (string $path, ?Session $in = NULL): bool => $this->inSheet($path, $in ?? $session);
+    $sheet = fn (string $path, ?Session $in = NULL): bool => $this->sheet($path, $in ?? $session) === WayBack::FOR_APP;
     $this->assertTrue($sheet($app));
     $this->assertTrue($sheet('/user/login?' . http_build_query(['destination' => $app])));
     $this->assertTrue($sheet('/user/login?manager=1'));
     $this->assertFalse($sheet($this->ask('other')));
     $this->assertFalse($sheet('/user/login?destination=/node/5'));
+    // It always says what signing in there agrees to.
+    $this->assertTrue($sheet('/user/login?' . http_build_query(['destination' => $app]), new Session(new MockArraySessionStorage())));
     $this->assertFalse($sheet('/user/login?manager=1', new Session(new MockArraySessionStorage())));
 
     $this->browser('/user/login', $session);
     $this->assertFalse($sheet('/user/login?manager=1'), 'The plain sign-in page ends it.');
+  }
+
+  /**
+   * A vote opened from the app stands alone, and signing in comes first.
+   */
+  public function testAVoteOpensInTheSheet(): void {
+    $vote = '/group/12/votes/3?sheet=1';
+    $this->assertSame($vote, $this->signInFirst($vote));
+    $this->assertSame('/group/12/votes/3?sheet=1', $this->signInFirst('/group/12/votes/3?sheet=1&choice=for&destination=/user/1&client_id=' . PhoneApp::CLIENT_ID));
+    $this->assertSame($vote, $this->signInFirst('/the-garden?sheet=1'), 'Another address of the same vote.');
+    foreach (['/group/12/votes/3', '/group/12/votes/3?sheet=2', '/group/12/votes/3?sheet[]=1', '/user/1?sheet=1', '/group/12/votes/x?sheet=1'] as $other) {
+      $this->assertNull($this->signInFirst($other), $other);
+    }
+    $this->assertNull($this->signInFirst($vote, 'POST'));
+
+    $new = static fn (): Session => new Session(new MockArraySessionStorage());
+    $sheet = fn (string $to): ?string => $this->sheet('/user/login?' . http_build_query(['destination' => $to]), $new());
+    $this->assertSame(WayBack::FOR_VOTE, $sheet($vote));
+    $this->assertSame(WayBack::FOR_VOTE, $sheet('/the-garden?sheet=1'));
+    foreach (['https://evil.example/group/12/votes/3?sheet=1', '//group/12/votes/3?sheet=1', '/group/12/votes/3', '/group/12/votes/3?sheet=2', '/user/1?sheet=1', '/group/12/votes/3/../../x?sheet=1'] as $other) {
+      $this->assertNull($sheet($other), $other);
+    }
+    foreach ([$vote => WayBack::FOR_VOTE, '/group/12/votes/3' => NULL, '/group/12/votes/3?sheet[]=1' => NULL] as $path => $expected) {
+      $this->assertSame($expected, $this->sheet($path, $new()), $path);
+    }
+
+    // The page's way out of the sheet is gone there, and only there.
+    $this->container->get('current_user')->setAccount($this->member);
+    foreach ([$vote => FALSE, '/group/12/votes/3' => TRUE] as $path => $shown) {
+      $html = (string) $this->container->get('http_kernel')->handle(Request::create($path))->getContent();
+      $this->assertStringContainsString('What it does', $html);
+      $this->assertSame($shown, str_contains($html, 'Back to votes'), $path);
+    }
+  }
+
+  /**
+   * Signing in to vote is not signing in to the app.
+   */
+  public function testSigningInToVoteAgreesToNothing(): void {
+    $ask = $this->ask(PhoneApp::CLIENT_ID);
+    parse_str((string) parse_url($ask, PHP_URL_QUERY), $words);
+    $vote = '/group/12/votes/3?' . http_build_query(['sheet' => '1'] + $words);
+    foreach ([['user.login', $vote, NULL], ['siwe_login.verify', NULL, 'http://localhost/user/login?' . http_build_query(['destination' => $vote])]] as [$route, $destination, $page]) {
+      $session = $this->browser($ask);
+      $this->landing($session, $route, $destination, $page);
+      $this->assertFalse($session->has('localnodes_app_sign_in.agreed'), $route);
+      $this->assertNull($this->authorize($session, $ask), $route);
+    }
+    $this->assertFalse($this->browser($vote)->has('localnodes_app_sign_in.way_back'), 'A vote leaves nothing behind.');
+
+    // The two sign-in pages say different things, so neither stands in for
+    // the other in a cache.
+    $session = $this->browser($ask);
+    foreach ([$ask => WayBack::FOR_APP, $vote => WayBack::FOR_VOTE, '/node/5' => NULL] as $to => $expected) {
+      $this->assertSame($expected, $this->sheet('/user/login?' . http_build_query(['destination' => $to]), $session), $to);
+    }
+  }
+
+  public function testRefreshingTheResultsStaysInTheSheet(): void {
+    $form = [];
+    $state = (new FormState())->setRedirect(WayBack::VOTE, ['group' => 12, 'governance_proposal' => 3], ['query' => ['refreshed' => '1']]);
+    _localnodes_app_sign_in_stay_in_sheet($form, $state);
+    $this->assertSame('/group/12/votes/3?sheet=1&refreshed=1', $state->getRedirect()->toString());
+    $this->assertTrue($state->getIgnoreDestination());
   }
 
   public function testTurningItOffLeavesNoSignInBehind(): void {
@@ -272,15 +373,30 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     return $response->headers->get('Location');
   }
 
-  private function inSheet(string $path, Session $session): bool {
+  /**
+   * Opens an address signed out: where signing in leads, or NULL without it.
+   */
+  private function signInFirst(string $path, string $method = 'GET'): ?string {
+    $request = Request::create($path, $method);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $location = $this->container->get('http_kernel')->handle($request)->headers->get('Location');
+    parse_str((string) parse_url((string) $location, PHP_URL_QUERY), $query);
+    if ($location) {
+      $this->assertStringStartsWith('/user/login?', $location);
+    }
+    return $query['destination'] ?? NULL;
+  }
+
+  private function sheet(string $path, Session $session): ?string {
     $request = Request::create($path);
     $request->setSession($session);
     $request->attributes->add($this->container->get('router.no_access_checks')->matchRequest($request));
     $stack = $this->container->get('request_stack');
     $stack->push($request);
-    $in = $this->container->get('localnodes_app_sign_in.way_back')->isUnderWay($request);
+    $for = $this->container->get('localnodes_app_sign_in.way_back')->sheet($request);
+    $this->assertSame($for ?? 'none', $this->container->get('cache_context.localnodes_app_sheet')->getContext());
     $stack->pop();
-    return $in;
+    return $for;
   }
 
   private function refresh(array $tokens, string $client = PhoneApp::CLIENT_ID): ?array {
@@ -352,6 +468,28 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
   private function client(string $id): Consumer {
     $found = $this->container->get('entity_type.manager')->getStorage('consumer')->loadByProperties(['client_id' => $id]);
     return reset($found);
+  }
+
+}
+
+/**
+ * A vote's page for members, with an address of its own as an alias gives it.
+ */
+final class VotePageForTest extends RouteSubscriberBase implements InboundPathProcessorInterface {
+
+  protected function alterRoutes(RouteCollection $collection): void {
+    $collection->add(WayBack::VOTE, new Route('/group/{group}/votes/{governance_proposal}', [
+      '_controller' => self::class . '::page',
+      '_title' => 'A vote',
+    ], ['_user_is_logged_in' => 'TRUE', 'group' => '\d+', 'governance_proposal' => '\d+']));
+  }
+
+  public static function page(): array {
+    return ['back' => ['#markup' => 'Back to votes'], 'what' => ['#markup' => 'What it does']];
+  }
+
+  public function processInbound($path, Request $request): string {
+    return $path === '/the-garden' ? '/group/12/votes/3' : $path;
   }
 
 }

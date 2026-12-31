@@ -6,6 +6,7 @@ namespace Drupal\localnodes_app_sign_in;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Path\PathValidatorInterface;
 use Drupal\Core\Routing\LocalRedirectResponse;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -14,6 +15,7 @@ use Drupal\localnodes_platform\InviteLanding;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
@@ -23,14 +25,27 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * to confirm an email and choose a name, and loses it. So the session keeps it
  * too.
  *
- * The app's sign-in page says what the person agrees to, so signing in there
- * is the agreement: the question is not asked again on a page of its own.
- * Someone who was signed in already is always asked, because any app can claim
- * the address that localnodes:// leads to.
+ * The app's sign-in page says what the person agrees to, so signing in on that
+ * very page is the agreement: the question is not asked again on a page of its
+ * own. Everyone else is asked, because any app can claim the address that
+ * localnodes:// leads to: someone who was signed in already, and someone who
+ * finished signing in on another page, such as a new member's name step.
  */
 final class WayBack implements EventSubscriberInterface {
 
   public const AUTHORIZE = 'oauth2_token.authorize';
+
+  /**
+   * A vote's own page, which the app opens for the wallet's approval.
+   */
+  public const VOTE = 'safe_governance_group.proposal';
+
+  /**
+   * What the sheet is open for.
+   */
+  public const FOR_APP = 'app';
+
+  public const FOR_VOTE = 'vote';
 
   private const KEY = 'localnodes_app_sign_in.way_back';
 
@@ -46,10 +61,18 @@ final class WayBack implements EventSubscriberInterface {
    */
   private const AGREED_KEEP = 300;
 
+  /**
+   * What Drupal finds at a path, for this request.
+   *
+   * @var array<string, \Drupal\Core\Url|false>
+   */
+  private array $votes = [];
+
   public function __construct(
     private readonly AccountInterface $currentUser,
     private readonly RouteMatchInterface $routeMatch,
     private readonly TimeInterface $time,
+    private readonly PathValidatorInterface $paths,
   ) {}
 
   /**
@@ -57,7 +80,12 @@ final class WayBack implements EventSubscriberInterface {
    */
   public static function getSubscribedEvents(): array {
     // After routing (32), before the page cache (27).
-    return [KernelEvents::REQUEST => ['onRequest', 30]];
+    // Someone signed out must not be refused a vote first, so that is earlier.
+    return [
+      KernelEvents::REQUEST => [['toSignInForVote', 33], ['onRequest', 30]],
+      // Before Drupal renders the page.
+      KernelEvents::VIEW => ['onVotePage', 10],
+    ];
   }
 
   /**
@@ -70,7 +98,7 @@ final class WayBack implements EventSubscriberInterface {
     }
     $route = $this->routeMatch->getRouteName();
     if ($route === self::AUTHORIZE && self::isFromApp($request->query->all())) {
-      $address = Url::fromRoute(self::AUTHORIZE, [], ['query' => $request->query->all()])->toString();
+      $address = self::path(self::AUTHORIZE, [], $request->query->all());
       $request->getSession()->set(self::KEY, ['address' => $address, 'time' => $this->time->getRequestTime()]);
       $event->setResponse(new LocalRedirectResponse(Url::fromRoute('user.login', [], ['query' => ['destination' => $address]])->toString()));
     }
@@ -81,24 +109,73 @@ final class WayBack implements EventSubscriberInterface {
   }
 
   /**
-   * After a sign-in: goes back to the app's request, unless the address says.
+   * Has someone who opens a vote from the app sign in first, in the same sheet.
    */
-  public function afterSignIn(Request $request): void {
-    $address = $this->address($request);
+  public function toSignInForVote(RequestEvent $event): void {
+    $request = $event->getRequest();
+    if (!$event->isMainRequest() || !$request->isMethodCacheable() || !$this->currentUser->isAnonymous()) {
+      return;
+    }
+    $address = $this->voteAddress($request->getPathInfo(), $request->query->all());
     if ($address === NULL) {
       return;
     }
-    $request->getSession()->remove(self::KEY);
+    // Drupal would send them to a destination in this address instead.
+    $request->query->remove('destination');
+    $event->setResponse(new LocalRedirectResponse(Url::fromRoute('user.login', [], ['query' => ['destination' => $address]])->toString()));
+  }
+
+  /**
+   * Takes the page's way back to the group's list out of the app's sheet.
+   */
+  public function onVotePage(ViewEvent $event): void {
+    $page = $event->getControllerResult();
+    if (is_array($page) && isset($page['back']) && $this->routeMatch->getRouteName() === self::VOTE && $this->sheet($event->getRequest()) !== NULL) {
+      $page['back']['#access'] = FALSE;
+      $event->setControllerResult($page);
+    }
+  }
+
+  /**
+   * After a sign-in: goes back to the app's request, unless the address says.
+   */
+  public function afterSignIn(Request $request): void {
+    $kept = $this->address($request);
+    $agreed = $this->agreedOn($request);
+    if ($request->hasSession()) {
+      $request->getSession()->remove(self::KEY);
+      $request->getSession()->remove(self::AGREED);
+    }
+    if ($agreed !== NULL) {
+      $request->getSession()->set(self::AGREED, ['challenge' => $agreed, 'time' => $this->time->getRequestTime()]);
+    }
     $here = in_array($this->routeMatch->getRouteName(), InviteLanding::ADDRESS_ROUTES, TRUE);
-    if ($here && !$request->query->has('destination')) {
-      $request->query->set('destination', $address);
+    if ($kept !== NULL && $here && !$request->query->has('destination')) {
+      $request->query->set('destination', $kept);
+    }
+  }
+
+  /**
+   * The app's request that the page they signed in on asked about, or NULL.
+   *
+   * That page is known by its own address alone: the sign-in page leading to
+   * the app's request always shows what the app may do (see sheet()), and no
+   * other page counts, whatever else this browser has open.
+   */
+  private function agreedOn(Request $request): ?string {
+    if (!$request->hasSession()) {
+      return NULL;
+    }
+    if ($this->routeMatch->getRouteName() === 'user.login') {
+      return self::challenge($request->query->all()['destination'] ?? NULL);
     }
     // The sign-in button posts from the page it is on.
-    parse_str((string) parse_url((string) $request->headers->get('referer', ''), PHP_URL_QUERY), $page);
-    $next = $here ? $request->query->get('destination') : ($page['destination'] ?? NULL);
-    if (self::challenge($next) !== NULL && self::challenge($next) === self::challenge($address)) {
-      $request->getSession()->set(self::AGREED, ['challenge' => self::challenge($address), 'time' => $this->time->getRequestTime()]);
+    $page = (string) $request->headers->get('referer', '');
+    $login = $request->getSchemeAndHttpHost() . self::path('user.login');
+    if ($this->routeMatch->getRouteName() !== 'siwe_login.verify' || strtok($page, '?') !== $login) {
+      return NULL;
     }
+    return self::challenge(UrlHelper::parse($page)['query']['destination'] ?? NULL);
   }
 
   /**
@@ -112,20 +189,65 @@ final class WayBack implements EventSubscriberInterface {
   }
 
   /**
-   * Whether this page is part of signing in to the app.
+   * What the app's sheet is open for on this page, or NULL outside it.
+   *
+   * That only takes the rest of the site off the page. What a page allows, and
+   * the proof it asks for, are the same in the sheet and outside it.
+   *
+   * @return self::FOR_APP|self::FOR_VOTE|null
+   *   Signing in to the app, or a vote.
    */
-  public function isUnderWay(Request $request): bool {
+  public function sheet(Request $request): ?string {
     $route = (string) $this->routeMatch->getRouteName();
-    if ($route === self::AUTHORIZE) {
-      return self::isFromApp($request->query->all());
+    $query = $request->query->all();
+    if ($route === self::VOTE) {
+      return ($query['sheet'] ?? NULL) === '1' ? self::FOR_VOTE : NULL;
     }
-    if (!$this->currentUser->isAnonymous() || $this->address($request) === NULL) {
+    if ($route === self::AUTHORIZE) {
+      return self::isFromApp($query) ? self::FOR_APP : NULL;
+    }
+    if (!$this->currentUser->isAnonymous()) {
+      return NULL;
+    }
+    if ($route === 'user.login' && isset($query['destination'])) {
+      if (self::challenge($query['destination']) !== NULL) {
+        return self::FOR_APP;
+      }
+      return $this->isVote($request, $query['destination']) ? self::FOR_VOTE : NULL;
+    }
+    $step = ($route === 'user.login' && isset($query['manager']))
+      || in_array($route, ['siwe_login.email_verification_form', 'siwe_login.username_creation_form'], TRUE);
+    return $step && $this->address($request) !== NULL ? self::FOR_APP : NULL;
+  }
+
+  /**
+   * Whether an address on this site is a vote opened from the app.
+   */
+  private function isVote(Request $request, mixed $address): bool {
+    $base = $request->getBaseUrl() . '/';
+    if (!is_string($address) || !str_starts_with($address, $base) || str_starts_with($address, '//')) {
       return FALSE;
     }
-    if ($route === 'user.login') {
-      return $request->query->has('manager') || self::challenge($request->query->all()['destination'] ?? NULL) !== NULL;
+    $parts = UrlHelper::parse($address);
+    return $this->voteAddress(substr($parts['path'], strlen($base) - 1), $parts['query']) !== NULL;
+  }
+
+  /**
+   * The vote's address for the sheet, from known parts, or NULL if it is none.
+   *
+   * Drupal's own routing decides, so prefixes and aliases count. It doesn't
+   * check access here: the vote's page does, after the sign-in.
+   */
+  private function voteAddress(string $path, array $query): ?string {
+    if (($query['sheet'] ?? NULL) !== '1') {
+      return NULL;
     }
-    return in_array($route, ['siwe_login.email_verification_form', 'siwe_login.username_creation_form'], TRUE);
+    $this->votes[$path] ??= $this->paths->getUrlIfValidWithoutAccessCheck($path);
+    $url = $this->votes[$path];
+    if (!$url || !$url->isRouted() || $url->getRouteName() !== self::VOTE) {
+      return NULL;
+    }
+    return self::path(self::VOTE, $url->getRouteParameters(), ['sheet' => '1']);
   }
 
   /**
@@ -138,14 +260,20 @@ final class WayBack implements EventSubscriberInterface {
 
   /**
    * The mark that is new for each sign-in of the app, from its request.
+   *
+   * Another page's address may carry the same words, and is no such request.
    */
   private static function challenge(mixed $address): ?string {
     if (!is_string($address)) {
       return NULL;
     }
-    $query = UrlHelper::parse($address)['query'];
-    $challenge = $query['code_challenge'] ?? NULL;
-    return self::isFromApp($query) && is_string($challenge) && $challenge !== '' ? $challenge : NULL;
+    $parts = UrlHelper::parse($address);
+    $challenge = $parts['query']['code_challenge'] ?? NULL;
+    return $parts['path'] === self::path(self::AUTHORIZE) && self::isFromApp($parts['query']) && is_string($challenge) && $challenge !== '' ? $challenge : NULL;
+  }
+
+  private static function path(string $route, array $parameters = [], array $query = []): string {
+    return Url::fromRoute($route, $parameters, ['query' => $query])->toString(TRUE)->getGeneratedUrl();
   }
 
   private static function isFromApp(array $query): bool {

@@ -6,7 +6,7 @@ services:
       - { name: event_subscriber }
   localnodes_app_sign_in.way_back:
     class: Drupal\localnodes_app_sign_in\WayBack
-    arguments: ['@current_user', '@current_route_match', '@datetime.time']
+    arguments: ['@current_user', '@current_route_match', '@datetime.time', '@path.validator']
     tags:
       - { name: event_subscriber }
   localnodes_app_sign_in.known_clients:

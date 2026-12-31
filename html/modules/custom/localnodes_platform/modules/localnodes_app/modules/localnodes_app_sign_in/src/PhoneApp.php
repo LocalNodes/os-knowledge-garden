@@ -19,6 +19,11 @@ final class PhoneApp {
   public const REDIRECT = 'localnodes://sign-in';
 
   /**
+   * Closes the sheet. It says nothing about what happened there.
+   */
+  public const BACK = 'localnodes://back';
+
+  /**
    * Whether a token belongs to the app.
    *
    * Any client may ask for any scope, so either sign is enough.
