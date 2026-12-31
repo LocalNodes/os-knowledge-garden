@@ -4,6 +4,7 @@ import type { CreateOptions } from '@/api';
 import { useDraft } from '@/drafts';
 import { audience, firstVisibility } from '@/messages';
 import { useCommunityApi } from '@/session';
+import { Type } from '@/ui/components';
 import { Choice, TextField } from '@/ui/fields';
 import { NewScreen, Send, useSend } from '@/ui/new-screen';
 
@@ -43,6 +44,7 @@ function Form({ options: { places, topicTypes } }: { options: CreateOptions }) {
     });
   };
 
+  if (here.length === 0) return <Type tone="muted">You can&apos;t add topics here yet. Join a group first.</Type>;
   return (
     <>
       <TextField

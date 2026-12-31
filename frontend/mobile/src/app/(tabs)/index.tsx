@@ -4,10 +4,10 @@ import { useCallback } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { eventSeats, type EventSummary, type FeedItem } from '@/api';
-import { byline, heading, loadProblem, standing } from '@/messages';
+import { loadProblem, standing } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { LinkRow, Loading, Notice, PostRow, Problem, StageScreen, Type, useWide } from '@/ui/components';
-import { EventLink, PagedRows, Rows, TopicLink } from '@/ui/lists';
+import { LinkRow, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
+import { EventLink, FeedRow, PagedRows, Rows } from '@/ui/lists';
 import { Ring } from '@/ui/ring';
 import { font, radius, space, stage } from '@/ui/theme';
 import { useDeparture } from '@/ui/travel';
@@ -65,6 +65,9 @@ export default function Home() {
       ) : null}
       <View style={{ marginTop: rest.length > 0 ? space.md : 0 }}>
         <Type tone="heading">Latest</Type>
+        <Link href="/new/post" asChild>
+          <LinkRow title="Write a post" icon="plus" />
+        </Link>
         <PagedRows
           pages={{ ...feed, items: feed.items?.filter(unseen) ?? null }}
           thing="what's new"
@@ -74,26 +77,6 @@ export default function Home() {
       </View>
     </StageScreen>
   );
-}
-
-function FeedRow({ item }: { item: FeedItem }) {
-  switch (item.kind) {
-    case 'topic':
-      return <TopicLink topic={item.topic} />;
-    case 'post':
-      return <PostRow item={item} />;
-    case 'event':
-      return (
-        <Link href={{ pathname: '/event/[id]', params: { id: item.event.id } }} asChild>
-          <LinkRow
-            above={heading(item)}
-            title={item.event.title}
-            detail={formatStart(item.event)}
-            below={byline(null, item.at)}
-          />
-        </Link>
-      );
-  }
 }
 
 function NextUp({ event, onPress, ...props }: Omit<PressableProps, 'children'> & { event: EventSummary }) {

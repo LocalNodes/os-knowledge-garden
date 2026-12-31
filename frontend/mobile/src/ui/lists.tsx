@@ -2,11 +2,12 @@ import { Link } from 'expo-router';
 import { Children, type PropsWithChildren, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { EventSummary, GroupSummary, TopicSummary } from '@/api';
-import { loadProblem } from '@/messages';
+import type { Author, EventSummary, FeedItem, GroupSummary, Post, TopicSummary } from '@/api';
+import { byline, kindOf, loadProblem, talk } from '@/messages';
 import type { Pages } from '@/use-pages';
+import { formatStart } from '@/when';
 
-import { Button, EventRow, GroupRow, Notice, TopicRow, Type, Waiting } from './components';
+import { Button, EventRow, GroupRow, LinkRow, Notice, Type, Waiting, Where } from './components';
 import { color, space } from './theme';
 
 /** Rows with a line between them. */
@@ -30,10 +31,61 @@ export const GroupLink = ({ group }: { group: GroupSummary }) => (
   </Link>
 );
 
+const below = (author: Author, at: string, comments: number) =>
+  [byline(author, at), talk(comments)].filter(Boolean).join('. ');
+
+/** Something in the feed. The group's name above it is a link of its own, so it stands outside the row's. */
+export function FeedRow({
+  item,
+  inGroup = false,
+}: {
+  item: FeedItem;
+  /** On the group's own page, which needn't name it. */ inGroup?: boolean;
+}) {
+  const { group } = item.kind === 'topic' ? item.topic : item.kind === 'event' ? item.event : item.post;
+  // In a list of posts, "Post" says nothing.
+  const what = inGroup && item.kind === 'post' ? null : kindOf(item);
+  return (
+    <View style={{ paddingTop: space.sm }}>
+      {what === null ? null : <Where what={what} group={inGroup ? null : group} />}
+      <FeedLink item={item} />
+    </View>
+  );
+}
+
+function FeedLink({ item }: { item: FeedItem }) {
+  switch (item.kind) {
+    case 'topic': {
+      const { id, title, summary, author, postedAt, commentCount } = item.topic;
+      return (
+        <Link href={{ pathname: '/topic/[id]', params: { id } }} asChild>
+          <LinkRow title={title} detail={summary} below={below(author, postedAt, commentCount)} />
+        </Link>
+      );
+    }
+    case 'post': {
+      const { id, text, author, postedAt, commentCount } = item.post;
+      return (
+        <Link href={{ pathname: '/post/[id]', params: { id } }} asChild>
+          <LinkRow plain title={text} below={below(author, postedAt, commentCount)} />
+        </Link>
+      );
+    }
+    case 'event':
+      return (
+        <Link href={{ pathname: '/event/[id]', params: { id: item.event.id } }} asChild>
+          <LinkRow title={item.event.title} detail={formatStart(item.event)} below={byline(null, item.at)} />
+        </Link>
+      );
+  }
+}
+
 export const TopicLink = ({ topic, inGroup }: { topic: TopicSummary; inGroup?: boolean }) => (
-  <Link href={{ pathname: '/topic/[id]', params: { id: topic.id } }} asChild>
-    <TopicRow topic={topic} inGroup={inGroup} />
-  </Link>
+  <FeedRow item={{ kind: 'topic', at: topic.postedAt, topic }} inGroup={inGroup} />
+);
+
+export const PostLink = ({ post, inGroup }: { post: Post; inGroup?: boolean }) => (
+  <FeedRow item={{ kind: 'post', at: post.postedAt, post }} inGroup={inGroup} />
 );
 
 /** A list that arrives in parts, with a button for the next one. */

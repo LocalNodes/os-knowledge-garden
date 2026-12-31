@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import {
   useRef,
   type ComponentProps,
@@ -20,8 +21,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { eventSeats, memberSeats, type EventSummary, type FeedItem, type GroupSummary, type TopicSummary } from '@/api';
-import { byline, heading, members, standing } from '@/messages';
+import { eventSeats, memberSeats, type EventSummary, type GroupSummary, type InGroup } from '@/api';
+import { members, standing } from '@/messages';
 import { formatStart, startDay } from '@/when';
 
 import { Icon } from './icon';
@@ -199,24 +200,24 @@ export function GroupRow({ group, ...props }: Omit<PressableProps, 'children'> &
 
 /** A row without a ring, for something to read or a way on. */
 export function LinkRow({
-  above,
   title,
   detail,
   below,
   icon = 'next',
+  plain = false,
   ...props
 }: Omit<PressableProps, 'children'> & {
-  above?: string;
   title: string;
   detail?: string;
   below?: string;
   icon?: 'next' | 'plus';
+  /** For words that are the thing itself, not its title. */
+  plain?: boolean;
 }) {
   return (
     <Pressable role="link" {...props} style={({ pressed }) => [styles.plain, pressed && styles.rowPressed]}>
       <View style={{ flex: 1 }}>
-        {above ? <Type tone="small">{above}</Type> : null}
-        <Type style={styles.rowTitle}>{title}</Type>
+        <Type style={plain ? undefined : styles.rowTitle}>{title}</Type>
         {detail ? (
           <Type tone="small" numberOfLines={3} style={{ color: color.text }}>
             {detail}
@@ -229,33 +230,23 @@ export function LinkRow({
   );
 }
 
-export function TopicRow({
-  topic,
-  inGroup = false,
-  ...props
-}: Omit<PressableProps, 'children'> & {
-  topic: TopicSummary;
-  /** On the group's own page, which needn't name it. */ inGroup?: boolean;
-}) {
-  const above = inGroup ? (topic.type ?? undefined) : heading({ kind: 'topic', at: topic.postedAt, topic });
+/** What something is and the group it is in, which opens that group. */
+export function Where({ what, group, onStage = false }: { what: string; group: InGroup; onStage?: boolean }) {
+  const quiet = onStage && { color: stage['text-muted'] };
   return (
-    <LinkRow
-      {...props}
-      above={above}
-      title={topic.title}
-      detail={topic.summary}
-      below={byline(topic.author, topic.postedAt)}
-    />
-  );
-}
-
-/** A post is all there is to it, so it doesn't open. */
-export function PostRow({ item }: { item: Extract<FeedItem, { kind: 'post' }> }) {
-  return (
-    <View style={[styles.plain, { flexDirection: 'column', alignItems: 'stretch', gap: 0 }]}>
-      <Type tone="small">{heading(item)}</Type>
-      <Type>{item.post.text}</Type>
-      <Type tone="small">{byline(item.post.author, item.at)}</Type>
+    <View style={styles.where}>
+      <Type tone="small" style={quiet}>
+        {group && what ? `${what} in ` : what}
+      </Type>
+      {group ? (
+        <Link href={{ pathname: '/group/[id]', params: { id: group.id } }} asChild>
+          <Pressable role="link" hitSlop={8} style={styles.whereGroup}>
+            <Type tone="small" style={[styles.whereName, onStage && { color: stage.text }]}>
+              {group.title}
+            </Type>
+          </Pressable>
+        </Link>
+      ) : null}
     </View>
   );
 }
@@ -375,6 +366,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: radius.card,
   },
+  where: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  whereGroup: { minHeight: 28, justifyContent: 'center' },
+  whereName: { fontFamily: font.strong, color: color.link, textDecorationLine: 'underline' },
   rowPressed: { backgroundColor: color.tint, transform: [{ scale: 0.98 }] },
   rowTitle: { fontFamily: font.strong, color: color['text-strong'] },
   standing: { flexDirection: 'row', alignItems: 'center', gap: space.xs },

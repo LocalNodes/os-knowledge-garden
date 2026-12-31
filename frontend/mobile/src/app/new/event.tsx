@@ -84,6 +84,7 @@ function Form({ options: { places } }: { options: CreateOptions }) {
     });
   };
 
+  if (here.length === 0) return <Type tone="muted">You can&apos;t add events here yet. Join a group first.</Type>;
   return (
     <>
       <TextField

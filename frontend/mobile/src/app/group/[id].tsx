@@ -6,7 +6,7 @@ import { memberSeats, type Group } from '@/api';
 import { loadProblem, members, membershipProblem, visibilityLabel } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { Button, LinkRow, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
-import { EventLink, PagedRows, Rows, TopicLink } from '@/ui/lists';
+import { EventLink, PagedRows, PostLink, Rows, TopicLink } from '@/ui/lists';
 import { space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
 import { toApiError, useLoad } from '@/use-load';
@@ -27,6 +27,7 @@ export default function GroupScreen() {
   }, [api, id]);
   const { data, error, refreshing, refresh } = useLoad(load);
   const topics = usePages(useCallback((after?: string) => api.groupTopics(id, after), [api, id]));
+  const posts = usePages(useCallback((after?: string) => api.groupPosts(id, after), [api, id]));
   const { site, signOut } = useSession();
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -50,6 +51,7 @@ export default function GroupScreen() {
     // What a member may see and add differs, so all of it is loaded again.
     refresh();
     topics.refresh();
+    posts.refresh();
   };
 
   // What the list knew fills the page until the rest is here.
@@ -66,6 +68,7 @@ export default function GroupScreen() {
       onRefresh={() => {
         refresh();
         topics.refresh();
+        posts.refresh();
       }}
       footer={
         data?.group.membership === 'none' ? (
@@ -119,6 +122,20 @@ export default function GroupScreen() {
             {data.place?.topics.length ? (
               <Link href={{ pathname: '/new/topic', params: { group: id } }} asChild>
                 <LinkRow title="Start a topic" icon="plus" />
+              </Link>
+            ) : null}
+          </View>
+          <View style={{ marginTop: space.md }}>
+            <Type tone="heading">Posts</Type>
+            <PagedRows
+              pages={posts}
+              thing="posts"
+              empty="Nothing written yet."
+              row={(post) => <PostLink key={post.id} post={post} inGroup />}
+            />
+            {data.place?.posts?.length ? (
+              <Link href={{ pathname: '/new/post', params: { group: id } }} asChild>
+                <LinkRow title="Write a post" icon="plus" />
               </Link>
             ) : null}
           </View>

@@ -43,9 +43,9 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
     }
   }
   /** Ids come from links people open. One such as '..' would ask a different endpoint. */
-  const about = async <T>(method: string, kind: string, id: string, rest = ''): Promise<T> => {
+  const about = async <T>(method: string, kind: string, id: string, rest = '', sent?: object): Promise<T> => {
     if (!UUID.test(id)) throw new ApiError('not-found')
-    return call<T>(method, `/${kind}/${id}${rest}`)
+    return call<T>(method, `/${kind}/${id}${rest}`, sent)
   }
 
   const list = <T>(path: string, { words = '', after }: Search): Promise<T> => {
@@ -54,6 +54,8 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
     )
     return call<T>('GET', path + (query.length > 0 ? `?${query.join('&')}` : ''))
   }
+
+  const from = (after?: string) => (after ? `?after=${encodeURIComponent(after)}` : '')
 
   return {
     me: () => call('GET', '/me'),
@@ -65,18 +67,22 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
     findTopics: (search) => list('/find/topics', search),
     group: (id) => about('GET', 'groups', id),
     groupEvents: (id) => about('GET', 'groups', id, '/events'),
-    groupTopics: (id, after) =>
-      about('GET', 'groups', id, '/topics' + (after ? `?after=${encodeURIComponent(after)}` : '')),
+    groupTopics: (id, after) => about('GET', 'groups', id, '/topics' + from(after)),
+    groupPosts: (id, after) => about('GET', 'groups', id, '/posts' + from(after)),
     joinGroup: (id) => about('PUT', 'groups', id, '/membership'),
     leaveGroup: (id) => about('DELETE', 'groups', id, '/membership'),
     event: (id) => about('GET', 'events', id),
     signUp: (id) => about('PUT', 'events', id, '/signup'),
     cancelSignUp: (id) => about('DELETE', 'events', id, '/signup'),
     topic: (id) => about('GET', 'topics', id),
+    post: (id) => about('GET', 'posts', id),
+    comments: (on, id, after) => about('GET', on, id, '/comments' + from(after)),
+    addComment: (on, id, comment) => about('POST', on, id, '/comments', comment),
     createOptions: () => call('GET', '/create'),
     createGroup: (group) => call('POST', '/groups', group),
     createEvent: (event) => call('POST', '/events', event),
     createTopic: (topic) => call('POST', '/topics', topic),
+    createPost: (post) => call('POST', '/posts', post),
   }
 }
 

@@ -1,10 +1,11 @@
-import { Link, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { View } from 'react-native';
 
 import { byline, loadProblem } from '@/messages';
 import { useCommunityApi } from '@/session';
-import { LinkRow, Loading, Notice, Problem, StageScreen, Type } from '@/ui/components';
+import { Comments } from '@/ui/comments';
+import { Loading, Notice, Problem, StageScreen, Type, Where } from '@/ui/components';
 import { space, stage } from '@/ui/theme';
 import { useLoad } from '@/use-load';
 
@@ -23,11 +24,7 @@ export default function TopicScreen() {
       onRefresh={refresh}
       stage={
         <View style={{ gap: space.xs }}>
-          {topic.type ? (
-            <Type tone="small" style={{ color: stage['text-muted'] }}>
-              {topic.type}
-            </Type>
-          ) : null}
+          <Where what={topic.type ?? 'Topic'} group={topic.group} onStage />
           <Type tone="display" style={{ color: stage.text }}>
             {topic.title}
           </Type>
@@ -39,16 +36,7 @@ export default function TopicScreen() {
       <Stack.Screen options={{ title: topic.title, headerTitle: '' }} />
       {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
       <Type>{topic.body}</Type>
-      {topic.commentCount > 0 ? (
-        <Type tone="small">
-          {topic.commentCount === 1 ? '1 comment' : `${topic.commentCount} comments`}. The app can&apos;t show them yet.
-        </Type>
-      ) : null}
-      {topic.group ? (
-        <Link href={{ pathname: '/group/[id]', params: { id: topic.group.id } }} asChild>
-          <LinkRow title={topic.group.title} detail="The group this topic is in" />
-        </Link>
-      ) : null}
+      <Comments on="topics" id={id} canComment={topic.canComment} />
     </StageScreen>
   );
 }

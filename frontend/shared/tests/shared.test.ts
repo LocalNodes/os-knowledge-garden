@@ -19,7 +19,7 @@ describe('the client', () => {
         return answer(200)
       },
     })
-    for (const ask of [api.group, api.groupEvents, api.groupTopics, api.joinGroup, api.leaveGroup, api.event, api.signUp, api.cancelSignUp, api.topic]) {
+    for (const ask of [api.group, api.groupEvents, api.groupTopics, api.joinGroup, api.leaveGroup, api.event, api.signUp, api.cancelSignUp, api.topic, api.post, api.groupPosts]) {
       await expect(ask(id)).rejects.toMatchObject({ kind: 'not-found' })
     }
     expect(asked).toBe(0)
@@ -71,10 +71,14 @@ describe('the client', () => {
     await api.feed()
     const topic = { id: ID, title: 'Hello', body: '', typeId: ID, groupId: null, visibility: 'community' } as const
     await api.createTopic(topic)
+    const comment = { id: ID, text: 'Hi', replyTo: null }
+    await api.addComment('posts', ID, comment)
+    await expect(api.addComment('posts', '..', comment)).rejects.toMatchObject({ kind: 'not-found' })
     expect(calls).toEqual([
       ['GET', '/api/app/v1/find/topics?q=bed%20%26%20beans&after=a%2Fb', undefined],
       ['GET', '/api/app/v1/feed', undefined],
       ['POST', '/api/app/v1/topics', topic],
+      ['POST', `/api/app/v1/posts/${ID}/comments`, comment],
     ])
   })
 
@@ -152,6 +156,17 @@ describe('the made-up community', () => {
     expect(await api.joinGroup(items[0]!.id)).toMatchObject({ membership: 'member', memberCount: 16 })
     expect(await api.myGroups()).toHaveLength(3)
     expect(await madeUpApi().myGroups()).toHaveLength(2)
+  })
+
+  it('takes a comment once, counts it, and refuses one from outside the group', async () => {
+    const api = madeUpApi()
+    const [bed] = (await api.findTopics({ words: 'north bed' })).items
+    const comment = { id: ID, text: 'Leeks?', replyTo: null }
+    await api.addComment('topics', bed!.id, comment)
+    await api.addComment('topics', bed!.id, comment)
+    expect(await api.topic(bed!.id)).toMatchObject({ commentCount: 5, canComment: true })
+    const [parts] = (await api.findTopics({ words: 'spare' })).items
+    await expect(api.addComment('topics', parts!.id, comment)).rejects.toMatchObject({ kind: 'not-allowed' })
   })
 
   it('makes one topic from two tries with the same id', async () => {

@@ -73,6 +73,8 @@ export interface Signup {
 }
 
 export interface Event extends EventSummary {
+  commentCount: number
+  canComment: boolean
   /** Plain text; paragraphs are separated by a blank line. */
   description: string
   /** Its page on the community site, as a path: '/node/12'. */
@@ -99,6 +101,7 @@ export interface TopicSummary {
 }
 
 export interface Topic extends TopicSummary {
+  canComment: boolean
   /** Plain text; paragraphs are separated by a blank line. */
   body: string
   /** Its page on the community site, as a path: '/node/12'. */
@@ -108,12 +111,27 @@ export interface Topic extends TopicSummary {
 /** A short message in the stream. These apps show all of it in the list. */
 export interface Post {
   id: string
+  /** Plain text, like a comment's. */
   text: string
   author: Author
   postedAt: string
   group: InGroup
   /** Its page on the community site, as a path: '/post/12'. */
   page: string
+  commentCount: number
+  canComment: boolean
+}
+
+/** What people can comment on, as its endpoint is called. */
+export type Commentable = 'topics' | 'events' | 'posts'
+
+export interface Comment {
+  id: string
+  text: string
+  author: Author
+  postedAt: string
+  /** The comment this one answers. Replies go one level deep, and comments on a post have none. */
+  replyTo: string | null
 }
 
 /** Something new in the community. `at` is when it was added. */
@@ -135,6 +153,7 @@ export interface Place {
   group: InGroup
   events: Visibility[]
   topics: Visibility[]
+  posts: Visibility[]
 }
 
 /** What the signed-in person may add to this community. */
@@ -178,4 +197,17 @@ export interface NewTopic {
   typeId: string
   groupId: string | null
   visibility: Visibility
+}
+
+export interface NewPost {
+  id: string
+  text: string
+  groupId: string | null
+  visibility: Visibility
+}
+
+export interface NewComment {
+  id: string
+  text: string
+  replyTo: string | null
 }

@@ -1,4 +1,6 @@
 import type {
+  Comment,
+  Commentable,
   CreateOptions,
   Event,
   EventSummary,
@@ -6,10 +8,13 @@ import type {
   Group,
   GroupSummary,
   Me,
+  NewComment,
   NewEvent,
   NewGroup,
+  NewPost,
   NewTopic,
   Page,
+  Post,
   Topic,
   TopicSummary,
 } from './types'
@@ -40,6 +45,8 @@ export interface CommunityApi {
   groupEvents(id: string): Promise<EventSummary[]>
   /** Newest first. */
   groupTopics(id: string, after?: string): Promise<Page<TopicSummary>>
+  /** Newest first. */
+  groupPosts(id: string, after?: string): Promise<Page<Post>>
   /** Both return the group as it stands afterwards. */
   joinGroup(id: string): Promise<Group>
   leaveGroup(id: string): Promise<Group>
@@ -48,8 +55,13 @@ export interface CommunityApi {
   signUp(eventId: string): Promise<Event>
   cancelSignUp(eventId: string): Promise<Event>
   topic(id: string): Promise<Topic>
+  post(id: string): Promise<Post>
+  /** Oldest first, each reply somewhere after the comment it answers. */
+  comments(on: Commentable, id: string, after?: string): Promise<Page<Comment>>
+  addComment(on: Commentable, id: string, comment: NewComment): Promise<Comment>
   createOptions(): Promise<CreateOptions>
   createGroup(group: NewGroup): Promise<Group>
   createEvent(event: NewEvent): Promise<Event>
   createTopic(topic: NewTopic): Promise<Topic>
+  createPost(post: NewPost): Promise<Post>
 }

@@ -168,7 +168,7 @@ test('says who can sign up when an event is for group members only', async () =>
 test('the feed shows what is new, and more of it on request', async () => {
   const user = await open();
   expect(await screen.findByText('What should go in the north bed?')).toBeOnTheScreen();
-  expect(screen.getByText('Discussion in Tool Library Crew')).toBeOnTheScreen();
+  expect(screen.getByText(/^Bo Lindqvist, .*4 comments$/)).toBeOnTheScreen();
   expect(screen.queryByText(/carried chairs/)).toBeNull();
   await user.press(screen.getByRole('button', { name: 'Show more' }));
   expect(await screen.findByText(/carried chairs/)).toBeOnTheScreen();
@@ -279,4 +279,70 @@ test("starts a group, and shows the site's own words when it refuses something",
   await user.press(screen.getByRole('button', { name: 'Start group' }));
   expect(await screen.findByText("1 member, and you're one of them")).toBeOnTheScreen();
   expect(await api.myGroups()).toHaveLength(3);
+});
+
+test("a group's name opens the group, from the feed, a topic and an event", async () => {
+  const user = await open();
+  await user.press((await screen.findAllByRole('link', { name: 'Maple Street Garden' }))[0]);
+  expect(await screen.findByText('Community members can see this group')).toBeOnTheScreen();
+  const [topic] = (await api.findTopics({ words: 'ladder' })).items;
+  for (const path of [`/topic/${topic.id}`, `/event/${(await garden()).id}`] as const) {
+    await act(async () => router.navigate(path as '/topic/[id]'));
+    const name = path.startsWith('/topic') ? 'Tool Library Crew' : 'Maple Street Garden';
+    await user.press(await screen.findByRole('link', { name }));
+    expect(await screen.findByText(/, and you're one of them/)).toBeOnTheScreen();
+  }
+});
+
+test('reads the comments on a topic, answers one and adds another, once each', async () => {
+  const [topic] = (await api.findTopics({ words: 'north bed' })).items;
+  const user = await open(`/topic/${topic.id}`);
+  expect(await screen.findByText('Three hours is little even for garlic. Spinach?')).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: 'Reply to Idris Kaya' }));
+  await user.type(screen.getByLabelText('Reply to Idris Kaya'), 'Good idea.');
+  const real = api.addComment;
+  api.addComment = async (...args) => {
+    await real(...args);
+    throw new ApiError('offline');
+  };
+  await user.press(screen.getByRole('button', { name: 'Reply' }));
+  expect(await screen.findByText(/won't be added twice/)).toBeOnTheScreen();
+  api.addComment = real;
+  await user.press(screen.getByRole('button', { name: 'Reply' }));
+  expect(await screen.findByText('Good idea.')).toBeOnTheScreen();
+
+  await user.type(screen.getByLabelText('Add a comment'), 'Settled then.');
+  await user.press(screen.getByRole('button', { name: 'Send comment' }));
+  expect(await screen.findByText('Settled then.')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Add a comment')).toHaveDisplayValue('');
+  const { items } = await api.comments('topics', topic.id);
+  expect(items.map(({ text }) => text).slice(4)).toEqual(['Good idea.', 'Settled then.']);
+  expect(items[4].replyTo).toBe(items[1].id);
+});
+
+test('a post opens with its comments, which take no answers', async () => {
+  const user = await open();
+  await user.press(await screen.findByText(/The gate was left open/));
+  expect(await screen.findByText('That was me, sorry. It sticks in the cold.')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^Reply/ })).toBeNull();
+  await user.type(screen.getByLabelText('Add a comment'), 'I will oil it.');
+  await user.press(screen.getByRole('button', { name: 'Send comment' }));
+  expect(await screen.findByText('I will oil it.')).toBeOnTheScreen();
+});
+
+test('someone outside the group reads along without a place to write', async () => {
+  const [topic] = (await api.findTopics({ words: 'spare' })).items;
+  await open(`/topic/${topic.id}`);
+  expect(await screen.findByText('I have two lamp sockets.')).toBeOnTheScreen();
+  expect(screen.getByText("You can't comment here.")).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Add a comment')).toBeNull();
+});
+
+test('writes a post in a group', async () => {
+  const [group] = await api.myGroups();
+  const user = await open(`/new/post?group=${group.id}`);
+  await user.type(await screen.findByLabelText('What do you want to share?'), 'The first snowdrops are up.');
+  await user.press(screen.getByRole('button', { name: 'Share post' }));
+  expect(await screen.findByText('Nobody has said anything yet.')).toBeOnTheScreen();
+  expect((await api.groupPosts(group.id)).items[0]).toMatchObject({ text: 'The first snowdrops are up.' });
 });

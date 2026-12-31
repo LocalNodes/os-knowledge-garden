@@ -18,8 +18,14 @@ export function TextField({
   hint,
   problem,
   multiline = false,
+  short = false,
   ...props
-}: { label: string; hint?: string; problem?: string | null } & Omit<ComponentProps<typeof TextInput>, 'style'>) {
+}: {
+  label: string;
+  hint?: string;
+  problem?: string | null;
+  /** For a line or two, not an essay. */ short?: boolean;
+} & Omit<ComponentProps<typeof TextInput>, 'style'>) {
   return (
     <View style={{ gap: space.xs }}>
       <Type tone="label">{label}</Type>
@@ -29,7 +35,12 @@ export function TextField({
         accessibilityHint={hint}
         multiline={multiline}
         {...props}
-        style={[styles.input, multiline && styles.tall, problem ? { borderColor: color.danger } : null]}
+        style={[
+          styles.input,
+          multiline && styles.tall,
+          short && styles.short,
+          problem ? { borderColor: color.danger } : null,
+        ]}
       />
       <Wrong>{problem}</Wrong>
     </View>
@@ -131,6 +142,7 @@ const styles = StyleSheet.create({
     color: color.text,
   },
   tall: { minHeight: 144, paddingVertical: 12, textAlignVertical: 'top' },
+  short: { minHeight: 88 },
   options: { borderWidth: 1, borderColor: color['border-control'], borderRadius: radius.control, overflow: 'hidden' },
   option: {
     flexDirection: 'row',

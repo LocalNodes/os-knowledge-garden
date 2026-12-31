@@ -128,18 +128,21 @@ export function byline(author: Author, at: string): string {
   return [author?.name, ago(at)].filter(Boolean).join(', ');
 }
 
-/** The line above something in the feed: what it is, and where. */
-export function heading(item: FeedItem): string {
+/** What something in the feed is, for the line above it. */
+export function kindOf(item: FeedItem): string {
   switch (item.kind) {
     case 'event':
-      return item.event.group ? `New event in ${item.event.group.title}` : 'New event';
-    case 'topic': {
-      const what = item.topic.type ?? 'Topic';
-      return item.topic.group ? `${what} in ${item.topic.group.title}` : what;
-    }
+      return 'New event';
+    case 'topic':
+      return item.topic.type ?? 'Topic';
     case 'post':
-      return item.post.group ? `Post in ${item.post.group.title}` : 'Post';
+      return 'Post';
   }
+}
+
+/** How much was said about something, or nothing when nobody did. */
+export function talk(count: number): string {
+  return count === 0 ? '' : count === 1 ? '1 comment' : `${count} comments`;
 }
 
 export function createProblem(error: ApiError): string {
@@ -151,7 +154,8 @@ export function createProblem(error: ApiError): string {
       return "The connection dropped. What you wrote is still here. Press the button again once you're back online. It won't be added twice.";
     case 'not-allowed':
     case 'not-found':
-      return "You can't add this here. Try another place.";
+    case 'conflict':
+      return "You can't add this here.";
     default:
       return "That didn't work. What you wrote is still here, so you can try again. It won't be added twice.";
   }

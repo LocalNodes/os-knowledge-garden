@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { CommunityApi, NewEvent, NewGroup, NewTopic } from '@/api';
+import type { CommunityApi, NewEvent, NewGroup, NewPost, NewTopic } from '@/api';
 import { newId } from '@/phone';
 import { useCommunityApi } from '@/session';
 
@@ -8,6 +8,7 @@ interface Drafts {
   group: NewGroup;
   event: Omit<NewEvent, 'startsAt' | 'endsAt'> & { startsAt: Date; endsAt: Date };
   topic: NewTopic;
+  post: NewPost;
 }
 
 /** Gone when the app closes or the person signs out. */

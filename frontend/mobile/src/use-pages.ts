@@ -13,6 +13,8 @@ export interface Pages<T> {
   /** Null at the end of the list. */
   showMore: (() => void) | null;
   busy: boolean;
+  /** Puts something the person just made at the end, without loading again. */
+  add: (item: T) => void;
 }
 
 /** The site checks who may see what after it has counted, so a part can come back empty before the end. */
@@ -66,5 +68,11 @@ export function usePages<T>(load: (after?: string) => Promise<Page<T>>): Pages<T
     }, [refresh]),
     showMore: data && data.next !== null ? () => void showMore(data.next!, data.items) : null,
     busy,
+    add: (item) => {
+      if (!data) return refresh();
+      const page = { items: [...data.items, item], next: data.next };
+      grown.current = { load, page };
+      replace(page);
+    },
   };
 }

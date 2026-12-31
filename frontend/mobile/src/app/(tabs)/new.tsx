@@ -10,6 +10,9 @@ export default function New() {
       title="Add something to your community"
       form={({ group, places, topicTypes }) => {
         const may = [
+          places.some(({ posts }) => posts?.length > 0)
+            ? { href: '/new/post', title: 'Post', detail: 'Say something short. It shows in the feed.' }
+            : null,
           topicTypes.length > 0 && places.some(({ topics }) => topics.length > 0)
             ? { href: '/new/topic', title: 'Topic', detail: 'Share news or start a discussion.' }
             : null,
