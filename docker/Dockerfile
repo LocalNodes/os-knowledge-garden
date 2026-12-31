@@ -32,8 +32,11 @@ COPY patches/ patches/
 # exist before composer install runs.
 COPY html/modules/custom/social_ai_indexing/scaffold/ html/modules/custom/social_ai_indexing/scaffold/
 
+# Tries again when a patch server drops the connection.
+COPY scripts/ci/composer-install.sh scripts/ci/
+
 # Install dependencies (patches applied automatically by cweagans/composer-patches)
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+RUN bash scripts/ci/composer-install.sh --no-dev --optimize-autoloader --no-interaction --no-scripts
 
 # Copy the rest of the codebase
 COPY html/ html/
