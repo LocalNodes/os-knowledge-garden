@@ -1,7 +1,7 @@
 name: 'LocalNodes Quick Poll'
 type: module
 description: 'Informal quick questions inside a group, seen and answered by its members only.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - drupal:block

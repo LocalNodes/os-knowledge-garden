@@ -127,7 +127,7 @@ final class GroupNoticeCleanupTest extends KernelTestBase {
     $this->assertTrue($cleanup->allows($activities[10], 7), 'Current members can receive new notices after joining again.');
   }
 
-  public function removalPaths(): array {
+  public static function removalPaths(): array {
     return ['leave through group API' => [TRUE], 'remove membership record' => [FALSE]];
   }
 

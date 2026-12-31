@@ -93,6 +93,8 @@ function localnodes_quick_poll_poll_presave(PollInterface $poll): void {
   $poll->setAnonymousVoteAllow(0);
   $poll->setCancelVoteAllow(0);
   $poll->setResultVoteAllow(1);
+  $poll->set('auto_submit', 0);
+  $poll->set('order_results', PollInterface::VOTES_ORDER_WEIGHT);
 }
 
 /**
@@ -108,7 +110,13 @@ function localnodes_quick_poll_form_poll_form_alter(array &$form, FormStateInter
   // Before the question, so the reader knows who will see it first.
   $form['question']['#prefix'] = '<p>' . t('Only members of @group can see this question and its answers. Each member answers once. A quick poll is an informal check on how people lean; it does not settle anything for the group.', ['@group' => $group->label()]) . '</p>';
   // These are fixed for quick polls; see localnodes_quick_poll_poll_presave().
-  foreach (['uid', 'anonymous_vote_allow', 'cancel_vote_allow', 'result_vote_allow', 'status', 'langcode'] as $field) {
+  // Poll 2.0's anonymous_vote_restriction has no anonymous answers to
+  // restrict.
+  $fixed = [
+    'uid', 'anonymous_vote_allow', 'cancel_vote_allow', 'result_vote_allow', 'status', 'langcode',
+    'auto_submit', 'order_results', 'anonymous_vote_restriction',
+  ];
+  foreach ($fixed as $field) {
     if (isset($form[$field])) {
       $form[$field]['#access'] = FALSE;
     }
@@ -298,30 +306,40 @@ function _localnodes_quick_poll_save_answer(array &$form, FormStateInterface $fo
     throw new \LogicException('Quick poll answers are saved for signed-in members only.');
   }
   $database = \Drupal::database();
-  // The table's key is (poll, account, address), and a member's answer is
-  // always stored with an empty address, so the database itself keeps one
-  // answer per member. The read only spares the common case an error; two
-  // forms sent at once both pass it, and the second insert is refused.
-  // No locking read: two members answering for the first time at once
-  // would each lock the same gap and could deadlock on their inserts.
-  $answered = $database->query('SELECT 1 FROM {poll_vote} WHERE pid = :pid AND uid = :uid', [
-    ':pid' => $poll->id(),
-    ':uid' => $uid,
-  ])->fetchField();
+  // One answer per member. Poll 2.0 keys its vote table by a vote id, so the
+  // database no longer refuses a second answer from the same member. The
+  // lock covers two forms sent at once: only one request holds it, and the
+  // other one reports the answer as already submitted. The read covers a
+  // form sent again later. No locking read: two members answering for the
+  // first time at once would each lock the same gap and could deadlock.
+  $lock = \Drupal::lock();
+  $lock_name = 'localnodes_quick_poll:answer:' . $poll->id() . ':' . $uid;
   $saved = FALSE;
-  if (!$answered) {
+  if ($lock->acquire($lock_name)) {
     try {
-      $database->insert('poll_vote')->fields([
-        'chid' => $form_state->getValue('choice'),
-        'uid' => $uid,
-        'pid' => $poll->id(),
-        'hostname' => '',
-        'timestamp' => \Drupal::time()->getRequestTime(),
-      ])->execute();
-      $saved = TRUE;
+      $answered = $database->query('SELECT 1 FROM {poll_vote} WHERE pid = :pid AND uid = :uid', [
+        ':pid' => $poll->id(),
+        ':uid' => $uid,
+      ])->fetchField();
+      if (!$answered) {
+        try {
+          $database->insert('poll_vote')->fields([
+            'chid' => $form_state->getValue('choice'),
+            'uid' => $uid,
+            'pid' => $poll->id(),
+            'hostname' => '',
+            'timestamp' => \Drupal::time()->getRequestTime(),
+          ])->execute();
+          $saved = TRUE;
+        }
+        catch (IntegrityConstraintViolationException) {
+          // A site whose vote table still has Poll 1.x's key refused a second
+          // answer saved a moment ago.
+        }
+      }
     }
-    catch (IntegrityConstraintViolationException) {
-      // This member's answer was saved by another form a moment ago.
+    finally {
+      $lock->release($lock_name);
     }
   }
 

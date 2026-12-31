@@ -1,7 +1,7 @@
 name: 'Neighbors Demo Content'
 type: module
 description: 'Provides the neighbors demo content: invented neighbors near a creek, with public, community and members-only groups, events dated from install day, posts and a quick poll.'
-core_version_requirement: ^9 || ^10
+core_version_requirement: ^10 || ^11
 package: LocalNodes
 dependencies:
   - social_demo:social_demo

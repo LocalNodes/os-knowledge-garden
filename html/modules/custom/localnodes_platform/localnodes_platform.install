@@ -38,6 +38,8 @@ function localnodes_platform_install() {
   // message, on for every community (online-only and place-based).
   _localnodes_platform_enable_group_features();
   _localnodes_platform_configure_event_calendar();
+  // Notices go out within a minute, as Open Social means them to.
+  _localnodes_platform_run_notice_jobs_every_minute();
   // Keyword search shows new and edited content without cron.
   _localnodes_platform_index_solr_directly();
   // Members don't see each other's email unless they choose to.
@@ -337,6 +339,33 @@ function _localnodes_platform_house_permission_is_direct_message(string $permiss
 function _localnodes_platform_house_permission_is_broad(string $permission, array $definition = [], string $role_id = 'sitemanager'): bool {
   if (_localnodes_platform_house_permission_is_direct_message($permission)) return FALSE;
   return !isset(_localnodes_platform_house_role_allowed_permissions($role_id)[$permission]);
+}
+
+/**
+ * Runs the cron jobs that make and send notices every minute.
+ *
+ * Open Social's social_advanced_queue sets these three jobs to every minute
+ * when it is installed, but on Open Social 17 its install runs before
+ * Ultimate Cron has made the jobs, so a fresh site keeps Ultimate Cron's
+ * default of every 15 minutes and notices wait up to a quarter of an hour.
+ * The jobs exist once the site is installed; this makes sure of them and sets
+ * the same rule Open Social meant. A second call saves nothing.
+ */
+function _localnodes_platform_run_notice_jobs_every_minute(): void {
+  if (!\Drupal::moduleHandler()->moduleExists('ultimate_cron')) {
+    return;
+  }
+  \Drupal::service('ultimate_cron.discovery')->discoverCronJobs();
+  foreach (['advancedqueue_cron', 'activity_send_email_cron', 'activity_creator_cron'] as $id) {
+    $config = \Drupal::configFactory()->getEditable('ultimate_cron.job.' . $id);
+    if ($config->isNew()) {
+      continue;
+    }
+    $scheduler = ['id' => 'simple', 'configuration' => ['rules' => ['* * * * *']]];
+    if ($config->get('scheduler') !== $scheduler) {
+      $config->set('scheduler', $scheduler)->save();
+    }
+  }
 }
 
 /**

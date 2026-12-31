@@ -604,7 +604,9 @@ fi
 # The check that the two copies were written is inside the one call, so the
 # call's status alone says whether the warm-up worked. The bootstrap may change
 # directory, so the call gets the repo root as its first argument.
-if ! run_bg php -r 'require "html/core/tests/bootstrap.php";
+# Outside PHPUnit, Drupal 11's deprecation layer cannot start (it asks PHPUnit
+# for its configuration), so the warm-up runs with it switched off.
+if ! run_bg env SYMFONY_DEPRECATIONS_HELPER=disabled php -r 'require "html/core/tests/bootstrap.php";
   foreach (["Assert.php", "TestCase.php"] as $f) {
     clearstatcache();
     $p = $argv[1] . "/html/sites/simpletest/" . $f;

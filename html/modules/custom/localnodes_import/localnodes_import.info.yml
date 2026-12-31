@@ -1,7 +1,7 @@
 name: 'LocalNodes Import'
 type: module
 description: 'Lets group organizers bring documents into a group: each uploaded file becomes a group Topic that members can search and the group assistant can cite.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'LocalNodes'
 dependencies:
   - group:group

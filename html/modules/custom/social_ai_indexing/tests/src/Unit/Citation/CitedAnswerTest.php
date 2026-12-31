@@ -9,6 +9,9 @@ use Drupal\social_ai_indexing\Citation\CitedAnswer;
 use Drupal\social_ai_indexing\Citation\RetrievedSource;
 use Drupal\social_ai_indexing\Citation\SourceRegistry;
 use Drupal\social_ai_indexing\Citation\UncitableAnswerException;
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Cache\MemoryBackend;
+use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Tests\UnitTestCase;
 
 /**
@@ -21,6 +24,19 @@ use Drupal\Tests\UnitTestCase;
 final class CitedAnswerTest extends UnitTestCase {
 
   use CitationTestEntities;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    // The author lookup asks \Drupal::hasService(), which throws on Drupal 11
+    // when no container is set, and core 11's drupal_static_reset() uses the
+    // memory cache. A container with only that cache.
+    $container = new ContainerBuilder();
+    $container->set('cache.memory', new MemoryBackend($this->createMock(TimeInterface::class)));
+    \Drupal::setContainer($container);
+  }
 
   private const GROUP_NO_ANSWER = "I couldn't find anything about that in this group's documents. Try asking with different words, or open the group's documents yourself.";
 

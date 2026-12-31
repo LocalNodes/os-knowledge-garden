@@ -546,6 +546,12 @@ final class FirstLandingTest extends GroupAccessKernelTestBase {
     $this->container->get('request_stack')->push($request);
     user_login_finalize(User::load($account->id()));
     $this->container->get('request_stack')->pop();
+    // What follows reads as the next request would. A Kernel test keeps both
+    // membership cache bins in memory, and on Drupal 11.5 they keep the
+    // lookup cached before the join. On a site, a membership is seen at once
+    // and in the next request (checked on the 17 site).
+    $this->container->get('cache.group_memberships_memory')->deleteAll();
+    $this->container->get('cache.group_memberships')->deleteAll();
     // A sign-in leaves this account as the current user; the next one is new.
     $this->container->get('current_user')->setAccount(User::getAnonymousUser());
     return $request;

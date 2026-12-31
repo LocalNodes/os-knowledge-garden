@@ -75,6 +75,11 @@ MEMBER_SPECS.push('safety-help.spec.ts');
 ANONYMOUS_SPECS.push('sign-in-entry.spec.ts');
 // The signed-out welcome block's height, with and without a picture.
 ANONYMOUS_SPECS.push('welcome-block.spec.ts');
+// The main pages run their scripts without an error, signed out, as a member
+// and as the steward.
+ANONYMOUS_SPECS.push('page-scripts.spec.ts');
+MEMBER_SPECS.push('page-scripts.spec.ts');
+STEWARD_SPECS.push('page-scripts.spec.ts');
 // The fixed top bar at 320px (one row, Sign in a full target) and main
 // content below it at 320, 390 and 1280, signed out and as a member.
 ANONYMOUS_SPECS.push('top-bar.spec.ts');

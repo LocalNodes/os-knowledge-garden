@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\localnodes_import\Kernel;
 
+use Drupal\Core\Pager\PagerPreprocess;
 use Drupal\Core\Url;
 use Drupal\group\Entity\GroupInterface;
 use Drupal\localnodes_import\Controller\ImportLandingController;
@@ -441,6 +442,9 @@ final class ImportLogPagerTest extends ImportKernelTestBase {
   private function renderLanding(?GroupInterface $group = NULL): \DOMXPath {
     // Fresh pagers per render, as on a new request.
     $this->container->set('pager.manager', NULL);
+    // Drupal 11 preprocesses the pager in a service that keeps its own
+    // pager manager.
+    $this->container->set(PagerPreprocess::class, NULL);
     $this->container->get('entity_type.manager')->getStorage('localnodes_import_run')->resetCache();
     $this->container->get('entity_type.manager')->getStorage('localnodes_import_item')->resetCache();
     $controller = $this->container->get('class_resolver')->getInstanceFromDefinition(ImportLandingController::class);

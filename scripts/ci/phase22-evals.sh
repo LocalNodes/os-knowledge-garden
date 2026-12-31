@@ -25,8 +25,8 @@
 # can't read a relative -c path.
 #
 # Env (defaults are the CI values): SIMPLETEST_DB, SIMPLETEST_BASE_URL,
-# SYMFONY_DEPRECATIONS_HELPER (weak: deprecation notices are printed but
-# don't fail the run; the gate is for behaviour), PHP (php binary).
+# PHP (php binary). Deprecation notices are printed but don't fail the run
+# (core's PHPUnit config does not fail on them); the gate is for behaviour.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -38,7 +38,6 @@ cd "$ROOT"
 if [ -d /dev/shm ] && [ -w /dev/shm ]; then DB_DIR=/dev/shm; else DB_DIR=/tmp; fi
 export SIMPLETEST_DB="${SIMPLETEST_DB:-sqlite://localhost/$DB_DIR/phase22.sqlite}"
 export SIMPLETEST_BASE_URL="${SIMPLETEST_BASE_URL:-http://localhost}"
-export SYMFONY_DEPRECATIONS_HELPER="${SYMFONY_DEPRECATIONS_HELPER:-weak}"
 PHPUNIT=("${PHP:-php}" vendor/bin/phpunit -c "$ROOT/html/core/phpunit.xml.dist")
 
 M=html/modules/custom

@@ -1,0 +1,13 @@
+--- a/src/LikeDislikePermissions.php
++++ b/src/LikeDislikePermissions.php
+@@ -112,7 +112,9 @@
+     }
+     else {
+       foreach ($bundles as $bundle) {
+-        $bundle_info = $this->bundleInfoService->getBundleInfo($entity_type_id)[$bundle];
++        // A bundle named in the settings before it exists (a module's config
++        // override during install) has no bundle info yet: use its name.
++        $bundle_info = $this->bundleInfoService->getBundleInfo($entity_type_id)[$bundle] ?? ['label' => $bundle];
+         /** @var \Drupal\votingapi\VoteTypeInterface $vote_type */
+         foreach ($vote_types as $vote_type) {
+           $permissions["add or remove {$vote_type->id()} votes on $bundle of $entity_type_id"] = [

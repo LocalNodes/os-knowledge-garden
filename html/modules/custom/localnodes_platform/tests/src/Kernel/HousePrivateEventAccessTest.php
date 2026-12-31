@@ -15,6 +15,8 @@ use PhpParser\Node as PhpNode;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * Real group-list and event-enrollment paths keep their house membership gate.
@@ -239,6 +241,8 @@ final class HousePrivateEventAccessTest extends GroupAccessKernelTestBase {
   private function context($actor, $event): void {
     $this->container->get('current_user')->setAccount($actor);
     $request = Request::create('/node/' . $event->id() . '/all-enrollments');
+    // Kernel teardown saves the current request's session.
+    $request->setSession(new Session(new MockArraySessionStorage()));
     $route = $this->container->get('router.route_provider')->getRouteByName('view.event_manage_enrollments.page_manage_enrollments');
     $request->attributes->set('_route', 'view.event_manage_enrollments.page_manage_enrollments');
     $request->attributes->set('_route_object', $route);

@@ -128,6 +128,16 @@ RUN { \
 COPY --from=builder /app/vendor /var/www/html/vendor
 COPY --from=builder /app/html /var/www/html/html
 
+# Fail the build if the file Drupal 11 starts from is missing. index.php
+# requires html/autoload_runtime.php (scaffolded), which requires
+# vendor/autoload_runtime.php (written by the symfony/runtime Composer plugin).
+# Neither is in git, so without them every page would fail and nothing else
+# here would notice. Loading the first one follows the whole chain.
+RUN test -s /var/www/html/html/autoload_runtime.php \
+    && test -s /var/www/html/vendor/autoload_runtime.php \
+    && php -r 'require "/var/www/html/html/autoload_runtime.php"; if (!class_exists("Drupal\\Core\\DrupalKernel") || !class_exists("Drupal\\Core\\Runtime\\DrupalRuntime")) { exit(1); }' \
+    || { echo "Drupal cannot start from this image: autoload_runtime.php is missing or does not load" >&2; exit 1; }
+
 # Copy custom modules (project code, not installed via composer)
 COPY html/modules/custom/ /var/www/html/html/modules/custom/
 COPY recipes/ /var/www/html/recipes/

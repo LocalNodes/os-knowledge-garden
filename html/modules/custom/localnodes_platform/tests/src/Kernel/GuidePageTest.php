@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\localnodes_platform\Kernel;
 
+use Drupal\Core\Extension\Extension;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\group\Cache\Context\GroupPermissionsCacheContext;
@@ -167,8 +168,12 @@ final class GuidePageTest extends KernelTestBase {
    * Adds the localnodes_web3 name to the module handler's list.
    */
   private function pretendWeb3IsOn(): void {
+    // Drupal 11.2 made addModule() a no-op; only the name is added, not
+    // the module's hooks.
     $handler = $this->container->get('module_handler');
-    $handler->addModule('localnodes_web3', 'modules/custom/localnodes_platform/modules/localnodes_web3');
+    $handler->setModuleList($handler->getModuleList() + [
+      'localnodes_web3' => new Extension($this->root, 'module', 'modules/custom/localnodes_platform/modules/localnodes_web3/localnodes_web3.info.yml'),
+    ]);
     $this->assertTrue($handler->moduleExists('localnodes_web3'));
   }
 

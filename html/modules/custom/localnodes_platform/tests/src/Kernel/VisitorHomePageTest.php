@@ -58,6 +58,11 @@ final class VisitorHomePageTest extends KernelTestBase {
     $matcher = $this->createMock(PathMatcherInterface::class);
     $matcher->method('isFrontPage')->willReturn(TRUE);
     $this->container->set('path.matcher', $matcher);
+    // On Drupal 11 path_alias decorates the path matcher, and the manager
+    // holds the decorated service, not the one set above: it gets the
+    // stand-in directly.
+    $manager = $this->container->get('metatag.manager');
+    (new \ReflectionProperty($manager, 'pathMatcher'))->setValue($manager, $matcher);
 
     $this->installConfig(['system', 'user', 'filter', 'metatag']);
     $this->installEntitySchema('user');

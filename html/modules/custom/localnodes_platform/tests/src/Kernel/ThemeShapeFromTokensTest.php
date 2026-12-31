@@ -43,6 +43,9 @@ final class ThemeShapeFromTokensTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
+    // Without the profile key Drupal 11 rebuilds the container with no
+    // profile, and the themes inside Open Social's profile cannot be found.
+    $this->setInstallProfile('social');
     $this->installConfig(['system']);
     $this->container->get('theme_installer')->install(['socialblue']);
     $this->container->get('module_handler')->loadInclude('localnodes_platform', 'install');

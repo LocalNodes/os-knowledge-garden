@@ -19,6 +19,11 @@
 .localnodes-quick-poll dl {
   clear: both;
 }
+/* socialbase pulls every form's fieldset up by 1.25rem, which put the choices
+   over the question's second line on a phone. */
+.localnodes-quick-poll .poll-view-form fieldset {
+  margin-top: 0;
+}
 .localnodes-quick-poll-back {
   display: inline-block;
   margin-top: 1rem;

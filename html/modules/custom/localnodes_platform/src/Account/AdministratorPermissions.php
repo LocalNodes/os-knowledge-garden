@@ -166,6 +166,8 @@ final class AdministratorPermissions {
     'view published font entities',
     'view the administration theme',
     'view unpublished font entities',
+    // Drupal 11: custom blocks the administrator already edits.
+    'view unpublished block content',
     'view update notifications',
     // People. Another person's password and email are closed by
     // localnodes_platform_entity_field_access().
@@ -198,6 +200,10 @@ final class AdministratorPermissions {
     'access cross-group posting',
     'access taxonomy overview',
     'administer nodes',
+    'administer node published status',
+    // Core 11 split this out of 'administer nodes' and gives it to every role
+    // that holds that, so an administrator keeps what it had before.
+    'rebuild node access permissions',
     'administer taxonomy',
     'bypass create group access',
     'create any term',
@@ -403,6 +409,9 @@ final class AdministratorPermissions {
     'assign all roles' => 'roles',
     'edit group types' => 'roles',
     'administer advancedqueue' => 'modules',
+    'administer design tokens' => 'modules',
+    // Tour 2.0, out of core.
+    'administer tour' => 'modules',
     'administer modules' => 'modules',
     // Open Social's developer feature flags (Open Social 14).
     'manage social feature flags' => 'modules',
@@ -503,6 +512,9 @@ final class AdministratorPermissions {
     'administer group' => 'groups',
     'administer messages' => 'groups',
     'administer polls' => 'groups',
+    // Poll 2.0: quick polls belong to their groups.
+    'access unpublished polls' => 'groups',
+    'edit any polls' => 'groups',
     'administer post entities' => 'groups',
     'administer queue storage entity entities' => 'groups',
     'administer safe smart accounts' => 'groups',

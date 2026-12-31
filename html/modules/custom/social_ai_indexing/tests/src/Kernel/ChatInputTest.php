@@ -7,6 +7,8 @@ namespace Drupal\Tests\social_ai_indexing\Kernel;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Route;
 
 /**
@@ -80,11 +82,33 @@ final class ChatInputTest extends GroupAccessKernelTestBase {
   }
 
   /**
+   * The new-group form: no group yet, so the site's placeholder.
+   *
+   * Its route context is a new group with no name; the chat must not try to
+   * print that name (on Drupal 11 that stopped the page).
+   */
+  public function testNewGroupFormPlaceholder(): void {
+    $group_type = $this->container->get('entity_type.manager')->getStorage('group_type')->load('flexible_group');
+    $request = Request::create('/group/add/flexible_group');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $request->attributes->set(RouteObjectInterface::ROUTE_NAME, 'entity.group.add_form');
+    $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, new Route('/group/add/{group_type}', [], [], ['parameters' => ['group_type' => ['type' => 'entity:group_type']]]));
+    $request->attributes->set('group_type', $group_type);
+    $this->container->get('request_stack')->push($request);
+    $this->container->get('current_route_match')->resetRouteMatch();
+
+    $settings = $this->renderChat();
+    $this->assertSame('Ask about pages on this site', $this->textInput($settings)['placeholder']['text'] ?? NULL);
+  }
+
+  /**
    * Puts the request on a group's page.
    */
   private function visitGroup(string $label): void {
     $group = $this->createFlexibleGroup($label);
     $request = Request::create('/group/' . $group->id());
+    // Kernel teardown saves the current request's session.
+    $request->setSession(new Session(new MockArraySessionStorage()));
     $request->attributes->set(RouteObjectInterface::ROUTE_NAME, 'entity.group.canonical');
     $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, new Route('/group/{group}', [], [], ['parameters' => ['group' => ['type' => 'entity:group']]]));
     $request->attributes->set('group', $group);
