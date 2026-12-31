@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 
+import { seatAt, type Seat } from '@/api';
+
 import { Icon } from './icon';
 import { native, settling, useAnimatedValue, useMotion } from './motion';
-import { seatAt, type Seat } from './seats';
 import { color, duration, font, stage } from './theme';
 
 interface Props {

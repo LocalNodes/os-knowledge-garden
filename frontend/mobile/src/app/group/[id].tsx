@@ -2,23 +2,20 @@ import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { memberSeats } from '@/api';
 import { loadProblem, members, visibilityLabel } from '@/messages';
 import { useCommunityApi } from '@/session';
 import { EventRow, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
 import { Ring } from '@/ui/ring';
-import { memberSeats } from '@/ui/seats';
 import { color, space, stage } from '@/ui/theme';
-import { upcoming } from '@/upcoming';
 import { useLoad } from '@/use-load';
-
-const SHOWN = 20;
 
 export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();
   const wide = useWide();
   const load = useCallback(async () => {
-    const [group, events] = await Promise.all([api.group(id), upcoming(api, [id], SHOWN)]);
+    const [group, events] = await Promise.all([api.group(id), api.groupEvents(id)]);
     return { group, events };
   }, [api, id]);
   const { data, error, refreshing, refresh } = useLoad(load);

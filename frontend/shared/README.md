@@ -9,4 +9,5 @@ its own lockfile; there is no workspace.
 - `client.ts`: the real implementation, given a `fetch` that adds the cookie or the token
 - `made-up.ts`: a made-up community, for tests and for working without a site
 - `rules.ts`: decisions both apps must make the same way
+- `seats.ts`: who sits where in the ring of people around an event or a group
 - `errors.ts`: `ApiError`, the only error the client throws

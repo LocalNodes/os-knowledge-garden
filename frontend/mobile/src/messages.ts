@@ -1,4 +1,4 @@
-import type { ApiError, Event, GroupSummary, Visibility } from '@/api';
+import type { ApiError, EventSummary, GroupSummary, Visibility } from '@/api';
 
 export function loadProblem(error: ApiError, thing: string): { title: string; detail: string; canRetry: boolean } {
   switch (error.kind) {
@@ -39,7 +39,7 @@ export function members({ memberCount }: GroupSummary): string {
 }
 
 /** Who is going and what room is left, or null when the site tells neither. */
-export function attendance({ attendeeCount, spotsLeft }: Pick<Event, 'attendeeCount' | 'spotsLeft'>): string | null {
+export function attendance({ attendeeCount, spotsLeft }: Pick<EventSummary, 'attendeeCount' | 'spotsLeft'>): string | null {
   const places = spotsLeft === null ? null : spotsLeft <= 0 ? 'No places left' : `${spotsLeft === 1 ? '1 place' : `${spotsLeft} places`} left`;
   if (attendeeCount === null) return places;
   const going = attendeeCount === 1 ? '1 person is going' : `${attendeeCount} people are going`;
@@ -47,7 +47,7 @@ export function attendance({ attendeeCount, spotsLeft }: Pick<Event, 'attendeeCo
 }
 
 /** One short line on where an event stands for this person, for lists. */
-export function standing(event: Event): string {
+export function standing(event: EventSummary): string {
   switch (event.signup.state) {
     case 'going':
       return "You're going";

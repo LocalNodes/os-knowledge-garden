@@ -2,29 +2,23 @@ import { Link, Stack } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
-import type { Event } from '@/api';
+import { eventSeats, memberSeats, type EventSummary } from '@/api';
 import { loadProblem, members, standing } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { Button, EventRow, Loading, Notice, Problem, Row, StageScreen, Type, useWide } from '@/ui/components';
 import { Ring } from '@/ui/ring';
-import { eventSeats, memberSeats } from '@/ui/seats';
 import { color, font, radius, space, stage } from '@/ui/theme';
-import { upcoming } from '@/upcoming';
 import { useLoad } from '@/use-load';
 import { formatStart, startDay } from '@/when';
 
-const SHOWN = 6;
+/** Enough to see what is on without burying your groups. */
+const SHOWN = 5;
 
 export default function Home() {
   const api = useCommunityApi();
   const { site, signOut } = useSession();
   const load = useCallback(async () => {
-    const [me, groups] = await Promise.all([api.me(), api.myGroups()]);
-    const events = await upcoming(
-      api,
-      groups.map(({ id }) => id),
-      SHOWN,
-    );
+    const [me, groups, events] = await Promise.all([api.me(), api.myGroups(), api.myEvents()]);
     return { me, groups, events };
   }, [api]);
   const { data, error, refreshing, refresh } = useLoad(load);
@@ -37,7 +31,7 @@ export default function Home() {
   const { me, groups, events } = data;
   // Your own next event leads; without one, the community's.
   const next = events.find((event) => event.signup.state === 'going') ?? events[0];
-  const rest = events.filter((event) => event !== next);
+  const rest = events.filter((event) => event !== next).slice(0, SHOWN);
   return (
     <StageScreen
       refreshing={refreshing}
@@ -92,7 +86,7 @@ export default function Home() {
   );
 }
 
-function NextUp({ event, ...props }: Omit<PressableProps, 'children'> & { event: Event }) {
+function NextUp({ event, ...props }: Omit<PressableProps, 'children'> & { event: EventSummary }) {
   const wide = useWide();
   return (
     <Pressable role="link" {...props} style={({ pressed }) => [styles.next, wide && styles.nextWide, pressed && styles.nextPressed]}>

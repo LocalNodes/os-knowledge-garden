@@ -4,6 +4,8 @@ import type { Event, EventSummary, Group, GroupSummary, Me } from './types'
 export interface CommunityApi {
   me(): Promise<Me>
   myGroups(): Promise<GroupSummary[]>
+  /** The next 20 events of the person's groups and any others they signed up for, soonest first. */
+  myEvents(): Promise<EventSummary[]>
   group(id: string): Promise<Group>
   /** Upcoming events, soonest first. */
   groupEvents(id: string): Promise<EventSummary[]>

@@ -13,13 +13,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Event } from '@/api';
+import { eventSeats, type EventSummary } from '@/api';
 import { standing } from '@/messages';
 import { formatStart, startDay } from '@/when';
 
 import { Icon } from './icon';
 import { Ring } from './ring';
-import { eventSeats } from './seats';
 import { color, font, radius, size, space, stage, touchTarget } from './theme';
 
 type Tone = 'body' | 'muted' | 'small' | 'label' | 'heading' | 'display';
@@ -126,7 +125,7 @@ export function Row({ ring, title, children, ...props }: PressableProps & { ring
   );
 }
 
-export function EventRow({ event, ...props }: Omit<PressableProps, 'children'> & { event: Event }) {
+export function EventRow({ event, ...props }: Omit<PressableProps, 'children'> & { event: EventSummary }) {
   const going = event.signup.state === 'going';
   return (
     <Row {...props} title={event.title} ring={<Ring size={64} seats={eventSeats(event)} label={startDay(event)} />}>

@@ -334,6 +334,11 @@
       "--ln-color-paper-link": "{semantic.paper-link}",
       "--ln-color-paper-rule": "{semantic.paper-rule}",
       "--ln-color-mark": "{semantic.mark}",
+      "--ln-color-stage": "{semantic.stage.bg}",
+      "--ln-color-stage-text": "{semantic.stage.text}",
+      "--ln-color-stage-text-muted": "{semantic.stage.text-muted}",
+      "--ln-color-stage-person": "{semantic.stage.person}",
+      "--ln-color-stage-line": "{semantic.stage.line}",
       "--ln-space-xs": "{primitive.space.xs}",
       "--ln-space-sm": "{primitive.space.sm}",
       "--ln-space-md": "{primitive.space.md}",
@@ -346,6 +351,10 @@
       "--ln-radius-pill": "{primitive.radius.pill}",
       "--ln-font-sans": "{primitive.font.sans}",
       "--ln-font-mono": "{primitive.font.mono}",
+      "--ln-motion-fast": "{primitive.motion.duration.fast}",
+      "--ln-motion-move": "{primitive.motion.duration.move}",
+      "--ln-motion-arrive": "{primitive.motion.duration.arrive}",
+      "--ln-motion-settle": "{primitive.motion.easing.settle}",
       "--ln-chat-clearance": "{primitive.layout.chat-clearance}"
     },
     "nuxt": {

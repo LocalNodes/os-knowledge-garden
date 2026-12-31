@@ -2,14 +2,13 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View, type ScrollView } from 'react-native';
 
-import { signupAction, type Event } from '@/api';
+import { eventSeats, seatAt, signupAction, type Event } from '@/api';
 import { attendance, loadProblem, signUpProblem } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
 import { Flight, type Point } from '@/ui/flight';
 import { Appear, useMotion } from '@/ui/motion';
 import { Ring } from '@/ui/ring';
-import { eventSeats, seatAt } from '@/ui/seats';
 import { space, stage } from '@/ui/theme';
 import { toApiError, useLoad } from '@/use-load';
 import { formatWhen, startDay } from '@/when';

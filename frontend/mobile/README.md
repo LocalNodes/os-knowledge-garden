@@ -23,8 +23,7 @@ npm run bundle     # builds the iPhone and Android JavaScript, not an installabl
 | `src/app/` | One file per screen (Expo Router) |
 | `src/connect.ts` | How a person signs in and where data comes from. The only file real sign-in has to replace |
 | `src/use-load.ts` | Loading, refreshing and errors for every screen |
-| `src/upcoming.ts` | The next events of a person's groups, with who is going |
-| `src/ui/ring.tsx`, `seats.ts` | The ring of people around an event or in a group |
+| `src/ui/ring.tsx` | The ring of people around an event or in a group. Who sits where is in `frontend/shared` |
 | `src/ui/motion.tsx`, `flight.tsx` | Motion, and the circle that joins the ring at sign-up. Off when the phone asks for less motion |
 | `src/ui/theme.ts` | Colours and sizes, checked against the LocalNodes token source by a test |
 | `SIGN-IN.md` | The design for real sign-in, not built yet |
