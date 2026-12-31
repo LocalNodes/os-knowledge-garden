@@ -21,14 +21,22 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { eventSeats, memberSeats, type EventSummary, type GroupSummary, type InGroup } from '@/api';
-import { members, standing } from '@/messages';
+import {
+  eventSeats,
+  memberSeats,
+  voteSeats,
+  type EventSummary,
+  type GroupSummary,
+  type InGroup,
+  type VoteSummary,
+} from '@/api';
+import { members, price, standing, voteStanding } from '@/messages';
 import { formatStart, startDay } from '@/when';
 
 import { Icon } from './icon';
 import { Ring } from './ring';
 import { color, font, radius, size, space, stage, touchTarget } from './theme';
-import { ContentContext, useDeparture } from './travel';
+import { ContentContext, useDeparture, type Seen } from './travel';
 
 type Tone = 'body' | 'muted' | 'small' | 'label' | 'heading' | 'display';
 
@@ -137,7 +145,7 @@ export function StageScreen({
   );
 }
 
-/** A list row that opens an event or a group: its small ring, a title and a line or two. The ring travels to the page. */
+/** A list row that opens an event, a group or a vote: its small ring, a title and a line or two. The ring travels to the page. */
 function Row({
   item,
   seats,
@@ -148,7 +156,7 @@ function Row({
   ...props
 }: PressableProps &
   Pick<ComponentProps<typeof Ring>, 'seats' | 'label'> & {
-    item: EventSummary | GroupSummary;
+    item: Seen;
     title: string;
     children: ReactNode;
   }) {
@@ -194,6 +202,17 @@ export function GroupRow({ group, ...props }: Omit<PressableProps, 'children'> &
     <Row {...props} item={group} title={group.title} seats={memberSeats(group.memberCount)}>
       <Type tone="small">{group.summary}</Type>
       <Type tone="small">{members(group)}</Type>
+    </Row>
+  );
+}
+
+export function VoteRow({ vote, ...props }: Omit<PressableProps, 'children'> & { vote: VoteSummary }) {
+  return (
+    <Row {...props} item={vote} title={vote.title} seats={voteSeats(vote)}>
+      {vote.payment ? <Type tone="small">Pays {price(vote.payment)}</Type> : null}
+      <Type tone="small" style={vote.needsVote && { fontFamily: font.strong, color: color.link }}>
+        {voteStanding(vote)}
+      </Type>
     </Row>
   );
 }

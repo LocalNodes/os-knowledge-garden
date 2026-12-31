@@ -17,6 +17,8 @@ import type {
   Post,
   Topic,
   TopicSummary,
+  Vote,
+  VoteSummary,
 } from './types'
 
 /** What to look for, in titles. Without words, everything this person may see. */
@@ -59,6 +61,11 @@ export interface CommunityApi {
   /** Oldest first, each reply somewhere after the comment it answers. */
   comments(on: Commentable, id: string, after?: string): Promise<Page<Comment>>
   addComment(on: Commentable, id: string, comment: NewComment): Promise<Comment>
+  /** The open votes of the person's groups, 20 at most, those ending soonest first. */
+  openVotes(): Promise<VoteSummary[]>
+  /** Open ones first, then those being counted, then the newest. Not found when the group doesn't vote. */
+  groupVotes(id: string, after?: string): Promise<Page<VoteSummary>>
+  vote(id: string): Promise<Vote>
   createOptions(): Promise<CreateOptions>
   createGroup(group: NewGroup): Promise<Group>
   createEvent(event: NewEvent): Promise<Event>
