@@ -14,9 +14,9 @@ env:
 
 jobs:
   # On main: has this exact code (the same git tree) already passed every test,
-  # in the pull request's run? Then the two test jobs are skipped and the image
-  # is built at once. On any other answer, and when this job fails, they run.
-  # A manual run always tests.
+  # in the pull request's run? The script proves it from GitHub's own records.
+  # Then the two test jobs are skipped and the image is built at once. On any
+  # other answer, and when this job fails, they run. A manual run always tests.
   already-passed:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -24,6 +24,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       passed: ${{ steps.look.outputs.passed }}
     steps:
@@ -34,6 +35,7 @@ jobs:
         id: look
         env:
           GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
         run: bash scripts/ci/tests-already-passed.sh >> "$GITHUB_OUTPUT"
 
   # Phase 22 tests (plan 22-29, AI-SPEC §5 CI/CD). Recorded fixtures and
@@ -307,31 +309,6 @@ jobs:
             test-results/php/web-server.log
           if-no-files-found: warn
           retention-days: 14
-
-  # Marks the code as tested. It runs only when every test job is green.
-  tests-passed:
-    needs: [phase22-evals, php-tests]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Name the tested code
-        id: tree
-        run: |
-          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
-          echo "Run ${{ github.run_id }}, commit $GITHUB_SHA" > tests-passed.txt
-
-      - name: Leave the mark
-        uses: actions/upload-artifact@v4
-        with:
-          name: tests-passed-${{ steps.tree.outputs.tree }}
-          path: tests-passed.txt
-          overwrite: true
-          retention-days: 7
 
   build:
     needs: [already-passed, phase22-evals, php-tests]
