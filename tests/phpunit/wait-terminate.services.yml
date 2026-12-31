@@ -1,0 +1,4 @@
+# Read only by the sites PHPUnit's browser tests build: see
+# html/sites/default/settings.testing.php.
+parameters:
+  drupal.test_wait_terminate: true
