@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { UnknownCommunity } from '@/connect';
 import { useSession } from '@/session';
 import { parseSiteAddress, SAMPLE_SITE } from '@/site-address';
-import { Button, Notice, Screen, Type } from '@/ui/components';
-import { color, font, radius, size, space, touchTarget } from '@/ui/theme';
+import { Button, Notice, StageScreen, Type } from '@/ui/components';
+import { Ring } from '@/ui/ring';
+import { color, font, radius, size, space, stage, touchTarget } from '@/ui/theme';
 
 export default function SignIn() {
   const { signIn } = useSession();
-  const insets = useSafeAreaInsets();
   const [address, setAddress] = useState(SAMPLE_SITE);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,14 +36,18 @@ export default function SignIn() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen>
-        <View style={{ paddingTop: insets.top + space['2xl'], gap: space.sm }}>
-          <Image source={require('../../assets/mark.png')} style={styles.mark} alt="" />
-          <Type tone="display">Sign in to your community</Type>
-          <Type tone="muted">See your groups and sign up for events.</Type>
-        </View>
-
-        <View style={{ gap: space.xs, marginTop: space.md }}>
+      <StageScreen
+        topInset
+        stage={
+          <View style={{ gap: space.sm, paddingTop: space.lg }}>
+            <Ring opens onStage size={128} seats={['taken', 'taken', 'taken']} />
+            <Type tone="display" style={{ color: stage.text }}>
+              Sign in to your community
+            </Type>
+            <Type style={{ color: stage['text-muted'] }}>See your groups and sign up for events.</Type>
+          </View>
+        }>
+        <View style={{ gap: space.xs }}>
           <Type tone="label" nativeID="address-label">
             Community address
           </Type>
@@ -64,13 +67,12 @@ export default function SignIn() {
         {problem ? <Notice tone="danger">{problem}</Notice> : null}
         <Button label="Sign in" busy={busy} onPress={submit} />
         <Notice>This early version shows a made-up community. No account is needed, and nothing you do is sent anywhere.</Notice>
-      </Screen>
+      </StageScreen>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  mark: { width: 64, height: 64, marginBottom: space.md },
   input: {
     minHeight: touchTarget,
     paddingHorizontal: space.md,

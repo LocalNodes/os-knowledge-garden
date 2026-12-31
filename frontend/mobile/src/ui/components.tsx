@@ -1,4 +1,4 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { ComponentProps, ComponentRef, PropsWithChildren, ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -7,43 +7,146 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
+  type PressableProps,
   type TextProps,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { color, font, radius, size, space, touchTarget } from './theme';
+import type { Event } from '@/api';
+import { standing } from '@/messages';
+import { formatStart, startDay } from '@/when';
 
-type Tone = 'body' | 'muted' | 'label' | 'heading' | 'display';
+import { Icon } from './icon';
+import { Ring } from './ring';
+import { eventSeats } from './seats';
+import { color, font, radius, size, space, stage, touchTarget } from './theme';
+
+type Tone = 'body' | 'muted' | 'small' | 'label' | 'heading' | 'display';
 
 export function Type({ tone = 'body', style, ...props }: TextProps & { tone?: Tone }) {
   const heading = tone === 'heading' || tone === 'display';
   return <Text role={heading ? 'heading' : undefined} {...props} style={[styles[tone], style]} />;
 }
 
-export function Screen({
+/** From this width the stage stands beside the content instead of above it: an iPad on its side. */
+const WIDE = 900;
+
+export function useWide(): boolean {
+  return useWindowDimensions().width >= WIDE;
+}
+
+/** A screen with the deep teal stage first, then its content on white. */
+export function StageScreen({
+  stage: onStage,
   children,
   footer,
   refreshing = false,
   onRefresh,
-}: PropsWithChildren<{ footer?: ReactNode; refreshing?: boolean; onRefresh?: () => void }>) {
+  scroller,
+  onScrolled,
+  topInset = false,
+}: PropsWithChildren<{
+  stage: ReactNode;
+  footer?: ReactNode;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  scroller?: Ref<ComponentRef<typeof ScrollView>>;
+  onScrolled?: (y: number) => void;
+  /** For a screen without a header, which has to clear the status bar itself. */
+  topInset?: boolean;
+}>) {
   const insets = useSafeAreaInsets();
-  return (
+  const wide = useWide();
+  const top = topInset ? insets.top : 0;
+  const field = (
+    <View style={[styles.stage, { paddingTop: top + space.md }, wide && styles.stageWide]}>
+      <View style={styles.stageInner}>{onStage}</View>
+    </View>
+  );
+  const page = (
     <View style={styles.screen}>
       <ScrollView
+        ref={scroller}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingBottom: space.xl + (footer ? 0 : insets.bottom) }]}
+        scrollEventThrottle={32}
+        onScroll={onScrolled ? (event) => onScrolled(event.nativeEvent.contentOffset.y) : undefined}
+        contentContainerStyle={{ flexGrow: 1 }}
         refreshControl={
           onRefresh ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.primary} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={wide ? color.primary : stage.text} />
           ) : undefined
         }>
-        {children}
+        {wide ? null : (
+          <>
+            {/* Pulling down shows more stage, not a white gap. */}
+            <View aria-hidden style={styles.above} />
+            {field}
+          </>
+        )}
+        <View
+          style={[
+            styles.content,
+            wide && { paddingTop: top + space.xl },
+            // Without a header, a short form lines up with what the stage says.
+            wide && topInset && { flexGrow: 1, justifyContent: 'center' },
+            { paddingBottom: space.xl + (footer ? 0 : insets.bottom) },
+          ]}>
+          {children}
+        </View>
       </ScrollView>
       {footer ? (
         <View style={[styles.footer, { paddingBottom: space.md + insets.bottom }]}>
           <View style={styles.footerInner}>{footer}</View>
         </View>
       ) : null}
+    </View>
+  );
+  if (!wide) return page;
+  return (
+    <View style={styles.sideBySide}>
+      <ScrollView style={styles.side} contentContainerStyle={{ flexGrow: 1 }}>
+        {field}
+      </ScrollView>
+      {page}
+    </View>
+  );
+}
+
+/** A list row: a small ring, a title and a line or two. */
+export function Row({ ring, title, children, ...props }: PressableProps & { ring: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <Pressable role="link" {...props} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+      {ring}
+      <View style={{ flex: 1 }}>
+        <Type style={styles.rowTitle}>{title}</Type>
+        {children}
+      </View>
+    </Pressable>
+  );
+}
+
+export function EventRow({ event, ...props }: Omit<PressableProps, 'children'> & { event: Event }) {
+  const going = event.signup.state === 'going';
+  return (
+    <Row {...props} title={event.title} ring={<Ring size={64} seats={eventSeats(event)} label={startDay(event)} />}>
+      <Type tone="small">{formatStart(event)}</Type>
+      <View style={styles.standing}>
+        {going ? <Icon name="check" size={18} color={color.link} /> : null}
+        <Type tone="small" style={going && { fontFamily: font.strong, color: color.link }}>
+          {standing(event)}
+        </Type>
+      </View>
+    </Row>
+  );
+}
+
+/** A fact with a small drawing before it. */
+export function Fact({ icon, children }: PropsWithChildren<{ icon: ComponentProps<typeof Icon>['name'] }>) {
+  return (
+    <View style={styles.fact}>
+      <Icon name={icon} color={color.primary} />
+      <Type style={{ flex: 1 }}>{children}</Type>
     </View>
   );
 }
@@ -119,7 +222,18 @@ export function Problem({ title, detail, onRetry }: { title: string; detail: str
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.surface },
-  content: { padding: space.md, gap: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  sideBySide: { flex: 1, flexDirection: 'row', backgroundColor: stage.bg },
+  side: { flexGrow: 0, flexShrink: 0, flexBasis: '42%', backgroundColor: stage.bg },
+  above: { position: 'absolute', top: -1000, left: 0, right: 0, height: 1000, backgroundColor: stage.bg },
+  stage: { backgroundColor: stage.bg, paddingHorizontal: space.md, paddingBottom: space.lg },
+  stageWide: { flexGrow: 1, justifyContent: 'center', padding: space.xl },
+  stageInner: { width: '100%', maxWidth: 608, alignSelf: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 88, paddingVertical: 12, borderRadius: radius.card },
+  rowPressed: { backgroundColor: color.tint, transform: [{ scale: 0.98 }] },
+  rowTitle: { fontFamily: font.strong, color: color['text-strong'] },
+  standing: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  content: { padding: space.md, paddingTop: space.lg, gap: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
   footer: {
     paddingHorizontal: space.md,
     paddingTop: space.md,
@@ -137,6 +251,7 @@ const styles = StyleSheet.create({
   },
   body: { fontFamily: font.regular, fontSize: size.body, lineHeight: 24, color: color.text },
   muted: { fontFamily: font.regular, fontSize: size.body, lineHeight: 24, color: color['text-muted'] },
+  small: { fontFamily: font.regular, fontSize: size.label, lineHeight: 20, color: color['text-muted'] },
   label: { fontFamily: font.strong, fontSize: size.label, lineHeight: 20, color: color.text },
   heading: { fontFamily: font.strong, fontSize: size.heading, lineHeight: 26, color: color['text-strong'] },
   display: { fontFamily: font.strong, fontSize: size.display, lineHeight: 34, color: color['text-strong'] },
@@ -149,7 +264,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: color.primary,
   },
-  buttonPressed: { backgroundColor: color['primary-strong'] },
+  buttonPressed: { backgroundColor: color['primary-strong'], transform: [{ scale: 0.98 }] },
   buttonQuiet: { backgroundColor: color.surface, borderWidth: 1, borderColor: color['border-control'] },
   buttonQuietPressed: { backgroundColor: color.tint },
   buttonText: { fontFamily: font.strong, fontSize: size.body, color: color['on-primary'] },

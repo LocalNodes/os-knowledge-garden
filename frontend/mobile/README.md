@@ -1,6 +1,6 @@
 # LocalNodes phone app
 
-The iPhone and Android app, built with Expo. This first version has four screens (sign in, my groups, a group, an
+The iPhone and Android app, built with Expo. This first version has four screens (sign in, home, a group, an
 event with sign-up) and shows a made-up community. It talks to no server.
 
 Types, rules and the client come from [`frontend/shared`](../shared), imported through `src/api/index.ts`. Screens are
@@ -23,8 +23,21 @@ npm run bundle     # builds the iPhone and Android JavaScript, not an installabl
 | `src/app/` | One file per screen (Expo Router) |
 | `src/connect.ts` | How a person signs in and where data comes from. The only file real sign-in has to replace |
 | `src/use-load.ts` | Loading, refreshing and errors for every screen |
+| `src/upcoming.ts` | The next events of a person's groups, with who is going |
+| `src/ui/ring.tsx`, `seats.ts` | The ring of people around an event or in a group |
+| `src/ui/motion.tsx`, `flight.tsx` | Motion, and the circle that joins the ring at sign-up. Off when the phone asks for less motion |
 | `src/ui/theme.ts` | Colours and sizes, checked against the LocalNodes token source by a test |
 | `SIGN-IN.md` | The design for real sign-in, not built yet |
+
+## The look
+
+It is called Joined up: people gathered around one thing, drawn from the LocalNodes mark.
+
+- The ring is for people around one thing: an event, a group, later a decision or an approval. Feeds, documents,
+  lists and forms stay plain.
+- A ring always shows real numbers, and the words beside it say the same, because screen readers skip the ring.
+- One ring opens per screen. The only other big motion is the sign-up.
+- From 900 points wide the teal stage stands beside the content.
 
 ## Not decided yet
 

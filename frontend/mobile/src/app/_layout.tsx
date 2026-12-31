@@ -8,15 +8,18 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { SessionProvider, useSession } from '@/session';
-import { color, font } from '@/ui/theme';
+import { MotionProvider } from '@/ui/motion';
+import { color, font, stage } from '@/ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
     <SessionProvider>
-      <StatusBar style="dark" />
-      <Screens />
+      <StatusBar style="light" />
+      <MotionProvider>
+        <Screens />
+      </MotionProvider>
     </SessionProvider>
   );
 }
@@ -35,15 +38,15 @@ function Screens() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: color.link,
-        headerTitleStyle: { fontFamily: font.strong, color: color['text-strong'] },
-        headerStyle: { backgroundColor: color.surface },
+        headerTintColor: stage.text,
+        headerTitleStyle: { fontFamily: font.strong, color: stage.text },
+        headerStyle: { backgroundColor: stage.bg },
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: color.surface },
       }}>
       <Stack.Protected guard={api !== null}>
-        <Stack.Screen name="index" options={{ title: 'My groups' }} />
+        <Stack.Screen name="index" options={{ title: 'Home' }} />
         <Stack.Screen name="group/[id]" options={{ title: 'Group' }} />
         <Stack.Screen name="event/[id]" options={{ title: 'Event' }} />
       </Stack.Protected>

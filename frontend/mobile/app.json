@@ -3,10 +3,13 @@
     "name": "LocalNodes",
     "slug": "localnodes",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "localnodes",
     "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#f0fdfa",

@@ -54,3 +54,35 @@ export function formatWhen(
   const until = sameDay ? time.format(end.date) : `${day.format(end.date)}, ${time.format(end.date)}`;
   return { day: day.format(start.date), hours: `${from} to ${until}${zone}` };
 }
+
+/** The day number and short month an event starts on, in its own time zone, for the middle of a ring. */
+export function startDay({ startsAt }: Pick<EventSummary, 'startsAt'>, locale?: string): { day: string; month: string } {
+  const start = wallClock(startsAt);
+  if (!start) return { day: '', month: '' };
+  return {
+    day: String(start.date.getUTCDate()),
+    month: new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(start.date),
+  };
+}
+
+const TEN_MONTHS = 300 * 86_400_000;
+
+/** When an event starts, short enough for a list. Names the year only when it is far off. */
+export function formatStart(
+  { startsAt, allDay }: Pick<EventSummary, 'startsAt' | 'allDay'>,
+  locale?: string,
+  now = Date.now(),
+): string {
+  const start = wallClock(startsAt);
+  if (!start) return '';
+  const day = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: Math.abs(Date.parse(startsAt) - now) > TEN_MONTHS ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  }).format(start.date);
+  if (allDay) return day;
+  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(start.date);
+  return `${day}, ${time}${zoneLabel(startsAt, start.offsetMinutes)}`;
+}

@@ -1,4 +1,4 @@
-import { formatWhen } from '@/when';
+import { formatStart, formatWhen, startDay } from '@/when';
 
 // Some ICU versions put a narrow no-break space before AM and PM.
 const plain = (value: { day: string; hours: string | null }) => ({
@@ -41,4 +41,17 @@ test('names the day an event ends when it runs past midnight', () => {
 
 test('shows nothing for a date it cannot read', () => {
   expect(timed('soon', null)).toEqual({ day: '', hours: null });
+});
+
+test('a list line names the year only when the event is far off', () => {
+  const line = (startsAt: string, allDay = false) =>
+    formatStart({ startsAt, allDay }, 'en-US', Date.parse('2026-12-31T12:00:00Z')).replace(/\u202f/g, ' ');
+  expect(line('2027-01-03T10:00:00+00:00')).toMatch(/^Sun, Jan 3, 10:00 AM/);
+  expect(line('2027-01-03T00:00:00+00:00', true)).toBe('Sun, Jan 3');
+  expect(line('2027-12-05T00:00:00+00:00', true)).toBe('Sun, Dec 5, 2027');
+  expect(line('soon')).toBe('');
+});
+
+test("the ring shows the day in the event's own zone", () => {
+  expect(startDay({ startsAt: '2027-01-03T23:30:00-11:00' }, 'en-US')).toEqual({ day: '3', month: 'Jan' });
 });

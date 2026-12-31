@@ -45,3 +45,21 @@ export function attendance({ attendeeCount, spotsLeft }: Pick<Event, 'attendeeCo
   const going = attendeeCount === 1 ? '1 person is going' : `${attendeeCount} people are going`;
   return places ? `${going}. ${places}` : going;
 }
+
+/** One short line on where an event stands for this person, for lists. */
+export function standing(event: Event): string {
+  switch (event.signup.state) {
+    case 'going':
+      return "You're going";
+    case 'full':
+      return 'Full';
+    case 'closed':
+      return 'Sign-ups are closed';
+    case 'request-only':
+      return 'An organizer confirms places';
+    case 'members-only':
+      return 'For group members';
+    case 'open':
+      return attendance({ attendeeCount: event.spotsLeft === null ? event.attendeeCount : null, spotsLeft: event.spotsLeft }) ?? 'Open';
+  }
+}

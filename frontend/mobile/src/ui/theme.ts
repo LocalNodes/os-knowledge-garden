@@ -21,6 +21,17 @@ export const color = {
   success: '#1e6b2e',
   'success-bg': '#ecfdf3',
   'on-primary': '#ffffff',
+  highlight: '#ffc142',
+  'on-highlight': '#27272a',
+} as const;
+
+/** The deep teal field at the top or side of a screen, where the ring of people sits. */
+export const stage = {
+  bg: '#042f2e',
+  text: '#ffffff',
+  'text-muted': '#99f6e4',
+  person: '#5eead4',
+  line: '#0f766e',
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, '2xl': 48 } as const;
@@ -35,3 +46,8 @@ export const font = {
 
 /** Apple asks for 44 points and Android for 48. */
 export const touchTarget = 48;
+
+/** Milliseconds. Motion is off when the phone asks for less of it; see motion.tsx. */
+export const duration = { fast: 150, move: 420, arrive: 620 } as const;
+/** The control points of the `settle` easing. */
+export const settle = [0.16, 1, 0.3, 1] as const;
