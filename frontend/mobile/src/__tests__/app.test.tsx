@@ -103,3 +103,14 @@ test('offers to load again when offline', async () => {
   await user.press(again);
   expect(await screen.findByRole('button', { name: 'Sign up' })).toBeOnTheScreen();
 });
+
+test('says who can sign up when an event is for group members only', async () => {
+  const { id } = await garden();
+  const event = await api.event(id);
+  api.event = async () => ({ ...event, attendeeCount: null, signup: { state: 'members-only', canCancel: false } });
+  await open(`/event/${id}`);
+  expect(await screen.findByText(/^Only members of Maple Street Garden can sign up/)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Sign up' })).toBeNull();
+  // A hidden attendee count leaves only the places.
+  expect(screen.getByText('8 places left')).toBeOnTheScreen();
+});

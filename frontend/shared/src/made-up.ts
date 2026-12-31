@@ -37,6 +37,7 @@ const groups: Group[] = [
     about:
       'We grow food on the old bus lot. New hands are welcome every Saturday.\n\nTools and gloves are in the shed. The code is on the sign inside the gate.',
     membership: 'member',
+    page: '/group/1',
   },
   {
     id: TOOLS,
@@ -46,6 +47,7 @@ const groups: Group[] = [
     visibility: 'members',
     about: 'The people who mend, sort and lend the tools.',
     membership: 'member',
+    page: '/group/2',
   },
 ]
 
@@ -61,9 +63,11 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
       title,
       startsAt: at(day, 10),
       endsAt: at(day, 13),
+      allDay: false,
       location: group.id === GARDEN ? 'Maple Street 14' : 'The shed',
       description: 'Bring gloves and a water bottle.\n\nWe start with a short round of names.',
       group: { id: group.id, title: group.title },
+      page: `/node/${n}`,
     },
     others: 4,
     capacity: null,
@@ -124,7 +128,7 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
         return rows
           .filter((r) => r.event.group?.id === id && !over(r))
           .sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt))
-          .map(({ event: { id: eventId, title, startsAt, endsAt, location } }) => ({ id: eventId, title, startsAt, endsAt, location }))
+          .map(({ event: { id: eventId, title, startsAt, endsAt, allDay, location } }) => ({ id: eventId, title, startsAt, endsAt, allDay, location }))
       }),
     event: (id) => answer(() => view(findRow(id))),
     signUp: (id) =>

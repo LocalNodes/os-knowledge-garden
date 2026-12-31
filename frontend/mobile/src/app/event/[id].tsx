@@ -43,7 +43,8 @@ export default function EventScreen() {
     }
   };
 
-  const when = formatWhen(event.startsAt, event.endsAt);
+  const when = formatWhen(event);
+  const going = attendance(event);
   return (
     <Screen
       refreshing={refreshing}
@@ -71,10 +72,10 @@ export default function EventScreen() {
       </View>
       <View>
         <Type style={{ color: color['text-strong'] }}>{when.day}</Type>
-        <Type>{when.hours}</Type>
+        {when.hours ? <Type>{when.hours}</Type> : null}
         {event.location ? <Type>{event.location}</Type> : null}
       </View>
-      <Type tone="muted">{attendance(event)}</Type>
+      {going ? <Type tone="muted">{going}</Type> : null}
       <Type>{event.description}</Type>
     </Screen>
   );
@@ -109,7 +110,14 @@ function SignUp({
       return <Notice>This event is full.</Notice>;
     case 'request-only':
       return <Notice>An organizer confirms each place. Ask for yours on {site}.</Notice>;
-    default:
+    case 'members-only':
+      return (
+        <Notice>
+          Only members of {event.group?.title ?? "this event's group"} can sign up. You can join on {site}.
+        </Notice>
+      );
+    case 'open':
+    case 'closed':
       return <Notice>Sign-ups are closed.</Notice>;
   }
 }

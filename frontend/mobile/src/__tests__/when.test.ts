@@ -1,13 +1,27 @@
 import { formatWhen } from '@/when';
 
 // Some ICU versions put a narrow no-break space before AM and PM.
-const plain = (value: { day: string; hours: string }) => ({
+const plain = (value: { day: string; hours: string | null }) => ({
   day: value.day,
-  hours: value.hours.replace(/\u202f/g, ' '),
+  hours: value.hours?.replace(/\u202f/g, ' '),
+});
+
+const timed = (startsAt: string, endsAt: string | null) =>
+  formatWhen({ startsAt, endsAt, allDay: false }, 'en-US');
+
+test('shows only the days of an all-day event', () => {
+  const allDay = (startsAt: string, endsAt: string | null) => formatWhen({ startsAt, endsAt, allDay: true }, 'en-US');
+  expect(allDay('2027-03-20T00:00:00-07:15', '2027-03-20T23:59:00-07:15')).toEqual({
+    day: 'Sat, March 20, 2027',
+    hours: null,
+  });
+  expect(allDay('2027-03-20T00:00:00-07:15', '2027-03-21T00:00:00-07:15').day).toBe(
+    'Sat, March 20, 2027 to Sun, March 21, 2027',
+  );
 });
 
 test("keeps the event's own clock time, whatever zone the phone is in", () => {
-  const when = plain(formatWhen('2027-03-20T10:00:00-07:15', '2027-03-20T13:00:00-07:15', 'en-US'));
+  const when = plain(timed('2027-03-20T10:00:00-07:15', '2027-03-20T13:00:00-07:15'));
   expect(when.day).toContain('March 20, 2027');
   // No place uses -07:15, so the zone is always named here.
   expect(when.hours).toBe('10:00 AM to 1:00 PM (UTC-7:15)');
@@ -18,13 +32,13 @@ test("leaves the zone out when the phone is in the event's zone", () => {
   const minutes = -at.getTimezoneOffset();
   const two = (n: number) => String(n).padStart(2, '0');
   const offset = `${minutes < 0 ? '-' : '+'}${two(Math.floor(Math.abs(minutes) / 60))}:${two(Math.abs(minutes) % 60)}`;
-  expect(plain(formatWhen(`2027-03-20T10:00:00${offset}`, null, 'en-US')).hours).toBe('10:00 AM');
+  expect(plain(timed(`2027-03-20T10:00:00${offset}`, null)).hours).toBe('10:00 AM');
 });
 
 test('names the day an event ends when it runs past midnight', () => {
-  expect(plain(formatWhen('2027-03-20T22:00:00+07:15', '2027-03-21T01:00:00+07:15', 'en-US')).hours).toContain('March 21');
+  expect(plain(timed('2027-03-20T22:00:00+07:15', '2027-03-21T01:00:00+07:15')).hours).toContain('March 21');
 });
 
 test('shows nothing for a date it cannot read', () => {
-  expect(formatWhen('soon', null)).toEqual({ day: '', hours: '' });
+  expect(timed('soon', null)).toEqual({ day: '', hours: null });
 });

@@ -46,7 +46,7 @@ export default function GroupScreen() {
       ) : (
         <View style={styles.list}>
           {events.map((event, index) => {
-            const when = formatWhen(event.startsAt, event.endsAt);
+            const when = formatWhen(event);
             return (
               <Link key={event.id} href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
                 <Pressable
@@ -56,10 +56,9 @@ export default function GroupScreen() {
                     {when.day}
                   </Type>
                   <Type style={{ color: color['text-strong'] }}>{event.title}</Type>
-                  <Type tone="muted">
-                    {when.hours}
-                    {event.location ? `, ${event.location}` : ''}
-                  </Type>
+                  {when.hours || event.location ? (
+                    <Type tone="muted">{[when.hours, event.location].filter(Boolean).join(', ')}</Type>
+                  ) : null}
                 </Pressable>
               </Link>
             );

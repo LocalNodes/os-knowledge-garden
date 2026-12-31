@@ -38,9 +38,10 @@ export function members({ memberCount }: GroupSummary): string {
   return memberCount === 1 ? '1 member' : `${memberCount} members`;
 }
 
-export function attendance({ attendeeCount, spotsLeft }: Event): string {
+/** Who is going and what room is left, or null when the site tells neither. */
+export function attendance({ attendeeCount, spotsLeft }: Pick<Event, 'attendeeCount' | 'spotsLeft'>): string | null {
+  const places = spotsLeft === null ? null : spotsLeft <= 0 ? 'No places left' : `${spotsLeft === 1 ? '1 place' : `${spotsLeft} places`} left`;
+  if (attendeeCount === null) return places;
   const going = attendeeCount === 1 ? '1 person is going' : `${attendeeCount} people are going`;
-  if (spotsLeft === null) return going;
-  if (spotsLeft <= 0) return `${going}. No places left`;
-  return `${going}. ${spotsLeft === 1 ? '1 place' : `${spotsLeft} places`} left`;
+  return places ? `${going}. ${places}` : going;
 }

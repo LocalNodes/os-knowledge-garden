@@ -27,7 +27,10 @@ Open Social already ships `drupal/simple_oauth` 6.1.4, which has these endpoints
 - One consumer for the app: public (no secret, since an app can't keep one), PKCE required, redirect address
   registered exactly.
 - One scope that reaches only the app's own endpoints (`/api/app/v1`).
-- Those endpoints accepting the token as well as the website's cookie. No other route should accept it.
+- Those endpoints accepting the token as well as the website's cookie. Tested on a throwaway site on 2026-12-31: a token
+  issued this way gives the same answers as the cookie.
+- Every other route refusing the token. `simple_oauth` doesn't do this by itself: in the same test the token also opened
+  an ordinary page. Real sign-in stays off until `localnodes_app` adds that limit.
 
 Proposed lifetimes: access token 15 minutes, refresh token 60 days, replaced at each use.
 
@@ -42,7 +45,7 @@ refresh returns to the sign-in screen.
 1. **Coming back after sign-in.** The wallet and new-member paths have their own redirects. Each must return to
    `/oauth/authorize`, checked on a test site for email, wallet, and a first-time member.
 2. **Signing out.** `simple_oauth` 6.1 has no route for an app to revoke its own token. Deleting it from the phone
-   isn't enough, so our endpoints need a sign-out call that revokes the tokens.
+   isn't enough, so `localnodes_app` will get a sign-out call that revokes both tokens.
 3. **Redirect address.** Any app can claim `localnodes://`. PKCE stops another app from using a stolen code. A verified
    https link is stronger, but needs a domain and the final app identity.
 4. **Store rules.** Apple requires an app that lets people create accounts to let them start deleting them in the app.
