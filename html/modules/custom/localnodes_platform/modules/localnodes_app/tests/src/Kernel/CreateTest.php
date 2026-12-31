@@ -134,6 +134,12 @@ final class CreateTest extends AppKernelTestBase {
     }
   }
 
+  public function testATimeWithoutAnOffsetIsInThePersonsOwnZone(): void {
+    date_default_timezone_set('America/Denver');
+    $made = $this->send($this->member, 'createEvent', $this->newEvent(['startsAt' => '2090-07-01T10:00', 'endsAt' => '2090-07-01T12:00']), 201);
+    $this->assertSame(['2090-07-01T10:00:00-06:00', '2090-07-01T12:00:00-06:00'], [$made['startsAt'], $made['endsAt']]);
+  }
+
   private function newGroup(array $values = []): array {
     return $values + ['id' => $this->uuid(), 'title' => 'Seed Swap', 'about' => "Bring <b>seeds</b>.\nAnd tea.\n\nAll welcome.", 'visibility' => 'community', 'join' => 'open'];
   }

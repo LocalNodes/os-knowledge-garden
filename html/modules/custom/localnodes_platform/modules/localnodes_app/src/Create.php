@@ -412,10 +412,13 @@ final class Create {
 
   /**
    * A moment as Open Social keeps it: in UTC, or for all day just the date.
+   *
+   * Without an offset it is a time in the person's own zone, as on the site's
+   * own form.
    */
   private function time(array $sent, string $name, bool $all_day): string {
     $value = $sent[$name] ?? NULL;
-    $time = is_string($value) && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/', $value) ? date_create_immutable($value) : FALSE;
+    $time = is_string($value) && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)?$/', $value) ? date_create_immutable($value) : FALSE;
     if (!$time || $time->format('Y-m-d') !== substr($value, 0, 10)) {
       throw new InvalidInput($name, 'Pick a date and a time.');
     }
