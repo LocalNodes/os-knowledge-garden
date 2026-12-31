@@ -18,6 +18,8 @@
  *                (the sign-in button above the password form, and the "Opening sign-in…" strip)
  *   signature-proof  html/modules/custom/localnodes_platform/modules/localnodes_web3/css/signature-proof.css
  *                (the "Confirm your sign-in" panel before a fund or vote change)
+ *   app-sheet    html/modules/custom/localnodes_platform/modules/localnodes_app/modules/localnodes_app_sign_in/css/sheet.css
+ *                (the page in the phone app's sign-in sheet)
  *
  * A stylesheet names a foreground; the background behind it is a fact about the page, so it comes from PARTNERS, a
  * hand-written map keyed by stylesheet, then single selector (a selector list is split: its members can sit on
@@ -64,6 +66,7 @@ export const STYLESHEETS = Object.freeze({
   treasury: { rel: 'html/modules/custom/localnodes_platform/modules/localnodes_web3/css/treasury.css', name: 'treasury.css' },
   signin: { rel: 'html/modules/custom/localnodes_platform/modules/localnodes_web3/css/signin.css', name: 'signin.css' },
   'signature-proof': { rel: 'html/modules/custom/localnodes_platform/modules/localnodes_web3/css/signature-proof.css', name: 'signature-proof.css' },
+  'app-sheet': { rel: 'html/modules/custom/localnodes_platform/modules/localnodes_app/modules/localnodes_app_sign_in/css/sheet.css', name: 'sheet.css' },
 });
 
 /** { key: absolute path } for the five stylesheets in `root`, with `replace` (key -> path) taking precedence. */
@@ -553,6 +556,13 @@ export const PARTNERS = {
       ...border(PAGE, 'the 1px edge and the 4px left rule are the panel\'s outer edge, over the form page or the card it sits in'),
     },
     '.ln-proof:focus-visible': ring(PAGE, PAGE, 'the panel takes focus when it opens; the ring sits 2px outside it, over the form page or card'),
+  },
+  'app-sheet': {
+    '.ln-sheet__stage': text(['own'], 'the line under the heading sits on the stage fill of the same rule'),
+    '.ln-sheet__person': text([on('.ln-sheet__stage', 'stage')], 'the people of the ring are drawn on the stage (page--localnodes-app-sheet.html.twig)'),
+    '.ln-sheet__middle': text([on('.ln-sheet__stage', 'stage')], 'the middle of the ring is drawn on the stage (page--localnodes-app-sheet.html.twig)'),
+    '.ln-sheet-page': fillOf({ under: ['text'] }, 'the sign-in choices are body text straight on the page'),
+    '.ln-sheet__stage h1': text([on('.ln-sheet__stage', 'stage')], 'the heading sits in the stage (page--localnodes-app-sheet.html.twig)'),
   },
 };
 
