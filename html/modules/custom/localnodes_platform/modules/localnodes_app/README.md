@@ -18,3 +18,4 @@ The answers' shapes are in `frontend/shared/src/types.ts`.
 - A browser session must send `X-CSRF-Token` (from `/session/token`) on the two writes.
 - `EventSignup` applies the rules of Open Social's own sign-up button. Its lock covers these endpoints only: a person using the Drupal page at the same second can still take the same last place.
 - Nothing here reads or changes payments, votes or wallets.
+- The phone app signs in through the submodule `localnodes_app_sign_in`, also off by default.
