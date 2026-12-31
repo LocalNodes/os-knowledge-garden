@@ -2,12 +2,18 @@
 
 /**
  * @file
- * Takes new members back to the app, and ends sign-ins that are not safe.
+ * The app's sign-in sheet, the way back to the app, and ending sign-ins.
  */
 
 declare(strict_types=1);
 
+use Drupal\block\BlockInterface;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\localnodes_app_sign_in\PhoneApp;
+use Drupal\localnodes_app_sign_in\WayBack;
 use Drupal\user\UserInterface;
 
 /**
@@ -37,9 +43,119 @@ function localnodes_app_sign_in_user_login(UserInterface $account): void {
 
 /**
  * Implements hook_module_implements_alter().
+ *
+ * First at sign-in, so the platform's landing finds the destination. Last on
+ * forms, after localnodes_web3 has put the sign-in choices there.
  */
 function localnodes_app_sign_in_module_implements_alter(array &$implementations, string $hook): void {
-  if ($hook === 'user_login' && isset($implementations['localnodes_app_sign_in'])) {
-    $implementations = ['localnodes_app_sign_in' => $implementations['localnodes_app_sign_in']] + $implementations;
+  if (!array_key_exists('localnodes_app_sign_in', $implementations)) {
+    return;
+  }
+  $ours = ['localnodes_app_sign_in' => $implementations['localnodes_app_sign_in']];
+  if ($hook === 'user_login') {
+    $implementations = $ours + $implementations;
+  }
+  elseif ($hook === 'form_alter') {
+    unset($implementations['localnodes_app_sign_in']);
+    $implementations += $ours;
+  }
+}
+
+/**
+ * Whether the page is shown in the app's sign-in sheet.
+ */
+function _localnodes_app_sign_in_sheet(): bool {
+  return \Drupal::service('localnodes_app_sign_in.way_back')->isUnderWay(\Drupal::request());
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function localnodes_app_sign_in_page_attachments(array &$attachments): void {
+  $attachments['#cache']['contexts'][] = 'localnodes_app_sheet';
+  if (_localnodes_app_sign_in_sheet()) {
+    $attachments['#attached']['library'][] = 'localnodes_app_sign_in/sheet';
+  }
+}
+
+/**
+ * Implements hook_block_access().
+ *
+ * Only what signing in needs: the form, messages, and the sign-in button that
+ * the form hands its tap to.
+ */
+function localnodes_app_sign_in_block_access(BlockInterface $block, string $operation, AccountInterface $account): AccessResultInterface {
+  $needed = in_array($block->getPluginId(), ['system_main_block', 'system_messages_block', 'siwe_login_block'], TRUE);
+  return AccessResult::forbiddenIf($operation === 'view' && !$needed && _localnodes_app_sign_in_sheet())
+    ->addCacheContexts(['localnodes_app_sheet']);
+}
+
+/**
+ * Implements hook_theme().
+ */
+function localnodes_app_sign_in_theme(): array {
+  return ['page__localnodes_app_sheet' => ['base hook' => 'page', 'render element' => 'elements']];
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter() for page.
+ */
+function localnodes_app_sign_in_theme_suggestions_page_alter(array &$suggestions, array $variables): void {
+  if (_localnodes_app_sign_in_sheet()) {
+    $suggestions[] = 'page__localnodes_app_sheet';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for html.
+ */
+function localnodes_app_sign_in_preprocess_html(array &$variables): void {
+  if (_localnodes_app_sign_in_sheet()) {
+    $variables['attributes']['class'][] = 'ln-sheet-page';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page.
+ */
+function localnodes_app_sign_in_preprocess_page(array &$variables): void {
+  if (!_localnodes_app_sign_in_sheet()) {
+    return;
+  }
+  $route = \Drupal::routeMatch();
+  $variables['sheet'] = match ($route->getRouteName()) {
+    WayBack::AUTHORIZE => [
+      'title' => t('Continue as @name', ['@name' => \Drupal::currentUser()->getDisplayName()]),
+      'asks' => PhoneApp::asks(),
+    ],
+    'user.login' => [
+      'title' => t('Sign in to @site', ['@site' => \Drupal::config('system.site')->get('name')]),
+      'asks' => PhoneApp::asks(),
+    ],
+    default => [
+      'title' => \Drupal::service('title_resolver')->getTitle(\Drupal::request(), $route->getRouteObject()),
+      'asks' => NULL,
+    ],
+  };
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * The sheet names the site, so its button says what happens next. A browser
+ * wallet can't be reached from there.
+ */
+function localnodes_app_sign_in_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  if (!_localnodes_app_sign_in_sheet()) {
+    return;
+  }
+  if (isset($form['ln_signin'])) {
+    $form['ln_signin']['sign_in']['button']['#value'] = t('Continue');
+    $form['ln_signin']['wallet']['#access'] = FALSE;
+  }
+  if ($form_id === 'simple_oauth_authorize_form') {
+    $form['scopes']['#access'] = FALSE;
+    $form['actions']['submit']['#value'] = t('Continue');
+    $form['actions']['cancel']['#value'] = t('Cancel');
   }
 }

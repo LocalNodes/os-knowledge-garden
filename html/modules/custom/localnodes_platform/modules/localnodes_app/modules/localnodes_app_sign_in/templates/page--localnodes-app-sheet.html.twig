@@ -1,0 +1,26 @@
+{#
+/**
+ * @file
+ * The page in the phone app's sign-in sheet: one thing to do, nothing else.
+ *
+ * The site's header stays in the page, hidden, because the site's one sign-in
+ * button lives in it and the button here hands it the tap (localnodes_web3's
+ * signin.js).
+ */
+#}
+<div hidden>{{ page.header }}</div>
+<main id="content" class="ln-sheet" role="main">
+  <header class="ln-sheet__stage">
+    <svg class="ln-sheet__ring" viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="ln-sheet__line" cx="100" cy="100" r="78" />
+      <circle class="ln-sheet__person" cx="100" cy="22" r="13" />
+      <circle class="ln-sheet__person" cx="167.5" cy="139" r="13" />
+      <circle class="ln-sheet__person" cx="32.5" cy="139" r="13" />
+      <circle class="ln-sheet__middle" cx="100" cy="100" r="24" />
+    </svg>
+    <h1>{{ sheet.title }}</h1>
+    {% if sheet.asks %}<p>{{ sheet.asks }}</p>{% endif %}
+  </header>
+  <a id="main-content" tabindex="-1"></a>
+  <div class="ln-sheet__content">{{ page.content }}</div>
+</main>

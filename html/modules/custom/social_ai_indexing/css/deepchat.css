@@ -214,17 +214,13 @@
 }
 
 /*
- * On a phone the closed launcher is the round 48px "AI" button of the events
- * canvas, screen 15, resting at the foot of the page as drawn:
- * it does not float. The wide floating bar sat over a group's tab strip and
- * the "No decisions yet" heading as a page first loaded, and a floating
- * button of any size still sits on whatever reaches the window's bottom (the
- * organizer's tab strip). Under 600px only, and closed only: the open panel
- * (fixed, as before) and every wider window keep the rules above.
- * - Where it rests: just below the content region, in the main container's
- *   bottom room above the footer (--ln-chat-clearance, 96px,
- *   ln-overrides.css), so it covers nothing and the last line of the content
- *   ends above it.
+ * On a phone the closed launcher is a round 48px "AI" button, fixed in the
+ * window's bottom right corner on every page. It is small on purpose: the
+ * wide bar sat over a group's tab strip and headings. Under 600px only, and
+ * closed only: the open panel and every wider window keep the rules above.
+ * - The page keeps room for it (--ln-chat-clearance, 96px, ln-overrides.css),
+ *   so at the page's end the last line of content and of the footer ends
+ *   above it.
  * - The visible name and the toggle cross are aria-hidden, so hiding them
  *   takes nothing from a screen reader: the header's name stays the spoken
  *   name and "AI" (the visually hidden span is untouched), and "AI", the
@@ -236,26 +232,10 @@
  * label's colour is ln-overrides.css's, as on the wide bar.
  */
 @media (max-width: 599px) {
-  /* The block is placed in the content region, which socialblue already
-     positions; the button hangs just below it, in the main container's
-     bottom room. (Anchored to the region's own bottom it sat on a form's
-     last button, such as "Save".) */
-  body:has(.ai-deepchat.chat-container.chat-collapsed) .region--content {
-    position: relative;
-  }
-  /* The footer's extra room (ln-overrides.css: socialblue's 25px plus
-     --ln-chat-clearance) was for the floating bar, which no longer floats
-     here: below the footer's last line only socialblue's own 25px stays. The
-     open panel covers the window's lower 80% anyway. One more element than
-     ln-overrides.css's rule, so this wins whatever the load order. */
-  html body:has(.ai-deepchat.chat-container) .site-footer {
-    padding-bottom: 25px;
-  }
   .ai-deepchat.chat-container.chat-collapsed {
-    position: absolute;
-    top: calc(100% + 16px);
-    right: 14px;
-    bottom: auto;
+    top: auto;
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     width: 48px;
     height: 48px;
     overflow: visible;

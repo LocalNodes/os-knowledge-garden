@@ -1,0 +1,124 @@
+/**
+ * @file
+ * The phone app's sign-in sheet, in the app's own look: the teal stage with
+ * the ring, then one card. Colours and spacing are --ln-* tokens.
+ */
+
+.ln-sheet-page {
+  padding-top: 0 !important;
+  background: var(--ln-color-surface);
+}
+
+.ln-sheet__stage {
+  padding: var(--ln-space-lg) var(--ln-space-md);
+  background: var(--ln-color-stage);
+  color: var(--ln-color-stage-text-muted);
+  text-align: center;
+}
+
+.ln-sheet__ring {
+  display: block;
+  width: 7rem;
+  margin: 0 auto var(--ln-space-sm);
+  overflow: visible;
+}
+
+.ln-sheet__line {
+  fill: none;
+  stroke: var(--ln-color-stage-line);
+  stroke-width: 4.4;
+}
+
+.ln-sheet__person {
+  fill: var(--ln-color-stage-person);
+}
+
+.ln-sheet__middle {
+  fill: var(--ln-color-highlight);
+}
+
+.ln-sheet__stage h1 {
+  margin: 0;
+  color: var(--ln-color-stage-text);
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.ln-sheet__stage p {
+  max-width: 26rem;
+  margin: var(--ln-space-sm) auto 0;
+  text-wrap: balance;
+}
+
+.ln-sheet__content {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: var(--ln-space-lg) var(--ln-space-md);
+}
+
+/* The stage and the content are one page here, not cards on a grey one. */
+main.ln-sheet .ln-sheet__content .card,
+main.ln-sheet .ln-sheet__content .card__block {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ln-sheet .ln-sheet__content .card__title {
+  position: static;
+  float: none;
+  margin: 0;
+  padding: var(--ln-space-md) 0;
+  border: 0;
+}
+
+/* A new member starts with Continue, so the managers' form has no sign-up. */
+.ln-sheet .card__nested-section {
+  display: none;
+}
+
+.ln-sheet .region--content {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ln-sheet .ln-signin {
+  margin: 0;
+}
+
+.ln-sheet .ln-signin .ln-signin__button,
+.ln-sheet .form-actions .btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 var(--ln-space-sm);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* There is no top bar to sit under. */
+.ln-sheet .siwe-login-waap__waiting {
+  top: 0;
+}
+
+/* The quiet choices sit close together, with no rule between them. */
+.ln-sheet .ln-signin-entry .ln-signin__email,
+.ln-sheet .ln-signin-entry .ln-signin__manager,
+.ln-sheet .ln-signin-entry .ln-signin__help {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.875rem;
+}
+
+.ln-sheet .ln-signin__help a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

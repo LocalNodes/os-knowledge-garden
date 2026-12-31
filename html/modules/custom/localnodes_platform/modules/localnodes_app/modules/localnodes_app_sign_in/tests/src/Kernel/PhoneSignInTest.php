@@ -141,15 +141,7 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
    * Joining takes a new member off the sign-in page and its address.
    */
   public function testSigningInGoesBackToTheApp(): void {
-    $ask = fn (string $client): string => '/oauth/authorize?' . http_build_query([
-      'response_type' => 'code',
-      'client_id' => $client,
-      'redirect_uri' => PhoneApp::REDIRECT,
-      'scope' => PhoneApp::SCOPE,
-      'state' => 'x&y',
-      'code_challenge' => str_repeat('a', 43),
-      'code_challenge_method' => 'S256',
-    ]);
+    $ask = $this->ask(...);
     $name_step = 'siwe_login.username_creation_form';
 
     $session = $this->browser($ask(PhoneApp::CLIENT_ID));
@@ -169,6 +161,56 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $kept = $late->get('localnodes_app_sign_in.way_back');
     $late->set('localnodes_app_sign_in.way_back', ['time' => $kept['time'] - 3601] + $kept);
     $this->assertStringNotContainsString('oauth', (string) $this->landing($late, $name_step));
+  }
+
+  /**
+   * Signing in on the app's page is the agreement: once, for that request.
+   */
+  public function testSigningInForTheAppIsNotAskedAgain(): void {
+    $ask = $this->ask(PhoneApp::CLIENT_ID);
+    $joined = function () use ($ask): Session {
+      $session = $this->browser($ask);
+      $this->landing($session, 'siwe_login.username_creation_form');
+      return $session;
+    };
+    $session = $joined();
+    $this->assertStringStartsWith(PhoneApp::REDIRECT . '?code=', $this->authorize($session, $ask));
+    $this->assertNull($this->authorize($session, $ask), 'It counts once.');
+
+    $this->assertNull($this->authorize($joined(), $this->ask(PhoneApp::CLIENT_ID, 'b')), 'Another request is asked.');
+    $late = $joined();
+    $late->set('localnodes_app_sign_in.agreed', ['time' => $late->get('localnodes_app_sign_in.agreed')['time'] - 301] + $late->get('localnodes_app_sign_in.agreed'));
+    $this->assertNull($this->authorize($late, $ask), 'Five minutes later it is asked.');
+    $this->assertNull($this->authorize(new Session(new MockArraySessionStorage()), $ask), 'Someone signed in already is asked.');
+
+    // The sign-in button posts from the page it is on.
+    foreach ([[$ask, TRUE], [$this->ask(PhoneApp::CLIENT_ID, 'b'), FALSE], ['/node/5', FALSE]] as [$destination, $agreed]) {
+      $session = $this->browser($ask);
+      $this->landing($session, 'siwe_login.verify', NULL, 'http://localhost/user/login?' . http_build_query(['destination' => $destination]));
+      $this->assertSame($agreed, $this->authorize($session, $ask) !== NULL, $destination);
+    }
+    // Signing in elsewhere on the site agrees to nothing.
+    $session = $this->browser($ask);
+    $this->landing($session, 'user.reset.login');
+    $this->assertNull($this->authorize($session, $ask));
+  }
+
+  /**
+   * The app's pages show the sign-in and nothing around it.
+   */
+  public function testTheSheetIsOnlyForTheApp(): void {
+    $app = $this->ask(PhoneApp::CLIENT_ID);
+    $session = $this->browser($app);
+    $sheet = fn (string $path, ?Session $in = NULL): bool => $this->inSheet($path, $in ?? $session);
+    $this->assertTrue($sheet($app));
+    $this->assertTrue($sheet('/user/login?' . http_build_query(['destination' => $app])));
+    $this->assertTrue($sheet('/user/login?manager=1'));
+    $this->assertFalse($sheet($this->ask('other')));
+    $this->assertFalse($sheet('/user/login?destination=/node/5'));
+    $this->assertFalse($sheet('/user/login?manager=1', new Session(new MockArraySessionStorage())));
+
+    $this->browser('/user/login', $session);
+    $this->assertFalse($sheet('/user/login?manager=1'), 'The plain sign-in page ends it.');
   }
 
   public function testTurningItOffLeavesNoSignInBehind(): void {
@@ -200,6 +242,45 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $tokens = $this->token($client, ['grant_type' => 'authorization_code', 'redirect_uri' => PhoneApp::REDIRECT, 'code' => $back['code'], 'code_verifier' => self::VERIFIER]);
     $this->assertNotNull($tokens);
     return $tokens;
+  }
+
+  /**
+   * The address the app opens.
+   */
+  private function ask(string $client, string $challenge = 'a'): string {
+    return '/oauth/authorize?' . http_build_query([
+      'response_type' => 'code',
+      'client_id' => $client,
+      'redirect_uri' => PhoneApp::REDIRECT,
+      'scope' => PhoneApp::SCOPE,
+      'state' => 'x&y',
+      'code_challenge' => str_repeat($challenge, 43),
+      'code_challenge_method' => 'S256',
+    ]);
+  }
+
+  /**
+   * Opens the app's address signed in: where it leads, or NULL if it asks.
+   */
+  private function authorize(Session $session, string $path): ?string {
+    $request = Request::create($path);
+    $request->setSession($session);
+    $this->container->get('current_user')->setAccount($this->member);
+    $response = $this->container->get('http_kernel')->handle($request);
+    $this->container->get('current_user')->setAccount(new AnonymousUserSession());
+    $this->assertContains($response->getStatusCode(), [200, 302]);
+    return $response->headers->get('Location');
+  }
+
+  private function inSheet(string $path, Session $session): bool {
+    $request = Request::create($path);
+    $request->setSession($session);
+    $request->attributes->add($this->container->get('router.no_access_checks')->matchRequest($request));
+    $stack = $this->container->get('request_stack');
+    $stack->push($request);
+    $in = $this->container->get('localnodes_app_sign_in.way_back')->isUnderWay($request);
+    $stack->pop();
+    return $in;
   }
 
   private function refresh(array $tokens, string $client = PhoneApp::CLIENT_ID): ?array {
@@ -242,9 +323,11 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
   /**
    * Opens a page signed out, and answers with that browser's session.
    */
-  private function browser(string $path): Session {
+  private function browser(string $path, ?Session $session = NULL): Session {
     $request = Request::create($path);
-    $request->setSession(new Session(new MockArraySessionStorage()));
+    $request->setSession($session ?? new Session(new MockArraySessionStorage()));
+    // As a browser that comes back.
+    $request->cookies->set($request->getSession()->getName(), 'x');
     $this->container->get('http_kernel')->handle($request);
     return $request->getSession();
   }
@@ -252,9 +335,10 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
   /**
    * Signs the member in on a route, and answers where the site sends them.
    */
-  private function landing(Session $session, string $route, ?string $destination = NULL): ?string {
+  private function landing(Session $session, string $route, ?string $destination = NULL, ?string $page = NULL): ?string {
     $request = Request::create('/sign-in', 'GET', $destination ? ['destination' => $destination] : []);
     $request->setSession($session);
+    $request->headers->set('referer', $page);
     $request->attributes->set(RouteObjectInterface::ROUTE_NAME, $route);
     $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, new Route('/sign-in'));
     $stack = $this->container->get('request_stack');
