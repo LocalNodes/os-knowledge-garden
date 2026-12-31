@@ -1,5 +1,5 @@
 import { votesCast } from '@shared'
-import type { ApiError, ApiErrorKind, Author, Choice, EventSummary, GroupSummary, JoinMethod, Visibility, VotePayment, VoteSummary } from '@shared'
+import type { ApiError, ApiErrorKind, Author, Choice, EventSummary, GroupSummary, JoinMethod, PaymentSummary, Visibility, VotePayment, VoteSummary } from '@shared'
 import { ago, ahead, moment } from './when'
 
 export const visibility: Record<Visibility, string> = {
@@ -159,3 +159,40 @@ export const price = ({ amount }: Pick<VotePayment, 'amount'>) => amount ?? "an 
 /** Who a payment goes to. */
 export const payee = ({ to, account }: Pick<VotePayment, 'to' | 'account'>) =>
   to ?? (account ? 'an account outside the group' : "someone only the group's members can see")
+
+export const paymentKind: Record<PaymentSummary['kind'], string> = {
+  payment: 'Payment',
+  change: 'Change to who approves',
+  other: 'Contract call',
+}
+
+/** What a payment is for, or only that it is one when the details are for the group's members. */
+export const paymentTitle = ({ title, kind }: Pick<PaymentSummary, 'title' | 'kind'>) => title ?? paymentKind[kind]
+
+/** Where a payment is, for lists. Nobody may read that it failed or arrived when the site doesn't know. */
+export function paymentStanding({ state, yourStep }: Pick<PaymentSummary, 'state' | 'yourStep'>): string {
+  switch (state) {
+    case 'needs-approvals':
+      return yourStep ? 'Needs your approval' : 'Waiting for approvals'
+    case 'waiting':
+      return 'Approved. An earlier payment goes first'
+    case 'ready':
+      return yourStep ? 'Approved. You can send it' : 'Approved. An organizer can send it'
+    case 'sending':
+      return 'Waiting for confirmation'
+    case 'sent':
+      return 'Sent'
+    case 'failed':
+      return "Didn't go through, so no money moved"
+    case 'unconfirmed':
+      return "Couldn't confirm whether this went out"
+    case 'cancelled':
+      return 'Cancelled'
+  }
+}
+
+/** How many approved and how many it takes. */
+export function approvals({ approvals: given, needed }: Pick<PaymentSummary, 'approvals' | 'needed'>): string {
+  const people = given === 0 ? 'Nobody has approved it yet' : given === 1 ? '1 person approved it' : `${given} people approved it`
+  return needed === null ? people : `${people}. It needs ${needed}`
+}

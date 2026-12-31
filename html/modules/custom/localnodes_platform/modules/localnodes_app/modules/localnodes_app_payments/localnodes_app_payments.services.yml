@@ -1,0 +1,15 @@
+services:
+  localnodes_app_payments.payments:
+    class: Drupal\localnodes_app_payments\Payments
+    arguments:
+      - '@entity_type.manager'
+      - '@group_permission.checker'
+      - '@group_treasury.treasury_service'
+      - '@safe_smart_accounts.payment_view'
+      - '@safe_smart_accounts.payment_state'
+      - '@safe_smart_accounts.receipt_status_updater'
+      - '@safe_smart_accounts.direct_payment_rule'
+      - '@safe_smart_accounts.group_fund_access'
+      - '@safe_smart_accounts.configuration_service'
+      - '@safe_smart_accounts.user_signer_resolver'
+      - '@safe_smart_accounts.network_registry'

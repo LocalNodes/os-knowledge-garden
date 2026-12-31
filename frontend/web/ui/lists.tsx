@@ -1,20 +1,21 @@
 import type { ReactNode } from 'react'
-import type { Comment, Commentable, CommunityApi, EventSummary, FeedItem, GroupSummary, Page, Post, TopicSummary, VoteSummary } from '@shared'
+import type { Comment, Commentable, CommunityApi, EventSummary, FeedItem, GroupSummary, Page, PaymentSummary, Post, TopicSummary, VoteSummary } from '@shared'
 import { CommentRows } from './comments'
 import { EventRows } from './events'
 import { GroupRows } from './groups'
 import { ItemRows } from './items'
 import { More } from './more'
+import { PaymentRows } from './payments'
 import { VoteRows } from './votes'
 
 /** Which long list this is, as the browser sends it back to get the next part. */
 export type Listing =
   | { of: 'feed' }
   | { of: 'groups' | 'events' | 'topics'; words: string }
-  | { of: 'group-topics' | 'group-posts' | 'group-votes'; id: string }
+  | { of: 'group-topics' | 'group-posts' | 'group-votes' | 'group-payments'; id: string }
   | { of: 'comments'; on: Commentable; id: string; canComment: boolean }
 
-type Listed = FeedItem | GroupSummary | EventSummary | TopicSummary | Post | VoteSummary | Comment
+type Listed = FeedItem | GroupSummary | EventSummary | TopicSummary | Post | VoteSummary | PaymentSummary | Comment
 
 export function askFor(api: CommunityApi, listing: Listing, after?: string): Promise<Page<Listed>> {
   switch (listing.of) {
@@ -32,6 +33,8 @@ export function askFor(api: CommunityApi, listing: Listing, after?: string): Pro
       return api.groupPosts(listing.id, after)
     case 'group-votes':
       return api.groupVotes(listing.id, after)
+    case 'group-payments':
+      return api.groupPayments(listing.id, after)
     case 'comments':
       return api.comments(listing.on, listing.id, after)
   }
@@ -52,6 +55,8 @@ export function rowsOf(listing: Listing, items: Listed[], later: boolean): React
       return <ItemRows items={(items as Post[]).map((post) => ({ kind: 'post', at: post.postedAt, post }))} inGroup />
     case 'group-votes':
       return <VoteRows votes={items as VoteSummary[]} inGroup />
+    case 'group-payments':
+      return <PaymentRows payments={items as PaymentSummary[]} inGroup />
     case 'comments':
       return <CommentRows comments={items as Comment[]} about={listing} later={later} />
   }

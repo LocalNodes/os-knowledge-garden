@@ -15,6 +15,8 @@ import type {
   NewTopic,
   Page,
   Post,
+  Payment,
+  PaymentSummary,
   Topic,
   TopicSummary,
   Vote,
@@ -66,6 +68,11 @@ export interface CommunityApi {
   /** Open ones first, then those being counted, then the newest. Not found when the group doesn't vote. */
   groupVotes(id: string, after?: string): Promise<Page<VoteSummary>>
   vote(id: string): Promise<Vote>
+  /** What this person can approve or send now, in all their groups, 20 at most, oldest first. */
+  waitingPayments(): Promise<PaymentSummary[]>
+  /** Unsent ones first, in the order they go out, then the newest. Not found when there is no fund, or this person may not see it. */
+  groupPayments(id: string, after?: string): Promise<Page<PaymentSummary>>
+  payment(id: string): Promise<Payment>
   createOptions(): Promise<CreateOptions>
   createGroup(group: NewGroup): Promise<Group>
   createEvent(event: NewEvent): Promise<Event>

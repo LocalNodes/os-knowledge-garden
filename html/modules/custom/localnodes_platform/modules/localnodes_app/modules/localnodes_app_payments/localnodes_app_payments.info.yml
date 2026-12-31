@@ -1,0 +1,8 @@
+name: 'LocalNodes App: payments'
+type: module
+description: 'Lets the website and phone app show payments from group funds. Reading only. Off by default.'
+core_version_requirement: ^10 || ^11
+package: 'LocalNodes'
+dependencies:
+  - localnodes_app:localnodes_app
+  - localnodes_web3:localnodes_web3

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sessionCookie, siteFetch } from '@/lib/site-fetch'
 import { ago, ahead, startDay, startsShort, when } from '@/lib/when'
-import { attendance, firstVisibility, payee, standing, turnout, voteStanding } from '@/lib/words'
+import { approvals, attendance, firstVisibility, payee, paymentStanding, paymentTitle, standing, turnout, voteStanding } from '@/lib/words'
 
 describe('asking the site', () => {
   it('passes on the session cookie and no other', () => {
@@ -114,6 +114,16 @@ describe('votes', () => {
     expect(payee(payment)).toBe("someone only the group's members can see")
     expect(payee({ to: null, account: '0x1' })).toBe('an account outside the group')
     expect(payee({ to: 'Mina', account: '0x1' })).toBe('Mina')
+  })
+  it("doesn't guess whether a payment arrived", () => {
+    expect(paymentStanding({ state: 'unconfirmed', yourStep: null })).toBe("Couldn't confirm whether this went out")
+    expect(paymentStanding({ state: 'sending', yourStep: null })).toBe('Waiting for confirmation')
+    expect(paymentStanding({ state: 'ready', yourStep: null })).toBe('Approved. An organizer can send it')
+  })
+  it('names a payment without telling outsiders what it is for', () => {
+    expect(paymentTitle({ title: null, kind: 'change' })).toBe('Change to who approves')
+    expect(approvals({ approvals: 1, needed: null })).toBe('1 person approved it')
+    expect(approvals({ approvals: 0, needed: 2 })).toBe('Nobody has approved it yet. It needs 2')
   })
   it('counts abstaining toward the votes needed', () => {
     expect(turnout({ state: 'open', results: { for: 3, against: 1, abstain: 1, needed: 8, asOf: '' } })).toBe('5 votes so far. It needs at least 8')
