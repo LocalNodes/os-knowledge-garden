@@ -4,6 +4,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 
 import { connect } from '@/connect';
+import { Keeper } from '@/oauth';
 import * as phone from '@/phone';
 
 jest.mock('expo-secure-store', () => {
@@ -29,6 +30,7 @@ let asked: { path: string; authorization?: string; body: string }[];
 const count = (path: string) => asked.filter((one) => one.path === path).length;
 
 beforeEach(() => {
+  jest.mocked(phone.send).mockClear();
   kept.clear();
   asked = [];
   site = { access: 'access-0', refresh: 'refresh-0', issued: 0, online: true, tokenStatus: 200 };
@@ -150,6 +152,30 @@ test('renews an ended token once for all requests, and saves the new one', async
   expect(count('/oauth/token')).toBe(2);
   expect(JSON.parse(kept.get(SESSION)!).refresh).toBe('refresh-2');
 });
+
+test.each([
+  ['join', 'PUT', undefined],
+  ['leave', 'DELETE', undefined],
+  ['create', 'POST', '{"id":"the-same-id"}'],
+])(
+  'the site ends the token around a %s: the call is sent again, unchanged, with a new one',
+  async (_, method, body) => {
+    const until = Date.now() + 900_000;
+    const first = { access: 'ended-early', refresh: 'refresh-0', until };
+    const keeper = new Keeper(SITE, 'refresh-0', phone.send, async () => undefined, first);
+    const url = `https://${SITE}/api/app/v1/groups`;
+    const answers = await Promise.all([
+      keeper.send(url, { method, headers: {}, body }),
+      keeper.send(url, { method: 'GET', headers: {} }),
+    ]);
+    expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+    expect(count('/oauth/token')).toBe(1);
+    const sent = jest
+      .mocked(phone.send)
+      .mock.calls.filter(([, init]) => init.method === method && init.body === body && !init.headers['Content-Type']);
+    expect(sent.map(([, init]) => init.headers.Authorization)).toEqual(['Bearer ended-early', 'Bearer access-1']);
+  },
+);
 
 test('a renewal that is running when someone signs out is finished first, and its new token is the one to end', async () => {
   const connection = connect({ kind: 'site', site: SITE, refresh: 'refresh-0' });
