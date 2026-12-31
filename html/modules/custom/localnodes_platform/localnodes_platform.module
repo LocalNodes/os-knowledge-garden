@@ -206,6 +206,30 @@ function localnodes_platform_node_access(EntityInterface $node, $operation, Acco
 }
 
 /**
+ * Implements hook_ENTITY_TYPE_access() for group_content.
+ *
+ * The record that ties a page to a group is viewed only by people who may view
+ * both the group and the page. Group's own check knows the record's type but
+ * not who the group is for.
+ */
+function localnodes_platform_group_content_access(EntityInterface $record, $operation, AccountInterface $account) {
+  if ($operation !== 'view' || !$record instanceof \Drupal\group\Entity\GroupRelationshipInterface
+    || !str_starts_with($record->getPluginId(), 'group_node:')) {
+    return \Drupal\Core\Access\AccessResult::neutral();
+  }
+  $result = \Drupal\Core\Access\AccessResult::neutral()->addCacheableDependency($record);
+  foreach ([$record->getGroup(), $record->getEntity()] as $part) {
+    $view = $part?->access('view', $account, TRUE);
+    if ($view === NULL || !$view->isAllowed()) {
+      $refused = \Drupal\Core\Access\AccessResult::forbidden()->addCacheableDependency($result);
+      return $view === NULL ? $refused : $refused->addCacheableDependency($view);
+    }
+    $result->addCacheableDependency($view);
+  }
+  return $result;
+}
+
+/**
  * Settles who may change a Site guide page.
  *
  * On a topic that carries the Site guide type, an update or a delete is
