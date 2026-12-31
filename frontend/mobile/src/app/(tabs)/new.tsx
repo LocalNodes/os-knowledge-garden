@@ -1,0 +1,35 @@
+import { Link, type Href } from 'expo-router';
+
+import { LinkRow, Type } from '@/ui/components';
+import { Rows } from '@/ui/lists';
+import { NewScreen } from '@/ui/new-screen';
+
+export default function New() {
+  return (
+    <NewScreen
+      title="Add something to your community"
+      form={({ group, places, topicTypes }) => {
+        const may = [
+          topicTypes.length > 0 && places.some(({ topics }) => topics.length > 0)
+            ? { href: '/new/topic', title: 'Topic', detail: 'Share news or start a discussion.' }
+            : null,
+          places.some(({ events }) => events.length > 0)
+            ? { href: '/new/event', title: 'Event', detail: 'Pick a day and let people sign up.' }
+            : null,
+          group ? { href: '/new/group', title: 'Group', detail: 'Bring people together around one thing.' } : null,
+        ].filter((one) => one !== null);
+        if (may.length === 0)
+          return <Type tone="muted">You can&apos;t add anything here yet. Join a group first.</Type>;
+        return (
+          <Rows>
+            {may.map(({ href, ...row }) => (
+              <Link key={href} href={href as Href} asChild>
+                <LinkRow {...row} />
+              </Link>
+            ))}
+          </Rows>
+        );
+      }}
+    />
+  );
+}

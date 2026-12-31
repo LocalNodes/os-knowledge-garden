@@ -1,4 +1,25 @@
-import type { Event, EventSummary, Group, GroupSummary, Me } from './types'
+import type {
+  CreateOptions,
+  Event,
+  EventSummary,
+  FeedItem,
+  Group,
+  GroupSummary,
+  Me,
+  NewEvent,
+  NewGroup,
+  NewTopic,
+  Page,
+  Topic,
+  TopicSummary,
+} from './types'
+
+/** What to look for, in titles. Without words, everything this person may see. */
+export interface Search {
+  words?: string
+  /** The `next` of the part before. */
+  after?: string
+}
 
 /** What both apps need from a community site. Every method throws ApiError. */
 export interface CommunityApi {
@@ -6,11 +27,29 @@ export interface CommunityApi {
   myGroups(): Promise<GroupSummary[]>
   /** The next 20 events of the person's groups and any others they signed up for, soonest first. */
   myEvents(): Promise<EventSummary[]>
+  /** What was added to the community lately, newest first. */
+  feed(after?: string): Promise<Page<FeedItem>>
+  /** By name, from A to Z. */
+  findGroups(search: Search): Promise<Page<GroupSummary>>
+  /** Upcoming events, soonest first. */
+  findEvents(search: Search): Promise<Page<EventSummary>>
+  /** Newest first. */
+  findTopics(search: Search): Promise<Page<TopicSummary>>
   group(id: string): Promise<Group>
   /** Upcoming events, soonest first. */
   groupEvents(id: string): Promise<EventSummary[]>
+  /** Newest first. */
+  groupTopics(id: string, after?: string): Promise<Page<TopicSummary>>
+  /** Both return the group as it stands afterwards. */
+  joinGroup(id: string): Promise<Group>
+  leaveGroup(id: string): Promise<Group>
   event(id: string): Promise<Event>
   /** Both return the event as it stands afterwards. */
   signUp(eventId: string): Promise<Event>
   cancelSignUp(eventId: string): Promise<Event>
+  topic(id: string): Promise<Topic>
+  createOptions(): Promise<CreateOptions>
+  createGroup(group: NewGroup): Promise<Group>
+  createEvent(event: NewEvent): Promise<Event>
+  createTopic(topic: NewTopic): Promise<Topic>
 }

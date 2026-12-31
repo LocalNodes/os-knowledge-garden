@@ -16,7 +16,7 @@ jest.mock('expo-secure-store', () => {
   };
 });
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
-jest.mock('@/phone', () => ({ send: jest.fn(), openSheet: jest.fn(), randomness: {} }));
+jest.mock('@/phone', () => ({ send: jest.fn(), openSheet: jest.fn(), randomness: {}, newId: () => 'new' }));
 
 const { kept } = SecureStore as unknown as { kept: Map<string, string> };
 const SITE = 'garden.example';
@@ -53,7 +53,10 @@ beforeEach(() => {
       return answer(200, { access_token: site.access, refresh_token: site.refresh, expires_in: 900 });
     }
     if (headers.Authorization !== `Bearer ${site.access}`) return answer(401);
-    return answer(200, path === '/api/app/v1/me' ? { id: '1', name: 'Alice' } : []);
+    return answer(
+      200,
+      path === '/api/app/v1/me' ? { id: '1', name: 'Alice' } : path.endsWith('/feed') ? { items: [], next: null } : [],
+    );
   });
 });
 
@@ -72,7 +75,11 @@ const signIn = async () => {
 /** The address the site sends an allowed sign-in back to. */
 const allowed = (url: string) =>
   `localnodes://sign-in?code=the-code&state=${new URLSearchParams(url.split('?')[1]).get('state')}`;
-const home = () => screen.findByText(`Signed in to ${SITE} as Alice`);
+const home = () => screen.findByText('Latest');
+const signOut = async (user: ReturnType<typeof userEvent.setup>) => {
+  await act(async () => router.navigate('/you'));
+  await user.press(await screen.findByRole('button', { name: 'Sign out' }));
+};
 const signedOut = () => screen.findByText('Sign in to your community');
 
 test('signs in through the site, keeps only the refresh token, and knows the community next time', async () => {
@@ -91,7 +98,7 @@ test('signs in through the site, keeps only the refresh token, and knows the com
     ['localnodes.last-site', SITE],
   ]);
 
-  await user.press(screen.getByRole('button', { name: 'Sign out' }));
+  await signOut(user);
   await signedOut();
   expect(await screen.findByDisplayValue(SITE)).toBeOnTheScreen();
 });
@@ -108,7 +115,7 @@ test('goes on when the answer comes as a link after the sheet was closed, once',
   expect(await home()).toBeOnTheScreen();
   expect(count('/oauth/token')).toBe(1);
 
-  await user.press(screen.getByRole('button', { name: 'Sign out' }));
+  await signOut(user);
   await signedOut();
   await act(async () => router.navigate(link.replace('localnodes://', '/') as '/sign-in'));
   expect(await screen.findByText(/took too long or was already used/)).toBeOnTheScreen();
@@ -170,7 +177,7 @@ test('signing out offline is finished on the site at the next start', async () =
   const user = await open();
   await home();
   site.online = false;
-  await user.press(screen.getByRole('button', { name: 'Sign out' }));
+  await signOut(user);
   await signedOut();
   expect([...kept.keys()]).toEqual(['localnodes.ended.0']);
 
@@ -193,7 +200,7 @@ test('stays signed out when the phone refuses to delete the session', async () =
   const remove = jest.mocked(SecureStore.deleteItemAsync);
   const real = remove.getMockImplementation()!;
   remove.mockRejectedValue(new Error('keychain'));
-  await user.press(screen.getByRole('button', { name: 'Sign out' }));
+  await signOut(user);
   await signedOut();
   expect(kept.has(SESSION)).toBe(true);
   await act(async () => screen.unmount());

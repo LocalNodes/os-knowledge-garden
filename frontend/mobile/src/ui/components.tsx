@@ -20,8 +20,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { eventSeats, memberSeats, type EventSummary, type GroupSummary } from '@/api';
-import { members, standing } from '@/messages';
+import { eventSeats, memberSeats, type EventSummary, type FeedItem, type GroupSummary, type TopicSummary } from '@/api';
+import { byline, heading, members, standing } from '@/messages';
 import { formatStart, startDay } from '@/when';
 
 import { Icon } from './icon';
@@ -82,6 +82,7 @@ export function StageScreen({
     <View style={styles.screen}>
       <ScrollView
         ref={scroller}
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={32}
         onScroll={onScrolled ? (event) => onScrolled(event.nativeEvent.contentOffset.y) : undefined}
@@ -196,6 +197,69 @@ export function GroupRow({ group, ...props }: Omit<PressableProps, 'children'> &
   );
 }
 
+/** A row without a ring, for something to read or a way on. */
+export function LinkRow({
+  above,
+  title,
+  detail,
+  below,
+  icon = 'next',
+  ...props
+}: Omit<PressableProps, 'children'> & {
+  above?: string;
+  title: string;
+  detail?: string;
+  below?: string;
+  icon?: 'next' | 'plus';
+}) {
+  return (
+    <Pressable role="link" {...props} style={({ pressed }) => [styles.plain, pressed && styles.rowPressed]}>
+      <View style={{ flex: 1 }}>
+        {above ? <Type tone="small">{above}</Type> : null}
+        <Type style={styles.rowTitle}>{title}</Type>
+        {detail ? (
+          <Type tone="small" numberOfLines={3} style={{ color: color.text }}>
+            {detail}
+          </Type>
+        ) : null}
+        {below ? <Type tone="small">{below}</Type> : null}
+      </View>
+      <Icon name={icon} size={18} color={icon === 'plus' ? color.link : color['border-control']} />
+    </Pressable>
+  );
+}
+
+export function TopicRow({
+  topic,
+  inGroup = false,
+  ...props
+}: Omit<PressableProps, 'children'> & {
+  topic: TopicSummary;
+  /** On the group's own page, which needn't name it. */ inGroup?: boolean;
+}) {
+  const above = inGroup ? (topic.type ?? undefined) : heading({ kind: 'topic', at: topic.postedAt, topic });
+  return (
+    <LinkRow
+      {...props}
+      above={above}
+      title={topic.title}
+      detail={topic.summary}
+      below={byline(topic.author, topic.postedAt)}
+    />
+  );
+}
+
+/** A post is all there is to it, so it doesn't open. */
+export function PostRow({ item }: { item: Extract<FeedItem, { kind: 'post' }> }) {
+  return (
+    <View style={[styles.plain, { flexDirection: 'column', alignItems: 'stretch', gap: 0 }]}>
+      <Type tone="small">{heading(item)}</Type>
+      <Type>{item.post.text}</Type>
+      <Type tone="small">{byline(item.post.author, item.at)}</Type>
+    </View>
+  );
+}
+
 /** A fact with a small drawing before it. */
 export function Fact({ icon, children }: PropsWithChildren<{ icon: ComponentProps<typeof Icon>['name'] }>) {
   return (
@@ -208,11 +272,14 @@ export function Fact({ icon, children }: PropsWithChildren<{ icon: ComponentProp
 
 export function Button({
   label,
+  description = label,
   onPress,
   kind = 'primary',
   busy = false,
 }: {
   label: string;
+  /** What a screen reader says, when the label alone isn't enough. */
+  description?: string;
   onPress: () => void;
   kind?: 'primary' | 'quiet';
   busy?: boolean;
@@ -221,7 +288,7 @@ export function Button({
   return (
     <Pressable
       role="button"
-      aria-label={label}
+      aria-label={description}
       aria-busy={busy}
       aria-disabled={busy}
       disabled={busy}
@@ -297,6 +364,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     minHeight: 88,
+    paddingVertical: 12,
+    borderRadius: radius.card,
+  },
+  plain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 64,
     paddingVertical: 12,
     borderRadius: radius.card,
   },

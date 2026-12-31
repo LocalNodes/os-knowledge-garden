@@ -1,11 +1,11 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View, type ScrollView } from 'react-native';
 
 import { eventSeats, seatAt, signupAction, type Event } from '@/api';
 import { attendance, loadProblem, signUpProblem } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
+import { Button, Fact, LinkRow, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
 import { Flight, type Point } from '@/ui/flight';
 import { Appear, useMotion } from '@/ui/motion';
 import { space, stage } from '@/ui/theme';
@@ -190,9 +190,14 @@ function SignUp({
       return <Notice>An organizer confirms each place. Ask for yours on {site}.</Notice>;
     case 'members-only':
       return (
-        <Notice>
-          Only members of {event.group?.title ?? "this event's group"} can sign up. You can join on {site}.
-        </Notice>
+        <>
+          <Notice>Only members of {event.group?.title ?? "this event's group"} can sign up.</Notice>
+          {event.group ? (
+            <Link href={{ pathname: '/group/[id]', params: { id: event.group.id } }} asChild>
+              <LinkRow title="See the group" />
+            </Link>
+          ) : null}
+        </>
       );
     case 'open':
     case 'closed':

@@ -1,7 +1,23 @@
+import type { ColorValue } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 const drawn = {
   check: <Path d="M5 12.5 9.5 17 19 7.5" />,
+  home: <Path d="M4 11.5 12 4.500l8 7V20h-5.500v-5.500h-5V20H4z" />,
+  search: (
+    <>
+      <Circle cx="10.5" cy="10.5" r="6.5" />
+      <Path d="m15.500 15.500 5 5" />
+    </>
+  ),
+  plus: <Path d="M12 5v14M5 12h14" />,
+  person: (
+    <>
+      <Circle cx="12" cy="8" r="4" />
+      <Path d="M4.500 20.500c0-4 3.300-6.500 7.500-6.500s7.500 2.500 7.500 6.500" />
+    </>
+  ),
+  next: <Path d="m9 5 7 7-7 7" />,
   clock: (
     <>
       <Circle cx="12" cy="12" r="8.5" />
@@ -23,7 +39,7 @@ const drawn = {
 };
 
 /** Always beside words that say the same, so screen readers skip it. */
-export function Icon({ name, color, size = 22 }: { name: keyof typeof drawn; color: string; size?: number }) {
+export function Icon({ name, color, size = 22 }: { name: keyof typeof drawn; color: ColorValue; size?: number }) {
   return (
     <Svg
       aria-hidden

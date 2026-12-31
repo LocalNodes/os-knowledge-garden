@@ -22,3 +22,6 @@ export async function openSheet(url: string): Promise<string | null> {
   const result = await WebBrowser.openAuthSessionAsync(url, REDIRECT);
   return result.type === 'success' ? result.url : null;
 }
+
+/** An id for something new, chosen here so that a second try can't make it twice. */
+export const newId = (): string => Crypto.randomUUID();

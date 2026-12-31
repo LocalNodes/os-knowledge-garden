@@ -146,7 +146,7 @@ async function signIn() {
     const { refresh } = session()!;
     const access = requests.findLast(({ authorization }) => authorization)!.authorization!;
     expect(refresh.length).toBeLessThan(2000);
-    await act(async () => router.back());
+    await act(async () => router.navigate('/you'));
     await user.press(await button('Sign out'));
     expect(await text('Sign in to your community')).toBeOnTheScreen();
     await until(() => expect(requests.at(-1)).toMatchObject({ status: 204, authorization: undefined }));

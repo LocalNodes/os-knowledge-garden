@@ -19,7 +19,7 @@ describe('the client', () => {
         return answer(200)
       },
     })
-    for (const ask of [api.group, api.groupEvents, api.event, api.signUp, api.cancelSignUp]) {
+    for (const ask of [api.group, api.groupEvents, api.groupTopics, api.joinGroup, api.leaveGroup, api.event, api.signUp, api.cancelSignUp, api.topic]) {
       await expect(ask(id)).rejects.toMatchObject({ kind: 'not-found' })
     }
     expect(asked).toBe(0)
@@ -51,10 +51,36 @@ describe('the client', () => {
     [403, 'not-allowed'],
     [404, 'not-found'],
     [409, 'conflict'],
+    [422, 'invalid'],
     [500, 'unknown'],
   ])('turns %i into %s', async (status, kind) => {
     const api = createClient({ baseUrl: '', fetch: async () => answer(status) })
     await expect(api.me()).rejects.toMatchObject({ name: 'ApiError', kind })
+  })
+
+  it('sends search words and new things safely', async () => {
+    const calls: unknown[] = []
+    const api = createClient({
+      baseUrl: '',
+      fetch: async (url, init) => {
+        calls.push([init.method, url, init.body && JSON.parse(init.body)])
+        return answer(200)
+      },
+    })
+    await api.findTopics({ words: ' bed & beans ', after: 'a/b' })
+    await api.feed()
+    const topic = { id: ID, title: 'Hello', body: '', typeId: ID, groupId: null, visibility: 'community' } as const
+    await api.createTopic(topic)
+    expect(calls).toEqual([
+      ['GET', '/api/app/v1/find/topics?q=bed%20%26%20beans&after=a%2Fb', undefined],
+      ['GET', '/api/app/v1/feed', undefined],
+      ['POST', '/api/app/v1/topics', topic],
+    ])
+  })
+
+  it('names the field a site refused', async () => {
+    const api = createClient({ baseUrl: '', fetch: async () => answer(422, { field: 'title', message: 'Too long.' }) })
+    await expect(api.createOptions()).rejects.toMatchObject({ kind: 'invalid', field: 'title', message: 'Too long.' })
   })
 
   it('says offline when the site cannot be reached, and unknown when it does not answer in JSON', async () => {
@@ -107,6 +133,35 @@ describe('the made-up community', () => {
     const events = await madeUpApi().myEvents()
     expect(events.map((e) => e.title)).toEqual(['Garden work day', 'Sharpening evening', 'Stock count', 'Seed swap', 'Compost workshop'])
     expect(events[1]).toMatchObject({ group: { title: 'Tool Library Crew' }, attendeeCount: 4, signup: { state: 'going' } })
+  })
+
+  it('gives the feed in parts, newest first, without gaps or repeats', async () => {
+    const api = madeUpApi()
+    const first = await api.feed()
+    const second = await api.feed(first.next!)
+    const times = [...first.items, ...second.items].map(({ at }) => Date.parse(at))
+    expect(times).toEqual([...times].sort((a, b) => b - a))
+    expect(second.next).toBeNull()
+    expect(times).toHaveLength(12)
+  })
+
+  it('finds groups the person is not in, and joins one', async () => {
+    const api = madeUpApi()
+    const { items } = await api.findGroups({ words: 'repair' })
+    expect(items.map(({ title }) => title)).toEqual(['Repair Evenings'])
+    expect(await api.joinGroup(items[0]!.id)).toMatchObject({ membership: 'member', memberCount: 16 })
+    expect(await api.myGroups()).toHaveLength(3)
+    expect(await madeUpApi().myGroups()).toHaveLength(2)
+  })
+
+  it('makes one topic from two tries with the same id', async () => {
+    const api = madeUpApi()
+    const { topicTypes } = await api.createOptions()
+    const topic = { id: ID, title: 'Hello', body: 'Hi all', typeId: topicTypes[0]!.id, groupId: null, visibility: 'community' } as const
+    await api.createTopic(topic)
+    await api.createTopic(topic)
+    expect((await api.findTopics({ words: 'hello' })).items).toHaveLength(1)
+    await expect(api.createTopic({ ...topic, id: ID.replace('9d', '9e'), title: ' ' })).rejects.toMatchObject({ field: 'title' })
   })
 
   it('refuses everything when signed out', async () => {

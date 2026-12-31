@@ -48,9 +48,9 @@ function Screens() {
 
   const canGoBack = useCanGoBack();
   /** These fade in, so that the ring that was pressed is the thing that moves. */
-  const page = (title: string) => ({
+  const page = (title: string) => ({ ...read(title), animation: 'fade' as const });
+  const read = (title: string) => ({
     title,
-    animation: 'fade' as const,
     // Opened straight from a link, a page has nothing to go back to, so it leads to Home instead.
     headerLeft: canGoBack ? undefined : () => <ToHome />,
   });
@@ -67,9 +67,13 @@ function Screens() {
         contentStyle: { backgroundColor: color.surface },
       }}>
       <Stack.Protected guard={api !== null}>
-        <Stack.Screen name="index" options={{ title: 'Home' }} />
+        <Stack.Screen name="(tabs)" options={{ title: 'Home', headerShown: false }} />
         <Stack.Screen name="group/[id]" options={page('Group')} />
         <Stack.Screen name="event/[id]" options={page('Event')} />
+        <Stack.Screen name="topic/[id]" options={read('Topic')} />
+        <Stack.Screen name="new/topic" options={read('New topic')} />
+        <Stack.Screen name="new/event" options={read('New event')} />
+        <Stack.Screen name="new/group" options={read('New group')} />
       </Stack.Protected>
       <Stack.Protected guard={api === null}>
         <Stack.Screen name="sign-in" options={{ title: 'Sign in', headerShown: false }} />

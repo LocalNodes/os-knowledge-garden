@@ -1,8 +1,11 @@
 # LocalNodes phone app
 
-The iPhone and Android app, built with Expo. This first version has four screens (sign in, home, a group, an
-event with sign-up). It opens a made-up community that talks to no server, or a real one that has the
-`localnodes_app_sign_in` module on. No live site has it on by default.
+The iPhone and Android app, built with Expo. After signing in there are four tabs: Home (what is next, and what is new),
+Find (groups, events and topics), New (start one of those) and You (your groups, and signing out). Groups, events and
+topics have pages of their own.
+
+It opens a made-up community that talks to no server, or a real one that has the `localnodes_app_sign_in` module on. No
+live site has it on by default.
 
 Types, rules and the client come from [`frontend/shared`](../shared), imported through `src/api/index.ts`. Screens are
 the app's own; the website has separate ones.
@@ -37,6 +40,9 @@ someone who just joined, it takes a build of our own.
 | `src/oauth.ts` | The sign-in requests, and `Keeper`, which adds the token to each request and renews it |
 | `src/phone.ts` | What sign-in needs from the phone: the browser sheet, random numbers and the network |
 | `src/use-load.ts` | Loading, refreshing and errors for every screen |
+| `src/use-pages.ts` | The same for long lists, which arrive in parts |
+| `src/drafts.ts` | What someone is writing, kept until it is sent, with the id that stops it being made twice |
+| `src/ui/new-screen.tsx`, `fields.tsx` | The frame and the fields of the forms |
 | `src/ui/ring.tsx` | The ring of people around an event or in a group. Who sits where is in `frontend/shared` |
 | `src/ui/travel.tsx` | The ring's trip from a list to the page it opens, and what the list already knew while the page loads |
 | `src/ui/motion.tsx`, `flight.tsx` | Motion, and the circle that joins the ring at sign-up. Off when the phone asks for less motion |
