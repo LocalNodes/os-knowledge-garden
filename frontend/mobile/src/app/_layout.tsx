@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { SessionProvider, useSession } from '@/session';
 import { MotionProvider } from '@/ui/motion';
 import { color, font, stage } from '@/ui/theme';
+import { TravelProvider } from '@/ui/travel';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -18,7 +19,9 @@ export default function RootLayout() {
     <SessionProvider>
       <StatusBar style="light" />
       <MotionProvider>
-        <Screens />
+        <TravelProvider>
+          <Screens />
+        </TravelProvider>
       </MotionProvider>
     </SessionProvider>
   );
@@ -47,8 +50,9 @@ function Screens() {
       }}>
       <Stack.Protected guard={api !== null}>
         <Stack.Screen name="index" options={{ title: 'Home' }} />
-        <Stack.Screen name="group/[id]" options={{ title: 'Group' }} />
-        <Stack.Screen name="event/[id]" options={{ title: 'Event' }} />
+        {/* These fade in, so that the ring that was pressed is the thing that moves. */}
+        <Stack.Screen name="group/[id]" options={{ title: 'Group', animation: 'fade' }} />
+        <Stack.Screen name="event/[id]" options={{ title: 'Event', animation: 'fade' }} />
       </Stack.Protected>
       <Stack.Protected guard={api === null}>
         <Stack.Screen name="sign-in" options={{ title: 'Sign in', headerShown: false }} />

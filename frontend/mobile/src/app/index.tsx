@@ -2,12 +2,13 @@ import { Link, Stack } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
-import { eventSeats, memberSeats, type EventSummary } from '@/api';
-import { loadProblem, members, standing } from '@/messages';
+import { eventSeats, type EventSummary } from '@/api';
+import { loadProblem, standing } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { Button, EventRow, Loading, Notice, Problem, Row, StageScreen, Type, useWide } from '@/ui/components';
+import { Button, EventRow, GroupRow, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
 import { Ring } from '@/ui/ring';
 import { color, font, radius, space, stage } from '@/ui/theme';
+import { useDeparture } from '@/ui/travel';
 import { useLoad } from '@/use-load';
 import { formatStart, startDay } from '@/when';
 
@@ -67,10 +68,7 @@ export default function Home() {
           groups.map((group, index) => (
             <View key={group.id} style={index > 0 && styles.divided}>
               <Link href={{ pathname: '/group/[id]', params: { id: group.id } }} asChild>
-                <Row title={group.title} ring={<Ring size={64} seats={memberSeats(group.memberCount)} />}>
-                  <Type tone="small">{group.summary}</Type>
-                  <Type tone="small">{members(group)}</Type>
-                </Row>
+                <GroupRow group={group} />
               </Link>
             </View>
           ))
@@ -86,11 +84,22 @@ export default function Home() {
   );
 }
 
-function NextUp({ event, ...props }: Omit<PressableProps, 'children'> & { event: EventSummary }) {
+function NextUp({ event, onPress, ...props }: Omit<PressableProps, 'children'> & { event: EventSummary }) {
   const wide = useWide();
+  const look = { seats: eventSeats(event), label: startDay(event), size: wide ? 300 : 136, onStage: true };
+  const { ring, leave } = useDeparture(event, look);
   return (
-    <Pressable role="link" {...props} style={({ pressed }) => [styles.next, wide && styles.nextWide, pressed && styles.nextPressed]}>
-      <Ring opens onStage size={wide ? 300 : 136} seats={eventSeats(event)} label={startDay(event)} />
+    <Pressable
+      role="link"
+      {...props}
+      onPress={(press) => {
+        leave();
+        onPress?.(press);
+      }}
+      style={({ pressed }) => [styles.next, wide && styles.nextWide, pressed && styles.nextPressed]}>
+      <View ref={ring} collapsable={false}>
+        <Ring opens {...look} />
+      </View>
       <View style={wide ? { alignSelf: 'stretch' } : { flex: 1 }}>
         <Type tone="small" style={{ color: stage['text-muted'] }}>
           {event.signup.state === 'going' ? 'Your next event' : 'Next event'}

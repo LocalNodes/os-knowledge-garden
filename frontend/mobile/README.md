@@ -24,6 +24,7 @@ npm run bundle     # builds the iPhone and Android JavaScript, not an installabl
 | `src/connect.ts` | How a person signs in and where data comes from. The only file real sign-in has to replace |
 | `src/use-load.ts` | Loading, refreshing and errors for every screen |
 | `src/ui/ring.tsx` | The ring of people around an event or in a group. Who sits where is in `frontend/shared` |
+| `src/ui/travel.tsx` | The ring's trip from a list to the page it opens, and what the list already knew while the page loads |
 | `src/ui/motion.tsx`, `flight.tsx` | Motion, and the circle that joins the ring at sign-up. Off when the phone asks for less motion |
 | `src/ui/theme.ts` | Colours and sizes, checked against the LocalNodes token source by a test |
 | `SIGN-IN.md` | The design for real sign-in, not built yet |
@@ -35,7 +36,7 @@ It is called Joined up: people gathered around one thing, drawn from the LocalNo
 - The ring is for people around one thing: an event, a group, later a decision or an approval. Feeds, documents,
   lists and forms stay plain.
 - A ring always shows real numbers, and the words beside it say the same, because screen readers skip the ring.
-- One ring opens per screen. The only other big motion is the sign-up.
+- One ring opens per screen. A ring you press travels to its page instead. The only other big motion is the sign-up.
 - From 900 points wide the teal stage stands beside the content.
 
 ## Not decided yet

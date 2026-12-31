@@ -2,14 +2,14 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View, type ScrollView } from 'react-native';
 
-import { eventSeats, seatAt, signupAction, type Event } from '@/api';
+import { eventSeats, seatAt, signupAction, type Event, type EventSummary } from '@/api';
 import { attendance, loadProblem, signUpProblem } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
+import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
 import { Flight, type Point } from '@/ui/flight';
 import { Appear, useMotion } from '@/ui/motion';
-import { Ring } from '@/ui/ring';
 import { space, stage } from '@/ui/theme';
+import { Destination, useSeen } from '@/ui/travel';
 import { toApiError, useLoad } from '@/use-load';
 import { formatWhen, startDay } from '@/when';
 
@@ -17,7 +17,10 @@ export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();
   const { site, signOut } = useSession();
-  const { data: event, error, refreshing, refresh, replace } = useLoad(useCallback(() => api.event(id), [api, id]));
+  const { data: loaded, error, refreshing, refresh, replace } = useLoad(useCallback(() => api.event(id), [api, id]));
+  // What the list knew fills the page until the rest is here.
+  const seen = useSeen<EventSummary>(id);
+  const event = loaded ?? (error ? null : seen);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -45,7 +48,9 @@ export default function EventScreen() {
     const above = wide ? 0 : scrolled.current;
     root.current?.measureInWindow((x, y) => void (at.root = { x, y }));
     ring.current?.measureInWindow((x, y) => void (at.ring = { x, y: y + above }));
-    button.current?.measureInWindow((x, y, width, height) => void (at.button = { x: x + width / 2, y: y + height / 2 }));
+    button.current?.measureInWindow(
+      (x, y, width, height) => void (at.button = { x: x + width / 2, y: y + height / 2 }),
+    );
     if (!wide) scroller.current?.scrollTo({ y: 0, animated: true });
     return at;
   };
@@ -99,7 +104,14 @@ export default function EventScreen() {
         stage={
           <View style={styles.stage}>
             <View ref={ring} collapsable={false}>
-              <Ring opens onStage size={ringSize} seats={eventSeats(event)} label={startDay(event)} arriving={flight !== null} />
+              <Destination
+                id={id}
+                onStage
+                size={ringSize}
+                seats={eventSeats(event)}
+                label={startDay(event)}
+                arriving={flight !== null}
+              />
             </View>
             <Type tone="display" style={[styles.centred, { color: stage.text }]}>
               {event.title}
@@ -112,18 +124,20 @@ export default function EventScreen() {
           </View>
         }
         footer={
-          <>
-            {problem ? <Notice tone="danger">{problem}</Notice> : null}
-            <View ref={button} collapsable={false} style={{ gap: space.sm }}>
-              <SignUp
-                event={event}
-                site={site}
-                busy={busy}
-                onSignUp={() => change(signUp)}
-                onCancel={() => change(() => api.cancelSignUp(id))}
-              />
-            </View>
-          </>
+          loaded ? (
+            <>
+              {problem ? <Notice tone="danger">{problem}</Notice> : null}
+              <View ref={button} collapsable={false} style={{ gap: space.sm }}>
+                <SignUp
+                  event={loaded}
+                  site={site}
+                  busy={busy}
+                  onSignUp={() => change(signUp)}
+                  onCancel={() => change(() => api.cancelSignUp(id))}
+                />
+              </View>
+            </>
+          ) : null
         }>
         {/* The name is on the stage already; the header keeps only the way back. */}
         <Stack.Screen options={{ title: event.title, headerTitle: '' }} />
@@ -133,7 +147,7 @@ export default function EventScreen() {
           {event.location ? <Fact icon="place">{event.location}</Fact> : null}
           {going ? <Fact icon="people">{going}</Fact> : null}
         </View>
-        <Type>{event.description}</Type>
+        {loaded ? <Type>{loaded.description}</Type> : <Waiting label="Loading this event" />}
       </StageScreen>
       {flight ? <Flight {...flight} across={ringSize * 0.13} onLanded={land} /> : null}
     </View>

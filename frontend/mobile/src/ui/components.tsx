@@ -1,4 +1,11 @@
-import type { ComponentProps, ComponentRef, PropsWithChildren, ReactNode, Ref } from 'react';
+import {
+  useRef,
+  type ComponentProps,
+  type ComponentRef,
+  type PropsWithChildren,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,13 +20,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { eventSeats, type EventSummary } from '@/api';
-import { standing } from '@/messages';
+import { eventSeats, memberSeats, type EventSummary, type GroupSummary } from '@/api';
+import { members, standing } from '@/messages';
 import { formatStart, startDay } from '@/when';
 
 import { Icon } from './icon';
 import { Ring } from './ring';
 import { color, font, radius, size, space, stage, touchTarget } from './theme';
+import { ContentContext, useDeparture } from './travel';
 
 type Tone = 'body' | 'muted' | 'small' | 'label' | 'heading' | 'display';
 
@@ -57,6 +65,7 @@ export function StageScreen({
 }>) {
   const insets = useSafeAreaInsets();
   const wide = useWide();
+  const content = useRef<ComponentRef<typeof View>>(null);
   const top = topInset ? insets.top : 0;
   const field = (
     <View style={[styles.stage, { paddingTop: top + space.md }, wide && styles.stageWide]}>
@@ -73,7 +82,11 @@ export function StageScreen({
         contentContainerStyle={{ flexGrow: 1 }}
         refreshControl={
           onRefresh ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={wide ? color.primary : stage.text} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={wide ? color.primary : stage.text}
+            />
           ) : undefined
         }>
         {wide ? null : (
@@ -101,22 +114,49 @@ export function StageScreen({
       ) : null}
     </View>
   );
-  if (!wide) return page;
   return (
-    <View style={styles.sideBySide}>
-      <ScrollView style={styles.side} contentContainerStyle={{ flexGrow: 1 }}>
-        {field}
-      </ScrollView>
-      {page}
-    </View>
+    <ContentContext value={content}>
+      <View ref={content} collapsable={false} style={wide ? styles.sideBySide : styles.screen}>
+        {wide ? (
+          <ScrollView style={styles.side} contentContainerStyle={{ flexGrow: 1 }}>
+            {field}
+          </ScrollView>
+        ) : null}
+        {page}
+      </View>
+    </ContentContext>
   );
 }
 
-/** A list row: a small ring, a title and a line or two. */
-export function Row({ ring, title, children, ...props }: PressableProps & { ring: ReactNode; title: string; children: ReactNode }) {
+/** A list row that opens an event or a group: its small ring, a title and a line or two. The ring travels to the page. */
+function Row({
+  item,
+  seats,
+  label,
+  title,
+  children,
+  onPress,
+  ...props
+}: PressableProps &
+  Pick<ComponentProps<typeof Ring>, 'seats' | 'label'> & {
+    item: EventSummary | GroupSummary;
+    title: string;
+    children: ReactNode;
+  }) {
+  const look = { seats, label, size: 64 };
+  const { ring, leave } = useDeparture(item, look);
   return (
-    <Pressable role="link" {...props} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
-      {ring}
+    <Pressable
+      role="link"
+      {...props}
+      onPress={(event) => {
+        leave();
+        onPress?.(event);
+      }}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+      <View ref={ring} collapsable={false}>
+        <Ring {...look} />
+      </View>
       <View style={{ flex: 1 }}>
         <Type style={styles.rowTitle}>{title}</Type>
         {children}
@@ -128,7 +168,7 @@ export function Row({ ring, title, children, ...props }: PressableProps & { ring
 export function EventRow({ event, ...props }: Omit<PressableProps, 'children'> & { event: EventSummary }) {
   const going = event.signup.state === 'going';
   return (
-    <Row {...props} title={event.title} ring={<Ring size={64} seats={eventSeats(event)} label={startDay(event)} />}>
+    <Row {...props} item={event} title={event.title} seats={eventSeats(event)} label={startDay(event)}>
       <Type tone="small">{formatStart(event)}</Type>
       <View style={styles.standing}>
         {going ? <Icon name="check" size={18} color={color.link} /> : null}
@@ -136,6 +176,15 @@ export function EventRow({ event, ...props }: Omit<PressableProps, 'children'> &
           {standing(event)}
         </Type>
       </View>
+    </Row>
+  );
+}
+
+export function GroupRow({ group, ...props }: Omit<PressableProps, 'children'> & { group: GroupSummary }) {
+  return (
+    <Row {...props} item={group} title={group.title} seats={memberSeats(group.memberCount)}>
+      <Type tone="small">{group.summary}</Type>
+      <Type tone="small">{members(group)}</Type>
     </Row>
   );
 }
@@ -200,6 +249,15 @@ export function Loading({ label }: { label: string }) {
   );
 }
 
+/** For the part of a page that is still on its way. */
+export function Waiting({ label }: { label: string }) {
+  return (
+    <View style={{ paddingVertical: space.lg }} role="status" aria-label={label}>
+      <ActivityIndicator color={color.primary} />
+    </View>
+  );
+}
+
 /** A whole-screen message for when there is nothing to show. */
 export function Problem({ title, detail, onRetry }: { title: string; detail: string; onRetry?: () => void }) {
   return (
@@ -227,12 +285,26 @@ const styles = StyleSheet.create({
   stage: { backgroundColor: stage.bg, paddingHorizontal: space.md, paddingBottom: space.lg },
   stageWide: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.xl, paddingBottom: space.xl },
   stageInner: { width: '100%', maxWidth: 608, alignSelf: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 88, paddingVertical: 12, borderRadius: radius.card },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 88,
+    paddingVertical: 12,
+    borderRadius: radius.card,
+  },
   rowPressed: { backgroundColor: color.tint, transform: [{ scale: 0.98 }] },
   rowTitle: { fontFamily: font.strong, color: color['text-strong'] },
   standing: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   fact: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  content: { padding: space.md, paddingTop: space.lg, gap: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  content: {
+    padding: space.md,
+    paddingTop: space.lg,
+    gap: space.md,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+  },
   footer: {
     paddingHorizontal: space.md,
     paddingTop: space.md,

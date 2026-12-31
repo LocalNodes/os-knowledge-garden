@@ -53,6 +53,20 @@ test('signs in, signs up for an event and sees it after going back in', async ()
   expect(await screen.findByRole('button', { name: 'Sign up' })).toBeOnTheScreen();
 });
 
+test('shows what the list knew while the event loads, but no way to sign up yet', async () => {
+  const user = await open();
+  const row = await screen.findByText('Garden work day');
+  const load = api.event;
+  let finish = () => {};
+  api.event = (id) => new Promise((resolve) => (finish = () => resolve(load(id))));
+  await user.press(row);
+  expect(await screen.findByText('4 people are going. 8 places left')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Sign up' })).toBeNull();
+
+  finish();
+  expect(await screen.findByRole('button', { name: 'Sign up' })).toBeOnTheScreen();
+});
+
 test('refuses a community it cannot open and saves nothing', async () => {
   const user = await open('/', false);
   const field = await screen.findByLabelText('Community address');
