@@ -1,0 +1,31 @@
+# Reading a group fund's payments. As in localnodes_app, the controller answers
+# every refusal itself and nothing may be cached.
+localnodes_app_payments.waiting_payments:
+  path: '/api/app/v1/payments'
+  defaults:
+    _controller: '\Drupal\localnodes_app_payments\Controller\PaymentsController::waitingPayments'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app_payments.group_payments:
+  path: '/api/app/v1/groups/{uuid}/payments'
+  defaults:
+    _controller: '\Drupal\localnodes_app_payments\Controller\PaymentsController::groupPayments'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app_payments.payment:
+  path: '/api/app/v1/payments/{uuid}'
+  defaults:
+    _controller: '\Drupal\localnodes_app_payments\Controller\PaymentsController::payment'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE

@@ -31,5 +31,5 @@ The answers' shapes are in `frontend/shared/src/types.ts`.
 - `Create` and `Membership` apply the rules of Open Social's own forms and pages. A group that approves its members can't be joined here yet.
 - Open Social lets nobody answer a comment on a post, or an answer. `replyTo` is refused there with 422.
 - `EventSignup` applies the rules of Open Social's own sign-up button. Its lock covers these endpoints only: a person using the Drupal page at the same second can still take the same last place.
-- Nothing here reads or changes payments, votes or wallets. The submodule `localnodes_app_votes`, also off by default, lets the apps show votes.
+- Nothing here reads or changes payments, votes or wallets. The submodules `localnodes_app_votes` and `localnodes_app_payments`, also off by default, let the apps show votes and payments.
 - The phone app signs in through the submodule `localnodes_app_sign_in`, also off by default.

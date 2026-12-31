@@ -285,3 +285,68 @@ export interface Vote extends VoteSummary {
   /** Its page on the community site, as a path: '/group/12/votes/3'. People vote there. */
   page: string
 }
+
+/**
+ * How far a payment from a group's fund is. They go out in order, one at a time.
+ *
+ * - needs-approvals: too few approvers have approved it
+ * - waiting: approved, but an earlier one goes first
+ * - ready: approved, and next to be sent
+ * - sending: on its way
+ * - unconfirmed: it was sent, but the site couldn't confirm what came of it. Never say it failed or arrived
+ */
+export type PaymentState =
+  | 'needs-approvals'
+  | 'waiting'
+  | 'ready'
+  | 'sending'
+  | 'sent'
+  | 'failed'
+  | 'unconfirmed'
+  | 'cancelled'
+
+export interface PaymentSummary {
+  id: string
+  /** A change is about who approves, and moves no money. Other is something the site can't describe. */
+  kind: 'payment' | 'change' | 'other'
+  group: { id: string; title: string }
+  /** Null when only the group's members see the details. */
+  title: string | null
+  /** With its currency, such as '0.05 ETH'. Null when there is none, or the site can't read or show it. */
+  amount: string | null
+  /** Who gets it, by name. Null with an account: nobody in the group. Null without one: nobody, or only members see who. */
+  to: string | null
+  /** The whole address. */
+  account: string | null
+  state: PaymentState
+  approvals: number
+  /** Null when the site couldn't read it. */
+  needed: number | null
+  youApproved: boolean
+  /** What this person can do for it now. Null: nothing. */
+  yourStep: 'approve' | 'send' | null
+  /** True for test money, which is worth nothing. */
+  practice: boolean
+  createdAt: string
+}
+
+export interface Approver {
+  /** A member's name, or a short account when it is nobody in the group. */
+  name: string
+  you: boolean
+  approved: boolean
+  approvedAt: string | null
+}
+
+export interface Payment extends PaymentSummary {
+  /** Null when only the group's members see the details. */
+  author: Author
+  /** Plain text; paragraphs are separated by a blank line. Empty when there is none or it may not be shown. */
+  description: string
+  /** Everyone who may approve it. Null when only the group's members see who. */
+  approvers: Approver[] | null
+  /** A sentence from the site, such as why it can't be approved here. */
+  note: string | null
+  /** Its page on the community site, as a path. People approve and send there. */
+  page: string
+}

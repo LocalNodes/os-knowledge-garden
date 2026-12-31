@@ -5,6 +5,7 @@ import { startDay, startsShort } from '@/lib/when'
 import { EventRows, Standing } from '@/ui/events'
 import { Listed, startOf } from '@/ui/lists'
 import { Heading, SignIn } from '@/ui/parts'
+import { PaymentRows } from '@/ui/payments'
 import { Ring } from '@/ui/ring'
 import { Screen } from '@/ui/screen'
 import { VoteRows } from '@/ui/votes'
@@ -14,11 +15,11 @@ const SHOWN = 2
 
 export default async function Home({ searchParams }: PageProps<'/'>) {
   const after = startOf(await searchParams, 'feed')
-  // A site without votes, or one that can't answer, only leaves that part out.
-  const found = await load((api) => Promise.all([api.myEvents(), api.feed(after), api.openVotes().catch(() => [])]))
+  // A site without votes or payments, or one that can't answer, only leaves that part out.
+  const found = await load((api) => Promise.all([api.myEvents(), api.feed(after), api.openVotes().catch(() => []), api.waitingPayments().catch(() => [])]))
   if (!found) return <SignIn returnTo="/" />
 
-  const [events, feed, votes] = found
+  const [events, feed, votes, payments] = found
   const waiting = votes.filter((vote) => vote.needsVote)
   // Your own next event leads; without one, the community's.
   const next = events.find((event) => event.signup.state === 'going') ?? events[0]
@@ -39,6 +40,12 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
         <section>
           <h2>Waiting for your vote</h2>
           <VoteRows votes={waiting} />
+        </section>
+      )}
+      {payments.length > 0 && (
+        <section>
+          <h2>Payments waiting for you</h2>
+          <PaymentRows payments={payments} />
         </section>
       )}
       {rest.length > 0 && (

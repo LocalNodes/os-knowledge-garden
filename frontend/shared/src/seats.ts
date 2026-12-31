@@ -1,4 +1,4 @@
-import type { Choice, EventSummary, VoteSummary } from './types'
+import type { Choice, EventSummary, PaymentSummary, VoteSummary } from './types'
 
 /** A place in a ring: someone else's, the person's own, or one still open. */
 export type Seat = 'taken' | 'you' | 'open'
@@ -21,6 +21,12 @@ export function eventSeats({ attendeeCount, spotsLeft, signup }: Pick<EventSumma
   if (attendeeCount === null) return going ? ['you'] : []
   const people = Math.max(attendeeCount, going ? 1 : 0)
   return fill(people, people + Math.max(spotsLeft ?? 0, 0), going)
+}
+
+/** The approvals a payment has, with an open place for each one still needed. */
+export function approvalSeats({ approvals, needed, youApproved }: Pick<PaymentSummary, 'approvals' | 'needed' | 'youApproved'>): Seat[] {
+  const given = Math.max(approvals, youApproved ? 1 : 0)
+  return fill(given, Math.max(needed ?? 0, given), youApproved)
 }
 
 const CHOICES = ['for', 'against', 'abstain'] as const

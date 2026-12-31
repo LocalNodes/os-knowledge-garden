@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, createClient, eventSeats, madeUpApi, memberSeats, seatAt, voteSeats, signupAction, spotsLeft, type Choice, type HttpResponse, type SignupState } from '../src/index'
+import { ApiError, approvalSeats, createClient, eventSeats, madeUpApi, memberSeats, seatAt, voteSeats, signupAction, spotsLeft, type Choice, type HttpResponse, type SignupState } from '../src/index'
 
 const answer = (status: number, body: unknown = {}): HttpResponse => ({
   ok: status < 300,
@@ -179,6 +179,18 @@ describe('the made-up community', () => {
     await expect(api.createTopic({ ...topic, id: ID.replace('9d', '9e'), title: ' ' })).rejects.toMatchObject({ field: 'title' })
   })
 
+  it('lists what waits for you to approve, and keeps the details from outsiders', async () => {
+    const api = madeUpApi()
+    const [first] = await api.waitingPayments()
+    expect(first).toMatchObject({ yourStep: 'approve', approvals: 2, needed: 3 })
+    const { items } = await api.groupPayments(first!.group.id)
+    expect(items.map(({ state }) => state)).toEqual(['needs-approvals', 'waiting', 'needs-approvals', 'unconfirmed', 'sent'])
+    expect((await api.payment(first!.id)).approvers!.filter(({ approved }) => approved)).toHaveLength(2)
+    await api.leaveGroup(first!.group.id)
+    expect(await api.waitingPayments()).toEqual([])
+    expect(await api.payment(first!.id)).toMatchObject({ title: null, amount: null, account: null, approvers: null, yourStep: null })
+  })
+
   it('lists the open votes and keeps from outsiders who gets paid', async () => {
     const api = madeUpApi()
     const open = await api.openVotes()
@@ -229,6 +241,12 @@ describe('the ring of people', () => {
     voteSeats({ results: { for: yes, against: no, abstain, needed, asOf: '' }, yourVote })
       .map((seat) => ({ for: '+', against: '-', abstain: '0', open: '.', 'your-for': 'F', 'your-against': 'A', 'your-abstain': 'N' })[seat])
       .join('')
+
+  it('a payment shows its approvals and the ones still needed', () => {
+    expect(approvalSeats({ approvals: 2, needed: 3, youApproved: true })).toEqual(['taken', 'you', 'open'])
+    expect(approvalSeats({ approvals: 4, needed: 3, youApproved: false })).toEqual(['taken', 'taken', 'taken', 'taken'])
+    expect(approvalSeats({ approvals: 0, needed: null, youApproved: false })).toEqual([])
+  })
 
   it('a vote shows each choice and the places still needed', () => {
     expect(drawnVotes(4, 1, 0, 8)).toBe('++++-...')

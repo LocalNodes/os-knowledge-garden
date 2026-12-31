@@ -18,6 +18,8 @@ import type {
   Topic,
   TopicSummary,
   Visibility,
+  Payment,
+  PaymentSummary,
   Vote,
   VoteSummary,
 } from './types'
@@ -260,6 +262,76 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
     return summary
   }
 
+  const payment = (n: number, title: string, days: number, gave: string[], rest: Partial<Payment>): Payment => {
+    const approvers = [ME, BO, MINA, IDRIS].map(({ id, name }, i) => {
+      const approved = gave.includes(id)
+      return { name, you: id === ME.id, approved, approvedAt: approved ? at(days, 12 + i) : null }
+    })
+    return {
+      id: `9d1f3c44-2b1e-4c55-8a77-0d3e5f6a7b0${n}`,
+      kind: 'payment',
+      group: { id: garden.id, title: garden.title },
+      title,
+      description: '',
+      author: BO,
+      amount: null,
+      to: null,
+      account: null,
+      state: 'needs-approvals',
+      approvals: gave.length,
+      needed: 3,
+      youApproved: gave.includes(ME.id),
+      yourStep: null,
+      practice: true,
+      createdAt: at(days, 10),
+      approvers,
+      note: null,
+      // This community has no site to approve on.
+      page: '',
+      ...rest,
+    }
+  }
+  const payments: Payment[] = [
+    payment(1, 'Two loads of compost', -3, [BO.id, MINA.id], {
+      description: 'For the long bed and the two by the gate.',
+      amount: '0.03 ETH',
+      to: IDRIS.name,
+      account: account('c001'),
+      yourStep: 'approve',
+    }),
+    payment(2, 'Seeds for spring', -2, [ME.id, BO.id, IDRIS.id], {
+      author: MINA,
+      amount: '0.01 ETH',
+      to: MINA.name,
+      account: account('a001'),
+      state: 'waiting',
+      note: 'An earlier payment has to go out first.',
+    }),
+    payment(3, 'Let Noor approve payments', -1, [ME.id], { kind: 'change', author: ME }),
+    payment(4, 'New hinges for the shed', -12, [ME.id, BO.id, MINA.id], {
+      amount: '0.02 ETH',
+      account: account('b002'),
+      state: 'unconfirmed',
+      note: "The site couldn't confirm what came of this payment. Check the group's fund before paying again.",
+    }),
+    payment(5, 'A second wheelbarrow', -25, [BO.id, MINA.id, IDRIS.id], {
+      author: MINA,
+      amount: '0.04 ETH',
+      to: BO.name,
+      account: account('d003'),
+      state: 'sent',
+    }),
+  ]
+  const briefPayment = (p: Payment): PaymentSummary => {
+    const { author: _author, description: _description, approvers: _approvers, note: _note, page: _page, ...summary } = p
+    return summary
+  }
+  /** What someone outside the group sees of a payment. */
+  const outside = (p: Payment): Payment =>
+    isMine(p.group)
+      ? { ...p }
+      : { ...p, title: null, description: '', author: null, amount: null, to: null, account: null, youApproved: false, yourStep: null, approvers: null, note: null }
+
   const talk = ({ id, group }: { id: string; group: InGroup }) => ({
     commentCount: comments.get(id)?.length ?? 0,
     canComment: group === null || isMine(group),
@@ -447,6 +519,20 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
         if (isMine(v.group)) return { ...v }
         const payment = v.payment && { ...v.payment, to: null, account: null }
         return { ...v, author: null, payment, needsVote: false, standing: v.state === 'open' ? 'members-only' : 'closed' }
+      }),
+    waitingPayments: () => answer(() => payments.filter((p) => p.yourStep && isMine(p.group)).map(briefPayment)),
+    groupPayments: (id, after) =>
+      answer(() => {
+        findGroup(id)
+        const here = payments.filter((p) => p.group.id === id)
+        if (here.length === 0) throw new ApiError('not-found')
+        return part(here.map((p) => briefPayment(outside(p))), after)
+      }),
+    payment: (id) =>
+      answer(() => {
+        const p = payments.find((x) => x.id === id)
+        if (!p) throw new ApiError('not-found')
+        return outside(p)
       }),
     createOptions: () => answer(options),
     createGroup: ({ id, title, about, visibility, join }) =>

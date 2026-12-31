@@ -728,6 +728,21 @@ summary:hover {
   font-size: 0.875rem;
 }
 
+.approvals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.approvals li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ln-space-xs) var(--ln-space-md);
+  padding-block: var(--ln-space-sm);
+  border-block-end: 1px solid var(--ln-color-tint-line);
+}
+
 .tally {
   display: grid;
   gap: var(--ln-space-md);
