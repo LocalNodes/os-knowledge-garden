@@ -1,0 +1,9 @@
+name: 'LocalNodes App: phone sign-in'
+type: module
+description: 'Lets the phone app sign a person in, for the app''s own endpoints only. Off by default.'
+core_version_requirement: ^10 || ^11
+package: 'LocalNodes'
+dependencies:
+  - consumers:consumers
+  - localnodes_app:localnodes_app
+  - simple_oauth:simple_oauth

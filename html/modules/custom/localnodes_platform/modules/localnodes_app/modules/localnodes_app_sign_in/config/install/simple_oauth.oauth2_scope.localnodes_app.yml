@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies: {  }
+id: localnodes_app
+name: localnodes_app
+description: 'Use the LocalNodes phone app'
+grant_types:
+  authorization_code:
+    status: true
+    description: 'See your groups and their events, and sign you up for events or cancel. It cannot vote, make payments or open other pages.'
+  refresh_token:
+    status: true
+    description: 'Stay signed in on this phone'
+umbrella: false
+parent: null
+granularity_id: role
+granularity_configuration:
+  role: verified

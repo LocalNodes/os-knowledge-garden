@@ -1,0 +1,6 @@
+services:
+  localnodes_app_sign_in.token_limit:
+    class: Drupal\localnodes_app_sign_in\EventSubscriber\TokenLimit
+    arguments: ['@current_user', '@current_route_match']
+    tags:
+      - { name: event_subscriber }
