@@ -1,11 +1,24 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View, type ScrollView } from 'react-native';
 
 import { eventSeats, seatAt, signupAction, type Event } from '@/api';
 import { attendance, loadProblem, signUpProblem } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
+import { Comments } from '@/ui/comments';
+import {
+  Button,
+  Fact,
+  LinkRow,
+  Loading,
+  Notice,
+  Problem,
+  StageScreen,
+  Type,
+  Waiting,
+  Where,
+  useWide,
+} from '@/ui/components';
 import { Flight, type Point } from '@/ui/flight';
 import { Appear, useMotion } from '@/ui/motion';
 import { space, stage } from '@/ui/theme';
@@ -116,11 +129,7 @@ export default function EventScreen() {
             <Type tone="display" style={[styles.centred, { color: stage.text }]}>
               {event.title}
             </Type>
-            {event.group ? (
-              <Type tone="small" style={[styles.centred, { color: stage['text-muted'] }]}>
-                {event.group.title}
-              </Type>
-            ) : null}
+            {event.group ? <Where what="" group={event.group} onStage /> : null}
           </View>
         }
         footer={
@@ -147,7 +156,15 @@ export default function EventScreen() {
           {event.location ? <Fact icon="place">{event.location}</Fact> : null}
           {going ? <Fact icon="people">{going}</Fact> : null}
         </View>
-        {loaded ? <Type>{loaded.description}</Type> : <Waiting label="Loading this event" />}
+        {loaded ? (
+          <>
+            <Type>{loaded.description}</Type>
+            {/* A site that has no comments here yet doesn't say whether one may. */}
+            {loaded.canComment === undefined ? null : <Comments on="events" id={id} canComment={loaded.canComment} />}
+          </>
+        ) : (
+          <Waiting label="Loading this event" />
+        )}
       </StageScreen>
       {flight ? <Flight {...flight} across={ringSize * 0.13} onLanded={land} /> : null}
     </View>
@@ -190,9 +207,14 @@ function SignUp({
       return <Notice>An organizer confirms each place. Ask for yours on {site}.</Notice>;
     case 'members-only':
       return (
-        <Notice>
-          Only members of {event.group?.title ?? "this event's group"} can sign up. You can join on {site}.
-        </Notice>
+        <>
+          <Notice>Only members of {event.group?.title ?? "this event's group"} can sign up.</Notice>
+          {event.group ? (
+            <Link href={{ pathname: '/group/[id]', params: { id: event.group.id } }} asChild>
+              <LinkRow title="See the group" />
+            </Link>
+          ) : null}
+        </>
       );
     case 'open':
     case 'closed':

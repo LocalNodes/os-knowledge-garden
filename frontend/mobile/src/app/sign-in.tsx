@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 
-import { UnknownCommunity } from '@/connect';
+import { lastSite } from '@/connect';
+import { signInProblem } from '@/messages';
+import { REDIRECT } from '@/oauth';
 import { useSession } from '@/session';
 import { parseSiteAddress, SAMPLE_SITE } from '@/site-address';
 import { Button, Notice, StageScreen, Type } from '@/ui/components';
@@ -9,27 +12,44 @@ import { Ring } from '@/ui/ring';
 import { color, font, radius, size, space, stage, touchTarget } from '@/ui/theme';
 
 export default function SignIn() {
-  const { signIn } = useSession();
-  const [address, setAddress] = useState(SAMPLE_SITE);
+  const { signIn, finish } = useSession();
+  // Someone who joined through their email comes back here from the phone's own browser.
+  const { state, code, error } = useLocalSearchParams<{ state?: string; code?: string; error?: string }>();
+  const [address, setAddress] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [unfinished, setUnfinished] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    // Whatever the person typed meanwhile stays.
+    void lastSite().then((site) => setAddress((typed) => typed ?? site ?? SAMPLE_SITE));
+  }, []);
+
+  useEffect(() => {
+    if (!state) return;
+    const answer = new URLSearchParams({ state, ...(code ? { code } : null), ...(error ? { error } : null) });
+    // Used once; the address must not be tried again when this screen returns.
+    router.setParams({ state: undefined, code: undefined, error: undefined });
+    setBusy(true);
+    finish(`${REDIRECT}?${answer}`)
+      .catch((thrown) => setProblem(signInProblem(thrown)))
+      .finally(() => setBusy(false));
+  }, [state, code, error, finish]);
+
   const submit = async () => {
-    const site = parseSiteAddress(address);
+    const site = parseSiteAddress(address ?? '');
     if (!site) {
       setProblem(`Enter your community's web address, such as ${SAMPLE_SITE}.`);
       return;
     }
     setProblem(null);
+    setUnfinished(false);
     setBusy(true);
     try {
-      await signIn(site);
-    } catch (error) {
-      setProblem(
-        error instanceof UnknownCommunity
-          ? `This early version only opens the sample community, ${SAMPLE_SITE}.`
-          : "We couldn't sign you in. Nothing was saved.",
-      );
+      setUnfinished(!(await signIn(site)));
+    } catch (thrown) {
+      setProblem(signInProblem(thrown, site));
+    } finally {
       setBusy(false);
     }
   };
@@ -54,7 +74,7 @@ export default function SignIn() {
           <TextInput
             aria-label="Community address"
             aria-labelledby="address-label"
-            value={address}
+            value={address ?? ''}
             onChangeText={setAddress}
             onSubmitEditing={submit}
             autoCapitalize="none"
@@ -66,7 +86,14 @@ export default function SignIn() {
         </View>
         {problem ? <Notice tone="danger">{problem}</Notice> : null}
         <Button label="Sign in" busy={busy} onPress={submit} />
-        <Notice>This early version shows a made-up community. No account is needed, and nothing you do is sent anywhere.</Notice>
+        {unfinished ? (
+          <Notice>Sign-in isn&apos;t finished. If you just joined, press Sign in again to go on.</Notice>
+        ) : (
+          <Notice>
+            {SAMPLE_SITE} is a made-up community to look around in. No account is needed, and nothing you do there is
+            sent anywhere.
+          </Notice>
+        )}
       </StageScreen>
     </KeyboardAvoidingView>
   );

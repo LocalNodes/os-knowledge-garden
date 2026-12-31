@@ -1,4 +1,15 @@
-import type { ApiError, EventSummary, GroupSummary, Visibility } from '@/api';
+import {
+  ApiError,
+  type Author,
+  type EventSummary,
+  type FeedItem,
+  type GroupSummary,
+  type JoinMethod,
+  type Visibility,
+} from '@/api';
+import { StaleSignIn } from '@/connect';
+import { Declined, NoAppSignIn } from '@/oauth';
+import { ago } from '@/when';
 
 export function loadProblem(error: ApiError, thing: string): { title: string; detail: string; canRetry: boolean } {
   switch (error.kind) {
@@ -11,6 +22,18 @@ export function loadProblem(error: ApiError, thing: string): { title: string; de
     default:
       return { title: 'Something went wrong', detail: `We couldn't load ${thing}.`, canRetry: true };
   }
+}
+
+export function signInProblem(error: unknown, site = 'your community'): string {
+  if (error instanceof NoAppSignIn)
+    return `${site} doesn't offer sign-in from this app. You can still use it in your browser.`;
+  if (error instanceof Declined) return "You didn't allow the app to sign you in. Press Sign in to try again.";
+  if (error instanceof StaleSignIn)
+    return 'That sign-in took too long or was already used. Press Sign in to start again.';
+  if (error instanceof ApiError && error.kind === 'offline') {
+    return `We couldn't reach ${site}. Check the address and your connection.`;
+  }
+  return "We couldn't sign you in. Nothing was saved.";
 }
 
 export function signUpProblem(error: ApiError): string {
@@ -39,10 +62,23 @@ export function members({ memberCount }: GroupSummary): string {
 }
 
 /** Who is going and what room is left, or null when the site tells neither. */
-export function attendance({ attendeeCount, spotsLeft }: Pick<EventSummary, 'attendeeCount' | 'spotsLeft'>): string | null {
-  const places = spotsLeft === null ? null : spotsLeft <= 0 ? 'No places left' : `${spotsLeft === 1 ? '1 place' : `${spotsLeft} places`} left`;
+export function attendance({
+  attendeeCount,
+  spotsLeft,
+}: Pick<EventSummary, 'attendeeCount' | 'spotsLeft'>): string | null {
+  const places =
+    spotsLeft === null
+      ? null
+      : spotsLeft <= 0
+        ? 'No places left'
+        : `${spotsLeft === 1 ? '1 place' : `${spotsLeft} places`} left`;
   if (attendeeCount === null) return places;
-  const going = attendeeCount === 1 ? '1 person is going' : `${attendeeCount} people are going`;
+  const going =
+    attendeeCount === 0
+      ? 'Nobody has signed up yet'
+      : attendeeCount === 1
+        ? '1 person is going'
+        : `${attendeeCount} people are going`;
   return places ? `${going}. ${places}` : going;
 }
 
@@ -60,6 +96,80 @@ export function standing(event: EventSummary): string {
     case 'members-only':
       return 'For group members';
     case 'open':
-      return attendance({ attendeeCount: event.spotsLeft === null ? event.attendeeCount : null, spotsLeft: event.spotsLeft }) ?? 'Open';
+      return (
+        attendance({
+          attendeeCount: event.spotsLeft === null ? event.attendeeCount : null,
+          spotsLeft: event.spotsLeft,
+        }) ?? 'Open'
+      );
+  }
+}
+
+export const audience: Record<Visibility, string> = {
+  public: 'Anyone',
+  community: 'Community members',
+  members: 'Only members of the group',
+};
+
+export const joining: Record<JoinMethod, string> = {
+  open: 'Anyone who can see it joins at once',
+  'request-only': 'People ask, and an organizer lets them in',
+  closed: 'Only people you invite',
+};
+
+/** What the person chose if it is allowed here. Otherwise the community, before anything wider. */
+export function firstVisibility(allowed: Visibility[], wanted: Visibility): Visibility {
+  if (allowed.includes(wanted)) return wanted;
+  return (['community', 'members', 'public'] as const).find((one) => allowed.includes(one)) ?? wanted;
+}
+
+/** Who wrote something and when, such as 'Bo Lindqvist, 2 hours ago'. */
+export function byline(author: Author, at: string): string {
+  return [author?.name, ago(at)].filter(Boolean).join(', ');
+}
+
+/** What something in the feed is, for the line above it. */
+export function kindOf(item: FeedItem): string {
+  switch (item.kind) {
+    case 'event':
+      return 'New event';
+    case 'topic':
+      return item.topic.type ?? 'Topic';
+    case 'post':
+      return 'Post';
+  }
+}
+
+/** How much was said about something, or nothing when nobody did. */
+export function talk(count: number): string {
+  return count === 0 ? '' : count === 1 ? '1 comment' : `${count} comments`;
+}
+
+export function createProblem(error: ApiError): string {
+  switch (error.kind) {
+    case 'invalid':
+      // The site may send its own sentence. Without one the message is only the kind.
+      return error.message === error.kind ? "The community didn't accept this. Check it and try again." : error.message;
+    case 'offline':
+      return "The connection dropped. What you wrote is still here. Press the button again once you're back online. It won't be added twice.";
+    case 'not-allowed':
+    case 'not-found':
+    case 'conflict':
+      return "You can't add this here.";
+    default:
+      return "That didn't work. What you wrote is still here, so you can try again. It won't be added twice.";
+  }
+}
+
+export function membershipProblem(error: ApiError): string {
+  switch (error.kind) {
+    case 'conflict':
+      return 'This group changed while you were looking. Here is how it is now.';
+    case 'offline':
+      return "The connection dropped. Once you're back online, check whether it worked before you press again.";
+    case 'not-allowed':
+      return "You can't do that in this group.";
+    default:
+      return "That didn't work. Check below before you press again.";
   }
 }

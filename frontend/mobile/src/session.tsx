@@ -1,17 +1,18 @@
-import { createContext, use, useCallback, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import { AppState } from 'react-native';
 
 import type { CommunityApi } from '@/api';
-import { openApi, parseSavedSession, signInTo, type SavedSession } from '@/connect';
-import { storage } from '@/storage';
-
-const KEY = 'localnodes.session';
+import { endWaiting, finishSignIn, forget, restore, signInTo, type Connection } from '@/connect';
 
 interface SessionState {
   /** True until the phone's saved session has been read. */
   loading: boolean;
   site: string | null;
   api: CommunityApi | null;
-  signIn: (site: string) => Promise<void>;
+  /** False when the person closed the site's page before the end. */
+  signIn: (site: string) => Promise<boolean>;
+  /** Goes on with a sign-in that came back to the app as a link. */
+  finish: (url: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -32,35 +33,47 @@ export function useCommunityApi(): CommunityApi {
 
 export function SessionProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(true);
-  const [saved, setSaved] = useState<SavedSession | null>(null);
+  const [connection, setConnection] = useState<Connection | null>(null);
+  const leaving = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
-    storage
-      .get(KEY)
-      .then((text) => setSaved(parseSavedSession(text)))
+    restore()
+      .then(setConnection)
       // An unreadable keychain means signing in again, not a stuck launch.
-      .catch(() => setSaved(null))
+      .catch(() => setConnection(null))
       .finally(() => setLoading(false));
+    void endWaiting();
+    // Someone who signed out offline is signed out on the site once the phone is back.
+    const watch = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void endWaiting();
+    });
+    return () => watch.remove();
   }, []);
 
   const signIn = useCallback(async (site: string) => {
-    const session = await signInTo(site);
-    await storage.set(KEY, JSON.stringify(session));
-    setSaved(session);
+    // Signing out clears the phone last, and must not clear the new session.
+    await leaving.current;
+    const next = await signInTo(site);
+    if (next) setConnection(next);
+    return next !== null;
   }, []);
 
-  const signOut = useCallback(async () => {
-    try {
-      await storage.remove(KEY);
-    } finally {
-      setSaved(null);
+  const finish = useCallback(async (url: string) => {
+    await leaving.current;
+    setConnection(await finishSignIn(url));
+  }, []);
+
+  const signOut = useCallback(() => {
+    if (connection) {
+      setConnection(null);
+      leaving.current = forget(connection);
     }
-  }, []);
+    return leaving.current;
+  }, [connection]);
 
-  const api = useMemo(() => (saved ? openApi(saved) : null), [saved]);
   const value = useMemo(
-    () => ({ loading, site: saved?.site ?? null, api, signIn, signOut }),
-    [loading, saved, api, signIn, signOut],
+    () => ({ loading, site: connection?.site ?? null, api: connection?.api ?? null, signIn, finish, signOut }),
+    [loading, connection, signIn, finish, signOut],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }
