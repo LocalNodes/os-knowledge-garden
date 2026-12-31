@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+import { sessionCookie, siteFetch } from '@/lib/site-fetch'
+import { startDay, startsShort, when } from '@/lib/when'
+import { attendance, standing } from '@/lib/words'
+
+describe('asking the site', () => {
+  it('passes on the session cookie and no other', () => {
+    expect(sessionCookie('a=1; SSESS0af9=abc; theme=x; SESS12=de')).toBe('SSESS0af9=abc; SESS12=de')
+    expect(sessionCookie('SESSION=1; a=2')).toBeNull()
+    expect(sessionCookie(null)).toBeNull()
+  })
+
+  it('proves a change was meant, and asks for no proof to read', async () => {
+    const sent: { url: string; headers: Record<string, string>; redirect?: string }[] = []
+    const send = (async (url: string, init: RequestInit) => {
+      sent.push({ url, headers: init.headers as Record<string, string>, redirect: init.redirect })
+      return new Response(url.endsWith('/session/token') ? 'proof' : '{}')
+    }) as typeof fetch
+    const ask = siteFetch('https://site.test', 'SESS1=x', send)
+    await ask('https://site.test/a', { method: 'GET', headers: {} })
+    await ask('https://site.test/b', { method: 'PUT', headers: {} })
+    expect(sent.map(({ url }) => url)).toEqual(['https://site.test/a', 'https://site.test/session/token', 'https://site.test/b'])
+    expect(sent[0]?.headers).toEqual({ Cookie: 'SESS1=x' })
+    expect(sent[2]?.headers).toEqual({ Cookie: 'SESS1=x', 'X-CSRF-Token': 'proof' })
+    expect(sent.every(({ redirect }) => redirect === 'manual')).toBe(true)
+  })
+})
+
+describe('times', () => {
+  const event = { startsAt: '2027-01-03T18:30:00-07:00', endsAt: '2027-01-03T20:00:00-07:00', allDay: false }
+  it('shows the clock time the site sent', () => {
+    expect(when(event)).toEqual({ day: 'Sunday, January 3, 2027', hours: '6:30 PM to 8:00 PM' })
+    expect(when({ ...event, endsAt: null }).hours).toBe('6:30 PM')
+  })
+  it('names both days when they differ, and no hour for an all-day event', () => {
+    expect(when({ ...event, endsAt: '2027-01-04T01:00:00-07:00' }).hours).toBe('6:30 PM to 1:00 AM on Monday, January 4, 2027')
+    expect(when({ ...event, allDay: true })).toEqual({ day: 'Sunday, January 3, 2027', hours: '' })
+  })
+})
+
+describe('short times', () => {
+  it('uses the day the site sent, and names a far-off year', () => {
+    const now = Date.parse('2026-12-31T00:00:00Z')
+    const late = { startsAt: '2027-01-03T23:30:00-07:00', allDay: false }
+    expect(startDay(late)).toEqual({ day: '3', month: 'Jan' })
+    expect(startsShort(late, now)).toBe('Sun, Jan 3, 11:30 PM')
+    expect(startsShort({ startsAt: '2028-01-03T00:00:00-07:00', allDay: true }, now)).toBe('Mon, Jan 3, 2028')
+  })
+})
+
+describe('standing', () => {
+  it('leads with what matters to this person', () => {
+    const at = (state: 'open' | 'going', attendeeCount: number | null, spotsLeft: number | null) =>
+      standing({ signup: { state, canCancel: false }, attendeeCount, spotsLeft })
+    expect(at('going', 4, 2)).toBe("You're going")
+    expect(at('open', 4, 2)).toBe('2 places left')
+    expect(at('open', 4, null)).toBe('4 people are going')
+    expect(at('open', null, null)).toBe('Open for sign-up')
+  })
+})
+
+describe('attendance', () => {
+  it('says only what the organizer shows', () => {
+    expect(attendance({ attendeeCount: 1, spotsLeft: 0 })).toBe('1 person is going, no places left.')
+    expect(attendance({ attendeeCount: null, spotsLeft: 3 })).toBe('3 places left.')
+    expect(attendance({ attendeeCount: null, spotsLeft: null })).toBe('')
+  })
+})

@@ -16,6 +16,7 @@ export interface HttpResponse {
 }
 
 const ROOT = '/api/app/v1'
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** The client for LocalNodes' own endpoints (the localnodes_app module). */
 export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
@@ -34,16 +35,20 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
       throw new ApiError('unknown', 'The site did not answer with JSON.')
     }
   }
-  const at = (kind: string, id: string) => `/${kind}/${encodeURIComponent(id)}`
+  /** Ids come from links people open. One such as '..' would ask a different endpoint. */
+  const about = async <T>(method: string, kind: string, id: string, rest = ''): Promise<T> => {
+    if (!UUID.test(id)) throw new ApiError('not-found')
+    return call<T>(method, `/${kind}/${id}${rest}`)
+  }
 
   return {
     me: () => call('GET', '/me'),
     myGroups: () => call('GET', '/groups'),
     myEvents: () => call('GET', '/events'),
-    group: (id) => call('GET', at('groups', id)),
-    groupEvents: (id) => call('GET', `${at('groups', id)}/events`),
-    event: (id) => call('GET', at('events', id)),
-    signUp: (id) => call('PUT', `${at('events', id)}/signup`),
-    cancelSignUp: (id) => call('DELETE', `${at('events', id)}/signup`),
+    group: (id) => about('GET', 'groups', id),
+    groupEvents: (id) => about('GET', 'groups', id, '/events'),
+    event: (id) => about('GET', 'events', id),
+    signUp: (id) => about('PUT', 'events', id, '/signup'),
+    cancelSignUp: (id) => about('DELETE', 'events', id, '/signup'),
   }
 }

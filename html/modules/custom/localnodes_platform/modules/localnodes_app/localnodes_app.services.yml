@@ -1,0 +1,16 @@
+services:
+  localnodes_app.event_signup:
+    class: Drupal\localnodes_app\Event\EventSignup
+    arguments:
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@lock'
+      - '@cache_tags.invalidator'
+      - '@localnodes_platform.departed_author_access'
+      - '@?social_event_max_enroll.service'
+  localnodes_app.views:
+    class: Drupal\localnodes_app\AppViews
+    arguments:
+      - '@entity_type.manager'
+      - '@localnodes_app.event_signup'
+      - '@datetime.time'

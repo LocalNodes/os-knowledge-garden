@@ -1,6 +1,7 @@
 # Phone sign-in design
 
-Status: proposed. Nothing here is built, and no OAuth module is switched on by this change.
+Status: the site's half is built, in the module `localnodes_app_sign_in`, and is off on every site. The app's half isn't
+built yet.
 
 ## The idea
 
@@ -19,39 +20,45 @@ Why this way:
 - New sign-in methods on a site reach the app without a store release.
 - The app never sees a password or a wallet key.
 
-## What the site needs
+## What the site does
 
-Open Social already ships `drupal/simple_oauth` 6.1.4, which has these endpoints. A site would need:
+`localnodes_app_sign_in` sets up `drupal/simple_oauth` 6.1.4, which Open Social already ships. Its README has the details.
 
-- `simple_oauth` on, with a signing key pair made per site and never committed or baked into the image.
-- One consumer for the app: public (no secret, since an app can't keep one), PKCE required, redirect address
-  registered exactly.
-- One scope that reaches only the app's own endpoints (`/api/app/v1`).
-- Those endpoints accepting the token as well as the website's cookie. Tested on a throwaway site on 2026-12-31: a token
-  issued this way gives the same answers as the cookie.
-- Every other route refusing the token. `simple_oauth` doesn't do this by itself: in the same test the token also opened
-  an ordinary page. Real sign-in stays off until `localnodes_app` adds that limit.
-
-Proposed lifetimes: access token 15 minutes, refresh token 60 days, replaced at each use.
+- **Client** `localnodes_app`: public (no secret, since an app can't keep one), PKCE required, redirect address
+  `localnodes://sign-in` exactly. The person taps Allow every time, because any app can claim that address.
+- **Scope** `localnodes_app`. The token opens `/api/app/v1` and nothing else; every other page answers 403, including
+  `/oauth/userinfo`. Use `GET /api/app/v1/me` for the person.
+- **Lifetimes**: access token 15 minutes, refresh token 60 days, replaced at each use.
+- **Signing out**: `POST /api/app/v1/sign-out` with `{"refreshToken": "…"}` and no `Authorization` header. It ends both
+  tokens on that phone only, and works after the access token has expired. It answers 204, also when they had already
+  ended.
+- **Answers**: 401 means the access token is expired or ended, so refresh. 403 means not allowed, so don't.
+- A new password, a blocked account or signing out on the website ends the phone's sign-in too.
 
 Rules the app follows: HTTPS only; a fresh `state` and PKCE verifier each time, both checked on return; one refresh at
-a time, so two requests can't spend the same refresh token; tokens tied to the community that issued them; a refused
-refresh returns to the sign-in screen.
+a time, so two requests can't spend the same refresh token; any refresh in progress finishes before signing out, or the
+new pair would live on; tokens tied to the community that issued them; a refused refresh returns to the sign-in screen.
 
 **Payments and votes stay on the website.** A token must never count as the wallet proof those pages ask for.
 
 ## To settle before building
 
-1. **Coming back after sign-in.** The wallet and new-member paths have their own redirects. Each must return to
-   `/oauth/authorize`, checked on a test site for email, wallet, and a first-time member.
-2. **Signing out.** `simple_oauth` 6.1 has no route for an app to revoke its own token. Deleting it from the phone
-   isn't enough, so `localnodes_app` will get a sign-out call that revokes both tokens.
+1. **Coming back after sign-in.** Someone who already has an account should come back by themselves: the sign-in page
+   reloads and sends them on to `/oauth/authorize`. The page's side of that was tested on 2026-12-31, a real WaaP
+   sign-in was not. A first-time member goes through the email and username pages, which don't keep the return address,
+   so they would have to start again from the app. "Manager sign-in" loses it too.
+2. **Signing out while offline.** The call can't go through, and the tokens live until they expire. The app has to keep
+   the refresh token and try again.
 3. **Sign-out that can't clear the phone.** If the phone refuses to delete the saved session, the app signs out only
    until it restarts. Harmless with a made-up community; with real tokens it must be fixed first.
-4. **Redirect address.** Any app can claim `localnodes://`. PKCE stops another app from using a stolen code. A verified
-   https link is stronger, but needs a domain and the final app identity.
+4. **Redirect address.** Any app can claim `localnodes://`. PKCE stops another app from using a stolen code, and the
+   Allow step stops one from signing in unseen. A verified https link is stronger, but needs a domain and the final app
+   identity.
 5. **Store rules.** Apple requires an app that lets people create accounts to let them start deleting them in the app.
    A reviewer will also need a community to sign in to.
+
+Fine for a first version: if the answer to a refresh gets lost, the phone holds a spent refresh token and goes back to
+the sign-in screen.
 
 ## The WaaP React Native SDK
 
