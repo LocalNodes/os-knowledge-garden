@@ -1,0 +1,46 @@
+import type { ApiError, Event, GroupSummary, Visibility } from '@/api';
+
+export function loadProblem(error: ApiError, thing: string): { title: string; detail: string; canRetry: boolean } {
+  switch (error.kind) {
+    case 'offline':
+      return { title: "You're offline", detail: `Connect to the internet to see ${thing}.`, canRetry: true };
+    case 'not-found':
+      return { title: "We can't find this", detail: 'It may have been moved or deleted.', canRetry: false };
+    case 'not-allowed':
+      return { title: "You can't see this", detail: 'Only some members of the community can.', canRetry: false };
+    default:
+      return { title: 'Something went wrong', detail: `We couldn't load ${thing}.`, canRetry: true };
+  }
+}
+
+export function signUpProblem(error: ApiError): string {
+  switch (error.kind) {
+    case 'conflict':
+      return 'This event changed while you were looking. Here is how it is now.';
+    case 'offline':
+      return "You're offline, so nothing was changed.";
+    case 'not-allowed':
+      return "You can't sign up for this event.";
+    case 'not-found':
+      return 'This event is no longer here.';
+    default:
+      return "That didn't work. Check below whether you're signed up before you press again.";
+  }
+}
+
+export const visibilityLabel: Record<Visibility, string> = {
+  public: 'Anyone can see this group',
+  community: 'Community members can see this group',
+  members: 'Only group members can see this group',
+};
+
+export function members({ memberCount }: GroupSummary): string {
+  return memberCount === 1 ? '1 member' : `${memberCount} members`;
+}
+
+export function attendance({ attendeeCount, spotsLeft }: Event): string {
+  const going = attendeeCount === 1 ? '1 person is going' : `${attendeeCount} people are going`;
+  if (spotsLeft === null) return going;
+  if (spotsLeft <= 0) return `${going}. No places left`;
+  return `${going}. ${spotsLeft === 1 ? '1 place' : `${spotsLeft} places`} left`;
+}
