@@ -12,6 +12,7 @@ use Drupal\safe_governance\Codec\HatsCodec;
 use Drupal\safe_governance\Entity\GovernanceProposalInterface;
 use Drupal\safe_governance\Entity\SafeGovernanceInterface;
 use Drupal\safe_governance\Snapshot\VotingStrategy;
+use Drupal\safe_governance_group\Access\GovernanceAccess;
 use Drupal\safe_smart_accounts\Abi\AbiDecoder;
 use Drupal\safe_smart_accounts\Abi\AbiEncoder;
 use Drupal\Tests\safe_governance_group\Kernel\GovernanceGroupKernelTestBase;
@@ -226,6 +227,19 @@ final class VotesTest extends GovernanceGroupKernelTestBase {
     $this->assertSame([(int) $this->group->id(), (int) $other->id()], $ids($this->ana));
     $this->assertSame([(int) $other->id(), (int) $this->group->id()], $ids($this->outsider));
     $this->assertCount(1, $this->votes()->open([$this->group, $other], $this->ana));
+
+    // In both groups, but voting in one: that one answers.
+    $this->entityTypeManager->getStorage('group_role')->load(self::GROUP_TYPE . '-member')->revokePermission(GovernanceAccess::VOTE)->save();
+    $this->createGroupRole([
+      'id' => self::GROUP_TYPE . '-voter',
+      'group_type' => self::GROUP_TYPE,
+      'scope' => PermissionScopeInterface::INDIVIDUAL_ID,
+      'permissions' => ['view group', 'view group votes', GovernanceAccess::VOTE],
+    ]);
+    $other->addMember($this->ana, ['group_roles' => [self::GROUP_TYPE . '-voter']]);
+    $this->assertSame([(int) $other->id(), (int) $this->group->id()], $ids($this->ana));
+    $open = $this->votes()->open([$this->group, $other], $this->ana);
+    $this->assertSame([[$other->uuid(), TRUE]], array_map(static fn (array $vote): array => [$vote['group']['id'], $vote['needsVote']], $open));
   }
 
   private function votes(): Votes {
