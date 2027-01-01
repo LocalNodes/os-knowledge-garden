@@ -146,7 +146,8 @@
             },
             "drupal/safe_smart_accounts": {
                 "Ask the wallet for the Safe's network before refusing it, so an email sign-in wallet can approve": "patches/safe-smart-accounts-ask-wallet-for-network.patch",
-                "Say a sent payment waits for its final confirmation, and that it can take about 15 minutes": "patches/safe-smart-accounts-sent-waiting-words.patch"
+                "Say a sent payment waits for its final confirmation, and that it can take about 15 minutes": "patches/safe-smart-accounts-sent-waiting-words.patch",
+                "Try the next network address when one refuses a read, for example for too many requests": "patches/safe-smart-accounts-try-next-rpc-url.patch"
             },
             "drupal/group_treasury": {
                 "Ask the wallet for the fund's network before refusing it, so an email sign-in wallet can create a fund": "patches/group-treasury-ask-wallet-for-network.patch"

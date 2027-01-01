@@ -1,0 +1,313 @@
+diff --git a/SERVICE_INTERFACES.md b/SERVICE_INTERFACES.md
+index 0d4ab6f..6944163 100644
+--- a/SERVICE_INTERFACES.md
++++ b/SERVICE_INTERFACES.md
+@@ -52,6 +52,7 @@ public function call(RpcEndpointInterface $endpoint, string $method, array $para
+ 
+ ### Notes
+ - It tries the endpoint's RPC URLs in order. The first usable answer wins.
++- A failed request, a malformed body or a JSON-RPC error that isn't a revert (a rate limit, for example) moves on to the next URL. A revert is the chain's own answer and is thrown at once.
+ - Before the first read from a URL, it checks that URL's `eth_chainId` against the network's chain ID.
+ - It sends only the read methods in `EthRpcClient::ALLOWED_METHODS`: `eth_chainId`, `eth_call`, `eth_getBalance`, `eth_getCode`, `eth_getTransactionReceipt`, `eth_blockNumber`, `eth_getTransactionByHash`, `eth_getLogs` and `eth_getBlockByNumber`.
+ - It never returns a default. A failure is a typed `RpcException`.
+diff --git a/src/Rpc/EthRpcClient.php b/src/Rpc/EthRpcClient.php
+index fe9cf9b..fe8fa83 100644
+--- a/src/Rpc/EthRpcClient.php
++++ b/src/Rpc/EthRpcClient.php
+@@ -15,8 +15,10 @@ use Psr\Log\LoggerInterface;
+  *
+  * The endpoint's RPC URLs are tried in order and the first usable answer
+  * wins. A transport failure or a malformed body moves on to the next URL.
+- * A JSON-RPC error object (on HTTP 200 or on 4xx/5xx) is the node's real
+- * answer, so it is thrown at once. Before the first read from a URL, its
++ * So does a JSON-RPC error that isn't a revert (a rate limit, an internal
++ * error): another node may answer. A revert (on HTTP 200 or on 4xx/5xx) is
++ * the chain's real answer, so it is thrown at once. When every URL failed,
++ * the last failure is thrown. Before the first read from a URL, its
+  * eth_chainId is compared with the endpoint's chain id.
+  *
+  * Only the read methods in ALLOWED_METHODS are sent. Signing keys never
+@@ -105,7 +107,10 @@ final class EthRpcClient implements EthRpcClientInterface {
+         }
+         return $this->send($url, $host, $method, $params);
+       }
+-      catch (RpcTransportException $e) {
++      catch (RpcTransportException | RpcRemoteException $e) {
++        if ($e instanceof RpcRemoteException && $e->isRevert()) {
++          throw $e;
++        }
+         $this->warn($host, $method, $e);
+         $last = $e;
+       }
+@@ -120,6 +125,8 @@ final class EthRpcClient implements EthRpcClientInterface {
+    *   When the URL serves another chain.
+    * @throws \Drupal\safe_smart_accounts\Rpc\RpcTransportException
+    *   When the answer can't be read as a chain id.
++   * @throws \Drupal\safe_smart_accounts\Rpc\RpcRemoteException
++   *   When the answer is a JSON-RPC error.
+    */
+   private function checkChain(RpcEndpointInterface $endpoint, string $url, string $host): void {
+     $expected = $endpoint->getChainId();
+@@ -156,7 +163,7 @@ final class EthRpcClient implements EthRpcClientInterface {
+    * @throws \Drupal\safe_smart_accounts\Rpc\RpcTransportException
+    *   On a transport failure or a malformed body.
+    * @throws \Drupal\safe_smart_accounts\Rpc\RpcRemoteException
+-   *   On a JSON-RPC error object.
++   *   On a JSON-RPC error.
+    */
+   private function send(string $url, string $host, string $method, array $params): mixed {
+     try {
+diff --git a/src/Rpc/RpcRemoteException.php b/src/Rpc/RpcRemoteException.php
+index be568ae..6cb9313 100644
+--- a/src/Rpc/RpcRemoteException.php
++++ b/src/Rpc/RpcRemoteException.php
+@@ -5,9 +5,10 @@ declare(strict_types=1);
+ namespace Drupal\safe_smart_accounts\Rpc;
+ 
+ /**
+- * The node answered with a JSON-RPC error object (a revert, an unknown method).
++ * The node answered with a JSON-RPC error (a revert, a rate limit).
+  *
+- * The answer is deterministic, so EthRpcClient does not try the next URL.
++ * Only a revert is the chain's own answer (isRevert()). Any other error is
++ * this node's refusal, so EthRpcClient tries the next URL after it.
+  */
+ final class RpcRemoteException extends RpcException {
+ 
+@@ -37,6 +38,17 @@ final class RpcRemoteException extends RpcException {
+     parent::__construct($host, "JSON-RPC error $rpcCode from $host", $rpcCode);
+   }
+ 
++  /**
++   * Tells whether the error is an execution revert.
++   *
++   * Geth-style nodes answer code 3; others use -32000 with an "execution
++   * reverted" message. Any other error (rate limit, internal error) is a
++   * read failure, and proves nothing about the contract.
++   */
++  public function isRevert(): bool {
++    return $this->rpcCode === 3 || stripos($this->rpcMessage, 'execution reverted') !== FALSE;
++  }
++
+   /**
+    * Gets the JSON-RPC error code.
+    *
+diff --git a/src/Service/BalanceReader.php b/src/Service/BalanceReader.php
+index 72a0dd5..d02d328 100644
+--- a/src/Service/BalanceReader.php
++++ b/src/Service/BalanceReader.php
+@@ -98,7 +98,7 @@ class BalanceReader {
+       return self::errorRow($token, $label, BalanceSet::UNREADABLE);
+     }
+     catch (RpcRemoteException $e) {
+-      return self::errorRow($token, $label, self::isRevert($e) ? BalanceSet::UNREADABLE : BalanceSet::READ_FAILED);
++      return self::errorRow($token, $label, $e->isRevert() ? BalanceSet::UNREADABLE : BalanceSet::READ_FAILED);
+     }
+     catch (RpcTransportException) {
+       return self::errorRow($token, $label, BalanceSet::READ_FAILED);
+@@ -164,13 +164,6 @@ class BalanceReader {
+     ];
+   }
+ 
+-  /**
+-   * Tells whether a remote error is an execution revert (as SafeReader).
+-   */
+-  private static function isRevert(RpcRemoteException $e): bool {
+-    return $e->getRpcCode() === 3 || stripos($e->getRpcMessage(), 'execution reverted') !== FALSE;
+-  }
+-
+   /**
+    * Reads the native balance row.
+    *
+diff --git a/src/Service/SafeReader.php b/src/Service/SafeReader.php
+index 617171e..d7c6cb6 100644
+--- a/src/Service/SafeReader.php
++++ b/src/Service/SafeReader.php
+@@ -127,7 +127,7 @@ class SafeReader implements SafeReaderInterface {
+       $result = $this->client->call($network, 'eth_call', [['to' => $to, 'data' => $selector], 'latest']);
+     }
+     catch (RpcRemoteException $e) {
+-      if (self::isRevert($e)) {
++      if ($e->isRevert()) {
+         throw new NotASafeException(NotASafeException::NOT_SAFE);
+       }
+       throw $e;
+@@ -138,17 +138,6 @@ class SafeReader implements SafeReaderInterface {
+     return $result;
+   }
+ 
+-  /**
+-   * Tells whether a remote error is an execution revert.
+-   *
+-   * Geth-style nodes answer code 3; others use -32000 with an "execution
+-   * reverted" message. Any other remote error (rate limit, internal error)
+-   * is a read failure, not proof that the address isn't a Safe.
+-   */
+-  private static function isRevert(RpcRemoteException $e): bool {
+-    return $e->getRpcCode() === 3 || stripos($e->getRpcMessage(), 'execution reverted') !== FALSE;
+-  }
+-
+   /**
+    * Validates an address and gives the lowercase form sent to the chain.
+    *
+diff --git a/tests/src/Unit/Rpc/EthRpcClientTest.php b/tests/src/Unit/Rpc/EthRpcClientTest.php
+index 32e7254..efdbd79 100644
+--- a/tests/src/Unit/Rpc/EthRpcClientTest.php
++++ b/tests/src/Unit/Rpc/EthRpcClientTest.php
+@@ -224,11 +224,11 @@ final class EthRpcClientTest extends TestCase {
+   }
+ 
+   /**
+-   * A JSON-RPC error on HTTP 200 is thrown, and no other URL is tried.
++   * A revert on HTTP 200 is thrown, and no other URL is tried.
+    *
+    * @covers ::call
+    */
+-  public function testRemoteErrorOnHttp200IsThrownWithoutTryingNextUrl(): void {
++  public function testRevertOnHttp200IsThrownWithoutTryingNextUrl(): void {
+     $client = $this->client([
+       $this->fixture('chainid-ethereum-sepolia.json'),
+       $this->fixture('revert-getowners-usdc.json'),
+@@ -237,7 +237,7 @@ final class EthRpcClientTest extends TestCase {
+ 
+     try {
+       $client->call($this->endpoint([self::URL_A, self::URL_B]), 'eth_call', $this->thresholdParams());
+-      $this->fail('A JSON-RPC error object must be thrown.');
++      $this->fail('A revert must be thrown.');
+     }
+     catch (RpcRemoteException $e) {
+       $this->assertSame(3, $e->getRpcCode());
+@@ -248,18 +248,114 @@ final class EthRpcClientTest extends TestCase {
+   }
+ 
+   /**
+-   * The same JSON-RPC error on HTTP 500 is still a remote error.
++   * A revert is the chain's answer on any status and in either form.
+    *
+    * @covers ::call
++   * @covers \Drupal\safe_smart_accounts\Rpc\RpcRemoteException::isRevert
++   * @dataProvider reverts
+    */
+-  public function testRemoteErrorOnHttp500IsThrown(): void {
++  public function testRevertOnErrorStatusIsThrownWithoutTryingNextUrl(int $status, string $error): void {
+     $client = $this->client([
+       $this->fixture('chainid-ethereum-sepolia.json'),
+-      $this->fixture('revert-getowners-usdc.json', 500),
++      self::error($status, $error),
++      $this->fixture('chainid-ethereum-sepolia.json'),
++      $this->fixture('safe-sepolia-getthreshold.json'),
+     ]);
+ 
+-    $this->expectException(RpcRemoteException::class);
+-    $client->call($this->endpoint([self::URL_A, self::URL_B]), 'eth_call', $this->thresholdParams());
++    try {
++      $client->call($this->endpoint([self::URL_A, self::URL_B]), 'eth_call', $this->thresholdParams());
++      $this->fail('A revert must be thrown.');
++    }
++    catch (RpcRemoteException $e) {
++      $this->assertTrue($e->isRevert());
++    }
++    $this->assertSame(['rpc-a.invalid', 'rpc-a.invalid'], $this->sentHosts());
++  }
++
++  /**
++   * Reverts as nodes send them.
++   */
++  public static function reverts(): array {
++    return [
++      'code 3 on 500' => [500, '{"code":3,"message":"execution reverted"}'],
++      'code 3 on 429' => [429, '{"code":3,"message":"execution reverted"}'],
++      'code -32000' => [200, '{"code":-32000,"message":"execution reverted: GS026"}'],
++    ];
++  }
++
++  /**
++   * An error that isn't a revert is this node's refusal: try the next URL.
++   *
++   * @covers ::call
++   * @dataProvider refusals
++   */
++  public function testRefusalTriesNextUrl(int $status, string $error): void {
++    $client = $this->client([
++      $this->fixture('chainid-ethereum-sepolia.json'),
++      self::error($status, $error),
++      $this->fixture('chainid-ethereum-sepolia.json'),
++      $this->fixture('safe-sepolia-getthreshold.json'),
++    ]);
++
++    $result = $client->call($this->endpoint([self::URL_A, self::URL_B]), 'eth_call', $this->thresholdParams());
++
++    $this->assertSame(self::THRESHOLD_ONE, $result);
++    $this->assertSame(['rpc-a.invalid', 'rpc-a.invalid', 'rpc-b.invalid', 'rpc-b.invalid'], $this->sentHosts());
++    $this->assertCount(1, $this->logged);
++  }
++
++  /**
++   * The same refusal on the chain check also tries the next URL.
++   *
++   * @covers ::call
++   * @dataProvider refusals
++   */
++  public function testRefusedChainCheckTriesNextUrl(int $status, string $error): void {
++    $client = $this->client([
++      self::error($status, $error),
++      $this->fixture('chainid-ethereum-sepolia.json'),
++      $this->fixture('safe-sepolia-getthreshold.json'),
++    ]);
++
++    $result = $client->call($this->endpoint([self::URL_A, self::URL_B]), 'eth_call', $this->thresholdParams());
++
++    $this->assertSame(self::THRESHOLD_ONE, $result);
++    $this->assertSame(['rpc-a.invalid', 'rpc-b.invalid', 'rpc-b.invalid'], $this->sentHosts());
++  }
++
++  /**
++   * Errors that say nothing about the contract.
++   */
++  public static function refusals(): array {
++    return [
++      'rate limit on 429' => [429, '{"code":-32005,"message":"too many requests"}'],
++      'rate limit on 200' => [200, '{"code":-32005,"message":"too many requests"}'],
++      'plain text error on 429' => [429, '"rate limit exceeded"'],
++      'internal error on 500' => [500, '{"code":-32603,"message":"internal error"}'],
++    ];
++  }
++
++  /**
++   * When every URL refuses, the last refusal is thrown.
++   *
++   * @covers ::call
++   */
++  public function testRefusalOnEveryUrlThrowsTheLastOne(): void {
++    $client = $this->client([
++      self::error(429, '{"code":-32005,"message":"too many requests"}'),
++      self::error(200, '{"code":-32603,"message":"internal error"}'),
++    ]);
++
++    try {
++      $client->call($this->endpoint([self::URL_A, self::URL_B]), 'eth_call', $this->thresholdParams());
++      $this->fail('A refusal on every URL must throw.');
++    }
++    catch (RpcRemoteException $e) {
++      $this->assertFalse($e->isRevert());
++      $this->assertSame(-32603, $e->getRpcCode());
++      $this->assertSame('rpc-b.invalid', $e->getHost());
++    }
++    $this->assertCount(2, $this->logged);
+   }
+ 
+   /**
+@@ -734,6 +830,13 @@ final class EthRpcClientTest extends TestCase {
+     return new Response($status, ['Content-Type' => 'application/json'], $body);
+   }
+ 
++  /**
++   * A JSON-RPC error response.
++   */
++  private static function error(int $status, string $error): Response {
++    return new Response($status, ['Content-Type' => 'application/json'], '{"jsonrpc":"2.0","id":1,"error":' . $error . '}');
++  }
++
+   /**
+    * The eth_call params for getThreshold() on the Sepolia Safe.
+    */
