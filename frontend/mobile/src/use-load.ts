@@ -25,7 +25,7 @@ export function toApiError(error: unknown): ApiError {
 /** Longer than this and a question counts as failed, so that nobody waits for an answer that never comes. */
 const GIVE_UP = 30_000;
 
-async function inTime<T>(answer: Promise<T>): Promise<T> {
+export async function inTime<T>(answer: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const late = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new ApiError('unknown', 'No answer')), GIVE_UP);

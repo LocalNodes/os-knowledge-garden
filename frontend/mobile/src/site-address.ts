@@ -17,3 +17,9 @@ export function parseSiteAddress(typed: string): string | null {
   const label = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
   return new RegExp(`^(?:${label}\\.)+[a-z](?:[a-z0-9-]*[a-z0-9])$`).test(host) ? host : null;
 }
+
+/**
+ * Whether LocalNodes runs this community's site. Only such a site may have the app's wallet sign: the app can't check for
+ * itself which vote a site asks a signature for, and a dishonest one could pass off another community's.
+ */
+export const isOurs = (site: string | null) => site !== null && /^[a-z0-9-]+\.localnodes\.xyz$/.test(site);

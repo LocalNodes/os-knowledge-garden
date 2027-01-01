@@ -14,6 +14,7 @@ export interface PageProps {
   injectedJavaScriptBeforeContentLoaded: string;
   injectedJavaScript: string;
   onShouldStartLoadWithRequest: (to: { url: string; isTopFrame?: boolean }) => boolean;
+  onLoadStart: () => void;
   onLoadEnd: () => void;
   onError: () => void;
   onContentProcessDidTerminate: () => void;

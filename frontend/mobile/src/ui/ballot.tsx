@@ -1,27 +1,46 @@
-import { Link } from 'expo-router';
+import { Link, router, useNavigation } from 'expo-router';
+import { useState } from 'react';
 
 import type { Vote } from '@/api';
-import { choiceLabel } from '@/messages';
+import { voted } from '@/messages';
 import { useSession } from '@/session';
+import { isOurs } from '@/site-address';
+import { inTime, toApiError } from '@/use-load';
+import { hasWallet } from '@/wallet/wallet';
 
-import { Button, LinkRow, Notice } from './components';
+import { Button, LinkRow, Notice, Type } from './components';
 import type { Trip } from './trip';
 
 /** What a trip to the site's page can change about a vote. */
-export const voteMark = ({ yourVote, standing }: Vote) => `${yourVote} ${standing}`;
+export const voteMark = ({ yourVote, yourVoteAt, standing }: Vote) => `${yourVote} ${yourVoteAt} ${standing}`;
 
 /**
- * What the person can do about a vote. The choice is made on the site's page, right where the wallet is asked, so the
- * app never says one thing while the wallet confirms another.
+ * What the person can do about a vote. Where LocalNodes runs the site and it takes votes signed in the app, they choose
+ * and sign here. Otherwise they do both on the site's own page.
  */
 export function Ballot({ vote, trip }: { vote: Vote; trip: Trip }) {
-  const { site } = useSession();
+  const { site, api, signOut } = useSession();
+  const navigation = useNavigation();
+  const [asking, setAsking] = useState(false);
   const { page, open, failed, check, go } = trip;
   const problem = failed ? <Notice tone="danger">We couldn&apos;t open the page of {site}. Try again.</Notice> : null;
 
+  const start = async () => {
+    if (!api || !hasWallet || !vote.signing || !isOurs(site)) return void (await go());
+    setAsking(true);
+    // A site that can't take votes from the app says no to this.
+    const no = await inTime(api.publicNotice(vote.group.id)).then(() => null, toApiError);
+    setAsking(false);
+    // They may have gone elsewhere by now.
+    if (!navigation.isFocused()) return;
+    if (no?.kind === 'signed-out') return void (await signOut());
+    if (!no) router.push({ pathname: '/cast/[id]', params: { id: vote.id } });
+    else await go();
+  };
+
   switch (vote.standing) {
     case 'can': {
-      const yours = vote.yourVote && choiceLabel[vote.yourVote];
+      const yours = voted(vote);
       const unsure = check === 'checking' || check === 'failed';
       const label = yours ? 'Change your vote' : 'Vote';
       return (
@@ -29,6 +48,9 @@ export function Ballot({ vote, trip }: { vote: Vote; trip: Trip }) {
           {problem}
           {yours && !unsure ? (
             <Notice tone="success">You voted {yours}. You can change it until voting ends.</Notice>
+          ) : null}
+          {yours && !unsure && vote.yourVoteAt ? (
+            <Type tone="small">Did you vote later than that? Give it a minute and pull down to look again.</Type>
           ) : null}
           {check === 'checking' ? <Notice>Checking your vote…</Notice> : null}
           {check === 'failed' ? (
@@ -46,10 +68,10 @@ export function Ballot({ vote, trip }: { vote: Vote; trip: Trip }) {
           {page ? (
             <Button
               label={label}
-              description={`${label}. Opens ${site}, where you choose and confirm with your wallet`}
+              description={`${label}. You choose and confirm with your wallet`}
               kind={yours ? 'quiet' : undefined}
-              busy={open}
-              onPress={() => void go()}
+              busy={open || asking}
+              onPress={() => void start()}
             />
           ) : (
             <Notice>You can only vote in a real community.</Notice>

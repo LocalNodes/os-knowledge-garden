@@ -152,6 +152,31 @@ export function talk(count: number): string {
   return count === 0 ? '' : count === 1 ? '1 comment' : `${count} comments`;
 }
 
+/** Why the site didn't take a vote that was signed in the app. */
+export function castProblem({ kind, reason }: ApiError): string {
+  switch (reason) {
+    case 'public-notice':
+    case 'notice-changed':
+      return 'What becomes public has changed. Read it again, then vote. Your vote was not taken.';
+    case 'no-wallet':
+      return 'Your account has no linked wallet any more, so your vote was not taken.';
+    case 'wrong-account':
+      return "This isn't the wallet linked to your account, so your vote was not taken.";
+    case 'members-only':
+      return 'Only members of this group can vote.';
+    case 'no-power':
+      return "You couldn't vote yet when this one started, so your vote was not taken.";
+    case 'closed':
+      return 'Voting is not open any more, so your vote was not taken.';
+    case 'busy':
+      return 'The site is busy, so your vote was not taken. Wait a minute and try again.';
+    case 'refused':
+      return 'The site did not take your vote. Try again.';
+  }
+  if (kind === 'offline') return "You're offline, so nothing was sent. Try again once you're back.";
+  return "That didn't work, so your vote was not taken. Try again.";
+}
+
 export function createProblem(error: ApiError): string {
   switch (error.kind) {
     case 'invalid':
@@ -183,6 +208,19 @@ export function membershipProblem(error: ApiError): string {
 
 export const choiceLabel: Record<Choice, string> = { for: 'For', against: 'Against', abstain: 'Abstain' };
 
+/** When a vote was signed, from the seconds in its message. */
+export const signedAt = (seconds: number) => formatMoment(new Date(seconds * 1000).toISOString());
+
+/**
+ * Which vote of this person's the site has, and when they signed it. The site can run a little behind, so the time lets
+ * them see whether it is their latest.
+ */
+export function voted({ yourVote, yourVoteAt }: VoteSummary): string | null {
+  if (!yourVote) return null;
+  const when = yourVoteAt ? `, ${signedAt(yourVoteAt)}` : '';
+  return `${choiceLabel[yourVote]}${when}`;
+}
+
 /** Where a vote stands for this person, for lists. */
 export function voteStanding(vote: VoteSummary): string {
   switch (vote.state) {
@@ -190,8 +228,9 @@ export function voteStanding(vote: VoteSummary): string {
       return `Voting starts ${ahead(vote.startsAt)}`;
     case 'open': {
       const ends = `Ends ${ahead(vote.endsAt)}`;
-      if (vote.yourVote) return `You voted ${choiceLabel[vote.yourVote]}. ${ends}`;
-      return vote.needsVote ? `You haven't voted yet. ${ends}` : ends;
+      const yours = voted(vote);
+      if (yours) return `You voted ${yours}. ${ends}`;
+      return vote.needsVote ? `We don't see a vote from you yet. ${ends}` : ends;
     }
     case 'counting':
       return 'Votes are being counted';

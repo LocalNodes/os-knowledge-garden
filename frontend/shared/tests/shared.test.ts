@@ -58,6 +58,14 @@ describe('the client', () => {
     await expect(api.me()).rejects.toMatchObject({ name: 'ApiError', kind })
   })
 
+  it('passes on why the site said no', async () => {
+    const no = (status: number, body: unknown) =>
+      createClient({ baseUrl: '', fetch: async () => ({ ok: false, status, json: async () => body }) })
+    await expect(no(409, { error: 'refused', reason: 'closed' }).ballot(ID, 'for')).rejects.toMatchObject({ kind: 'conflict', reason: 'closed' })
+    await expect(no(502, { error: 'refused', reason: 'unavailable' }).ballot(ID, 'for')).rejects.toMatchObject({ kind: 'unknown', reason: 'unavailable' })
+    await expect(no(409, null).ballot(ID, 'for')).rejects.toMatchObject({ kind: 'conflict', reason: null })
+  })
+
   it('sends search words and new things safely', async () => {
     const calls: unknown[] = []
     const api = createClient({

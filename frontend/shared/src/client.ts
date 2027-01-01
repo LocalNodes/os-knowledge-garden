@@ -32,10 +32,7 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
       if (error instanceof ApiError) throw error
       throw new ApiError('offline')
     }
-    if (!response.ok) {
-      const kind = kindFromStatus(response.status)
-      throw kind === 'invalid' ? await refusal(response) : new ApiError(kind)
-    }
+    if (!response.ok) throw await refusal(response)
     try {
       return (await response.json()) as T
     } catch {
@@ -81,6 +78,10 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
     openVotes: () => call('GET', '/votes'),
     groupVotes: (id, after) => about('GET', 'groups', id, '/votes' + from(after)),
     vote: (id) => about('GET', 'votes', id),
+    publicNotice: (groupId) => about('GET', 'groups', groupId, '/public-notice'),
+    agreeToNotice: (groupId, version) => about('POST', 'groups', groupId, '/public-notice', { version }),
+    ballot: (voteId, choice) => about('GET', 'votes', voteId, `/ballot?choice=${choice}`),
+    castVote: (voteId, signed) => about('POST', 'votes', voteId, '/ballot', signed),
     waitingPayments: () => call('GET', '/payments'),
     groupPayments: (id, after) => about('GET', 'groups', id, '/payments' + from(after)),
     payment: (id) => about('GET', 'payments', id),
@@ -92,9 +93,11 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
   }
 }
 
-/** A 422 says which value was refused, and may carry a sentence for the person. */
+/** A 422 says which value was refused, and may carry a sentence for the person. Others may say why in one word. */
 async function refusal(response: HttpResponse): Promise<ApiError> {
-  const body = (await response.json().catch(() => null)) as { field?: unknown; message?: unknown } | null
+  const kind = kindFromStatus(response.status)
+  const body = (await response.json().catch(() => null)) as { field?: unknown; message?: unknown; reason?: unknown } | null
   const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null)
-  return new ApiError('invalid', text(body?.message) ?? undefined, text(body?.field))
+  if (kind !== 'invalid') return new ApiError(kind, undefined, null, text(body?.reason))
+  return new ApiError(kind, text(body?.message) ?? undefined, text(body?.field), text(body?.reason))
 }
