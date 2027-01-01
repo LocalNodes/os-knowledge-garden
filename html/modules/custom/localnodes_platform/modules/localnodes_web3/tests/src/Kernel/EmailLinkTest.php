@@ -647,20 +647,38 @@ final class EmailLinkTest extends KernelTestBase {
    */
   public function testPagesForPeopleWithAnAddressAsk(): void {
     $this->walletMember();
-    $asks = function (string $page): bool {
-      $this->pushRequest('/siwe/verify');
-      $this->request->headers->set('referer', 'https://garden.example' . $page);
+    $session = new Session(new MockArraySessionStorage());
+    $asks = function (string $page, int $age = 0) use (&$session): bool {
+      $request = Request::create($page);
+      $request->setSession($session);
+      $request->cookies->set($session->getName(), 'x');
+      $this->container->get('http_kernel')->handle($request);
+      if ($age) {
+        $session->set('localnodes_web3.known_here', $session->get('localnodes_web3.known_here') - $age);
+      }
+      // No Referer: some browsers send none.
+      $this->pushRequest('/siwe/verify', NULL, $session);
       return $this->container->get('siwe_login.auth_service')->isEmailVerificationRequired();
     };
+    $this->assertFalse($asks('/user/login?account[]=1&destination=/node/4'));
     $this->assertTrue($asks('/user/login?account=1'));
-    $this->assertTrue($asks('/user/register?invitee_mail=eA&destination=/social-group-invite/4/accept'));
+    $this->assertTrue($asks('/siwe/no-such-page'), 'It lasts while they go on.');
+    $this->assertFalse($asks('/user/login'), 'The plain sign-in page takes it back.');
     $this->assertTrue($asks('/user/login?destination=/social-group-invite/4/accept'));
-    foreach (['', '/user/login', '/user/login?destination=/node/5', '/user/login?account=0', '/?account[]=1&destination[]=/social-group-invite/4'] as $page) {
-      $this->assertFalse($asks($page), $page);
-    }
+    $this->assertFalse($asks('/user/login?account=1', 3601), 'For an hour.');
+    $session = new Session(new MockArraySessionStorage());
+    $this->assertTrue($asks('/user/register?invitee_mail=eA&destination=/social-group-invite/4/accept'));
+    $session = new Session(new MockArraySessionStorage());
+    $this->assertFalse($asks('/user/login?destination=/node/5'), 'Another browser.');
 
     // The sign-in page leads there, and says what comes next.
-    $this->assertSame('/user/login?account=1', SignIn::accountNote()['link']['#url']->toString());
+    $to = function (string $page): string {
+      $this->pushRequest($page);
+      return SignIn::accountNote()['link']['#url']->toString();
+    };
+    $this->assertSame('/user/login?account=1', $to('/user/login'));
+    $this->assertSame('/user/login?account=1&destination=/oauth/authorize%3Fstate%3Dx', $to('/user/login?destination=/oauth/authorize%3Fstate%3Dx'));
+    $this->assertSame('/user/login?account=1', $to('/user/login?destination=https://evil.example'));
     $this->pushRequest('/user/login?account=1');
     $this->assertStringContainsString('give the email address of your account', (string) SignIn::accountNote()['#value']);
   }

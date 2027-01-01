@@ -15,10 +15,10 @@ use Drupal\user\UserInterface;
  * second, empty account (giving the address adds the sign-in to the account
  * that has it, see SignInEmail):
  *
- * - They press the button on a page that says so: the sign-in page's
- *   "I already have an account here", which the organizer's welcome mail
- *   and the guide open, or the page an emailed invitation opens, as the
- *   invitation belongs to that address.
+ * - They came by a page that says so (see KnownHere): "I already have an
+ *   account here", which the organizer's welcome mail and the guide lead to,
+ *   or the page an emailed invitation opens, as the invitation belongs to
+ *   that address.
  * - The first wallet sign-in on a new site whose organizer has never signed
  *   in, whichever page it starts from.
  */
@@ -28,21 +28,7 @@ final class WalletAccounts extends SiweAuthService {
    * {@inheritdoc}
    */
   public function isEmailVerificationRequired(): bool {
-    return parent::isEmailVerificationRequired() || $this->pageAsks() || $this->organizerIsExpected();
-  }
-
-  /**
-   * Whether the button was pressed on a page for people known by an address.
-   *
-   * The button posts from the page it is on, as InviteLanding uses too. This
-   * only asks for more, so an address without that page costs nothing.
-   */
-  private function pageAsks(): bool {
-    $page = (string) \Drupal::request()->headers->get('referer', '');
-    parse_str((string) parse_url($page, PHP_URL_QUERY), $query);
-    return ($query[SignIn::ACCOUNT_QUERY] ?? NULL) === '1'
-      || isset($query['invitee_mail'])
-      || (is_string($query['destination'] ?? NULL) && str_contains($query['destination'], '/social-group-invite/'));
+    return parent::isEmailVerificationRequired() || \Drupal::service('localnodes_web3.known_here')->expected(\Drupal::request()) || $this->organizerIsExpected();
   }
 
   private function organizerIsExpected(): bool {

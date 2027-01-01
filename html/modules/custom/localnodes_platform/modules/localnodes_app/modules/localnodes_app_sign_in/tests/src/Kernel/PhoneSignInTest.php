@@ -168,6 +168,11 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $this->assertSame(['x&y', PhoneApp::REDIRECT], [$query['state'], $query['redirect_uri']]);
     $this->assertNotSame($back, $this->landing($session, $name_step), 'It is used once.');
 
+    // "I already have an account here" keeps the address it was opened with.
+    $session = $this->browser($ask(PhoneApp::CLIENT_ID));
+    $this->browser('/user/login?' . http_build_query(['account' => 1, 'destination' => $session->get('localnodes_app_sign_in.way_back')['address']]), $session);
+    $this->assertSame($back, $this->landing($session, 'siwe_login.email_verification_confirm'));
+
     // An address that already says where to go wins, and other sign-ins and
     // other clients are left alone.
     $this->assertSame('/node/5', $this->landing($this->browser($ask(PhoneApp::CLIENT_ID)), $name_step, '/node/5'));

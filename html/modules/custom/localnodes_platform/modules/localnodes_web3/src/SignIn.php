@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\localnodes_web3;
 
 use Drupal\Core\Url;
+use Drupal\localnodes_platform\InviteLanding;
 
 /**
  * The sign-in button where a signed-out visitor meets the site.
@@ -95,21 +96,24 @@ final class SignIn {
    *   A render array: the link, or on the page it opens, what happens next.
    */
   public static function accountNote(): array {
-    $cache = ['#cache' => ['contexts' => ['url.query_args:' . self::ACCOUNT_QUERY]]];
-    if (\Drupal::requestStack()->getCurrentRequest()?->query->get(self::ACCOUNT_QUERY) === '1') {
+    $cache = ['#cache' => ['contexts' => ['url.query_args:' . self::ACCOUNT_QUERY, 'url.query_args:destination']]];
+    $here = \Drupal::requestStack()->getCurrentRequest()?->query->all() ?? [];
+    if (($here[self::ACCOUNT_QUERY] ?? NULL) === '1') {
       return $cache + [
         '#type' => 'html_tag',
         '#tag' => 'p',
         '#value' => t('Sign in, then give the email address of your account here. We email it a link that adds this way of signing in.'),
       ];
     }
+    // Where they were going, such as back to the phone app, stays.
+    $destination = InviteLanding::localDestination($here['destination'] ?? NULL);
     return $cache + [
       '#type' => 'container',
       '#attributes' => ['class' => ['ln-signin__account']],
       'link' => [
         '#type' => 'link',
         '#title' => t('I already have an account here'),
-        '#url' => Url::fromRoute('user.login', [], ['query' => [self::ACCOUNT_QUERY => 1]]),
+        '#url' => Url::fromRoute('user.login', [], ['query' => [self::ACCOUNT_QUERY => 1] + ($destination === NULL ? [] : ['destination' => $destination])]),
       ],
     ];
   }
