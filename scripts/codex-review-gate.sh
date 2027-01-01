@@ -12,7 +12,8 @@
 #                                                #   (the ONLY merge path on the seat; a bare
 #                                                #   `gh pr merge` is blocked by approvals.deny)
 #
-# Exit 0 = no P0/P1 findings (P2/P3 may remain: file them as issues, do not thrash).
+# Exit 0 = no P0/P1 findings (P2/P3 may remain: file them as issues, do not thrash). The wording does not matter:
+# the verdict is the result Codex stores with the session, or else what the answer says.
 # Exit 1 = at least one P0/P1: fix, then run again. Exit 3 = could not review.
 #
 # Requirements: `codex` CLI (npm i -g @openai/codex) + `codex login` (ChatGPT
@@ -36,7 +37,7 @@ while [ $# -gt 0 ]; do
     --base=*) MODE=base; BASE="${1#--base=}" ;;
     --uncommitted) MODE=uncommitted ;;
     --merge) MODE=merge; PR="${2:?--merge needs a PR number}"; shift ;;
-    -h|--help) sed -n 2,22p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,23p "$0"; exit 0 ;;
     *) echo "codex-review-gate: unknown argument $1" >&2; exit 3 ;;
   esac
   shift
@@ -107,17 +108,72 @@ printf '%s\n' "$FINAL"
 # Codex echoes its final message twice in the transcript: count distinct finding lines.
 count() { grep -E "^[[:space:]]*[-*]?[[:space:]]*\[$1\]" <<<"$FINAL" | sort -u | grep -c .; }
 P0="$(count P0)"; P1="$(count P1)"; P2="$(count P2)"; P3="$(count P3)"
-# A failed inspection is never a clean review, whatever clean phrase follows it
-# ("...could not run the diff; no issues found" must not pass). Codex opens such
-# answers with "Review blocked"; the broader phrases are checked only when there
-# are no tagged findings, because a finding's own text may say "could not".
-if grep -qiE '^review blocked' <<<"$FINAL" || { [ $((P0 + P1 + P2 + P3)) -eq 0 ] && grep -qiE 'could not (run|inspect|be inspected|read|load|access)|unable to (inspect|review|read|access)|sandbox initialization failed|not a confirmed|unverified placeholder|permission denied' <<<"$FINAL"; }; then
+# Codex also stores the result of every review as data, in its session file: the findings with their priorities, and
+# "patch is correct" or "patch is incorrect". That is the verdict when it is there, whatever words the answer uses.
+# Prints "P0 P1 P2 P3" counts, "unclear" when the result is not one of the known shapes, or nothing when there is none.
+stored_result() {
+  local id file
+  id="$(sed -n 's/^session id: \([0-9a-f-]\{36\}\)$/\1/p' "$LOG" | head -n 1)"
+  [ -n "$id" ] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  for file in "${CODEX_HOME:-$HOME/.codex}"/sessions/*/*/*/rollout-*-"$id".jsonl; do
+    [ -f "$file" ] || continue
+    python3 -I - "$file" "$id" <<'PY'
+import json, sys
+
+result = None
+with open(sys.argv[1], encoding="utf-8") as lines:
+    for line in lines:
+        try:
+            event = json.loads(line)
+            payload = event["payload"]
+            if event["type"] == "event_msg" and payload["type"] == "item_completed" \
+                    and payload["thread_id"] == sys.argv[2] and payload["item"]["type"] == "ExitedReviewMode":
+                result = payload["item"]["review_output"]
+        except (ValueError, KeyError, TypeError):
+            continue
+if result is None:
+    sys.exit()
+try:
+    priorities = [finding["priority"] for finding in result["findings"]]
+    verdict = result["overall_correctness"]
+except (KeyError, TypeError):
+    print("unclear")
+    sys.exit()
+known = all(type(p) is int and 0 <= p <= 3 for p in priorities)
+# "patch is incorrect" without a finding says something is wrong and not what: not a result to pass on.
+if known and (verdict == "patch is correct" or (verdict == "patch is incorrect" and priorities)):
+    print(*(priorities.count(p) for p in range(4)))
+else:
+    print("unclear")
+PY
+    return 0
+  done
+}
+STORED="$(stored_result)"
+# A failed inspection is never a clean review, whatever clean phrase or stored result comes with it ("...could not run
+# the diff; no issues found" must not pass). Codex opens such answers with "Review blocked", or names what it could not
+# read. Without a stored result the phrases are broader, and are checked only when there are no tagged findings, because
+# a finding's own text may say "could not". With one, "a test could not run in the sandbox" is no reason to stop.
+FAILED='could not (run|inspect|be inspected|read|load|access)|unable to (inspect|review|read|access)|sandbox initialization failed|not a confirmed|unverified placeholder|permission denied'
+if [ -n "$STORED" ]; then
+  FAILED='(could not|couldn.?t|unable to|failed to|cannot) (be )?(run|inspect|review|read|load|access|obtain|compute)[a-z]* (the |this |any |git |requested |repository |working )*(diff|patch|changes?|commits?|repository|repo|tree|base|files?)\b|(diff|patch|changes|repository) (could not|couldn.?t|cannot) be|sandbox initialization failed|not a confirmed|unverified placeholder'
+fi
+if grep -qiE '^review blocked' <<<"$FINAL" || { [ $((P0 + P1 + P2 + P3)) -eq 0 ] && grep -qiE "$FAILED" <<<"$FINAL"; }; then
   echo "codex-review-gate: Codex reports it could not inspect the diff (see above; log: $LOG)" >&2
   exit 3
 fi
-# A pass needs a RECOGNIZED result: tagged findings, or an explicit no-findings statement.
+if [ "$STORED" = "unclear" ]; then
+  echo "codex-review-gate: Codex stored a review result this script does not know how to read. Not passing on that; read the output above. Log: $LOG" >&2
+  exit 3
+elif [ -n "$STORED" ]; then
+  # A finding counts when either the stored result or the printed answer has it.
+  read -r S0 S1 S2 S3 <<<"$STORED"
+  [ "$S0" -gt "$P0" ] && P0="$S0"; [ "$S1" -gt "$P1" ] && P1="$S1"
+  [ "$S2" -gt "$P2" ] && P2="$S2"; [ "$S3" -gt "$P3" ] && P3="$S3"
+# Without it, a pass needs a result recognized in the text: tagged findings, or an explicit no-findings statement.
 # Anything else (truncated answer, refusal, prose without tags) cannot be trusted as clean.
-if [ $((P0 + P1 + P2 + P3)) -eq 0 ] && ! grep -qiE '\bno\b[^.]{0,60}\b(regression|issue|finding|problem|defect|concern|bug)s?\b|nothing to (flag|report)|looks good|LGTM|(did not|didn.?t|could not|couldn.?t) (find|identify) any' <<<"$FINAL"; then
+elif [ $((P0 + P1 + P2 + P3)) -eq 0 ] && ! grep -qiE '\bno\b[^.]{0,60}\b(regression|issue|finding|problem|defect|concern|bug)s?\b|nothing to (flag|report)|looks good|LGTM|(did not|didn.?t|could not|couldn.?t) (find|identify) any' <<<"$FINAL"; then
   echo "codex-review-gate: no recognizable verdict in Codex's answer (no [P0-P3] findings and no explicit no-findings statement). Not passing on that; read the output above. Log: $LOG" >&2
   exit 3
 fi

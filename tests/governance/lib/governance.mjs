@@ -37,9 +37,9 @@ export const NETWORKS = {
     reality: '0xaf33DcB6E8c5c4D9dDF579f53031b514d19449CA', // reality-eth-monorepo chains/deployments/11155111/ETH/RealityETH-3.0.json
     arbitrator: '0x50A7485f583273A4e5D341a25E4555D3C5A810dE', // same repo, .../ETH/Arbitrator.json @b2fe200b3e (not ours)
     multicall3: '0xcA11bde05977b3631167028862bE2a173976CA11', // snapshot.js src/networks.json
-    ensRegistrar: '0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3', // bigname docs/sepolia-deployment.md line 32 (ens_v2_sepolia_20261001 @07e55a05)
-    ensUniversalHelper: '0xd453e5Bdb62CC3beA84341B1e306319C8Ffd7DFe', // snapshot.js src/networks.json 11155111.ensUniversalHelper
-    ensPaymentToken: '0x240b0316df57887dbbe58b586508b19e633a14aa', // bigname docs/sepolia-deployment.md line 43 (MockUSDC, open mint)
+    ensRegistrar: '0xCb652D346b20CddECcae9083Bcf4B3A0a7999E4c', // ETHRegistrar, docs.ens.domains/ens-deployments, Sepolia (ENSv2), read 2027-01-01 (ENS replaced its contracts on 2026-12-07)
+    ensUniversalHelper: '0x11965C28990F0004Ee4BC83A00421Bd6E1B8e4f1', // UniversalHelper, same page; also snapshot.js 0.18.3 src/networks.json 11155111.ensUniversalHelper
+    ensPaymentToken: '0xF1ec463D35890E30A0cC58250DB3D10Da59966D6', // MockUSDC (open mint), same page
   },
   // Base Sepolia (no ENS there; Reality 3.0 differs)
   '84532': {
