@@ -5,23 +5,28 @@ declare(strict_types=1);
 namespace Drupal\localnodes_web3;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Link;
+use Drupal\Core\Url;
 use Drupal\siwe_login\Service\SiweHandoffStore;
 use Drupal\user\UserInterface;
 
 /**
- * The email step after the sign-in button, for a member with no address.
+ * The email form, for a member with no address.
  *
- * Localnodes_web3_install() turns on siwe_login's require_email_verification,
- * so a sign-in by an account with no real address (a new member, or one made
- * before the step was on, with only an "@ethereum.local" address) stops at
- * siwe_login's form and asks for one. The member then opens the link mailed
- * there, in the same browser, to finish signing in:
+ * Nobody has to give an email to get in. A member adds one later, from a
+ * line after their first sign-in or from their account settings
+ * (AddEmailController opens siwe_login's form for them). On a new site the
+ * first wallet sign-in is asked before it gets in (see WalletAccounts), and
+ * so is everyone on a site that turned on siwe_login's
+ * require_email_verification. The member opens the link mailed to the
+ * address, in the same browser:
  * - an address no account uses becomes the member's own, on the same account
  *   when they already had one;
  * - an address an account already uses, such as the one an organizer's site
  *   was set up with, gets a mail asking to add this sign-in to that account.
  *   siwe_login sends it only to an account that is switched on and has no
- *   other sign-in of this kind; it never merges two accounts.
+ *   other sign-in of this kind; it never merges two accounts. So someone
+ *   already signed in gets a note at that inbox instead of a link.
  *
  * This class words that form for members, and mails a plain note to the
  * inbox of an account that is not switched on yet, which siwe_login passes
@@ -63,7 +68,13 @@ final class SignInEmail {
     if (isset($form['actions']['submit'])) {
       $form['actions']['submit']['#value'] = t('Send the link');
     }
-    $form['#submit'][] = [self::class, 'submitNotSwitchedOn'];
+    if (\Drupal::currentUser()->isAuthenticated()) {
+      $form['#title'] = t('Add your email address');
+      $form['#submit'] = [[self::class, 'submitSignedIn']];
+    }
+    else {
+      $form['#submit'][] = [self::class, 'submitNotSwitchedOn'];
+    }
     $form['#validate'] = $form['#validate'] ?? ['::validateForm'];
     $form['#validate'][] = [self::class, 'validateLimit'];
   }
@@ -118,6 +129,64 @@ final class SignInEmail {
         return;
       }
     }
+  }
+
+  /**
+   * Sends the link to someone who is already signed in.
+   *
+   * An address of another account gets a note, as this member's wallet can't
+   * be added to that account too. The page says the same either way.
+   */
+  public static function submitSignedIn(array &$form, FormStateInterface $form_state): void {
+    $email = trim((string) $form_state->getValue('email'));
+    $others = array_filter(EmailLink::accountsWithMail($email), static fn (UserInterface $account): bool => (int) $account->id() !== (int) \Drupal::currentUser()->id());
+    if ($others) {
+      $other = reset($others);
+      \Drupal::service('plugin.manager.mail')->mail('localnodes_web3', 'address_taken', (string) $other->getEmail(), $other->getPreferredLangcode(), ['account' => $other]);
+    }
+    else {
+      $form_state->getFormObject()->submitForm($form, $form_state);
+    }
+    \Drupal::messenger()->deleteByType('status');
+    if (!\Drupal::messenger()->messagesByType('error')) {
+      \Drupal::messenger()->addStatus(t('Check your inbox and open the link in this same browser to add your address.'));
+    }
+    $form_state->setRedirect('<front>');
+  }
+
+  /**
+   * Offers, once, to add an address after a sign-in that asked for none.
+   */
+  public static function offerOnce(UserInterface $account): void {
+    $data = \Drupal::service('user.data');
+    if (EmailLink::canReceive($account) || $data->get('localnodes_web3', (int) $account->id(), 'email_offered')) {
+      return;
+    }
+    $data->set('localnodes_web3', (int) $account->id(), 'email_offered', 1);
+    \Drupal::messenger()->addStatus(t('<a href=":url">Add your email address</a> to get notices, and a way back in if this sign-in ever fails.', [':url' => Url::fromRoute('localnodes_web3.add_email')->toString()]));
+  }
+
+  /**
+   * Shows the way to add an address in place of the made-up one.
+   */
+  public static function alterAccountForm(array &$form, UserInterface $account): void {
+    if ((int) $account->id() !== (int) \Drupal::currentUser()->id() || !isset($form['account']['mail']) || !self::mayAdd($account)) {
+      return;
+    }
+    $form['account']['mail']['#access'] = FALSE;
+    $form['account']['add_email'] = [
+      '#type' => 'item',
+      '#title' => t('Email address'),
+      '#markup' => Link::createFromRoute(t('Add your email address'), 'localnodes_web3.add_email')->toString(),
+      '#weight' => $form['account']['mail']['#weight'] ?? -10,
+    ];
+  }
+
+  /**
+   * Whether this is a wallet's account with no address of its own.
+   */
+  public static function mayAdd(UserInterface $account): bool {
+    return !EmailLink::canReceive($account) && $account->hasField('field_ethereum_address') && trim((string) $account->get('field_ethereum_address')->value) !== '';
   }
 
   /**

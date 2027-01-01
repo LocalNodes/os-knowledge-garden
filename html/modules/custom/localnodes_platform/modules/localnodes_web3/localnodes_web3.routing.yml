@@ -21,6 +21,17 @@ localnodes_web3.email_link:
     _maintenance_access: TRUE
     no_cache: TRUE
 
+# A member who signed in with a wallet and gave no email yet.
+localnodes_web3.add_email:
+  path: '/user/add-email'
+  defaults:
+    _controller: '\Drupal\localnodes_web3\Controller\AddEmailController'
+    _title: 'Add your email address'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE
+
 localnodes_web3.email_link_sign_in:
   path: '/user/email-link/sign-in'
   defaults:

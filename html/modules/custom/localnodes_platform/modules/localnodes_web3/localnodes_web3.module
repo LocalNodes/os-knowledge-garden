@@ -81,9 +81,15 @@ function localnodes_web3_library_info_alter(array &$libraries, $extension) {
  * distribution. On a LocalNodes site every mail goes out in the LocalNodes
  * mail template, whose footer under the card reads
  * "Sent by ‹community› · a community on LocalNodes", once. So the generic line is taken out here, and the footer of
- * these emails is the template's. Other mails are left alone.
+ * these emails is the template's. Other mails are left alone, except that
+ * none goes to the made-up address of a member who gave no email.
  */
 function localnodes_web3_mail_alter(array &$message) {
+  // The made-up address of a member who gave none has no inbox.
+  if (preg_match('/@ethereum\.local\b/i', (string) ($message['to'] ?? ''))) {
+    $message['send'] = FALSE;
+    return;
+  }
   $keys = ['wrong_result', 'escalation', 'daily_mismatch'];
   if (($message['module'] ?? '') !== 'safe_governance_group' || !in_array($message['key'] ?? '', $keys, TRUE)) {
     return;
@@ -225,11 +231,23 @@ function localnodes_web3_form_siwe_email_verification_form_alter(array &$form, F
 }
 
 /**
+ * Implements hook_form_BASE_FORM_ID_alter() for user_form.
+ */
+function localnodes_web3_form_user_form_alter(array &$form, FormStateInterface $form_state): void {
+  $account = $form_state->getFormObject()->getEntity();
+  if ($account instanceof UserInterface && !$account->isNew()) {
+    SignInEmail::alterAccountForm($form, $account);
+  }
+}
+
+/**
  * Implements hook_mail().
  *
  * - email_link: the sign-in link (EmailLink), params 'account' and 'url'.
  * - not_switched_on: sent by SignInEmail to the inbox of an account that
  *   is not switched on yet, when someone signs in and gives its address.
+ * - address_taken: sent to the inbox of an account when someone signed in to
+ *   another account gives its address.
  */
 function localnodes_web3_mail(string $key, array &$message, array $params): void {
   $account = $params['account'] ?? NULL;
@@ -246,6 +264,14 @@ function localnodes_web3_mail(string $key, array &$message, array $params): void
       $message['body'][] = _localnodes_web3_mail_paragraph(t('Here is your link to sign in to @site:', $vars, $options));
       $message['body'][] = (string) ($params['url'] ?? '');
       $message['body'][] = _localnodes_web3_mail_paragraph(t('It works once, for one day, on any device. If you did not ask for it, you can ignore this email; nothing changes on your account.', $vars, $options));
+      $message['body'][] = _localnodes_web3_mail_paragraph(t('-- @site team', $vars, $options));
+      break;
+
+    case 'address_taken':
+      $message['subject'] = t('This address already has an account on @site', $vars, $options);
+      $message['body'][] = _localnodes_web3_mail_paragraph(t('@name,', $vars, $options));
+      $message['body'][] = _localnodes_web3_mail_paragraph(t('Someone signed in to @site with another account and gave this email address. It already belongs to your account here, so it was not added to the other one.', $vars, $options));
+      $message['body'][] = _localnodes_web3_mail_paragraph(t('If it was you, you have two accounts. Use another address for the new one, or ask an organizer which to keep. If it was not you, you can ignore this email; nothing changed on your account.', $vars, $options));
       $message['body'][] = _localnodes_web3_mail_paragraph(t('-- @site team', $vars, $options));
       break;
 
@@ -282,6 +308,10 @@ function _localnodes_web3_mail_paragraph(\Stringable|string $text): MarkupInterf
 function localnodes_web3_siwe_login_response_alter(array &$response_data, $user): void {
   if (!$user instanceof UserInterface) {
     return;
+  }
+  // The phone app's sign-in page shows nothing but its own question.
+  if (!\Drupal::request()->getSession()->has('localnodes_app_sign_in.way_back')) {
+    SignInEmail::offerOnce($user);
   }
   $redirect = \Drupal::service('localnodes_platform.invite_landing')->walletRedirect($user, \Drupal::request());
   if ($redirect !== NULL) {

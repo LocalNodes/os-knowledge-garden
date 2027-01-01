@@ -18,6 +18,7 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\localnodes_platform\SignInMethod;
+use Drupal\localnodes_web3\Controller\AddEmailController;
 use Drupal\localnodes_web3\Controller\EmailLinkController;
 use Drupal\localnodes_web3\EmailLink;
 use Drupal\localnodes_web3\EmailLinkMailer;
@@ -25,6 +26,7 @@ use Drupal\localnodes_web3\Form\EmailLinkRequestForm;
 use Drupal\localnodes_web3\Form\EmailLinkSignInForm;
 use Drupal\localnodes_web3\MailProbe;
 use Drupal\localnodes_web3\SignInEmail;
+use Drupal\siwe_login\Controller\EmailVerificationController;
 use Drupal\siwe_login\Service\SiweHandoffStore;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
@@ -51,8 +53,9 @@ use Symfony\Component\Mime\RawMessage;
  * - The page the link opens signs no one in until its button is pressed;
  *   the session is then marked as signed in by email link, which is not
  *   proof of the account holder.
- * - The install asks every member for a real address, and words siwe_login's
- *   two mails without wallet words.
+ * - Nobody is asked for an address before they get in, except the first
+ *   wallet sign-in on a new site; a member adds one later. siwe_login's two
+ *   mails have no wallet words, and a made-up address gets no mail.
  * - siwe_login's email form is worded for members; a blocked account's inbox
  *   is told when someone gives its address, and no account is made or merged.
  * - An account whose made-up address becomes real gets its event invitations.
@@ -578,12 +581,12 @@ final class EmailLinkTest extends KernelTestBase {
   }
 
   /**
-   * The install asks for a real address and words siwe_login's two mails.
+   * The install words siwe_login's two mails and asks nobody for an address.
    */
-  public function testInstallAsksForEmailAndWordsTheMails(): void {
-    $this->assertFalse($this->config('siwe_login.settings')->get('require_email_verification'), 'siwe_login ships it off.');
-    _localnodes_web3_require_member_email();
-    $this->assertTrue($this->config('siwe_login.settings')->get('require_email_verification'));
+  public function testInstallWordsTheMailsAndAsksNobody(): void {
+    _localnodes_web3_word_sign_in_mails();
+    $this->assertFalse($this->config('siwe_login.settings')->get('require_email_verification'));
+    $this->assertFalse($this->container->get('siwe_login.auth_service')->isEmailVerificationRequired());
 
     $organizer = $this->member('organizer', 'organizer@example.com');
     $url = 'https://example.com/siwe/email-verification/2/1700000000/abc';
@@ -612,8 +615,83 @@ final class EmailLinkTest extends KernelTestBase {
 
     // A second run changes nothing.
     $before = $this->config('siwe_login.mail')->getRawData();
-    _localnodes_web3_require_member_email();
+    _localnodes_web3_word_sign_in_mails();
     $this->assertSame($before, $this->config('siwe_login.mail')->getRawData());
+  }
+
+  /**
+   * Only the first wallet sign-in of a new site is asked for an address.
+   */
+  public function testOnlyAnExpectedOrganizerIsAsked(): void {
+    $asks = fn (): bool => $this->container->get('siwe_login.auth_service')->isEmailVerificationRequired();
+    $organizer = $this->member('organizer', 'organizer@example.com');
+    $this->container->get('state')->set('localnodes.organizer_uid', (int) $organizer->id());
+    $this->assertTrue($asks());
+
+    $wallet = $this->walletMember();
+    $this->assertFalse($asks(), 'Someone already signed in with a wallet.');
+    $wallet->delete();
+    $this->assertTrue($asks());
+    $organizer->setLastLoginTime(5)->save();
+    $this->assertFalse($asks(), 'The organizer has been in.');
+
+    $this->config('siwe_login.settings')->set('require_email_verification', TRUE)->save();
+    $this->container->get('kernel')->rebuildContainer();
+    $this->assertTrue(\Drupal::service('siwe_login.auth_service')->isEmailVerificationRequired(), "A site's own choice still counts.");
+  }
+
+  /**
+   * A signed-in member adds an address, and it counts once the inbox is proven.
+   */
+  public function testAMemberAddsAnAddressLater(): void {
+    $member = $this->walletMember();
+    $this->container->get('current_user')->setAccount($member);
+    $settings = fn (UserInterface $account): array => $this->container->get('entity.form_builder')->getForm($account);
+    $form = $settings($member);
+    $this->assertFalse($form['account']['mail']['#access'], 'The made-up address is not shown.');
+    $this->assertStringContainsString('/user/add-email', (string) $form['account']['add_email']['#markup']);
+    $this->assertSame('/siwe/email-verification', $this->addEmail());
+    $status = $this->submitEmailForm('new@example.com');
+    $this->assertSame(['Check your inbox and open the link in this same browser to add your address.'], $status);
+    $mails = $this->getMails(['key' => 'email_verification']);
+    $this->assertCount(1, $mails);
+    $this->assertFalse(EmailLink::canReceive(User::load($member->id())), 'Nothing changes until the link is opened.');
+
+    preg_match('~/siwe/email-verification/0/(\d+)/(\S+)~', $mails[0]['body'], $link);
+    EmailVerificationController::create($this->container)->confirm(0, $link[1], $link[2]);
+    $this->assertSame('new@example.com', User::load($member->id())->getEmail());
+    $this->assertArrayNotHasKey('add_email', $settings(User::load($member->id()))['account']);
+    $this->assertSame('/user/' . $member->id() . '/edit', $this->addEmail(), 'There is nothing left to add.');
+  }
+
+  /**
+   * Another account's address: a note to its inbox, and the same words here.
+   */
+  public function testAnAddressOfAnotherAccountIsNotAdded(): void {
+    $this->member('ana', 'ana@example.com');
+    $member = $this->walletMember();
+    $this->container->get('current_user')->setAccount($member);
+    $this->addEmail();
+    $taken = $this->submitEmailForm('Ana@example.com');
+    $this->assertSame(['ana@example.com'], array_column($this->getMails(['key' => 'address_taken']), 'to'));
+    $this->assertCount(0, $this->getMails(['key' => 'account_link']));
+    $this->assertSame($taken, $this->submitEmailForm('free@example.com'));
+  }
+
+  /**
+   * A made-up address gets no mail; the way to add one is offered once.
+   */
+  public function testAMadeUpAddressGetsNoMail(): void {
+    $member = $this->walletMember();
+    $mail = $this->container->get('plugin.manager.mail');
+    $mail->mail('localnodes_web3', 'not_switched_on', (string) $member->getEmail(), 'en', ['account' => $member]);
+    $this->assertCount(0, $this->getMails());
+
+    SignInEmail::offerOnce($member);
+    $this->assertStringContainsString('/user/add-email', $this->takeStatus()[0]);
+    SignInEmail::offerOnce($member);
+    SignInEmail::offerOnce($this->member('ana', 'ana@example.com'));
+    $this->assertSame([], $this->takeStatus());
   }
 
   /**
@@ -637,7 +715,7 @@ final class EmailLinkTest extends KernelTestBase {
    * The organizer's address: a mail to add the sign-in, never a new account.
    */
   public function testOrganizerAddressGetsAnAddMail(): void {
-    _localnodes_web3_require_member_email();
+    _localnodes_web3_word_sign_in_mails();
     $organizer = $this->member('organizer', 'organizer@example.com');
     $this->pendingSignIn();
 
@@ -656,7 +734,7 @@ final class EmailLinkTest extends KernelTestBase {
    * A blocked account's inbox is told; the visitor sees what anyone would.
    */
   public function testBlockedAccountInboxIsTold(): void {
-    _localnodes_web3_require_member_email();
+    _localnodes_web3_word_sign_in_mails();
     $blocked = $this->member('cy', 'cy@example.com', FALSE);
     $this->pendingSignIn();
     $users_before = count(User::loadMultiple());
@@ -691,7 +769,7 @@ final class EmailLinkTest extends KernelTestBase {
    * sixth try in the window is refused and sends nothing.
    */
   public function testEmailStepIpLimit(): void {
-    _localnodes_web3_require_member_email();
+    _localnodes_web3_word_sign_in_mails();
     $this->member('cy', 'cy@example.com', FALSE);
     for ($i = 0; $i < SignInEmail::LIMIT; $i++) {
       $this->pendingSignIn();
@@ -712,7 +790,7 @@ final class EmailLinkTest extends KernelTestBase {
    * applies.
    */
   public function testEmailStepPendingSignInLimit(): void {
-    _localnodes_web3_require_member_email();
+    _localnodes_web3_word_sign_in_mails();
     $this->member('cy', 'cy@example.com', FALSE);
     $this->pendingSignIn();
     for ($i = 0; $i < SignInEmail::LIMIT; $i++) {
@@ -734,7 +812,7 @@ final class EmailLinkTest extends KernelTestBase {
    * whichever mail it would get: siwe_login's own or the not-switched-on note.
    */
   public function testEmailStepRecipientLimit(): void {
-    _localnodes_web3_require_member_email();
+    _localnodes_web3_word_sign_in_mails();
     $this->member('cy', 'cy@example.com', FALSE);
     $refusal = ['Too many links were sent to that address. Please try again later.'];
     $typed = [
@@ -775,7 +853,7 @@ final class EmailLinkTest extends KernelTestBase {
    * between reading the count and adding its try; this one does not send.
    */
   public function testEmailStepTryInFlightIsNotShared(): void {
-    _localnodes_web3_require_member_email();
+    _localnodes_web3_word_sign_in_mails();
     $this->requestServices(new DatabaseLockBackend($this->container->get('database')));
     $other = new DatabaseLockBackend($this->container->get('database'));
     $key = 'localnodes_web3.flood:' . hash('sha256', "localnodes_web3.signin_email_recipient\0" . hash('sha256', 'new-member@example.com'));
@@ -1103,6 +1181,20 @@ final class EmailLinkTest extends KernelTestBase {
     $account = User::create(['name' => $name, 'mail' => $mail, 'status' => (int) $active]);
     $account->save();
     return $account;
+  }
+
+  /**
+   * A member who signed in with a wallet and gave no address.
+   */
+  private function walletMember(): UserInterface {
+    return $this->container->get('siwe_login.user_manager')->findOrCreateUser('0x' . bin2hex(random_bytes(20)));
+  }
+
+  /**
+   * Opens the page that adds an address: where it leads.
+   */
+  private function addEmail(): string {
+    return (string) parse_url(AddEmailController::create($this->container)()->getTargetUrl(), PHP_URL_PATH);
   }
 
   /**
