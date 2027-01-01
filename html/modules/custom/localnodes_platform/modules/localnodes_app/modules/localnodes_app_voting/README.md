@@ -15,7 +15,7 @@ The signed vote, with exactly these keys in this order:
 {address, sig, data: {domain, types: {Vote: typedData.types.Vote}, message}}
 ```
 
-`address` and `message` are as given. `types` leaves out the `EIP712Domain` that the wallet was given. `domain` is the one that was signed: as given, or with `chainId` added for a wallet that insists on it. Anything else is `refused`.
+`address` and `message` are as given. `types` leaves out the `EIP712Domain` that the wallet was given. `domain` is the one that was signed: as given, or with the answer's `chainId` added last, as a number. Always add it for WaaP, to the domain and as `uint256` to `EIP712Domain`: without it WaaP refuses and shows nothing. Anything else is `refused`.
 
 - **A token never votes.** The signature does. The site checks that the signed vote is the member's own and exactly what it gave out, and the voting service checks the signature.
 - The site's own vote routes do the work (`VoteController`), after the same access check. So a new check there applies here too.
