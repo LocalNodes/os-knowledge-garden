@@ -181,7 +181,7 @@ final class WayBack implements EventSubscriberInterface {
       if (self::isAppRequest($query['destination'])) {
         return self::FOR_APP;
       }
-      return $this->purpose($request, $query['destination']);
+      return $this->asked($request, $query['destination'])['for'] ?? NULL;
     }
     $step = ($route === 'user.login' && isset($query['manager']))
       || in_array($route, ['siwe_login.email_verification_form', 'siwe_login.username_creation_form'], TRUE);
@@ -189,15 +189,31 @@ final class WayBack implements EventSubscriberInterface {
   }
 
   /**
-   * What an address on this site is for, when the app opens it.
+   * The vote or payment the app opened, from its page or the sign-in before it.
+   *
+   * @return string|null
+   *   Its address in the sheet, or NULL if this is neither page.
    */
-  private function purpose(Request $request, mixed $address): ?string {
+  public function opened(Request $request): ?string {
+    if ($this->routeMatch->getRouteName() === 'user.login') {
+      return $this->currentUser->isAnonymous() ? $this->asked($request, $request->query->all()['destination'] ?? NULL)['address'] ?? NULL : NULL;
+    }
+    return $this->page($request->getPathInfo(), $request->query->all())['address'] ?? NULL;
+  }
+
+  /**
+   * The page a sign-in leads to, when the app opens it.
+   *
+   * @return array{address: string, for: string}|null
+   *   As from page().
+   */
+  private function asked(Request $request, mixed $address): ?array {
     $base = $request->getBaseUrl() . '/';
     if (!is_string($address) || !str_starts_with($address, $base) || str_starts_with($address, '//')) {
       return NULL;
     }
     $parts = UrlHelper::parse($address);
-    return $this->page(substr($parts['path'], strlen($base) - 1), $parts['query'])['for'] ?? NULL;
+    return $this->page(substr($parts['path'], strlen($base) - 1), $parts['query']);
   }
 
   /**

@@ -1,0 +1,14 @@
+/**
+ * @file
+ * The way back to what the phone app opened, above an ordinary page.
+ */
+
+main > .ln-way-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin: var(--ln-space-md);
+  font-size: 1rem;
+  font-weight: 600;
+}

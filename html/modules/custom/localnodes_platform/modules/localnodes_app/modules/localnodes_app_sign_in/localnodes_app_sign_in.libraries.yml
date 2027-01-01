@@ -2,3 +2,13 @@ sheet:
   css:
     theme:
       css/sheet.css: {}
+way_back:
+  css:
+    theme:
+      css/way-back.css: {}
+  js:
+    js/way-back.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
