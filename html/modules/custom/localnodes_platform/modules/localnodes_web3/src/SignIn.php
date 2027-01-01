@@ -110,11 +110,21 @@ final class SignIn {
     return $cache + [
       '#type' => 'container',
       '#attributes' => ['class' => ['ln-signin__account']],
-      'link' => [
-        '#type' => 'link',
-        '#title' => t('I already have an account here'),
-        '#url' => Url::fromRoute('user.login', [], ['query' => [self::ACCOUNT_QUERY => 1] + ($destination === NULL ? [] : ['destination' => $destination])]),
-      ],
+      'link' => self::accountLink($destination),
+    ];
+  }
+
+  /**
+   * The quiet "I already have an account here" link.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  private static function accountLink(?string $destination = NULL): array {
+    return [
+      '#type' => 'link',
+      '#title' => t('I already have an account here'),
+      '#url' => Url::fromRoute('user.login', [], ['query' => [self::ACCOUNT_QUERY => 1] + ($destination === NULL ? [] : ['destination' => $destination])]),
     ];
   }
 
@@ -338,6 +348,11 @@ final class SignIn {
       'wallet' => ['#weight' => 10] + self::walletChoice(),
       'failed' => ['#weight' => 15] + self::failedNote(),
       'email_link' => ['#weight' => 20] + self::heroEmailLink(),
+      // The button above starts the sign-in right here.
+      'account' => [
+        '#weight' => 25,
+        '#attributes' => ['class' => ['ln-signin-hero__account']],
+      ] + self::accountLink(),
       'manager_link' => [
         '#weight' => 30,
         '#attributes' => ['class' => ['ln-signin-hero__manager']],

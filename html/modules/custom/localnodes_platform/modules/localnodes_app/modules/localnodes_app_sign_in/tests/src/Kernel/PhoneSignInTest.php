@@ -15,6 +15,7 @@ use Drupal\Core\Routing\RouteSubscriberBase;
 use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\localnodes_app_sign_in\PhoneApp;
 use Drupal\localnodes_app_sign_in\WayBack;
+use Drupal\localnodes_platform\InviteLanding;
 use Drupal\simple_oauth\Entities\UserEntity;
 use Drupal\simple_oauth\Entity\Oauth2Scope;
 use Drupal\Tests\social_ai_indexing\Kernel\GroupAccessKernelTestBase;
@@ -172,6 +173,10 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $session = $this->browser($ask(PhoneApp::CLIENT_ID));
     $this->browser('/user/login?' . http_build_query(['account' => 1, 'destination' => $session->get('localnodes_app_sign_in.way_back')['address']]), $session);
     $this->assertSame($back, $this->landing($session, 'siwe_login.email_verification_confirm'));
+
+    // The button's own answer, from a browser that sends no Referer.
+    $this->assertSame($back, $this->landing($this->browser($ask(PhoneApp::CLIENT_ID)), 'siwe_login.verify'));
+    $this->assertSame('/node/5', $this->landing($this->browser($ask(PhoneApp::CLIENT_ID)), 'siwe_login.verify', NULL, 'https://x.example/user/login?destination=/node/5'));
 
     // An address that already says where to go wins, and other sign-ins and
     // other clients are left alone.
@@ -462,10 +467,11 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $from_app = $session->has('localnodes_app_sign_in.way_back');
     user_login_finalize($this->member);
     $went_back = $from_app && !$session->has('localnodes_app_sign_in.way_back');
-    $this->assertSame($went_back, $request->attributes->has('localnodes_app_sign_in.from_app'));
+    $this->assertSame($went_back, $request->attributes->has(InviteLanding::GO_ON));
+    $button = $this->container->get('localnodes_platform.invite_landing')->walletRedirect($this->member, $request);
     $stack->pop();
     $this->container->get('current_user')->setAccount(new AnonymousUserSession());
-    return $request->query->get('destination');
+    return $route === 'siwe_login.verify' ? $button : $request->query->get('destination');
   }
 
   private function client(string $id): Consumer {

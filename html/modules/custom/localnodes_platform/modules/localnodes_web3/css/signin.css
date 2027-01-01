@@ -66,6 +66,7 @@
 .ln-signin-entry .ln-signin__account a,
 .ln-signin-entry .ln-signin__manager a,
 .hero-cta-wrapper.ln-signin-hero .ln-signin-hero__manager,
+.hero-cta-wrapper.ln-signin-hero .ln-signin-hero__account,
 .hero-cta-wrapper.ln-signin-hero .ln-signin-hero__email {
   display: inline-flex;
   align-items: center;
@@ -125,6 +126,7 @@
 }
 
 .hero-cta-wrapper.ln-signin-hero .ln-signin-hero__manager,
+.hero-cta-wrapper.ln-signin-hero .ln-signin-hero__account,
 .hero-cta-wrapper.ln-signin-hero .ln-signin-hero__email {
   color: inherit;
   text-decoration: underline;

@@ -136,9 +136,9 @@ test.describe('sign-in entry points', () => {
       const cta = page.locator('.hero-cta-wrapper');
       // Once the connector's button is there, "Sign in" acts as a button.
       await expect(cta.getByRole('button', { name: 'Sign in' })).toHaveAttribute('data-ln-signin-ready', '');
-      await expect(cta.getByRole('link')).toHaveText(['Email me a sign-in link', 'Manager sign-in']);
+      await expect(cta.getByRole('link')).toHaveText(['Email me a sign-in link', 'I already have an account here', 'Manager sign-in']);
       await expect(cta.getByRole('link', { name: 'Manager sign-in' })).toHaveAttribute('href', '/user/login?manager=1');
-      for (const name of ['Email me a sign-in link', 'Manager sign-in']) {
+      for (const name of ['Email me a sign-in link', 'I already have an account here', 'Manager sign-in']) {
         expect((await cta.getByRole('link', { name }).boundingBox())!.height, name).toBeGreaterThanOrEqual(44);
       }
       await expect(cta.getByText(/password/i)).toHaveCount(0);
@@ -177,6 +177,7 @@ test.describe('sign-in entry points', () => {
           wrap.getByRole('button', { name: 'Sign in' }),
           entry.getByRole('button', { name: 'Use a browser wallet' }),
           entry.getByRole('link', { name: 'Email me a sign-in link' }),
+          entry.getByRole('link', { name: 'I already have an account here' }),
           entry.getByRole('link', { name: 'Manager sign-in' }),
           help,
         ];

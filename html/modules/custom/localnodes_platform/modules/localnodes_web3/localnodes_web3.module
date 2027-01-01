@@ -18,6 +18,7 @@ use Drupal\Core\Render\Element;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\group\Entity\GroupInterface;
+use Drupal\localnodes_platform\InviteLanding;
 use Drupal\localnodes_web3\EmailLink;
 use Drupal\localnodes_web3\SignIn;
 use Drupal\localnodes_web3\SignInEmail;
@@ -304,7 +305,7 @@ function localnodes_web3_siwe_login_response_alter(array &$response_data, $user)
     return;
   }
   // The phone app's sign-in page shows nothing but its own question.
-  if (!\Drupal::request()->attributes->has('localnodes_app_sign_in.from_app')) {
+  if (!\Drupal::request()->attributes->has(InviteLanding::GO_ON)) {
     SignInEmail::offerOnce($user);
   }
   $redirect = \Drupal::service('localnodes_platform.invite_landing')->walletRedirect($user, \Drupal::request());

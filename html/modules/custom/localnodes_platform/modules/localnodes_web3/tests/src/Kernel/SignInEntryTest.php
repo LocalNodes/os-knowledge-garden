@@ -339,7 +339,7 @@ final class SignInEntryTest extends KernelTestBase {
 
     $xpath = $this->dom($this->renderWelcome());
     $links = $xpath->query('//*[contains(@class, "hero-cta-wrapper")]//a');
-    $this->assertSame(['Sign in', 'Manager sign-in'], array_map(fn ($a) => trim($a->textContent), iterator_to_array($links)));
+    $this->assertSame(['Sign in', 'I already have an account here', 'Manager sign-in'], array_map(fn ($a) => trim($a->textContent), iterator_to_array($links)));
   }
 
   /**
@@ -350,7 +350,7 @@ final class SignInEntryTest extends KernelTestBase {
     $xpath = $this->dom($this->renderWelcome());
 
     $links = $xpath->query('//*[contains(@class, "hero-cta-wrapper")]//a');
-    $this->assertSame(3, $links->length);
+    $this->assertSame(4, $links->length);
     $this->assertSame('Sign in', trim($links->item(0)->textContent));
     $this->assertTrue($links->item(0)->hasAttribute('data-ln-signin'), 'Sign in opens the top-bar sign-in.');
     $this->assertStringEndsWith('/user/login', $links->item(0)->getAttribute('href'), 'Without the script it still leads to the log-in page.');
@@ -360,10 +360,11 @@ final class SignInEntryTest extends KernelTestBase {
     $this->assertFalse($links->item(1)->hasAttribute('data-ln-signin'));
     $this->assertStringEndsWith('/user/email-link', $links->item(1)->getAttribute('href'));
     $this->assertStringNotContainsString('btn', $links->item(1)->getAttribute('class'));
+    $this->assertSame('/user/login?account=1', $links->item(2)->getAttribute('href'));
 
-    $this->assertSame('Manager sign-in', trim($links->item(2)->textContent));
-    $this->assertStringEndsWith('/user/login?manager=1', $links->item(2)->getAttribute('href'));
-    $this->assertStringNotContainsString('btn', $links->item(2)->getAttribute('class'), 'A quiet text link, not a button.');
+    $this->assertSame('Manager sign-in', trim($links->item(3)->textContent));
+    $this->assertStringEndsWith('/user/login?manager=1', $links->item(3)->getAttribute('href'));
+    $this->assertStringNotContainsString('btn', $links->item(3)->getAttribute('class'), 'A quiet text link, not a button.');
 
     $this->assertSame(0, $xpath->query('//a[contains(@href, "/user/register")]')->length, 'No Sign up.');
     $this->assertStringNotContainsString('Use a password', $xpath->document->textContent);
@@ -380,13 +381,13 @@ final class SignInEntryTest extends KernelTestBase {
     $this->walletButtonOn();
     $links = SignIn::heroLinks();
     $this->assertArrayNotHasKey('password', $links);
-    $this->assertSame(['sign_in', 'wallet', 'failed', 'email_link', 'manager_link'], Element::children($links, TRUE));
+    $this->assertSame(['sign_in', 'wallet', 'failed', 'email_link', 'account', 'manager_link'], Element::children($links, TRUE));
     $xpath = $this->dom($this->renderWelcome());
     $order = array_map(
       fn ($node) => explode(' ', $node->getAttribute('class') ?: 'btn')[0],
       iterator_to_array($xpath->query('//*[contains(@class, "hero-cta-wrapper")]/*')),
     );
-    $this->assertSame(['btn', 'ln-signin-wallet', 'ln-signin__failed', 'ln-signin-hero__email', 'ln-signin-hero__manager'], $order);
+    $this->assertSame(['btn', 'ln-signin-wallet', 'ln-signin__failed', 'ln-signin-hero__email', 'ln-signin-hero__account', 'ln-signin-hero__manager'], $order);
   }
 
   /**
@@ -453,7 +454,7 @@ final class SignInEntryTest extends KernelTestBase {
     $this->signInOn();
     $this->walletButtonOn();
     $xpath = $this->dom($this->renderWelcome());
-    $this->assertSame(3, $xpath->query('//*[contains(@class, "hero-cta-wrapper")]//a')->length, 'The three links are unchanged.');
+    $this->assertSame(4, $xpath->query('//*[contains(@class, "hero-cta-wrapper")]//a')->length, 'The links are unchanged.');
     $button = $xpath->query('//*[contains(@class, "hero-cta-wrapper")]/*[@data-ln-wallet-wrap][following-sibling::a[contains(@class, "ln-signin-hero__email")]]//button[@data-ln-wallet]');
     $this->assertSame(1, $button->length);
     $this->assertSame('Use a browser wallet', trim($button->item(0)->textContent));
