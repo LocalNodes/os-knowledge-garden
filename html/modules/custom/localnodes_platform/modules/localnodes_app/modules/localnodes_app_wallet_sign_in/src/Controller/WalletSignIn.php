@@ -256,7 +256,9 @@ final class WalletSignIn extends ControllerBase {
   private function signedIn(UserInterface $user): void {
     $user->setLastLoginTime(\Drupal::time()->getRequestTime());
     $this->entityTypeManager()->getStorage('user')->updateLastLoginTimestamp($user);
-    $this->firstLanding->join($user);
+    // Joins the community-wide group, and spends the first landing, so a later
+    // visit to the site is not taken for the first.
+    $this->firstLanding->landOnce($user);
     $this->getLogger('localnodes_app_wallet_sign_in')->info('Phone sign-in by uid @uid.', ['@uid' => $user->id()]);
   }
 

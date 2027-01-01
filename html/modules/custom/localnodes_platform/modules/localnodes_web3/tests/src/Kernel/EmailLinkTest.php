@@ -663,7 +663,8 @@ final class EmailLinkTest extends KernelTestBase {
     $this->assertFalse($asks('/user/login?account[]=1&destination=/node/4'));
     $this->assertTrue($asks('/user/login?account=1'));
     $this->assertTrue($asks('/siwe/no-such-page'), 'It lasts while they go on.');
-    $this->assertFalse($asks('/user/login'), 'The plain sign-in page takes it back.');
+    $this->assertTrue($asks('/user/login'), 'Also with the plain sign-in page open beside it.');
+    $session = new Session(new MockArraySessionStorage());
     $this->assertTrue($asks('/user/login?destination=/social-group-invite/4/accept'));
     $this->assertFalse($asks('/user/login?account=1', 3601), 'For an hour.');
     $session = new Session(new MockArraySessionStorage());

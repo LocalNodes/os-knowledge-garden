@@ -48,21 +48,18 @@ final class KnownHere implements EventSubscriberInterface {
   }
 
   /**
-   * Notes it on those pages; the plain sign-in page takes it back.
+   * Notes it on those pages. No other page takes it back: one may be open
+   * beside the page that promised the email step.
    */
   public function onRequest(RequestEvent $event): void {
     $request = $event->getRequest();
-    $route = $this->routeMatch->getRouteName();
-    if (!$event->isMainRequest() || !$request->hasSession() || !$request->isMethodCacheable() || !$this->currentUser->isAnonymous() || !in_array($route, ['user.login', 'user.register'], TRUE)) {
+    if (!$event->isMainRequest() || !$request->hasSession() || !$request->isMethodCacheable() || !$this->currentUser->isAnonymous() || !in_array($this->routeMatch->getRouteName(), ['user.login', 'user.register'], TRUE)) {
       return;
     }
     if (self::saysSo($request->query->all())) {
       $request->getSession()->set(self::KEY, $this->time->getRequestTime());
       // A stored copy of the page would not come by here.
       $this->pageCache->trigger();
-    }
-    elseif ($route === 'user.login' && $request->hasPreviousSession()) {
-      $request->getSession()->remove(self::KEY);
     }
   }
 

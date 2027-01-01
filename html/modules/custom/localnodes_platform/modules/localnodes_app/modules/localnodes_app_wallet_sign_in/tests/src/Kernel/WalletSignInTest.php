@@ -47,7 +47,8 @@ final class WalletSignInTest extends GroupAccessKernelTestBase {
     }
     $this->container->get('module_handler')->loadInclude('localnodes_app_sign_in', 'install');
     localnodes_app_sign_in_install(FALSE);
-    user_role_grant_permissions('authenticated', ['grant simple_oauth codes']);
+    // Open Social's own default: a new account is verified at once.
+    $this->config('social_user.settings')->set('verified_immediately', TRUE)->save();
     $this->config('system.site')->set('name', 'The Garden')->save();
     $this->config('siwe_login.settings')->set('expected_domain', self::DOMAIN)->set('chain_ids', [11155111])->save();
     $this->container->get('router.builder')->rebuild();
@@ -144,10 +145,9 @@ final class WalletSignInTest extends GroupAccessKernelTestBase {
     $this->assertRefused('blocked', $this->call('POST', '', $this->signed()));
     $member->activate()->save();
 
-    user_role_revoke_permissions('authenticated', ['grant simple_oauth codes']);
-    user_role_revoke_permissions('verified', ['grant simple_oauth codes']);
+    $member->removeRole('verified')->save();
     $this->assertRefused('waiting', $this->call('POST', '', $this->signed()));
-    user_role_grant_permissions('authenticated', ['grant simple_oauth codes']);
+    $member->addRole('verified')->save();
 
     $this->config('siwe_login.settings')->set('require_email_verification', TRUE)->save();
     $this->container->set('siwe_login.auth_service', NULL);
