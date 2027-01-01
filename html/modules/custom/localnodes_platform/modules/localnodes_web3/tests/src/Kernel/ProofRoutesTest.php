@@ -62,6 +62,7 @@ final class ProofRoutesTest extends KernelTestBase {
     'safe_governance_group',
     'localnodes_platform',
     'localnodes_web3',
+    'localnodes_app_voting',
   ];
 
   /**
@@ -209,6 +210,22 @@ final class ProofRoutesTest extends KernelTestBase {
     foreach (self::MUST_MARK as $name) {
       $this->assertContains($name, ProofRoutes::MARKED, $name . ' changes funds or votes.');
     }
+  }
+
+  /**
+   * Voting from the app takes the app's token only, never a browser session.
+   */
+  public function testVotingFromTheAppNeedsThePhonesToken(): void {
+    $routes = array_filter($this->moduleRoutes(), static fn (string $name): bool => str_starts_with($name, 'localnodes_app_voting.'), ARRAY_FILTER_USE_KEY);
+    $this->assertCount(4, $routes);
+    foreach ($routes as $name => $route) {
+      $this->assertSame(['oauth2'], $route->getOption('_auth'), $name);
+      $this->assertStringStartsWith('/api/app/v1/', $route->getPath(), $name);
+    }
+    $collection = new RouteCollection();
+    $collection->add('localnodes_app_voting.later', new Route('/api/app/v1/later', ['_controller' => '\Drupal\localnodes_app_voting\Controller\VotingController::cast']));
+    (new SignatureProofRoutes($this->container->get('entity_type.manager')))->onAlterRoutes(new RouteBuildEvent($collection));
+    $this->assertTrue($collection->get('localnodes_app_voting.later')->getOption(SignatureSession::ROUTE_OPTION));
   }
 
   /**

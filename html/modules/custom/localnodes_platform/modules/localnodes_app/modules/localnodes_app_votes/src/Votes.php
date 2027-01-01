@@ -36,7 +36,7 @@ final class Votes {
    */
   private const MAX_OPEN = 20;
 
-  private const CHOICES = [1 => 'for', 2 => 'against', 3 => 'abstain'];
+  public const CHOICES = [1 => 'for', 2 => 'against', 3 => 'abstain'];
 
   /**
    * Whether the person has the voting role now, by group, for this request.

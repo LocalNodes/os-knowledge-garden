@@ -1,0 +1,48 @@
+# Voting from the phone app. Each vote carries its own wallet signature, so
+# localnodes_web3's ProofRoutes lists these routes one by one: a route added
+# here stays closed to phones until it is listed there. Phone tokens only.
+localnodes_app_voting.notice:
+  path: '/api/app/v1/groups/{uuid}/public-notice'
+  defaults:
+    _controller: '\Drupal\localnodes_app_voting\Controller\VotingController::notice'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+    _auth: ['oauth2']
+
+localnodes_app_voting.read_notice:
+  path: '/api/app/v1/groups/{uuid}/public-notice'
+  defaults:
+    _controller: '\Drupal\localnodes_app_voting\Controller\VotingController::readNotice'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+    _auth: ['oauth2']
+
+localnodes_app_voting.ballot:
+  path: '/api/app/v1/votes/{uuid}/ballot'
+  defaults:
+    _controller: '\Drupal\localnodes_app_voting\Controller\VotingController::ballot'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+    _auth: ['oauth2']
+
+localnodes_app_voting.cast:
+  path: '/api/app/v1/votes/{uuid}/ballot'
+  defaults:
+    _controller: '\Drupal\localnodes_app_voting\Controller\VotingController::cast'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+    _auth: ['oauth2']

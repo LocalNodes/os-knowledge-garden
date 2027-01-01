@@ -39,6 +39,7 @@ final class ProofRoutes {
     'safe_governance_group',
     'gas_sponsor',
     'localnodes_web3',
+    'localnodes_app_voting',
   ];
 
   /**
@@ -58,6 +59,10 @@ final class ProofRoutes {
     'gas_sponsor.network_fees' => 'Its only form re-reads the public fee balance (NetworkFeeRefreshForm); it changes no fund.',
     'safe_governance_group.votes' => 'Its only form re-reads the public vote record (RefreshVotesForm); voting posts to the marked vote route.',
     'safe_governance_group.proposal' => 'Its only form re-reads the public vote record (RefreshVotesForm); voting posts to the marked vote route.',
+    'localnodes_app_voting.notice' => 'Read-only: the public-record notice, for the phone app.',
+    'localnodes_app_voting.read_notice' => 'Stores only the member\'s tick on the public-record notice, like group_treasury.public_notice.',
+    'localnodes_app_voting.ballot' => 'Read-only: the vote for the member\'s wallet to sign. It casts nothing.',
+    'localnodes_app_voting.cast' => 'Every vote carries its own wallet signature, made for that vote and choice by the member\'s linked account and checked by the voting service. A phone has no browser session to prove, and its token alone casts nothing.',
   ];
 
   /**
