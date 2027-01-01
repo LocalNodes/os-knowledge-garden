@@ -15,9 +15,9 @@ use Drupal\user\UserInterface;
  *
  * Nobody has to give an email to get in. A member adds one later, from a
  * line after their first sign-in or from their account settings
- * (AddEmailController opens siwe_login's form for them). On a new site the
- * first wallet sign-in is asked before it gets in (see WalletAccounts), and
- * so is everyone on a site that turned on siwe_login's
+ * (AddEmailController opens siwe_login's form for them). Someone already
+ * known here by an address is asked before they get in (see WalletAccounts),
+ * and so is everyone on a site that turned on siwe_login's
  * require_email_verification. The member opens the link mailed to the
  * address, in the same browser:
  * - an address no account uses becomes the member's own, on the same account

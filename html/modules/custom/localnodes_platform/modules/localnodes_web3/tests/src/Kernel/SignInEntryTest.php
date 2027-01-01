@@ -148,7 +148,7 @@ final class SignInEntryTest extends KernelTestBase {
     $this->signInOn();
     $this->walletButtonOn();
     foreach ($this->loginForms() as $id => $form) {
-      $this->assertSame(['sign_in', 'wallet', 'failed', 'email_link', 'manager_link', 'help'], Element::children($form['ln_signin'], TRUE), $id);
+      $this->assertSame(['sign_in', 'wallet', 'failed', 'email_link', 'account', 'manager_link', 'help'], Element::children($form['ln_signin'], TRUE), $id);
       $this->assertContains('url.query_args:manager', $form['#cache']['contexts'], $id);
       $hidden = $id === 'social_user_login_form' ? ['username_login', 'actions'] : ['name', 'pass', 'actions'];
       foreach ($hidden as $key) {
@@ -169,7 +169,7 @@ final class SignInEntryTest extends KernelTestBase {
         fn ($node) => $node->getAttribute('class'),
         iterator_to_array($xpath->query('//*[contains(@class, "ln-signin-entry")]/*')),
       );
-      $this->assertSame(['ln-signin', 'ln-signin-wallet', 'ln-signin__failed', 'ln-signin__email', 'ln-signin__manager', 'ln-signin__help'], array_map(fn ($c) => explode(' ', $c)[0], $order), $id);
+      $this->assertSame(['ln-signin', 'ln-signin-wallet', 'ln-signin__failed', 'ln-signin__email', 'ln-signin__account', 'ln-signin__manager', 'ln-signin__help'], array_map(fn ($c) => explode(' ', $c)[0], $order), $id);
     }
   }
 

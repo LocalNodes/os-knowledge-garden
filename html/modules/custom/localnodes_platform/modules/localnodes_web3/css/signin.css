@@ -55,13 +55,15 @@
   color: var(--ln-color-text-muted);
 }
 
-.ln-signin-entry .ln-signin__email {
+.ln-signin-entry .ln-signin__email,
+.ln-signin-entry .ln-signin__account {
   margin: var(--ln-space-md) 0 0;
   text-align: center;
 }
 
 /* Text links a thumb can hit: 44px tall, as the importer's controls are. */
 .ln-signin-entry .ln-signin__email a,
+.ln-signin-entry .ln-signin__account a,
 .ln-signin-entry .ln-signin__manager a,
 .hero-cta-wrapper.ln-signin-hero .ln-signin-hero__manager,
 .hero-cta-wrapper.ln-signin-hero .ln-signin-hero__email {

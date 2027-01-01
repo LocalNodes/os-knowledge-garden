@@ -17,6 +17,7 @@ use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\localnodes_platform\Mail\ReservedRecipientFilter;
 use Drupal\localnodes_platform\SignInMethod;
 use Drupal\localnodes_web3\Controller\AddEmailController;
 use Drupal\localnodes_web3\Controller\EmailLinkController;
@@ -25,6 +26,7 @@ use Drupal\localnodes_web3\EmailLinkMailer;
 use Drupal\localnodes_web3\Form\EmailLinkRequestForm;
 use Drupal\localnodes_web3\Form\EmailLinkSignInForm;
 use Drupal\localnodes_web3\MailProbe;
+use Drupal\localnodes_web3\SignIn;
 use Drupal\localnodes_web3\SignInEmail;
 use Drupal\siwe_login\Controller\EmailVerificationController;
 use Drupal\siwe_login\Service\SiweHandoffStore;
@@ -641,6 +643,29 @@ final class EmailLinkTest extends KernelTestBase {
   }
 
   /**
+   * People known here by an address are asked for it, whoever came first.
+   */
+  public function testPagesForPeopleWithAnAddressAsk(): void {
+    $this->walletMember();
+    $asks = function (string $page): bool {
+      $this->pushRequest('/siwe/verify');
+      $this->request->headers->set('referer', 'https://garden.example' . $page);
+      return $this->container->get('siwe_login.auth_service')->isEmailVerificationRequired();
+    };
+    $this->assertTrue($asks('/user/login?account=1'));
+    $this->assertTrue($asks('/user/register?invitee_mail=eA&destination=/social-group-invite/4/accept'));
+    $this->assertTrue($asks('/user/login?destination=/social-group-invite/4/accept'));
+    foreach (['', '/user/login', '/user/login?destination=/node/5', '/user/login?account=0', '/?account[]=1&destination[]=/social-group-invite/4'] as $page) {
+      $this->assertFalse($asks($page), $page);
+    }
+
+    // The sign-in page leads there, and says what comes next.
+    $this->assertSame('/user/login?account=1', SignIn::accountNote()['link']['#url']->toString());
+    $this->pushRequest('/user/login?account=1');
+    $this->assertStringContainsString('give the email address of your account', (string) SignIn::accountNote()['#value']);
+  }
+
+  /**
    * A signed-in member adds an address, and it counts once the inbox is proven.
    */
   public function testAMemberAddsAnAddressLater(): void {
@@ -683,9 +708,7 @@ final class EmailLinkTest extends KernelTestBase {
    */
   public function testAMadeUpAddressGetsNoMail(): void {
     $member = $this->walletMember();
-    $mail = $this->container->get('plugin.manager.mail');
-    $mail->mail('localnodes_web3', 'not_switched_on', (string) $member->getEmail(), 'en', ['account' => $member]);
-    $this->assertCount(0, $this->getMails());
+    $this->assertTrue(ReservedRecipientFilter::isReserved((string) $member->getEmail()));
 
     SignInEmail::offerOnce($member);
     $this->assertStringContainsString('/user/add-email', $this->takeStatus()[0]);

@@ -399,7 +399,7 @@ final class GuidePageTest extends KernelTestBase {
 
     $this->assertSame([
       self::STEPS[0][1][0],
-      'You can also use the Sign in button with the same email address. We email you a link that adds that way of signing in to your account. Open it in the same browser.',
+      'You can also use the Sign in button. On the sign-in page, first choose "I already have an account here", and give the same email address. We email you a link that adds that way of signing in to your account. Open it in the same browser.',
     ], $this->stepParagraphs($xpath, 1));
     $invite = $this->stepParagraphs($xpath, 6)[1];
     $this->assertSame('Each person gets an email. Someone new to the site uses the Sign in button and gives the address the invitation went to, then opens the link we email them in the same browser. They then see their pending invitations. They choose Accept for your group, then Join if asked. Someone who already has an account can sign in and open Invites from their profile menu.', $invite);

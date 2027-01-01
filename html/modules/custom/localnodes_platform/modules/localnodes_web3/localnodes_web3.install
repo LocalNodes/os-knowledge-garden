@@ -39,7 +39,7 @@ use Drupal\user\Entity\Role;
  * It also words siwe_login's two email mails for members: no wallet words,
  * and a note to open the link in the same browser. Nobody is asked for an
  * email before they get in (require_email_verification stays off, as
- * siwe_login ships it), except on a new site (see WalletAccounts). Members
+ * siwe_login ships it), except people known here by one (WalletAccounts). Members
  * add an address later (see SignInEmail); until then they have a made-up
  * "@ethereum.local" one, which gets no mail, and no way in by email if the
  * wallet service is down. Idempotent.

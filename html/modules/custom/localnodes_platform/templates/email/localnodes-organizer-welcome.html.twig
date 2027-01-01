@@ -16,9 +16,6 @@
 #}
 <p class="first-paragraph">{% trans %}Your community's site is ready for you to add your documents.{% endtrans %}</p>
 <p>{% trans %}Use the button to sign in. It works once. It opens a page where you choose a password for your next visits.{% endtrans %}</p>
-{% if sign_in_button %}
-<p>{% trans %}You can also use the site's Sign in button with this same email address. We then email you a link that adds that way of signing in to this account.{% endtrans %}</p>
-{% endif %}
 <table border="0" cellpadding="0" cellspacing="0" class="btn btn-primary">
   <tr>
     <td align="left">
@@ -30,6 +27,10 @@
     </td>
   </tr>
 </table>
+{% if sign_in_button %}
+<p>{% trans %}You can also use the site's Sign in button. Start from the page below and give this same email address. We then email you a link that adds that way of signing in to this account.{% endtrans %}</p>
+<p><a href="{{ url('user.login', {}, {'query': {'account': 1}}) }}">{% trans %}Add the Sign in button to my account{% endtrans %}</a></p>
+{% endif %}
 <h2>{% trans %}Your first three steps{% endtrans %}</h2>
 <ol style="list-style: decimal; padding-left: 1.5em;">
   <li>{% trans %}Sign in.{% endtrans %}</li>
