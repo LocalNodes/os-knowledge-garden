@@ -1,0 +1,11 @@
+services:
+  localnodes_app_wallet_sign_in.nonces:
+    class: Drupal\localnodes_app_wallet_sign_in\PhoneNonces
+    arguments: ['@keyvalue.expirable', '@tempstore.private', '@lock', '@datetime.time', '@config.factory', '@request_stack']
+  # siwe_login's own checks, in its order, with the phone's nonces.
+  localnodes_app_wallet_sign_in.validator:
+    class: Drupal\siwe_login\Service\SiweMessageValidator
+    arguments: ['@logger.factory', '@datetime.time', '@config.factory', '@siwe_login.ens_resolver', '@siwe_login.message_parser', '@localnodes_app_wallet_sign_in.nonces', '@siwe_login.signature_verifier', '@siwe_login.contract_wallet_detector']
+  localnodes_app_wallet_sign_in.tickets:
+    class: Drupal\localnodes_app_wallet_sign_in\JoinTickets
+    arguments: ['@keyvalue.expirable', '@lock', '@datetime.time', '@siwe_login.message_parser']

@@ -1,0 +1,44 @@
+# The phone has no session and no token here yet: the signature in the last
+# calls is the proof. Each call also refuses a browser that brings its cookie.
+localnodes_app_wallet_sign_in.offered:
+  path: '/api/app/v1/sign-in'
+  defaults:
+    _controller: '\Drupal\localnodes_app_wallet_sign_in\Controller\WalletSignIn::offered'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app_wallet_sign_in.start:
+  path: '/api/app/v1/sign-in/start'
+  defaults:
+    _controller: '\Drupal\localnodes_app_wallet_sign_in\Controller\WalletSignIn::start'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app_wallet_sign_in.finish:
+  path: '/api/app/v1/sign-in'
+  defaults:
+    _controller: '\Drupal\localnodes_app_wallet_sign_in\Controller\WalletSignIn::finish'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+localnodes_app_wallet_sign_in.join:
+  path: '/api/app/v1/sign-in/join'
+  defaults:
+    _controller: '\Drupal\localnodes_app_wallet_sign_in\Controller\WalletSignIn::join'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
