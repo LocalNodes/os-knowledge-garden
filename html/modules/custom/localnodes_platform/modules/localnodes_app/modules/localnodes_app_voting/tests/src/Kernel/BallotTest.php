@@ -122,7 +122,9 @@ final class BallotTest extends GovernanceGroupKernelTestBase {
     $taken = $this->ballot()->take([$this->group], $this->proposal, $signed);
     $this->assertSame(['abstain', $this->group->id()], [$taken['choice'], $taken['group']->id()]);
     $this->assertSame([json_decode($signed->getContent(), TRUE)], $this->hub()->posts());
-    $this->assertSame(3, $this->proposal->getVotes()[self::BEN]['choice']);
+    $this->assertSame([3, $message['timestamp']], [$this->proposal->getVotes()[self::BEN]['choice'], $this->proposal->getVotes()[self::BEN]['created']]);
+    $vote = $votes->vote($this->group, $this->proposal, $this->ben);
+    $this->assertSame(['abstain', $message['timestamp']], [$vote['yourVote'], $vote['yourVoteAt']]);
   }
 
   public function testOnlyTheMembersOwnUnchangedVoteIsTaken(): void {

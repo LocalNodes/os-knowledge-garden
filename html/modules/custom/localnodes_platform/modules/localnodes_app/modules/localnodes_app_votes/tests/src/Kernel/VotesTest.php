@@ -156,8 +156,10 @@ final class VotesTest extends GovernanceGroupKernelTestBase {
     // Someone who voted can change it, whatever their role is now.
     $proposal->setVotes([self::BEN => ['choice' => 2, 'created' => $this->now, 'receipt' => '0x1', 'confirmed' => TRUE]])->save();
     $vote = $this->vote($proposal, $this->ben);
-    $this->assertSame(['can', 'against', FALSE], [$vote['standing'], $vote['yourVote'], $vote['needsVote']]);
-    $this->assertNull($this->vote($proposal, $this->ana)['yourVote']);
+    $this->assertSame(['can', 'against', $this->now, FALSE], [$vote['standing'], $vote['yourVote'], $vote['yourVoteAt'], $vote['needsVote']]);
+    $this->assertSame($this->now, $this->votes()->ofGroup($this->group, $this->ben, NULL)['items'][0]['yourVoteAt']);
+    $other = $this->vote($proposal, $this->ana);
+    $this->assertSame([NULL, NULL], [$other['yourVote'], $other['yourVoteAt']]);
   }
 
   public function testOnlySomeoneWhoCanVoteIsToldWhatASignedVoteNames(): void {

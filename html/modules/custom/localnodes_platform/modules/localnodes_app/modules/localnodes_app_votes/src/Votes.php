@@ -168,7 +168,8 @@ final class Votes {
   }
 
   private function summary(GroupInterface $group, SafeGovernanceInterface $record, GovernanceProposalInterface $proposal, AccountInterface $account): array {
-    $own = $this->ui->ownChoice($proposal, GovernanceAccess::linkedAddress($account));
+    $address = GovernanceAccess::linkedAddress($account);
+    $own = $this->ui->ownChoice($proposal, $address);
     $state = $this->state($proposal);
     return [
       'id' => $proposal->uuid(),
@@ -179,6 +180,8 @@ final class Votes {
       'startsAt' => date('c', $proposal->getVotingStart()),
       'endsAt' => date('c', $proposal->getVotingEnd()),
       'yourVote' => $own === NULL ? NULL : self::CHOICES[$own],
+      // The time in the signed vote, so that the app knows which one this is.
+      'yourVoteAt' => $own === NULL ? NULL : $proposal->getVotes()[strtolower($address)]['created'] ?? NULL,
       'needsVote' => $state === 'open' && $own === NULL && $this->isVoter($group, $account) && $this->hasRole($record, $account) === TRUE,
       'results' => $this->results($proposal, $record),
       'payment' => $this->payment($group, $record, $proposal, $account),
