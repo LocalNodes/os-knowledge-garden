@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { lastSite } from '@/connect';
@@ -10,14 +10,17 @@ import { parseSiteAddress, SAMPLE_SITE } from '@/site-address';
 import { Button, Notice, StageScreen, Type } from '@/ui/components';
 import { Ring } from '@/ui/ring';
 import { color, font, radius, size, space, stage, touchTarget } from '@/ui/theme';
+import { NewHere } from '@/wallet/sign-in';
+import { hasWallet, useWallet, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
 
 export default function SignIn() {
-  const { signIn, finish } = useSession();
+  const { signIn, finish, join } = useSession();
   // Someone who joined through their email comes back here from the phone's own browser.
   const { state, code, error } = useLocalSearchParams<{ state?: string; code?: string; error?: string }>();
   const [address, setAddress] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [unfinished, setUnfinished] = useState(false);
+  const [newHere, setNewHere] = useState<NewHere | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -36,23 +39,75 @@ export default function SignIn() {
       .finally(() => setBusy(false));
   }, [state, code, error, finish]);
 
-  const submit = async () => {
+  const withWallet = useWallet();
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => void (gone.current = true);
+  }, []);
+
+  const submit = async (inApp = hasWallet) => {
     const site = parseSiteAddress(address ?? '');
     if (!site) {
       setProblem(`Enter your community's web address, such as ${SAMPLE_SITE}.`);
       return;
     }
+    await attempt(site, async () => {
+      setUnfinished(!(await signIn(site, inApp ? (work) => withWallet(() => !gone.current, work) : null)));
+    });
+  };
+
+  const attempt = async (site: string, steps: () => Promise<void>) => {
     setProblem(null);
     setUnfinished(false);
     setBusy(true);
     try {
-      setUnfinished(!(await signIn(site)));
+      await steps();
     } catch (thrown) {
-      setProblem(signInProblem(thrown, site));
+      setNewHere(thrown instanceof NewHere ? thrown : null);
+      if (thrown instanceof NewHere) return;
+      if (thrown instanceof WalletRefused) setProblem("Your wallet didn't approve it, so you're not signed in.");
+      else if (thrown instanceof WalletUnreachable)
+        setProblem("Your wallet didn't load. Check your connection and try again.");
+      else if (!(thrown instanceof WalletClosed)) setProblem(signInProblem(thrown, site));
     } finally {
       setBusy(false);
     }
   };
+
+  if (newHere)
+    return (
+      <StageScreen
+        topInset
+        stage={
+          <View style={{ gap: space.sm, paddingTop: space.lg }}>
+            <Ring opens onStage size={128} seats={['taken', 'taken', 'open']} />
+            <Type tone="display" style={{ color: stage.text }}>
+              Join {newHere.community}?
+            </Type>
+          </View>
+        }>
+        <Type>
+          Nobody at {newHere.started.site} uses this wallet yet, so you would join as a new member. If you&apos;re a
+          member already, you probably signed in with another email.
+        </Type>
+        <Button
+          label="Join"
+          description={`Join ${newHere.community}`}
+          busy={busy}
+          onPress={() => void attempt(newHere.started.site, () => join(newHere))}
+        />
+        <Button
+          label="Use another email"
+          kind="quiet"
+          busy={busy}
+          onPress={() => {
+            setNewHere(null);
+            void submit();
+          }}
+        />
+      </StageScreen>
+    );
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -76,7 +131,7 @@ export default function SignIn() {
             aria-labelledby="address-label"
             value={address ?? ''}
             onChangeText={setAddress}
-            onSubmitEditing={submit}
+            onSubmitEditing={() => void submit()}
             autoCapitalize="none"
             autoCorrect={false}
             inputMode="url"
@@ -85,7 +140,16 @@ export default function SignIn() {
           />
         </View>
         {problem ? <Notice tone="danger">{problem}</Notice> : null}
-        <Button label="Sign in" busy={busy} onPress={submit} />
+        <Button label="Sign in" busy={busy} onPress={() => void submit()} />
+        {hasWallet && parseSiteAddress(address ?? '') !== SAMPLE_SITE ? (
+          <Button
+            label="Sign in on the website"
+            description="Sign in on the website. For another wallet, such as MetaMask"
+            kind="quiet"
+            busy={busy}
+            onPress={() => void submit(false)}
+          />
+        ) : null}
         {unfinished ? (
           <Notice>Sign-in isn&apos;t finished. If you just joined, press Sign in again to go on.</Notice>
         ) : (

@@ -2,17 +2,31 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 import { AppState } from 'react-native';
 
 import type { CommunityApi } from '@/api';
-import { endWaiting, finishSignIn, forget, restore, signInTo, type Connection } from '@/connect';
+import {
+  endWaiting,
+  finishSignIn,
+  forget,
+  joinAs,
+  restore,
+  signInTo,
+  type Connection,
+  type LendWallet,
+} from '@/connect';
+import type { NewHere } from '@/wallet/sign-in';
 
 interface SessionState {
   /** True until the phone's saved session has been read. */
   loading: boolean;
   site: string | null;
   api: CommunityApi | null;
-  /** False when the person closed the site's page before the end. */
-  signIn: (site: string) => Promise<boolean>;
+  /** The wallet they signed in with in the app, if they did. */
+  account: string | null;
+  /** Uses the wallet in the app when it is lent. False when the person closed the site's page before the end. */
+  signIn: (site: string, lend: LendWallet | null) => Promise<boolean>;
   /** Goes on with a sign-in that came back to the app as a link. */
   finish: (url: string) => Promise<void>;
+  /** Makes someone new a member and signs them in. */
+  join: (newHere: NewHere) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -57,10 +71,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
   }, [connect]);
 
   const signIn = useCallback(
-    async (site: string) => {
+    async (site: string, lend: LendWallet | null) => {
       // Signing out clears the phone last, and must not clear the new session.
       await leaving.current;
-      const next = await signInTo(site);
+      const next = await signInTo(site, lend);
       if (next) connect(next);
       return next !== null;
     },
@@ -75,6 +89,14 @@ export function SessionProvider({ children }: PropsWithChildren) {
     [connect],
   );
 
+  const join = useCallback(
+    async (newHere: NewHere) => {
+      await leaving.current;
+      connect(await joinAs(newHere));
+    },
+    [connect],
+  );
+
   const signOut = useCallback(() => {
     if (connection && current.current === connection) {
       connect(null);
@@ -84,8 +106,17 @@ export function SessionProvider({ children }: PropsWithChildren) {
   }, [connection, connect]);
 
   const value = useMemo(
-    () => ({ loading, site: connection?.site ?? null, api: connection?.api ?? null, signIn, finish, signOut }),
-    [loading, connection, signIn, finish, signOut],
+    () => ({
+      loading,
+      site: connection?.site ?? null,
+      account: connection?.account ?? null,
+      api: connection?.api ?? null,
+      signIn,
+      finish,
+      join,
+      signOut,
+    }),
+    [loading, connection, signIn, finish, join, signOut],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

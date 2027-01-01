@@ -1,14 +1,34 @@
 # Phone sign-in design
 
-Status: both halves are built. The site's is the module `localnodes_app_sign_in`, off by default; the app's is
-`src/oauth.ts` and `src/connect.ts`. They were tested together on a throwaway site on 2026-12-31. A real wallet sign-in
-and a real phone are still to be tried.
+Two ways in. Where the community takes it, people sign in with their WaaP wallet inside the app and never see a browser.
+Otherwise, or with another wallet, the community's own page opens in the browser sheet. The site's half of both is the
+module `localnodes_app_sign_in`, off by default.
 
-## The idea
+## With the wallet in the app
 
-The app never shows its own password or wallet form. It opens the community's own sign-in page in the phone's secure
-browser sheet, the person signs in there the way they already do (email, or a wallet through WaaP), and the site hands
-the app a token. This is OAuth's authorization code flow with PKCE, the standard for phone apps (RFC 8252).
+The app's half is `src/wallet/sign-in.ts`, and `src/connect.ts` picks the way.
+
+1. `GET /api/app/v1/sign-in` answers `{"wallet": true, "name": "…"}`. Anything else means the browser sheet.
+2. The wallet panel opens (`src/wallet/wallet.tsx`). Whoever WaaP still knows is signed out first, then the person signs in.
+3. `POST …/sign-in/start` with the address and a PKCE challenge gives a nonce that works once, for that address and challenge.
+4. **The app writes the text to sign** (EIP-4361), with the address the person typed as its domain. So a dishonest site can't
+   pass on another community's question. The sentence in it says what the app may do, and takes the place of "Continue as".
+5. `POST …/sign-in` with the text and the signature gives a code, which the app swaps at `/oauth/token` with its verifier.
+   The rest is the same as below.
+
+There is no session and no redirect, so no other app can pick the code up. A token still never counts as wallet proof.
+
+- **Someone new** gets `409` with the reason `new` and a ticket, after the signature. The app asks "Join …?" before
+  `POST …/sign-in/join` makes the account, so that a wrong email doesn't quietly become a second member.
+- Other reasons: `expired`, `blocked`, `waiting`, `busy`, `refused`. `email-needed` opens the browser sheet.
+- **Voting uses the same wallet.** The phone keeps which address signed in. An open wallet is used only if it is that one;
+  any other is signed out first.
+- WaaP tells the app the person's email without proof, so the app never passes it on.
+
+## On the site's own page
+
+The app opens the community's own sign-in page in the phone's secure browser sheet, the person signs in there the way they
+already do, and the site hands the app a token. This is OAuth's authorization code flow with PKCE, the standard for phone apps (RFC 8252).
 
 1. The person types their community's address. The app opens `https://<community>/oauth/authorize`.
 2. The site sends a signed-out person to its sign-in page, then back.
@@ -17,7 +37,7 @@ the app a token. This is OAuth's authorization code flow with PKCE, the standard
 
 Why this way:
 
-- Wallet sign-in needs no wallet code in the app, because WaaP runs on the site's own page.
+- It works with every wallet the site takes, such as MetaMask.
 - New sign-in methods on a site reach the app without a store release.
 - The app never sees a password or a wallet key.
 
@@ -41,18 +61,11 @@ Rules the app follows: HTTPS only; a fresh `state` and PKCE verifier each time, 
 a time, so two requests can't spend the same refresh token; any refresh in progress finishes before signing out, or the
 new pair would live on; tokens tied to the community that issued them; a refused refresh returns to the sign-in screen.
 
-## Votes and payments (proposed, not built)
+## Votes and payments
 
-People should vote and approve payments in the app, without being sent to the website's pages. A token must still never
-count as wallet proof, so the wallet signs each one:
-
-1. The app shows the vote or payment on its own screen and asks the site to start one approval.
-2. The site makes a request that works once, for a short time, for that person and that exact vote or payment.
-3. The secure browser sheet opens one bare page on the site, where WaaP asks the person to approve it.
-4. That page sends the signature to the site, which checks it. The app only hears "done" or "cancelled", then asks the
-   site for the result.
-
-The app never handles a signature. Building the site's side counts as a change that moves money (see `AGENTS.md`).
+A token never counts as wallet proof, so the wallet signs each one. Votes are signed in the app where the site takes that
+(`src/wallet/sign-vote.ts`). Payments, and votes elsewhere, open the site's own page in the browser sheet, and the app then asks
+the site what it recorded.
 
 ## Built in the app
 
@@ -79,16 +92,7 @@ The app never handles a signature. Building the site's side counts as a change t
 Fine for a first version: if the answer to a refresh gets lost, the phone holds a spent refresh token and goes back to
 the sign-in screen.
 
-## The WaaP React Native SDK
+## Why not WaaP's React Native SDK
 
-Checked on 2026-12-31. `@human.tech/waap-sdk-react-native` exists and its README covers Expo, so wallet signing inside
-the app looks possible. It isn't needed for sign-in, and we shouldn't depend on it yet:
-
-- The last stable release is 1.0.8 (February 2026). Newer builds (1.1.0, September 2026) are marked staging.
-- Its README imports `WalletComponent`, which the package doesn't export. It exports `WaaPModule`.
-- It needs native modules that Expo Go doesn't include, so trying it takes a custom build of the app.
-- Signing in with it opens a browser that returns through a `waap.xyz` link. A phone follows that link into an app only
-  if `waap.xyz` lists the app, and its lists for iPhone and Android were empty.
-- Its WalletConnect option needs a Reown project ID.
-- The address should match the website's: WaaP's documentation says one account works across applications, and the SDK
-  loads the wallet from the same host as the website. Accounts are matched by address, so test it on a real phone first.
+It is a web view of the same page the app opens itself, plus native modules that Expo Go doesn't include. Its Google and
+other social sign-ins return through a `waap.xyz` link, which opens an app only once WaaP lists it (checked 2026-12-31).

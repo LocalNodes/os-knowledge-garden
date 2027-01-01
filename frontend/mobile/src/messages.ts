@@ -40,6 +40,16 @@ export function signInProblem(error: unknown, site = 'your community'): string {
   if (error instanceof ApiError && error.kind === 'offline') {
     return `We couldn't reach ${site}. Check the address and your connection.`;
   }
+  switch (error instanceof ApiError ? error.reason : null) {
+    case 'waiting':
+      return 'An organizer has to let you in first. Try again after that.';
+    case 'blocked':
+      return `Your account at ${site} is blocked. Ask an organizer.`;
+    case 'expired':
+      return 'That took too long. Press Sign in to start again.';
+    case 'busy':
+      return 'The site is busy. Wait a minute and try again.';
+  }
   return "We couldn't sign you in. Nothing was saved.";
 }
 

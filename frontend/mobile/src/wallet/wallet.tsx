@@ -28,8 +28,11 @@ export type Ask = (method: WalletMethod, params?: unknown[], about?: string) => 
 
 export interface Wallet {
   ask: Ask;
-  /** The address of the person's wallet, after they have signed in to it. */
-  signIn: (about: string) => Promise<string>;
+  /**
+   * The address of the wallet that is open, after the person has signed in to it. With an `account`, they needn't if the
+   * wallet still has that one open. Null has them start over, and without one it is whoever signed in on this page.
+   */
+  signIn: (about: string, account?: string | null) => Promise<string>;
   /** Forgets who is signed in, so that the next `signIn` starts over. */
   signOut: () => void;
 }
@@ -65,10 +68,10 @@ export function WalletProvider({ children }: PropsWithChildren) {
   const waiting = useRef(new Map<string, Waiting>());
   const ready = useRef(false);
   /**
-   * WaaP keeps people signed in on its own page, also after they sign out of the community or close the app. So someone
-   * else's wallet may still be open there, and each wallet page starts by signing out. Only who signs in after that counts.
+   * Who signed in on the wallet page that is open. WaaP keeps people signed in, also after they sign out of the community
+   * or close the app, so someone else's wallet may be open there. It is used only if it is the one that is asked for.
    */
-  const fresh = useRef(true);
+  const open = useRef<string | null>(null);
   const whenReady = useRef<(() => void)[]>([]);
 
   const key = useRef('');
@@ -83,7 +86,7 @@ export function WalletProvider({ children }: PropsWithChildren) {
     waiting.current.clear();
     whenReady.current = [];
     ready.current = false;
-    fresh.current = true;
+    open.current = null;
     setShown(false);
     key.current = '';
     setVisit(null);
@@ -91,8 +94,13 @@ export function WalletProvider({ children }: PropsWithChildren) {
   }, []);
 
   // Whatever was open belongs to the person who just left.
-  const { api } = useSession();
-  useEffect(() => () => end(new WalletClosed()), [api, end]);
+  const { api, account: theirs } = useSession();
+  useEffect(() => {
+    if (!api) return;
+    // The wallet someone signs in with stays open for what they do next. One left from another attempt doesn't.
+    if (open.current !== theirs) end(new WalletClosed());
+    return () => end(new WalletClosed());
+  }, [api, theirs, end]);
 
   const ask = useCallback<Ask>(
     (method, params = [], about = '') =>
@@ -139,22 +147,20 @@ export function WalletProvider({ children }: PropsWithChildren) {
         };
         return await work({
           ask: askNow,
-          signIn: async (about) => {
-            if (fresh.current) {
-              // It may refuse this when nobody is signed in. What counts is that it then says so.
-              await askNow('logout').catch((error: unknown) => {
-                if (!(error instanceof WalletRefused)) throw error;
-              });
-              if (firstAccount(await askNow('eth_accounts')) !== null) throw new WalletUnreachable();
-              await askNow('login', [], about);
-            }
-            const account = firstAccount(await askNow('eth_accounts'));
-            if (!account) {
-              fresh.current = true;
-              throw new WalletRefused();
-            }
-            fresh.current = false;
-            return account;
+          signIn: async (about, account = open.current) => {
+            const known = account?.toLowerCase();
+            if (known && firstAccount(await askNow('eth_accounts')) === known) return (open.current = known);
+            open.current = null;
+            // It may refuse this when nobody is signed in. What counts is that it then says so.
+            await askNow('logout').catch((error: unknown) => {
+              if (!(error instanceof WalletRefused)) throw error;
+            });
+            if (firstAccount(await askNow('eth_accounts')) !== null) throw new WalletUnreachable();
+            await askNow('login', [], about);
+            const now = firstAccount(await askNow('eth_accounts'));
+            if (!now) throw new WalletRefused();
+            open.current = now;
+            return now;
           },
           signOut: () => end(new WalletClosed()),
         });

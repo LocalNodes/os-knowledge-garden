@@ -45,17 +45,20 @@ export function start(site: string, { bytes }: Randomness, at = Date.now()): Sta
   return { site, state: secret(), verifier: secret(), at };
 }
 
-export async function authorizeUrl({ site, state, verifier }: Started, { sha256 }: Randomness): Promise<string> {
+/** Ties a sign-in to this phone: only who knows the verifier behind it can use the code. */
+export const challenge = async ({ verifier }: Started, { sha256 }: Randomness) => urlSafe(await sha256(verifier));
+
+export async function authorizeUrl(started: Started, randomness: Randomness): Promise<string> {
   const query = new URLSearchParams({
     response_type: 'code',
     client_id: CLIENT,
     redirect_uri: REDIRECT,
     scope: CLIENT,
-    state,
-    code_challenge: urlSafe(await sha256(verifier)),
+    state: started.state,
+    code_challenge: await challenge(started, randomness),
     code_challenge_method: 'S256',
   });
-  return `https://${site}/oauth/authorize?${query}`;
+  return `https://${started.site}/oauth/authorize?${query}`;
 }
 
 async function reach(send: Send, url: string, init: Parameters<Send>[1]) {

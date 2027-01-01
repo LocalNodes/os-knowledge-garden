@@ -28,11 +28,13 @@ export const listen = (key: string) => `(function () {
 })(); true;`;
 
 /** What the wallet can be asked. Everything that signs shows the wallet, so the person sees what they approve. */
-export type WalletMethod = 'login' | 'logout' | 'eth_accounts' | 'wallet_switchEthereumChain' | 'eth_signTypedData_v4';
+export type WalletMethod =
+  'login' | 'logout' | 'eth_accounts' | 'wallet_switchEthereumChain' | 'personal_sign' | 'eth_signTypedData_v4';
 
 const SHOWS: ReadonlySet<string> = new Set<WalletMethod>([
   'login',
   'wallet_switchEthereumChain',
+  'personal_sign',
   'eth_signTypedData_v4',
 ]);
 export const showsWallet = (method: WalletMethod) => SHOWS.has(method);

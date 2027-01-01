@@ -16,13 +16,19 @@ import {
 import { openSheet, randomness, send } from '@/phone';
 import { parseSiteAddress, SAMPLE_SITE } from '@/site-address';
 import { storage } from '@/storage';
+import { join, signInWithWallet, takesWallet, type NewHere } from '@/wallet/sign-in';
+import type { Wallet } from '@/wallet/wallet';
 
 /** What is kept on the phone between launches. The access token isn't: it lasts minutes, and a new one is easy to get. */
-export type SavedSession = { kind: 'demo'; site: string } | { kind: 'site'; site: string; refresh: string };
+/** `account` is the wallet they signed in with, when they did that in the app. */
+export type SavedSession =
+  { kind: 'demo'; site: string } | { kind: 'site'; site: string; refresh: string; account?: string };
 
 export interface Connection {
   site: string;
   api: CommunityApi;
+  /** The wallet they signed in with in the app, in lower case. Null when they signed in on the site's own page. */
+  account: string | null;
   /** Stops all requests and says which sign-in to end on the site, if any. */
   close: () => Promise<Ended | null>;
 }
@@ -53,20 +59,21 @@ function parse(text: string | null): Record<string, unknown> | null {
 }
 
 export function parseSavedSession(text: string | null): SavedSession | null {
-  const { kind, site, refresh } = parse(text) ?? {};
+  const { kind, site, refresh, account } = parse(text) ?? {};
   if (typeof site !== 'string') return null;
   if (kind === 'demo') return site === SAMPLE_SITE ? { kind, site } : null;
   if (kind !== 'site' || typeof refresh !== 'string' || parseSiteAddress(site) !== site) return null;
-  return { kind, site, refresh };
+  return { kind, site, refresh, ...(typeof account === 'string' && /^0x[0-9a-f]{40}$/.test(account) && { account }) };
 }
 
 /** The only place that decides where a session's data comes from. */
 export function connect(saved: SavedSession, first?: Tokens): Connection {
   const { site } = saved;
-  if (saved.kind === 'demo') return { site, api: madeUpApi({ delay: 250 }), close: async () => null };
-  const keeper = new Keeper(site, saved.refresh, send, (refresh) => save({ kind: 'site', site, refresh }), first);
+  if (saved.kind === 'demo') return { site, account: null, api: madeUpApi({ delay: 250 }), close: async () => null };
+  const keeper = new Keeper(site, saved.refresh, send, (refresh) => save({ ...saved, refresh }), first);
   return {
     site,
+    account: saved.account ?? null,
     api: createClient({ baseUrl: `https://${site}`, fetch: keeper.send }),
     close: async () => ({ site, refresh: await keeper.close() }),
   };
@@ -88,20 +95,43 @@ export async function lastSite(): Promise<string | null> {
   return site !== null && parseSiteAddress(site) === site ? site : null;
 }
 
-/** Signs in through the site's own page. Null when the person closed it before the end. */
-export async function signInTo(site: string): Promise<Connection | null> {
+/** Lends the wallet in the app to a sign-in. */
+export type LendWallet = (work: (wallet: Wallet) => Promise<Connection>) => Promise<Connection>;
+
+/**
+ * Signs in with the wallet in the app where the community takes that, and otherwise, or without `lend`, on the site's own
+ * page. Null when the person closed that page before the end.
+ */
+export async function signInTo(site: string, lend: LendWallet | null): Promise<Connection | null> {
   if (site === SAMPLE_SITE) {
     await save({ kind: 'demo', site });
     return connect({ kind: 'demo', site });
   }
   // The browser build is a preview and can't keep a real sign-in safe.
   if (Platform.OS === 'web') throw new NoAppSignIn(site);
+  const community = lend && (await takesWallet(send, site));
+  if (lend && community) {
+    const started = start(site, randomness);
+    try {
+      return await lend(async (wallet) => {
+        const { code, account } = await signInWithWallet(send, randomness, started, community, wallet);
+        return begin(started, code, account);
+      });
+    } catch (error) {
+      // This site asks new people more than a wallet can answer, on its own page.
+      if (!(error instanceof ApiError && error.reason === 'email-needed')) throw error;
+    }
+  }
   await checkSite(send, site);
   const started = start(site, randomness);
   await storage.set(STARTED, JSON.stringify(started));
   const url = await openSheet(await authorizeUrl(started, randomness));
   return url === null ? null : finishSignIn(url);
 }
+
+/** Goes on with a sign-in of someone who is new to the community and wants to join. */
+export const joinAs = async (newHere: NewHere): Promise<Connection> =>
+  begin(newHere.started, await join(send, newHere), newHere.account);
 
 let finishing: { url: string; result: Promise<Connection> } | null = null;
 
@@ -122,11 +152,16 @@ async function use(url: string): Promise<Connection> {
   const code = answer.get('code');
   if (!code) throw answer.get('error') === 'access_denied' ? new Declined() : new ApiError('unknown');
 
+  return begin(started, code);
+}
+
+/** Swaps the code for tokens and keeps them. */
+async function begin(started: Started, code: string, account?: string): Promise<Connection> {
   const { site } = started;
   const tokens = await finish(send, started, code).catch((error: unknown) => {
     throw error instanceof ApiError && error.kind === 'signed-out' ? new StaleSignIn() : error;
   });
-  const saved = { kind: 'site', site, refresh: tokens.refresh } as const;
+  const saved = { kind: 'site', site, refresh: tokens.refresh, ...(account && { account }) } as const;
   try {
     await save(saved);
   } catch (error) {

@@ -119,7 +119,7 @@ function Form({
   onSent: (sent: Sent) => void;
 }) {
   const api = useCommunityApi();
-  const { site, signOut } = useSession();
+  const { site, account: mine, signOut } = useSession();
   const navigation = useNavigation();
   const withWallet = useWallet();
   const [side, setSide] = useState<Side | null>(null);
@@ -128,6 +128,8 @@ function Form({
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
+  /** The wallet they signed in with isn't the one the site has for them any more. */
+  const other = useRef(false);
   const gone = useRef(false);
   useEffect(() => {
     gone.current = false;
@@ -173,13 +175,16 @@ function Form({
     void once(() =>
       withWallet(here, async ({ ask, signIn, signOut: leaveWallet }) => {
         if (notice.needed) replace({ vote, notice: await inTime(api.agreeToNotice(vote.group.id, notice.version)) });
-        const account = await signIn(`To vote on "${vote.title}"`);
+        const account = await signIn(`To vote on "${vote.title}"`, other.current ? null : (mine ?? undefined));
         // Asked for only now, because the voting service takes no vote that was timed long ago.
         const ballot = await inTime(api.ballot(vote.id, side));
         const about = `${choiceLabel[side]}, which your wallet calls Choice ${NUMBER[side]}. "${vote.title}", ${vote.group.title}`;
         const signed = await signVote(ask, account, ballot, vote, side, about).catch((error: unknown) => {
           // So that they can sign in to the right one.
-          if (error instanceof OtherWallet) leaveWallet();
+          if (error instanceof OtherWallet) {
+            other.current = true;
+            leaveWallet();
+          }
           throw error;
         });
         await send(signed, side);
