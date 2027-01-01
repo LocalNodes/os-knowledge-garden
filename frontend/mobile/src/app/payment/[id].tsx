@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
-import type { ApiError, Approver, Payment, PaymentSummary } from '@/api';
+import { approvalLabel, type ApiError, type Approver, type Payment, type PaymentSummary } from '@/api';
 import { approvals, byline, loadProblem, paymentSeats, paymentStanding, paymentTitle, paymentVerb } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, Where, useWide } from '@/ui/components';
@@ -52,7 +52,13 @@ export default function PaymentScreen() {
       onRefresh={refresh}
       stage={
         <View style={styles.stage}>
-          <Destination id={id} onStage size={wide ? 300 : 184} seats={paymentSeats(payment)} />
+          <Destination
+            id={id}
+            onStage
+            size={wide ? 300 : 184}
+            seats={paymentSeats(payment)}
+            label={approvalLabel(payment)}
+          />
           <Where what={WHAT[kind]} group={payment.group} onStage />
           <Type tone="display" style={[styles.centred, { color: stage.text }]}>
             {paymentTitle(payment)}

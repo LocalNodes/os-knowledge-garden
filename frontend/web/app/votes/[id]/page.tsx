@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { voteSeats, votesCast, type Vote, type VotePayment, type VoteResults } from '@shared'
+import { voteLabel, voteSeats, votesCast, type Vote, type VotePayment, type VoteResults } from '@shared'
 import { load } from '@/lib/community'
 import { byline, choiceLabel, payee, price, turnout, voteStanding, votingTime } from '@/lib/words'
 import { Icon } from '@/ui/icon'
@@ -20,7 +20,7 @@ export default async function VotePage({ params }: PageProps<'/votes/[id]'>) {
       stage={
         <>
           <title>{vote.title}</title>
-          <Ring big seats={voteSeats(vote)} />
+          <Ring big seats={voteSeats(vote)} label={voteLabel(vote)} />
           <h1>{vote.title}</h1>
           <InGroupLine what={vote.kind === 'payment' ? 'Payment' : 'Decision'} group={vote.group} />
           {vote.author && <p>{byline(vote.author, vote.startsAt)}</p>}

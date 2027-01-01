@@ -18,7 +18,7 @@ import { useSession } from '@/session';
 
 import type { Point } from './flight';
 import { native, settling, useAnimatedValue, useMotion } from './motion';
-import { Ring } from './ring';
+import { opening, Ring } from './ring';
 import { duration } from './theme';
 
 export type Seen = EventSummary | GroupSummary | VoteSummary | PaymentSummary;
@@ -38,6 +38,8 @@ interface Trip extends Start {
   /** The big ring, measured from its own screen's content. */
   to?: Point;
   toLook?: Look;
+  /** How far the big ring has opened. It goes on in the page once the trip is over, so both draw it from this. */
+  opened?: Animated.Value;
 }
 
 interface Travel {
@@ -75,7 +77,7 @@ export function TravelProvider({ children }: PropsWithChildren) {
     [motion, api],
   );
   const arrive = useCallback<Travel['arrive']>((id, to, toLook) => {
-    setTrip((now) => (now?.id === id && !now.to ? { ...now, to, toLook } : now));
+    setTrip((now) => (now?.id === id && !now.to ? { ...now, to, toLook, opened: new Animated.Value(0) } : now));
   }, []);
   const land = useCallback(() => setTrip(null), []);
 
@@ -92,10 +94,11 @@ export function TravelProvider({ children }: PropsWithChildren) {
     <TravelContext value={value}>
       <View style={{ flex: 1 }}>
         {children}
-        {trip?.to && trip.toLook ? (
+        {trip?.to && trip.toLook && trip.opened ? (
           <Flying
             key={trip.id}
             look={trip.look}
+            opened={trip.opened}
             toLook={trip.toLook}
             from={trip.from}
             to={{ x: trip.origin.x + trip.to.x, y: trip.origin.y + trip.to.y }}
@@ -151,7 +154,10 @@ export function Destination({ id, arriving, ...look }: Look & { id: string; arri
   const content = use(ContentContext);
   const box = useRef<Host>(null);
   const awaited = trip?.id === id;
-  const [opens] = useState(!awaited);
+  const [alone] = useState(!awaited);
+  // The trip is forgotten when it lands, and the ring may still be opening.
+  const [opened, setOpened] = useState<Animated.Value>();
+  if (awaited && trip.opened && opened !== trip.opened) setOpened(trip.opened);
 
   const measure = () => {
     if (!awaited) return;
@@ -161,21 +167,23 @@ export function Destination({ id, arriving, ...look }: Look & { id: string; arri
   };
   return (
     <View ref={box} collapsable={false} onLayout={measure} style={awaited && { opacity: 0 }}>
-      <Ring {...look} opens={opens} arriving={arriving} />
+      <Ring {...look} opens={opened ?? alone} arriving={arriving} />
     </View>
   );
 }
 
-/** Both rings in one place, the small one fading into the big one as they grow. */
+/** Both rings in one place: the small one fades as they grow, while the big one's circles spiral out. */
 function Flying({
   look,
   toLook,
+  opened,
   from,
   to,
   onLanded,
 }: {
   look: Look;
   toLook: Look;
+  opened: Animated.Value;
   from: Point;
   to: Point;
   onLanded: () => void;
@@ -191,8 +199,10 @@ function Flying({
     run.start(({ finished }) => {
       if (finished) onLanded();
     });
+    // Not stopped on landing: the page's own ring goes on with it.
+    opening(opened).start();
     return () => run.stop();
-  }, [way, onLanded]);
+  }, [way, opened, onLanded]);
 
   const between = (start: number, end: number) => way.interpolate({ inputRange: [0, 1], outputRange: [start, end] });
   const grown = toLook.size / look.size;
@@ -209,18 +219,18 @@ function Flying({
           styles.free,
           at(toLook.size),
           {
-            opacity: way.interpolate({ inputRange: [0, 0.35], outputRange: [0, 1], extrapolate: 'clamp' }),
+            opacity: way.interpolate({ inputRange: [0, 0.2], outputRange: [0, 1], extrapolate: 'clamp' }),
             transform: [...move, { scale: between(1 / grown, 1) }],
           },
         ]}>
-        <Ring {...toLook} />
+        <Ring {...toLook} opens={opened} />
       </Animated.View>
       <Animated.View
         style={[
           styles.free,
           at(look.size),
           {
-            opacity: way.interpolate({ inputRange: [0, 0.2, 0.55], outputRange: [1, 1, 0], extrapolate: 'clamp' }),
+            opacity: way.interpolate({ inputRange: [0, 0.1, 0.4], outputRange: [1, 1, 0], extrapolate: 'clamp' }),
             transform: [...move, { scale: between(1, grown) }],
           },
         ]}>

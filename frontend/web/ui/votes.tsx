@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { voteSeats, type VoteSummary } from '@shared'
+import { voteLabel, voteSeats, type VoteSummary } from '@shared'
 import { price, voteStanding } from '@/lib/words'
 import { Ring } from './ring'
 
@@ -9,7 +9,7 @@ export function VoteRows({ votes, inGroup = false }: { votes: VoteSummary[]; /**
       {votes.map((vote) => (
         <li key={vote.id}>
           <Link href={`/votes/${vote.id}`}>
-            <Ring seats={voteSeats(vote)} />
+            <Ring seats={voteSeats(vote)} label={voteLabel(vote)} />
             <span className="row-words">
               <strong>{vote.title}</strong>
               {!inGroup && <span>{vote.group.title}</span>}

@@ -78,6 +78,27 @@ function inProportion(real: number[]): number[] {
   return shown
 }
 
+/** What stands in the middle of a ring: a number, and under it on a big ring, what it counts. */
+export interface RingLabel {
+  day: string
+  month: string
+}
+
+/** How long an open vote still runs, for the middle of its ring. */
+export function voteLabel({ state, endsAt }: Pick<VoteSummary, 'state' | 'endsAt'>, now = Date.now()): RingLabel | undefined {
+  const minutes = Math.ceil((Date.parse(endsAt) - now) / 60_000)
+  if (state !== 'open' || !(minutes > 0)) return undefined
+  const left = (n: number, unit: string) => ({ day: String(n), month: `${unit}${n === 1 ? '' : 's'} left` })
+  if (minutes < 60) return left(minutes, 'minute')
+  if (minutes < 48 * 60) return left(Math.floor(minutes / 60), 'hour')
+  return left(Math.floor(minutes / (24 * 60)), 'day')
+}
+
+/** How many of the approvals a payment needs are there. */
+export function approvalLabel({ state, approvals, needed }: Pick<PaymentSummary, 'state' | 'approvals' | 'needed'>): RingLabel | undefined {
+  return state === 'needs-approvals' && needed ? { day: `${approvals}/${needed}`, month: 'approved' } : undefined
+}
+
 function fill(people: number, places: number, own: boolean): Seat[] {
   const shown = Math.min(places, MOST_SEATS)
   let filled = people

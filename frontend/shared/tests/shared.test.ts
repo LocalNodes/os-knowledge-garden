@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, approvalSeats, createClient, eventSeats, madeUpApi, memberSeats, seatAt, voteSeats, signupAction, spotsLeft, type Choice, type HttpResponse, type SignupState } from '../src/index'
+import { ApiError, approvalLabel, approvalSeats, createClient, eventSeats, madeUpApi, memberSeats, seatAt, voteLabel, voteSeats, signupAction, spotsLeft, type Choice, type HttpResponse, type SignupState } from '../src/index'
 
 const answer = (status: number, body: unknown = {}): HttpResponse => ({
   ok: status < 300,
@@ -296,5 +296,25 @@ describe('the ring of people', () => {
     expect(seatAt(0, 4, 100).x).toBeCloseTo(50)
     expect(seatAt(0, 4, 100).y).toBeCloseTo(11)
     expect(seatAt(2, 4, 100).y).toBeCloseTo(89)
+  })
+})
+
+describe('the middle of a ring', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z')
+  it.each([
+    ['2027-01-03T12:30:00Z', '2', 'days left'],
+    ['2027-01-02T13:00:00Z', '25', 'hours left'],
+    ['2027-01-01T13:00:00Z', '1', 'hour left'],
+    ['2027-01-01T12:00:20Z', '1', 'minute left'],
+  ])('says how long a vote has until %s', (endsAt, day, month) => {
+    expect(voteLabel({ state: 'open', endsAt }, now)).toEqual({ day, month })
+  })
+
+  it('stays empty when nothing runs or is missing', () => {
+    expect(voteLabel({ state: 'open', endsAt: '2027-01-01T11:59:00Z' }, now)).toBeUndefined()
+    expect(voteLabel({ state: 'passed', endsAt: '2027-01-05T12:00:00Z' }, now)).toBeUndefined()
+    expect(approvalLabel({ state: 'needs-approvals', approvals: 1, needed: 2 })).toEqual({ day: '1/2', month: 'approved' })
+    expect(approvalLabel({ state: 'needs-approvals', approvals: 1, needed: null })).toBeUndefined()
+    expect(approvalLabel({ state: 'sent', approvals: 2, needed: 2 })).toBeUndefined()
   })
 })
