@@ -1,16 +1,18 @@
-import { router, Stack, useIsFocused, useLocalSearchParams, useNavigation } from 'expo-router';
+import { Redirect, router, Stack, useIsFocused, useLocalSearchParams, useNavigation, useRoute } from 'expo-router';
+import { useNavigationState } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { type Choice as Side, type PublicNotice, type SignedVote, type Vote } from '@/api';
 import { castProblem, choiceLabel, loadProblem, signedAt, votingTime } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { voteMark } from '@/ui/ballot';
+import { laterThan, voteMark } from '@/ui/ballot';
 import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, Where } from '@/ui/components';
 import { Choice, Toggle } from '@/ui/fields';
 import { PaymentFacts } from '@/ui/payment-facts';
 import { space, stage } from '@/ui/theme';
-import { useTrip, type Trip } from '@/ui/trip';
+import { lastSent, noteSent, useLastSent } from '@/ui/sent';
+import { forgetTrip, useTrip, type Trip } from '@/ui/trip';
 import { isOurs } from '@/site-address';
 import { inTime, toApiError, useLoad } from '@/use-load';
 import { NUMBER, OtherWallet, signVote } from '@/wallet/sign-vote';
@@ -32,9 +34,26 @@ interface Sent {
   taken: boolean;
 }
 
-/** Choosing and signing a vote without leaving the app. */
+/**
+ * Choosing and signing a vote without leaving the app. The vote's own page says what it is about, so that page always
+ * comes first, also for someone who follows a link to this one.
+ */
 export default function CastScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { key } = useRoute();
+  /** Whether that page is the one behind this. Not known until this screen has its place. */
+  const read = useNavigationState(({ routes }) => {
+    const at = routes.findIndex((route) => route.key === key);
+    if (at < 0) return null;
+    const before = routes[at - 1] as { name: string; params?: { id?: string } } | undefined;
+    return before?.name === 'vote/[id]' && before.params?.id === id;
+  });
+  if (read === null) return null;
+  if (!read) return <Redirect href={{ pathname: '/vote/[id]', params: { id } }} />;
+  return <Cast id={id} />;
+}
+
+function Cast({ id }: { id: string }) {
   const api = useCommunityApi();
   const { site } = useSession();
   const { data, error, answer, refresh, replace } = useLoad(
@@ -44,14 +63,17 @@ export default function CastScreen() {
     }, [api, id]),
   );
   const [outcome, setOutcome] = useState<Sent | null>(null);
-  const trip = useTrip(data?.vote ?? null, answer, refresh, voteMark);
+  const last = useLastSent(id);
+  const trip = useTrip(data?.vote ?? null, answer, refresh, voteMark, laterThan(last));
   if (!data) {
     if (!error) return <Loading label="Loading this vote" />;
     const problem = loadProblem(error, 'this vote');
     return <Problem {...problem} onRetry={problem.canRetry ? refresh : undefined} />;
   }
   const { vote } = data;
-  const here = vote.standing === 'can' && isOurs(site);
+  const here = vote.standing === 'can' && vote.signing && isOurs(site);
+  // What came of one vote says nothing once there is a later one.
+  const receipt = outcome && outcome.at === last && (vote.yourVoteAt ?? 0) <= outcome.at ? outcome : null;
   return (
     <StageScreen
       stage={
@@ -66,8 +88,8 @@ export default function CastScreen() {
       <Fact icon="clock">{votingTime(vote)}</Fact>
       {vote.payment ? <PaymentFacts verb="Pays" payment={vote.payment} /> : null}
       {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
-      {outcome ? (
-        <Outcome {...outcome} onBack={() => leave(id)} />
+      {receipt ? (
+        <Outcome {...receipt} onBack={() => leave(id)} />
       ) : here ? (
         <Form paper={data} trip={trip} replace={replace} refresh={refresh} onSent={setOutcome} />
       ) : (
@@ -81,10 +103,7 @@ export default function CastScreen() {
 }
 
 /** Back to the vote, which asks the site what came of it. */
-function leave(id: string) {
-  if (router.canGoBack()) router.back();
-  else router.replace({ pathname: '/vote/[id]', params: { id } });
-}
+const leave = (id: string) => router.dismissTo({ pathname: '/vote/[id]', params: { id } });
 
 function Form({
   paper: { vote, notice },
@@ -163,20 +182,32 @@ function Form({
           if (error instanceof OtherWallet) leaveWallet();
           throw error;
         });
-        onSent({ choice: side, at: signed.data.message.timestamp as number, taken: await send(signed, side) });
+        await send(signed, side);
       }),
     );
   };
 
-  /** Whether the site took it. False when it gave no clear answer, and then it may have counted. */
   const send = async (signed: SignedVote, choice: Side) => {
+    const at = signed.data.message.timestamp as number;
+    const before = lastSent(api, vote.id);
+    // Noted first, so that no screen calls an older vote theirs in the meantime.
+    noteSent(api, vote.id, at);
+    let taken = false;
     try {
-      return (await inTime(api.castVote(vote.id, signed))).choice === choice;
+      const said = await inTime(api.castVote(vote.id, signed));
+      taken = said.choice === choice;
+      if (said.vote.id === vote.id) replace({ vote: said.vote, notice: { ...notice, needed: false } });
     } catch (thrown) {
       const { kind, reason } = toApiError(thrown);
-      if (kind === 'offline' || (kind === 'unknown' && reason !== 'busy')) return false;
-      throw thrown;
+      // Without a clear no, it may have counted.
+      if (kind !== 'offline' && (kind !== 'unknown' || reason === 'busy')) {
+        noteSent(api, vote.id, before);
+        throw thrown;
+      }
     }
+    // This vote comes after anything that was done on the site's page before.
+    forgetTrip(api, vote.id);
+    onSent({ choice, at, taken });
   };
 
   // The way back may lead past another screen, so this waits until the form is in view again.
@@ -259,8 +290,8 @@ function Outcome({ choice, at, taken, onBack }: Sent & { onBack: () => void }) {
             We don&apos;t know whether your vote {choiceLabel[choice]}, {signedAt(at)}, was taken.
           </Notice>
           <Type>
-            The vote&apos;s page shows your vote with the time you signed it. Look there in a minute. Voting again does
-            no harm, because only your last vote counts.
+            The vote&apos;s page shows your vote with the time you signed it. Look there in a minute. While voting is
+            open, voting again does no harm, because only your last vote counts.
           </Type>
         </>
       )}

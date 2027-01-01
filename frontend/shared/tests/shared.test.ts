@@ -66,6 +66,11 @@ describe('the client', () => {
     await expect(no(409, null).ballot(ID, 'for')).rejects.toMatchObject({ kind: 'conflict', reason: null })
   })
 
+  it('waits for no reason where none is used', async () => {
+    const api = createClient({ baseUrl: '', fetch: async () => ({ ok: false, status: 403, json: () => new Promise(() => {}) }) })
+    await expect(api.joinGroup(ID)).rejects.toMatchObject({ kind: 'not-allowed' })
+  })
+
   it('sends search words and new things safely', async () => {
     const calls: unknown[] = []
     const api = createClient({

@@ -46,6 +46,9 @@ function remember(api: CommunityApi, id: string, mark: string | null) {
   watching.forEach((changed) => changed());
 }
 
+/** Forgets a trip, once something later has replaced whatever came of it. */
+export const forgetTrip = (api: CommunityApi, id: string) => remember(api, id, null);
+
 /**
  * A trip to something's own page on the site, where people sign with their wallet, and what came of it.
  * The screen holds this, since its footer is rebuilt when the phone turns.

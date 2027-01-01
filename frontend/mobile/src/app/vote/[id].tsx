@@ -3,13 +3,14 @@ import { useCallback, useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
 import { voteSeats, votesCast, type Choice, type VoteResults } from '@/api';
-import { byline, choiceLabel, loadProblem, turnout, voteStanding, votingTime } from '@/messages';
+import { byline, choiceLabel, loadProblem, turnout, voted, voteStanding, votingTime } from '@/messages';
 import { useCommunityApi } from '@/session';
-import { Ballot, voteMark } from '@/ui/ballot';
+import { Ballot, laterThan, Missing, voteMark } from '@/ui/ballot';
 import { Fact, Loading, Notice, Problem, StageScreen, Type, Waiting, Where, useWide } from '@/ui/components';
 import { PaymentFacts } from '@/ui/payment-facts';
 import { voteColor } from '@/ui/ring';
 import { color, radius, space, stage } from '@/ui/theme';
+import { useLastSent, useMissing } from '@/ui/sent';
 import { Destination, useSeen } from '@/ui/travel';
 import { useTrip } from '@/ui/trip';
 import { useLoad } from '@/use-load';
@@ -19,10 +20,12 @@ export default function VoteScreen() {
   const api = useCommunityApi();
   const wide = useWide();
   const { data: loaded, error, answer, refreshing, refresh } = useLoad(useCallback(() => api.vote(id), [api, id]));
-  const trip = useTrip(loaded, answer, refresh, voteMark);
+  const trip = useTrip(loaded, answer, refresh, voteMark, laterThan(useLastSent(id)));
   // What the list knew fills the page until the rest is here.
   const seen = useSeen('vote', id);
   const vote = loaded ?? (error ? null : seen);
+
+  const missing = useMissing(vote);
 
   // Counts move on while the phone is away.
   useEffect(() => {
@@ -37,8 +40,8 @@ export default function VoteScreen() {
     const problem = loadProblem(error, 'this vote');
     return <Problem {...problem} onRetry={problem.canRetry ? refresh : undefined} />;
   }
-  // After a trip to the site's page, an older answer about the person's own vote may be wrong.
-  const yours = trip.check === 'checking' || trip.check === 'failed' ? null : vote.yourVote;
+  // After a vote or a trip to the site's page, an older answer about the person's own vote may be wrong.
+  const yours = missing !== null || trip.check === 'checking' || trip.check === 'failed' ? null : vote.yourVote;
   const over = vote.state !== 'open' && vote.state !== 'upcoming';
   return (
     <StageScreen
@@ -63,7 +66,9 @@ export default function VoteScreen() {
           ) : null}
         </View>
       }
-      footer={loaded && loaded.standing !== 'closed' ? <Ballot vote={loaded} trip={trip} /> : null}>
+      footer={
+        loaded && loaded.standing !== 'closed' ? <Ballot vote={loaded} trip={trip} old={error !== null} /> : null
+      }>
       <Stack.Screen options={{ title: vote.title, headerTitle: '' }} />
       {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
       {over ? (
@@ -71,9 +76,11 @@ export default function VoteScreen() {
           {voteStanding(vote)}.
         </Notice>
       ) : null}
+      {loaded?.standing !== 'can' && missing !== null ? <Missing at={missing} yours={voted(vote)} /> : null}
       <View style={{ gap: 12 }}>
         <Fact icon="clock">{votingTime(vote)}</Fact>
         <Fact icon="people">{turnout(vote)}</Fact>
+        {over && yours ? <Fact icon="check">You voted {voted(vote)}</Fact> : null}
         {vote.payment ? (
           <PaymentFacts verb={vote.payment.progress === 'paid' ? 'Paid' : 'Pays'} payment={vote.payment} />
         ) : null}

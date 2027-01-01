@@ -20,7 +20,7 @@ const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** The client for LocalNodes' own endpoints (the localnodes_app module). */
 export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
-  const call = async <T>(method: string, path: string, sent?: object): Promise<T> => {
+  const call = async <T>(method: string, path: string, sent?: object, why = false): Promise<T> => {
     let response: HttpResponse
     try {
       response = await fetch(baseUrl + ROOT + path, {
@@ -32,7 +32,7 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
       if (error instanceof ApiError) throw error
       throw new ApiError('offline')
     }
-    if (!response.ok) throw await refusal(response)
+    if (!response.ok) throw await refusal(response, why)
     try {
       return (await response.json()) as T
     } catch {
@@ -40,9 +40,9 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
     }
   }
   /** Ids come from links people open. One such as '..' would ask a different endpoint. */
-  const about = async <T>(method: string, kind: string, id: string, rest = '', sent?: object): Promise<T> => {
+  const about = async <T>(method: string, kind: string, id: string, rest = '', sent?: object, why = false): Promise<T> => {
     if (!UUID.test(id)) throw new ApiError('not-found')
-    return call<T>(method, `/${kind}/${id}${rest}`, sent)
+    return call<T>(method, `/${kind}/${id}${rest}`, sent, why)
   }
 
   const list = <T>(path: string, { words = '', after }: Search): Promise<T> => {
@@ -78,10 +78,10 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
     openVotes: () => call('GET', '/votes'),
     groupVotes: (id, after) => about('GET', 'groups', id, '/votes' + from(after)),
     vote: (id) => about('GET', 'votes', id),
-    publicNotice: (groupId) => about('GET', 'groups', groupId, '/public-notice'),
-    agreeToNotice: (groupId, version) => about('POST', 'groups', groupId, '/public-notice', { version }),
-    ballot: (voteId, choice) => about('GET', 'votes', voteId, `/ballot?choice=${choice}`),
-    castVote: (voteId, signed) => about('POST', 'votes', voteId, '/ballot', signed),
+    publicNotice: (groupId) => about('GET', 'groups', groupId, '/public-notice', undefined, true),
+    agreeToNotice: (groupId, version) => about('POST', 'groups', groupId, '/public-notice', { version }, true),
+    ballot: (voteId, choice) => about('GET', 'votes', voteId, `/ballot?choice=${choice}`, undefined, true),
+    castVote: (voteId, signed) => about('POST', 'votes', voteId, '/ballot', signed, true),
     waitingPayments: () => call('GET', '/payments'),
     groupPayments: (id, after) => about('GET', 'groups', id, '/payments' + from(after)),
     payment: (id) => about('GET', 'payments', id),
@@ -93,9 +93,10 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
   }
 }
 
-/** A 422 says which value was refused, and may carry a sentence for the person. Others may say why in one word. */
-async function refusal(response: HttpResponse): Promise<ApiError> {
+/** A 422 says which value was refused, and may carry a sentence for the person. Voting also says why in one word. */
+async function refusal(response: HttpResponse, why: boolean): Promise<ApiError> {
   const kind = kindFromStatus(response.status)
+  if (kind !== 'invalid' && !why) return new ApiError(kind)
   const body = (await response.json().catch(() => null)) as { field?: unknown; message?: unknown; reason?: unknown } | null
   const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null)
   if (kind !== 'invalid') return new ApiError(kind, undefined, null, text(body?.reason))

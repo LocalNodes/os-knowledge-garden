@@ -72,10 +72,13 @@ export function WalletProvider({ children }: PropsWithChildren) {
   const whenReady = useRef<(() => void)[]>([]);
 
   const key = useRef('');
+  /** How often the wallet has ended, and why it last did. Work that began before that is over, whatever it waits for. */
+  const ended = useRef<{ times: number; error: Error }>({ times: 0, error: new WalletClosed() });
   const say = useCallback((message: object) => view.current?.injectJavaScript(tell(message, key.current)), []);
 
   /** Ends everything that was asked, so that a late answer can't count for a later question. */
   const end = useCallback((error: Error) => {
+    ended.current = { times: ended.current.times + 1, error };
     const all = [...waiting.current.values()];
     waiting.current.clear();
     whenReady.current = [];
@@ -120,12 +123,18 @@ export function WalletProvider({ children }: PropsWithChildren) {
     async (wanted, work) => {
       if (taken.current) throw new WalletBusy();
       taken.current = true;
+      const { times } = ended.current;
+      const goesOn = () => {
+        // A new page would know nothing of who signed in on the last one, so the work has to start over there.
+        if (ended.current.times !== times) throw ended.current.error;
+        if (!wanted()) throw new WalletClosed();
+      };
       try {
         const askNow: Ask = async (...question) => {
-          if (!wanted()) throw new WalletClosed();
+          goesOn();
           const said = await ask(...question);
           // What was approved for a screen they have left goes nowhere.
-          if (!wanted()) throw new WalletClosed();
+          goesOn();
           return said;
         };
         return await work({
@@ -156,8 +165,14 @@ export function WalletProvider({ children }: PropsWithChildren) {
     [ask, end],
   );
 
-  const heard = (text: string, key: string) => {
-    const said = hear(text, key);
+  /** Nothing that an earlier page still reports can end the one that is open now. */
+  const endVisit = (of: string, error: Error) => {
+    if (key.current === of) end(error);
+  };
+
+  const heard = (text: string, of: string) => {
+    if (key.current !== of) return;
+    const said = hear(text, of);
     if (!said) return;
     if (said.kind === 'ready') {
       if (ready.current) return;
@@ -193,10 +208,10 @@ export function WalletProvider({ children }: PropsWithChildren) {
   }, [shown, end]);
 
   /** The page listens only once its own code runs, so it is asked until it answers. */
-  const greet = (left = 40) => {
-    if (ready.current || left === 0) return;
+  const greet = (of: string, left = 40) => {
+    if (key.current !== of || ready.current || left === 0) return;
     say({ messageType: 'notification', data: 'ready' });
-    setTimeout(() => greet(left - 1), 500);
+    setTimeout(() => greet(of, left - 1), 500);
   };
 
   return (
@@ -254,12 +269,12 @@ export function WalletProvider({ children }: PropsWithChildren) {
               onShouldStartLoadWithRequest={({ url, isTopFrame }) => isTopFrame === false || isWallet(url)}
               // Another page in the place of the one that was asked can't answer for it.
               onLoadStart={() => {
-                if (ready.current) end(new WalletUnreachable());
+                if (ready.current) endVisit(visit, new WalletUnreachable());
               }}
-              onLoadEnd={() => greet()}
-              onError={() => end(new WalletUnreachable())}
-              onContentProcessDidTerminate={() => end(new WalletUnreachable())}
-              onRenderProcessGone={() => end(new WalletUnreachable())}
+              onLoadEnd={() => greet(visit)}
+              onError={() => endVisit(visit, new WalletUnreachable())}
+              onContentProcessDidTerminate={() => endVisit(visit, new WalletUnreachable())}
+              onRenderProcessGone={() => endVisit(visit, new WalletUnreachable())}
               onMessage={({ nativeEvent }) => heard(nativeEvent.data, visit)}
               setSupportMultipleWindows={false}
               style={{ flex: 1, backgroundColor: color.surface }}

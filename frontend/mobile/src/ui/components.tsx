@@ -45,6 +45,7 @@ import { formatStart, startDay } from '@/when';
 
 import { Icon } from './icon';
 import { Ring } from './ring';
+import { useMissing } from './sent';
 import { color, font, radius, size, space, stage, touchTarget } from './theme';
 import { ContentContext, useDeparture, type Seen } from './travel';
 
@@ -217,11 +218,16 @@ export function GroupRow({ group, ...props }: Omit<PressableProps, 'children'> &
 }
 
 export function VoteRow({ vote, ...props }: Omit<PressableProps, 'children'> & { vote: VoteSummary }) {
+  const missing = useMissing(vote) !== null;
   return (
-    <Row {...props} item={vote} title={vote.title} seats={voteSeats(vote)}>
+    <Row
+      {...props}
+      item={vote}
+      title={vote.title}
+      seats={voteSeats({ results: vote.results, yourVote: missing ? null : vote.yourVote })}>
       {vote.payment ? <Type tone="small">Pays {price(vote.payment)}</Type> : null}
       <Type tone="small" style={vote.needsVote && { fontFamily: font.strong, color: color.link }}>
-        {voteStanding(vote)}
+        {voteStanding(vote, missing)}
       </Type>
     </Row>
   );

@@ -403,8 +403,11 @@ test('an answer of the site that runs behind shows when that vote was signed', a
   await loads();
   expect(await screen.findByText(/Your vote is in: Against, /)).toBeOnTheScreen();
   await user.press(screen.getByRole('button', { name: 'Back to the vote' }));
-  expect(await screen.findByText(new RegExp(`You voted For, ${signedAt(1767225600)}`))).toBeOnTheScreen();
-  expect(screen.getByText(/Did you vote later than that/)).toBeOnTheScreen();
+  expect(await screen.findByText(/We don't see the vote you signed .* The site still shows For/)).toBeOnTheScreen();
+  expect(screen.queryByText(/^You voted|\(your vote\)/)).toBeNull();
+  // Lists call it theirs no more than the page does.
+  await act(async () => router.dismissTo('/'));
+  expect(await screen.findByText(/We don't see your last vote yet/)).toBeOnTheScreen();
 });
 
 test('nothing is asked of the wallet once the person has left', async () => {
@@ -440,5 +443,105 @@ test('opens the site where it takes no votes from the app, and for another walle
   api.publicNotice = async () => Promise.reject(new ApiError('not-allowed'));
   await user.press(screen.getByRole('button', { name: VOTE }));
   expect(phone.openSheet).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('radio')).toBeNull();
+});
+
+test.each([
+  ['dies', () => mockWallet.props!.onContentProcessDidTerminate()],
+  ['loads again', () => mockWallet.props!.onLoadStart()],
+])('a wallet page that %s while the site is asked ends the vote, and the next one starts over', async (_, goes) => {
+  const user = await choose(await site({ notice: { needed: false } }), 'For');
+  const { ballot } = api;
+  let give = () => {};
+  api.ballot = jest.fn(async (...of) => {
+    await new Promise<void>((resolve) => (give = resolve));
+    return ballot(...of);
+  });
+  await press(user, 'For');
+  await loads();
+  await waitFor(() => expect(api.ballot).toHaveBeenCalled());
+  const old = mockWallet.props!;
+  await act(async () => goes());
+  await act(async () => give());
+  expect(await screen.findByText(/Your wallet didn't load/)).toBeOnTheScreen();
+  expect(mockWallet.props).toBeNull();
+  expect(asked('eth_signTypedData_v4')).toHaveLength(0);
+
+  api.ballot = ballot;
+  await press(user, 'For');
+  await waitFor(() => expect(mockWallet.props).not.toBeNull());
+  // What the first page still reports can't end the second.
+  await act(async () => old.onContentProcessDidTerminate());
+  await loads();
+  expect(await screen.findByText(/Your vote is in: For/)).toBeOnTheScreen();
+  expect([asked('logout').length, asked('login').length]).toEqual([2, 2]);
+});
+
+test('an older vote never passes for one that is not settled, whatever the site or the connection does', async () => {
+  const id = await site({ notice: { needed: false } });
+  const { vote, castVote } = api;
+  let shows: Partial<Awaited<ReturnType<typeof vote>>> = { yourVote: 'for', yourVoteAt: 1799999990 };
+  api.vote = async (which) => ({ ...(await vote(which)), ...shows });
+  const user = await start(`/vote/${id}`, 'Change your vote. You choose and confirm with your wallet');
+  const change = async (choice: string) => {
+    await user.press(await screen.findByRole('button', { name: /^Change your vote/ }));
+    await user.press(await screen.findByRole('radio', { name: choice }));
+    await press(user, choice);
+  };
+  await change('Against');
+  await loads();
+  await screen.findByText(/Your vote is in: Against/);
+  await user.press(screen.getByRole('button', { name: 'Back to the vote' }));
+  api.castVote = async () => Promise.reject(new ApiError('offline'));
+  await change('For');
+  await screen.findByText(/don't know whether your vote For/);
+  const behind = api.vote;
+  api.vote = async () => Promise.reject(new ApiError('offline'));
+  await user.press(screen.getByRole('button', { name: 'Back to the vote' }));
+  expect(await screen.findByText(/We don't see the vote you signed/)).toBeOnTheScreen();
+  expect(screen.queryByText(/^You voted|\(your vote\)/)).toBeNull();
+  api.vote = behind;
+  // The second of three shows up, and then the third.
+  shows = { yourVote: 'against', yourVoteAt: 1800000000 };
+  await act(async () => router.push('/new/topic'));
+  await act(async () => router.back());
+  expect(await screen.findByText(/The site still shows Against/)).toBeOnTheScreen();
+  shows = { yourVote: 'for', yourVoteAt: 1800000001 };
+  await act(async () => router.push('/new/topic'));
+  await act(async () => router.back());
+  expect(
+    await screen.findByText(`You voted For, ${signedAt(1800000001)}. You can change it until voting ends.`),
+  ).toBeOnTheScreen();
+  expect(signedAt(1800000001)).not.toBe(signedAt(1800000000));
+  // A clear no leaves things as they were.
+  api.castVote = async () => Promise.reject(new ApiError('conflict', undefined, null, 'refused'));
+  await change('Abstain');
+  await screen.findByText(/did not take your vote/);
+  await act(async () => router.back());
+  expect(await screen.findByText(/^You voted For/)).toBeOnTheScreen();
+  api.castVote = castVote;
+});
+
+test('the word on one vote goes once there is a later one', async () => {
+  const id = await site({ notice: { needed: false } });
+  const user = await choose(id, 'For');
+  await press(user, 'For');
+  await loads();
+  await screen.findByText(/Your vote is in: For/);
+  await act(async () => router.push({ pathname: '/vote/[id]', params: { id } }));
+  await user.press(await screen.findByRole('button', { name: /^Change your vote/ }));
+  await user.press(await screen.findByRole('radio', { name: 'Against' }));
+  await press(user, 'Against');
+  await screen.findByText(/Your vote is in: Against/);
+  await act(async () => router.back());
+  await act(async () => router.back());
+  expect(await screen.findByRole('radio', { name: 'Against' })).toBeOnTheScreen();
+  expect(screen.queryByText(/Your vote is in/)).toBeNull();
+});
+
+test('a link to the form leads to the vote first', async () => {
+  const id = await site({ notice: { needed: false } });
+  await start(`/cast/${id}`, VOTE);
+  expect(screen.getByText((await api.vote(id)).description)).toBeOnTheScreen();
   expect(screen.queryByRole('radio')).toBeNull();
 });

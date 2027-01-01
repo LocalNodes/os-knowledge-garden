@@ -16,7 +16,7 @@ import {
 } from '@/api';
 import { StaleSignIn } from '@/connect';
 import { Declined, NoAppSignIn } from '@/oauth';
-import { ago, ahead, formatMoment } from '@/when';
+import { ago, ahead, formatMoment, formatSecond } from '@/when';
 
 export function loadProblem(error: ApiError, thing: string): { title: string; detail: string; canRetry: boolean } {
   switch (error.kind) {
@@ -209,7 +209,7 @@ export function membershipProblem(error: ApiError): string {
 export const choiceLabel: Record<Choice, string> = { for: 'For', against: 'Against', abstain: 'Abstain' };
 
 /** When a vote was signed, from the seconds in its message. */
-export const signedAt = (seconds: number) => formatMoment(new Date(seconds * 1000).toISOString());
+export const signedAt = (seconds: number) => formatSecond(new Date(seconds * 1000).toISOString());
 
 /**
  * Which vote of this person's the site has, and when they signed it. The site can run a little behind, so the time lets
@@ -221,13 +221,14 @@ export function voted({ yourVote, yourVoteAt }: VoteSummary): string | null {
   return `${choiceLabel[yourVote]}${when}`;
 }
 
-/** Where a vote stands for this person, for lists. */
-export function voteStanding(vote: VoteSummary): string {
+/** Where a vote stands for this person, for lists. `missing` says that the site doesn't show their last vote yet. */
+export function voteStanding(vote: VoteSummary, missing = false): string {
   switch (vote.state) {
     case 'upcoming':
       return `Voting starts ${ahead(vote.startsAt)}`;
     case 'open': {
       const ends = `Ends ${ahead(vote.endsAt)}`;
+      if (missing) return `We don't see your last vote yet. ${ends}`;
       const yours = voted(vote);
       if (yours) return `You voted ${yours}. ${ends}`;
       return vote.needsVote ? `We don't see a vote from you yet. ${ends}` : ends;
