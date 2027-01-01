@@ -6,14 +6,18 @@ import { space, stage } from '@/ui/theme';
 import { firstAccount, signature, type WalletMethod } from '@/wallet/talk';
 import { useWallet, WalletClosed, WalletRefused } from '@/wallet/wallet';
 
+/** The practice network (Sepolia). WaaP refuses to sign a vote that doesn't name its network. */
+const CHAIN = 11155111;
+
 /** Shaped like a real vote, for a decision that doesn't exist. It goes to nobody. */
 const practiceVote = (from: string) => ({
-  domain: { name: 'snapshot', version: '0.1.4' },
+  domain: { name: 'snapshot', version: '0.1.4', chainId: CHAIN },
   primaryType: 'Vote',
   types: {
     EIP712Domain: [
       { name: 'name', type: 'string' },
       { name: 'version', type: 'string' },
+      { name: 'chainId', type: 'uint256' },
     ],
     Vote: [
       { name: 'from', type: 'address' },
@@ -72,6 +76,13 @@ export default function TryWallet() {
     setAccount(found);
     return 'You are signed in to your wallet.';
   };
+  const signVote = async (from: string) => {
+    // The wallet starts on another network. If it won't change, signing itself shows whether that matters.
+    await ask('wallet_switchEthereumChain', [{ chainId: `0x${CHAIN.toString(16)}` }]).catch((error: unknown) => {
+      if (!(error instanceof WalletRefused)) throw error;
+    });
+    return sign('eth_signTypedData_v4', [from, JSON.stringify(practiceVote(from))]);
+  };
   const sign = async (method: WalletMethod, params: unknown[]) => {
     if (!signature(await ask(method, params))) throw new WalletRefused();
     return 'Signed in the app. It was only a try, and it was sent to nobody.';
@@ -97,13 +108,8 @@ export default function TryWallet() {
             busy={busy}
             onPress={() => void go(() => sign('personal_sign', [hex('Trying my wallet in the app.'), account]))}
           />
-          <Button
-            label="Sign a practice vote"
-            busy={busy}
-            onPress={() =>
-              void go(() => sign('eth_signTypedData_v4', [account, JSON.stringify(practiceVote(account))]))
-            }
-          />
+          <Type tone="small">In the practice vote, your wallet says Choice 1. That means For.</Type>
+          <Button label="Sign a practice vote" busy={busy} onPress={() => void go(() => signVote(account))} />
           <Button
             label="Sign out of the wallet"
             kind="quiet"

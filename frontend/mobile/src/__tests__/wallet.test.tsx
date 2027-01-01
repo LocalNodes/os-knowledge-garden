@@ -89,14 +89,21 @@ test('loads no wallet before it is asked for', async () => {
 test('signs in and signs inside the app', async () => {
   const user = await signedIn();
   expect(mockWallet.props?.source.uri).toBe('https://waap.xyz/iframe');
-  mockWallet.answers = { personal_sign: SIGNED, eth_signTypedData_v4: SIGNED };
+  mockWallet.answers = {
+    personal_sign: SIGNED,
+    eth_signTypedData_v4: SIGNED,
+    wallet_switchEthereumChain: { error: 'No' },
+  };
   await user.press(screen.getByRole('button', { name: 'Sign a sentence' }));
   expect(await screen.findByText(/Signed in the app/)).toBeOnTheScreen();
   await user.press(screen.getByRole('button', { name: 'Sign a practice vote' }));
   expect(await screen.findByText(/Signed in the app/)).toBeOnTheScreen();
   const vote = mockWallet.told.find(({ method }) => method === 'eth_signTypedData_v4');
   expect(vote?.params[0]).toBe(ACCOUNT.toLowerCase());
-  expect(JSON.parse(vote?.params[1] as string).primaryType).toBe('Vote');
+  expect(JSON.parse(vote?.params[1] as string)).toMatchObject({ primaryType: 'Vote', domain: { chainId: 11155111 } });
+  expect(mockWallet.told.find(({ method }) => method === 'wallet_switchEthereumChain')?.params).toEqual([
+    { chainId: '0xaa36a7' },
+  ]);
 });
 
 test('closing the wallet ends the question, and a late answer counts for nothing', async () => {
