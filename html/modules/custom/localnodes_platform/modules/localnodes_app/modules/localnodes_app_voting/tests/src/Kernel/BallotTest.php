@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\localnodes_app_voting\Kernel;
 
 use Drupal\group_treasury\Service\PublicNotice;
+use Drupal\localnodes_app_votes\Votes;
 use Drupal\localnodes_app_voting\Ballot;
 use Drupal\localnodes_app_voting\Refused;
 use Drupal\safe_governance\Codec\HatId;
@@ -101,6 +102,21 @@ final class BallotTest extends GovernanceGroupKernelTestBase {
       $this->assertSame([$number, $given['address']], [$given['typedData']['message']['choice'], $given['typedData']['message']['from']]);
     }
     $this->assertSame([], $this->hub()->calls(), 'Giving a vote to sign casts nothing.');
+    // The app checks the vote to sign against these, from GET /votes/{uuid}.
+    $message = $given['typedData']['message'];
+    $votes = new Votes(
+      $this->entityTypeManager,
+      $this->container->get('group_permission.checker'),
+      $this->container->get('safe_governance_group.membership_queue'),
+      $this->container->get('safe_governance_group.votes_list'),
+      $this->container->get('safe_governance.ui'),
+      $this->container->get('safe_smart_accounts.user_signer_resolver'),
+      $this->container->get('safe_smart_accounts.network_registry'),
+      $this->container->get('datetime.time'),
+    );
+    // Someone who voted may vote again, whatever the chain says of their role.
+    $this->proposal->setVotes([self::BEN => ['choice' => 1, 'created' => $this->now, 'receipt' => '0x1', 'confirmed' => TRUE]])->save();
+    $this->assertSame(['space' => $message['space'], 'proposal' => $message['proposal']], $votes->vote($this->group, $this->proposal, $this->ben)['signing']);
 
     $signed = $this->signed($given['typedData']);
     $taken = $this->ballot()->take([$this->group], $this->proposal, $signed);

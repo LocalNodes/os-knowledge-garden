@@ -153,11 +153,15 @@ final class Votes {
     if (!$record || $proposal->getGovernanceId() !== (int) $record->id()) {
       return NULL;
     }
+    $standing = $this->standing($group, $record, $proposal, $account);
     $note = $this->ui->paymentLine($proposal, $record) ?? $this->ui->beforeItPasses($proposal, $record);
     return $this->summary($group, $record, $proposal, $account) + [
       'description' => trim((string) $proposal->get('body')->value),
       'author' => GovernanceAccess::receivesPeopleDetails($group, $account) ? $this->author($proposal) : NULL,
-      'standing' => $this->standing($group, $record, $proposal, $account),
+      'standing' => $standing,
+      // What a signed vote must name, so that the app can check what it signs.
+      // Only for who can vote: it leads to who proposed it and who voted.
+      'signing' => $standing === 'can' ? ['space' => trim((string) $record->get('space')->value), 'proposal' => $proposal->getHubId()] : NULL,
       'note' => $note === NULL ? NULL : (string) $note,
       'page' => VotesList::proposalUrl($group, $proposal)->toString(),
     ];

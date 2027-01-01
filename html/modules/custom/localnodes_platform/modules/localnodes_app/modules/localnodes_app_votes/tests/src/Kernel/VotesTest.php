@@ -160,6 +160,16 @@ final class VotesTest extends GovernanceGroupKernelTestBase {
     $this->assertNull($this->vote($proposal, $this->ana)['yourVote']);
   }
 
+  public function testOnlySomeoneWhoCanVoteIsToldWhatASignedVoteNames(): void {
+    $open = $this->proposal();
+    $this->assertSame(['space' => 'garden-tools.eth', 'proposal' => $open->getHubId()], $this->vote($open, $this->ana)['signing']);
+    foreach ([[$open, $this->noWallet], [$open, $this->outsider], [$this->proposal($this->ended()), $this->ana]] as [$proposal, $who]) {
+      $vote = $this->vote($proposal, $who);
+      $this->assertNull($vote['signing'], $vote['standing']);
+      $this->assertStringNotContainsString($proposal->getHubId(), json_encode($vote));
+    }
+  }
+
   public function testAPaymentNamesPeopleToMembersOnly(): void {
     $payment = fn (string $to, array $values = []): GovernanceProposalInterface => $this->proposal($values + [
       'kind' => GovernanceProposalInterface::KIND_PAYMENT,
