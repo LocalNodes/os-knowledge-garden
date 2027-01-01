@@ -225,7 +225,13 @@ final class ProofRoutesTest extends KernelTestBase {
     $collection = new RouteCollection();
     $collection->add('localnodes_app_voting.later', new Route('/api/app/v1/later', ['_controller' => '\Drupal\localnodes_app_voting\Controller\VotingController::cast']));
     (new SignatureProofRoutes($this->container->get('entity_type.manager')))->onAlterRoutes(new RouteBuildEvent($collection));
-    $this->assertTrue($collection->get('localnodes_app_voting.later')->getOption(SignatureSession::ROUTE_OPTION));
+    $later = $collection->get('localnodes_app_voting.later');
+    foreach (['GET', 'HEAD', 'POST'] as $method) {
+      $request = $this->routedRequest('group_treasury.unlink', $method);
+      $request->attributes->set('_route', 'localnodes_app_voting.later');
+      $request->attributes->set('_route_object', $later);
+      $this->assertSame(403, $this->guardAnswer($request)?->getStatusCode(), "A route added later, $method.");
+    }
   }
 
   /**
