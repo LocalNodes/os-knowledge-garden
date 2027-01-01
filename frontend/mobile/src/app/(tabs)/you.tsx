@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { View } from 'react-native';
 
@@ -47,7 +48,8 @@ export default function You() {
           )}
         </View>
       ) : null}
-      <View style={{ marginTop: space.md }}>
+      <View style={{ marginTop: space.md, gap: space.sm }}>
+        <Button label="Try the wallet in the app" kind="quiet" onPress={() => router.push('/wallet')} />
         <Button label="Sign out" kind="quiet" onPress={() => void signOut()} />
       </View>
     </StageScreen>
