@@ -151,6 +151,8 @@ final class WayBack implements EventSubscriberInterface {
       return;
     }
     $request->getSession()->remove(self::KEY);
+    // Other modules keep their own messages off the app's page.
+    $request->attributes->set('localnodes_app_sign_in.from_app', TRUE);
     if (in_array($this->routeMatch->getRouteName(), InviteLanding::ADDRESS_ROUTES, TRUE) && !$request->query->has('destination')) {
       $request->query->set('destination', $kept);
     }

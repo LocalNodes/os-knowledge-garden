@@ -81,15 +81,9 @@ function localnodes_web3_library_info_alter(array &$libraries, $extension) {
  * distribution. On a LocalNodes site every mail goes out in the LocalNodes
  * mail template, whose footer under the card reads
  * "Sent by ‹community› · a community on LocalNodes", once. So the generic line is taken out here, and the footer of
- * these emails is the template's. Other mails are left alone, except that
- * none goes to the made-up address of a member who gave no email.
+ * these emails is the template's. Other mails are left alone.
  */
 function localnodes_web3_mail_alter(array &$message) {
-  // The made-up address of a member who gave none has no inbox.
-  if (preg_match('/@ethereum\.local\b/i', (string) ($message['to'] ?? ''))) {
-    $message['send'] = FALSE;
-    return;
-  }
   $keys = ['wrong_result', 'escalation', 'daily_mismatch'];
   if (($message['module'] ?? '') !== 'safe_governance_group' || !in_array($message['key'] ?? '', $keys, TRUE)) {
     return;
@@ -310,7 +304,7 @@ function localnodes_web3_siwe_login_response_alter(array &$response_data, $user)
     return;
   }
   // The phone app's sign-in page shows nothing but its own question.
-  if (!\Drupal::request()->getSession()->has('localnodes_app_sign_in.way_back')) {
+  if (!\Drupal::request()->attributes->has('localnodes_app_sign_in.from_app')) {
     SignInEmail::offerOnce($user);
   }
   $redirect = \Drupal::service('localnodes_platform.invite_landing')->walletRedirect($user, \Drupal::request());

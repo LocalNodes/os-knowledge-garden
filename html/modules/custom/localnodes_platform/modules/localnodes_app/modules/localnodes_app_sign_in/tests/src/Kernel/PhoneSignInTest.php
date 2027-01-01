@@ -454,7 +454,10 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, new Route('/sign-in'));
     $stack = $this->container->get('request_stack');
     $stack->push($request);
+    $from_app = $session->has('localnodes_app_sign_in.way_back');
     user_login_finalize($this->member);
+    $went_back = $from_app && !$session->has('localnodes_app_sign_in.way_back');
+    $this->assertSame($went_back, $request->attributes->has('localnodes_app_sign_in.from_app'));
     $stack->pop();
     $this->container->get('current_user')->setAccount(new AnonymousUserSession());
     return $request->query->get('destination');
