@@ -150,11 +150,14 @@ export class Keeper {
     return ask(this.tokens === used ? await this.renew() : await this.current());
   };
 
-  /** Waits for a running renewal, because its new token would live on, and says which refresh token to end. */
-  async close(): Promise<string> {
+  /**
+   * Says which refresh token to end: the one of now, and the last one, which waits for a running renewal because its new
+   * token would live on. Nothing is kept from here on.
+   */
+  close(): { now: string; last: Promise<string> } {
     this.closed = true;
-    await this.renewing?.catch(() => undefined);
-    return this.refresh;
+    const done = this.renewing?.catch(() => undefined) ?? Promise.resolve();
+    return { now: this.refresh, last: done.then(() => this.refresh) };
   }
 
   private async current(): Promise<Tokens> {
@@ -170,7 +173,7 @@ export class Keeper {
         this.refresh = tokens.refresh;
         this.tokens = tokens;
         // If the phone can't save it, this run still works and the next one asks to sign in.
-        await this.keep(tokens.refresh).catch(() => undefined);
+        if (!this.closed) await this.keep(tokens.refresh).catch(() => undefined);
         return tokens;
       })
       .finally(() => {

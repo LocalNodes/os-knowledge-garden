@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { finishSignIn, forget, signInTo, StaleSignIn, Superseded, type Connection } from '@/connect';
 import * as phone from '@/phone';
 import { SessionProvider } from '@/session';
 import type { PageProps } from '@/wallet/page';
@@ -35,7 +36,13 @@ interface Told {
   data?: string;
 }
 /** A stand-in for WaaP's page. Who is signed in there outlives the page. */
-const mockWallet = { props: null as PageProps | null, told: [] as Told[], account: null as string | null, signs: true };
+const mockWallet = {
+  props: null as PageProps | null,
+  told: [] as Told[],
+  account: null as string | null,
+  signs: true,
+  tells: true,
+};
 jest.mock('react-native-webview', () => {
   const { useEffect, useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
   return {
@@ -58,11 +65,12 @@ jest.mock('react-native-webview', () => {
           if (told.method === 'set_custom_config') return;
           mockWallet.told.push(told);
           if (told.method === 'logout') mockWallet.account = null;
+          if (told.method === 'logout') mockWallet.tells = true;
           if (told.method === 'login') mockWallet.account = mockAccount;
           const data = {
             logout: true,
             login: { isComplete: true },
-            eth_accounts: mockWallet.account ? [mockWallet.account] : [],
+            eth_accounts: !mockWallet.tells ? { error: 'No' } : mockWallet.account ? [mockWallet.account] : [],
             personal_sign: mockWallet.signs ? mockSigned : { error: 'No' },
           }[told.method];
           say({ messageType: 'response', id: told.id, data });
@@ -91,7 +99,7 @@ let answers: Record<string, [number, unknown]>;
 beforeEach(() => {
   kept.clear();
   calls = [];
-  Object.assign(mockWallet, { props: null, told: [], account: `0x${'7'.repeat(40)}`, signs: true });
+  Object.assign(mockWallet, { props: null, told: [], account: `0x${'7'.repeat(40)}`, signs: true, tells: true });
   let made = 0;
   phone.randomness.bytes = (size) => new Uint8Array(size).fill(++made);
   phone.randomness.sha256 = async (text) => `hash/of+${text}==`;
@@ -179,7 +187,7 @@ test("uses the site's own page where it takes no wallet, asks for more, or the p
   expect(mockWallet.props).toBeNull();
 
   answers['GET /api/app/v1/sign-in'] = [200, { wallet: true }];
-  await user.press(await screen.findByRole('button', { name: /^Sign in on the website/ }));
+  await user.press(await screen.findByRole('button', { name: 'Continue on the website' }));
   await waitFor(() => expect(phone.openSheet).toHaveBeenCalledTimes(2));
   expect(mockWallet.props).toBeNull();
 
@@ -232,6 +240,10 @@ test('signs nothing a site made up', () => {
     { nonce: undefined },
     { address: `0x${'9'.repeat(40)}` },
     { chainId: '1' },
+    { chainId: -1 },
+    { expirationTime: '2099-01-01T00:00:00Z' },
+    { expirationTime: '2026-12-31T00:00:00Z' },
+    { issuedAt: '2027-13-41T22:00:00Z' },
     { issuedAt: 'now\nResources:' },
     { expirationTime: null },
   ])
@@ -276,4 +288,88 @@ test('an open wallet is only used when it is the one that signed in', async () =
   expect(await as(mockAccount.toLowerCase())).toEqual(['eth_accounts', ...over]);
   expect(await as(undefined)).toEqual(['eth_accounts']);
   expect(await as(null)).toEqual(over);
+  // A wallet that forgot them and won't say so.
+  mockWallet.tells = false;
+  expect(await as(mockAccount.toLowerCase())).toEqual(['eth_accounts', ...over]);
+});
+
+test('offers joining only for the answer that means it, and says when that is all that worked', async () => {
+  answers['POST /api/app/v1/sign-in'] = [403, { error: 'refused', reason: 'new', ticket: 'the-ticket' }];
+  const user = await signIn();
+  await loads();
+  expect(await screen.findByText(/We couldn't sign you in/)).toBeOnTheScreen();
+
+  answers['POST /api/app/v1/sign-in'] = [409, { error: 'refused', reason: 'new', ticket: 'the-ticket' }];
+  answers['POST /api/app/v1/sign-in/join'] = [200, { code: 'joined' }];
+  answers['POST /oauth/token'] = [500, {}];
+  await user.press(screen.getByRole('button', { name: 'Sign in' }));
+  await user.press(await screen.findByRole('button', { name: 'Join Garden' }));
+  expect(await screen.findByText(/You've joined, but signing in didn't finish/)).toBeOnTheScreen();
+});
+
+describe('only the newest sign-in counts', () => {
+  const wallet: Wallet = {
+    signIn: async () => mockAccount.toLowerCase(),
+    ask: async () => mockSigned,
+    signOut: () => undefined,
+  };
+  const lend = (work: (wallet: Wallet) => Promise<void>) => work(wallet);
+  const ended = () => calls.filter(({ path, body }) => path.endsWith('/sign-out') && body.includes('refreshToken'));
+  /** Holds back one answer of the site until it is let go. */
+  const hold = (path: string) => {
+    const answer = jest.mocked(phone.send).getMockImplementation()!;
+    let letGo = () => {};
+    const held = new Promise<void>((done) => (letGo = done));
+    let reached = () => {};
+    const asked = new Promise<void>((done) => (reached = done));
+    jest.mocked(phone.send).mockImplementation(async (url, init) => {
+      if (url.endsWith(path)) {
+        reached();
+        await held;
+      }
+      return answer(url, init);
+    });
+    return { letGo, asked };
+  };
+
+  test.each(['/oauth/token', '/api/app/v1/sign-in/start'])(
+    'a late answer from %s neither replaces a newer session nor undoes signing out',
+    async (path) => {
+      const late = hold(path);
+      const taken: Connection[] = [];
+      const take = (connection: Connection) => void taken.push(connection);
+      const first = signInTo(SITE, lend, take);
+      const fails = expect(first).rejects.toBeInstanceOf(Superseded);
+      await late.asked;
+
+      await signInTo('maple-street.example', null, take);
+      expect(taken).toHaveLength(1);
+      await forget(taken[0]);
+      late.letGo();
+      await fails;
+      expect(taken).toHaveLength(1);
+      expect(kept.has('localnodes.session')).toBe(false);
+      // What the site gave out meanwhile is ended there.
+      if (path === '/oauth/token') expect(ended().map(({ body }) => JSON.parse(body))).toEqual([{ refreshToken: 'r' }]);
+    },
+  );
+
+  test("an older sign-in on the site's page ends with a newer one, and with signing out", async () => {
+    answers['POST /api/app/v1/sign-out'] = [400, {}];
+    const taken: Connection[] = [];
+    const take = (connection: Connection) => void taken.push(connection);
+    const back = () => `localnodes://sign-in?code=old&state=${state}`;
+    let state: string | null = null;
+    jest.mocked(phone.openSheet).mockImplementation(async (url) => {
+      state = new URL(url).searchParams.get('state');
+      return null;
+    });
+    expect(await signInTo(SITE, null, take)).toBe(false);
+    expect(await signInTo(SITE, lend, take)).toBe(true);
+    await expect(finishSignIn(back(), take)).rejects.toBeInstanceOf(StaleSignIn);
+    await forget(taken[0]);
+    await expect(finishSignIn(back(), take)).rejects.toBeInstanceOf(StaleSignIn);
+    expect(taken).toHaveLength(1);
+    expect(kept.has('localnodes.session')).toBe(false);
+  });
 });

@@ -149,18 +149,20 @@ export function WalletProvider({ children }: PropsWithChildren) {
           ask: askNow,
           signIn: async (about, account = open.current) => {
             const known = account?.toLowerCase();
-            if (known && firstAccount(await askNow('eth_accounts')) === known) return (open.current = known);
+            const unlessRefused = (error: unknown) => {
+              if (!(error instanceof WalletRefused)) throw error;
+            };
+            // A wallet that won't say who is signed in has them start over.
+            const now = known && firstAccount(await askNow('eth_accounts').catch(unlessRefused));
+            if (known && now === known) return (open.current = known);
             open.current = null;
             // It may refuse this when nobody is signed in. What counts is that it then says so.
-            await askNow('logout').catch((error: unknown) => {
-              if (!(error instanceof WalletRefused)) throw error;
-            });
+            await askNow('logout').catch(unlessRefused);
             if (firstAccount(await askNow('eth_accounts')) !== null) throw new WalletUnreachable();
             await askNow('login', [], about);
-            const now = firstAccount(await askNow('eth_accounts'));
-            if (!now) throw new WalletRefused();
-            open.current = now;
-            return now;
+            const next = firstAccount(await askNow('eth_accounts'));
+            if (!next) throw new WalletRefused();
+            return (open.current = next);
           },
           signOut: () => end(new WalletClosed()),
         });

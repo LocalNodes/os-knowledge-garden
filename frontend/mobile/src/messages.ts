@@ -14,7 +14,7 @@ import {
   type VotePayment,
   type VoteSummary,
 } from '@/api';
-import { StaleSignIn } from '@/connect';
+import { JoinedOnly, StaleSignIn } from '@/connect';
 import { Declined, NoAppSignIn } from '@/oauth';
 import { ago, ahead, formatMoment, formatSecond } from '@/when';
 
@@ -39,6 +39,11 @@ export function signInProblem(error: unknown, site = 'your community'): string {
     return 'That sign-in took too long or was already used. Press Sign in to start again.';
   if (error instanceof ApiError && error.kind === 'offline') {
     return `We couldn't reach ${site}. Check the address and your connection.`;
+  }
+  if (error instanceof JoinedOnly) {
+    return error.sure
+      ? `You've joined, but signing in didn't finish. Press Sign in.`
+      : `The connection dropped, so you may have joined already. Press Sign in to find out.`;
   }
   switch (error instanceof ApiError ? error.reason : null) {
     case 'waiting':

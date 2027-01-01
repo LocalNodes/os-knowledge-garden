@@ -71,9 +71,13 @@ the site what it recorded.
 
 - **Signing out while offline.** The app notes the sign-in and ends it on the site at the next start, or when the person
   returns to the app. It holds four such notes; without room it tries once.
+- **Signing out while a token is being renewed.** The phone forgets the session at once, and ends the new token when it comes.
 - **A phone that refuses to delete the session.** The same note marks the session as signed out, so it isn't used again.
 - **Coming back by link.** A first-time member's answer can arrive from the phone's browser after the sheet has closed. The
   app keeps `state` and the verifier for an hour, and uses each answer once.
+- **Only the newest sign-in counts.** Starting another one, in either way, or signing out ends all earlier ones, also one
+  that waits for an email. What the site still gives an old one is ended there.
+- **A site that doesn't answer** is given up on after 30 seconds, so it can't keep the wallet busy.
 - **The last community's address** is filled in at the next sign-in. It stays on the phone after signing out.
 - **Only the refresh token is stored**, in the keychain or keystore. The access token stays in memory.
 - **The site having trouble** (5xx, no connection) never signs anyone out. Only a refusal does.

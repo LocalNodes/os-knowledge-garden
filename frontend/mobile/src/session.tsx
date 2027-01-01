@@ -70,13 +70,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
     return () => watch.remove();
   }, [connect]);
 
+  // Each waits for signing out, which clears the phone last and must not clear the new session. Someone who is signed in
+  // signs out before the next sign-in.
   const signIn = useCallback(
     async (site: string, lend: LendWallet | null) => {
-      // Signing out clears the phone last, and must not clear the new session.
       await leaving.current;
-      const next = await signInTo(site, lend);
-      if (next) connect(next);
-      return next !== null;
+      return current.current !== null || signInTo(site, lend, connect);
     },
     [connect],
   );
@@ -84,7 +83,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const finish = useCallback(
     async (url: string) => {
       await leaving.current;
-      connect(await finishSignIn(url));
+      if (!current.current) await finishSignIn(url, connect);
     },
     [connect],
   );
@@ -92,7 +91,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const join = useCallback(
     async (newHere: NewHere) => {
       await leaving.current;
-      connect(await joinAs(newHere));
+      if (!current.current) await joinAs(newHere, connect);
     },
     [connect],
   );

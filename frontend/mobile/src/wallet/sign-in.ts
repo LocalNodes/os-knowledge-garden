@@ -9,6 +9,9 @@ const STATEMENT =
 
 const ROOT = '/api/app/v1/sign-in';
 
+/** The site gives ten minutes. A signature that works for much longer isn't for signing in once. */
+const HOUR = 3_600_000;
+
 class Ticket extends Error {}
 
 async function ask(send: Send, site: string, path: string, sent?: object): Promise<Record<string, unknown>> {
@@ -22,7 +25,8 @@ async function ask(send: Send, site: string, path: string, sent?: object): Promi
   const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
   if (response.ok && body) return body;
   const reason = typeof body?.reason === 'string' ? body.reason : response.status === 429 ? 'busy' : null;
-  if (reason === 'new' && typeof body?.ticket === 'string') throw new Ticket(body.ticket);
+  if (path === ROOT && response.status === 409 && reason === 'new' && typeof body?.ticket === 'string' && body.ticket)
+    throw new Ticket(body.ticket);
   throw new ApiError(response.ok ? 'unknown' : kindFromStatus(response.status), undefined, null, reason);
 }
 
@@ -57,6 +61,7 @@ export async function takesWallet(send: Send, site: string): Promise<string | nu
  */
 export function signInText(site: string, account: string, given: Record<string, unknown>): string {
   const { nonce, address, chainId, issuedAt, expirationTime } = given;
+  const lasts = (from: string, to: string) => Date.parse(to) - Date.parse(from);
   const moment = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/;
   if (
     typeof nonce !== 'string' ||
@@ -65,10 +70,12 @@ export function signInText(site: string, account: string, given: Record<string, 
     !/^0x[0-9a-fA-F]{40}$/.test(address) ||
     address.toLowerCase() !== account.toLowerCase() ||
     !Number.isSafeInteger(chainId) ||
+    (chainId as number) < 1 ||
     typeof issuedAt !== 'string' ||
     !moment.test(issuedAt) ||
     typeof expirationTime !== 'string' ||
-    !moment.test(expirationTime)
+    !moment.test(expirationTime) ||
+    !(lasts(issuedAt, expirationTime) > 0 && lasts(issuedAt, expirationTime) <= HOUR)
   )
     throw new ApiError('unknown', 'The site sent something else to sign.');
   return [

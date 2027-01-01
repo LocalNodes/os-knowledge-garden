@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 
-import { lastSite } from '@/connect';
+import { lastSite, Superseded } from '@/connect';
 import { signInProblem } from '@/messages';
 import { REDIRECT } from '@/oauth';
 import { useSession } from '@/session';
@@ -35,11 +35,14 @@ export default function SignIn() {
     router.setParams({ state: undefined, code: undefined, error: undefined });
     setBusy(true);
     finish(`${REDIRECT}?${answer}`)
-      .catch((thrown) => setProblem(signInProblem(thrown)))
+      .catch((thrown) => {
+        if (!(thrown instanceof Superseded)) setProblem(signInProblem(thrown));
+      })
       .finally(() => setBusy(false));
   }, [state, code, error, finish]);
 
   const withWallet = useWallet();
+  const running = useRef(false);
   const gone = useRef(false);
   useEffect(() => {
     gone.current = false;
@@ -57,7 +60,12 @@ export default function SignIn() {
     });
   };
 
+  const onWebsite = unfinished ? 'Continue on the website' : 'Sign in on the website';
+
   const attempt = async (site: string, steps: () => Promise<void>) => {
+    // The keyboard can send the form too, so busy buttons aren't enough.
+    if (running.current) return;
+    running.current = true;
     setProblem(null);
     setUnfinished(false);
     setBusy(true);
@@ -69,8 +77,10 @@ export default function SignIn() {
       if (thrown instanceof WalletRefused) setProblem("Your wallet didn't approve it, so you're not signed in.");
       else if (thrown instanceof WalletUnreachable)
         setProblem("Your wallet didn't load. Check your connection and try again.");
-      else if (!(thrown instanceof WalletClosed)) setProblem(signInProblem(thrown, site));
+      else if (!(thrown instanceof WalletClosed || thrown instanceof Superseded))
+        setProblem(signInProblem(thrown, site));
     } finally {
+      running.current = false;
       setBusy(false);
     }
   };
@@ -131,6 +141,7 @@ export default function SignIn() {
             aria-labelledby="address-label"
             value={address ?? ''}
             onChangeText={setAddress}
+            editable={!busy}
             onSubmitEditing={() => void submit()}
             autoCapitalize="none"
             autoCorrect={false}
@@ -143,15 +154,17 @@ export default function SignIn() {
         <Button label="Sign in" busy={busy} onPress={() => void submit()} />
         {hasWallet && parseSiteAddress(address ?? '') !== SAMPLE_SITE ? (
           <Button
-            label="Sign in on the website"
-            description="Sign in on the website. For another wallet, such as MetaMask"
+            label={onWebsite}
+            description={unfinished ? onWebsite : `${onWebsite}. For another wallet, such as MetaMask`}
             kind="quiet"
             busy={busy}
             onPress={() => void submit(false)}
           />
         ) : null}
         {unfinished ? (
-          <Notice>Sign-in isn&apos;t finished. If you just joined, press Sign in again to go on.</Notice>
+          <Notice>
+            Sign-in isn&apos;t finished. If you just joined, press {hasWallet ? onWebsite : 'Sign in'} to go on.
+          </Notice>
         ) : (
           <Notice>
             {SAMPLE_SITE} is a made-up community to look around in. No account is needed, and nothing you do there is

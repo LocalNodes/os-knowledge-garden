@@ -6,13 +6,38 @@ import { REDIRECT, type Randomness, type Send } from '@/oauth';
 
 /** What sign-in needs from the phone itself. */
 export const randomness: Randomness = {
-  bytes: Crypto.getRandomBytes,
+  // Unlike getRandomBytes, this never falls back to Math.random in a development build.
+  bytes: (count) => Crypto.getRandomValues(new Uint8Array(count)),
   sha256: (text) =>
     Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text, { encoding: Crypto.CryptoEncoding.BASE64 }),
 };
 
-/** A token never follows a redirect to another address, and no cookie is sent along. */
-export const send: Send = (url, init) => fetch(url, { ...init, redirect: 'error', credentials: 'omit' });
+const PATIENCE = 30_000;
+
+/**
+ * A token never follows a redirect to another address, and no cookie is sent along. The whole answer has to arrive in
+ * time, because the phone itself may wait for ever.
+ */
+export const send: Send = async (url, init) => {
+  const stop = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, fail) => {
+    timer = setTimeout(() => {
+      stop.abort();
+      fail(new Error('No answer in time'));
+    }, PATIENCE);
+  });
+  const answer = async () => {
+    const response = await fetch(url, { ...init, redirect: 'error', credentials: 'omit', signal: stop.signal });
+    const text = await response.text();
+    return { ok: response.ok, status: response.status, json: async () => JSON.parse(text) as unknown };
+  };
+  try {
+    return await Promise.race([answer(), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 /**
  * Opens a site's page in the phone's secure browser sheet and returns the address it sent back to the app, or null
