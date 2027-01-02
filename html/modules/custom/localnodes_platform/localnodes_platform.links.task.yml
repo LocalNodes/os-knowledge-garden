@@ -1,0 +1,6 @@
+# On a topic, for people who may put a copy of it in the shared library.
+localnodes_platform.share_page:
+  route_name: localnodes_platform.share_page
+  base_route: entity.node.canonical
+  title: 'Share with other communities'
+  weight: 60

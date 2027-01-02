@@ -56,6 +56,12 @@ services:
   localnodes_platform.site_sharing:
     class: Drupal\localnodes_platform\SiteSharing
     arguments: ['@config.factory', '@localnodes_platform.site_join']
+  localnodes_platform.shared_library:
+    class: Drupal\localnodes_platform\SharedLibrary
+    arguments: ['@entity_type.manager', '@keyvalue', '@localnodes_platform.site_sharing']
+  localnodes_platform.shared_pages:
+    class: Drupal\localnodes_platform\SharedPages
+    arguments: ['@entity_type.manager', '@account_switcher', '@renderer', '@localnodes_platform.site_sharing', '@localnodes_platform.shared_library']
   localnodes_platform.join_refused_subscriber:
     class: Drupal\localnodes_platform\EventSubscriber\JoinRefusedSubscriber
     arguments: ['@messenger']

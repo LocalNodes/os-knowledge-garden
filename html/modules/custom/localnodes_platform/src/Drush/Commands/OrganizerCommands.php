@@ -725,6 +725,7 @@ class OrganizerCommands extends DrushCommands {
       if ($sharing['visibility'] === 'public' && $group->get('field_flexible_group_visibility')->value === 'community') {
         $group->set('field_flexible_group_visibility', 'public')->save();
       }
+      \Drupal::service('localnodes_platform.shared_library')->ensure($organizer);
     }
     $this->applyTaglineAndAboutPage($organizer, $texts['about']);
     $this->applyGroupDescription($group, $texts['group_description']);
