@@ -1,4 +1,4 @@
-import type { ClientOptions } from '@shared'
+import type { ClientOptions, CommunityApi } from '@shared'
 
 const TIMEOUT = 10_000
 
@@ -24,4 +24,17 @@ export function siteFetch(site: string, cookie: string, send: typeof fetch = fet
     if (!token.ok) return token
     return ask(url, method, { ...headers, 'X-CSRF-Token': await token.text() }, body)
   }
+}
+
+/**
+ * Asks as someone who is signed in, or throws 'signed-out'.
+ *
+ * The site answers visitors too. Without the second question, someone whose
+ * session ran out would see their own group as if they had left it.
+ */
+export async function asMember<T>(api: CommunityApi, ask: (api: CommunityApi) => Promise<T>): Promise<T> {
+  const [who, answer] = await Promise.allSettled([api.me(), ask(api)])
+  if (who.status === 'rejected') throw who.reason
+  if (answer.status === 'rejected') throw answer.reason
+  return answer.value
 }

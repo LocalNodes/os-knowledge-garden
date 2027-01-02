@@ -27,10 +27,13 @@ final class AppEndpointsTest extends AppKernelTestBase {
     $this->assertSame([$event->uuid()], array_column($this->ask($this->member, 'groupEvents', $group->uuid()), 'id'));
     $this->assertSame('open', $this->ask($this->member, 'event', $event->uuid())['signup']['state']);
 
-    foreach ([[$this->outsider, 404], [new AnonymousUserSession(), 401]] as [$who, $status]) {
-      foreach ([['group', $group], ['groupEvents', $group], ['event', $event], ['signUp', $event], ['cancelSignUp', $event]] as [$call, $item]) {
-        $this->ask($who, $call, $item->uuid(), $status);
-      }
+    foreach ([['group', $group], ['groupEvents', $group], ['event', $event]] as [$call, $item]) {
+      $this->ask($this->outsider, $call, $item->uuid(), 404);
+      $this->ask(new AnonymousUserSession(), $call, $item->uuid(), 404);
+    }
+    foreach (['signUp', 'cancelSignUp'] as $call) {
+      $this->ask($this->outsider, $call, $event->uuid(), 404);
+      $this->ask(new AnonymousUserSession(), $call, $event->uuid(), 401);
     }
     $this->assertSame([], $this->ask($this->outsider, 'myGroups'));
     $this->assertSame([$event->uuid()], array_column($this->ask($this->member, 'myEvents'), 'id'));

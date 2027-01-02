@@ -23,7 +23,9 @@ final class Browse {
   /**
    * The values of a post's field_visibility (social_post).
    */
-  private const POST_EVERYONE = ['1', '2'];
+  private const POST_PUBLIC = '1';
+
+  private const POST_COMMUNITY = '2';
 
   private const POST_RECIPIENT = '0';
 
@@ -139,15 +141,17 @@ final class Browse {
    */
   private function posts(AccountInterface $account): array {
     $mine = array_map(static fn (GroupMembership $membership): int => (int) $membership->getGroupId(), GroupMembership::loadByUser($account)) ?: [0];
+    // A visitor would otherwise wait while every members' post is refused.
+    $open = $account->hasPermission('view community posts') ? [self::POST_PUBLIC, self::POST_COMMUNITY] : [self::POST_PUBLIC];
     return [
       'type' => 'post',
       'sort' => 'created',
       'id' => 'id',
       'checked' => FALSE,
-      'query' => static function (QueryInterface $query) use ($mine): void {
+      'query' => static function (QueryInterface $query) use ($mine, $open): void {
         $query->condition('status', 1)->notExists('field_recipient_user')
           ->condition($query->orConditionGroup()
-            ->condition('field_visibility', self::POST_EVERYONE, 'IN')
+            ->condition('field_visibility', $open, 'IN')
             ->condition($query->andConditionGroup()
               ->condition('field_visibility', self::POST_RECIPIENT)
               ->notExists('field_recipient_group'))

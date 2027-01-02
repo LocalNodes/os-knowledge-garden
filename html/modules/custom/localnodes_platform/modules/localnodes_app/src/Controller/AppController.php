@@ -15,6 +15,7 @@ use Drupal\localnodes_app\Event\EventSignup;
 use Drupal\localnodes_app\InvalidInput;
 use Drupal\localnodes_app\Membership;
 use Drupal\social_event\Entity\Node\EventInterface;
+use Drupal\user\RoleInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -49,6 +50,16 @@ final class AppController extends ControllerBase {
     );
   }
 
+  /**
+   * What the app needs to know before anyone signs in.
+   */
+  public function community(): JsonResponse {
+    return $this->json([
+      'name' => (string) $this->config('system.site')->get('name'),
+      'visitors' => (bool) $this->entityTypeManager()->getStorage('user_role')->load(RoleInterface::ANONYMOUS_ID)?->hasPermission('access content'),
+    ]);
+  }
+
   public function me(): JsonResponse {
     return $this->signedIn(function (): array {
       $user = $this->entityTypeManager()->getStorage('user')->load($this->currentUser()->id());
@@ -65,15 +76,15 @@ final class AppController extends ControllerBase {
   }
 
   public function group(string $uuid): JsonResponse {
-    return $this->withGroup($uuid, fn (GroupInterface $group): array => $this->views->group($group, $this->currentUser()));
+    return $this->anyone($this->aboutGroup($uuid, fn (GroupInterface $group): array => $this->views->group($group, $this->currentUser())));
   }
 
   public function groupEvents(string $uuid): JsonResponse {
-    return $this->withGroup($uuid, fn (GroupInterface $group): array => $this->views->groupEvents($group, $this->currentUser()));
+    return $this->anyone($this->aboutGroup($uuid, fn (GroupInterface $group): array => $this->views->groupEvents($group, $this->currentUser())));
   }
 
   public function event(string $uuid): JsonResponse {
-    return $this->withEvent($uuid, static function (): void {});
+    return $this->anyone($this->aboutEvent($uuid, static function (): void {}));
   }
 
   public function signUp(string $uuid): JsonResponse {
@@ -85,45 +96,45 @@ final class AppController extends ControllerBase {
   }
 
   public function feed(Request $request): JsonResponse {
-    return $this->signedIn(fn (): array => $this->browse->feed($this->currentUser(), $this->given($request, 'after')));
+    return $this->anyone(fn (): array => $this->browse->feed($this->currentUser(), $this->given($request, 'after')));
   }
 
   public function findGroups(Request $request): JsonResponse {
-    return $this->signedIn(fn (): array => $this->browse->groups($this->currentUser(), $this->given($request, 'q'), $this->given($request, 'after')));
+    return $this->anyone(fn (): array => $this->browse->groups($this->currentUser(), $this->given($request, 'q'), $this->given($request, 'after')));
   }
 
   public function findEvents(Request $request): JsonResponse {
-    return $this->signedIn(fn (): array => $this->browse->findEvents($this->currentUser(), $this->given($request, 'q'), $this->given($request, 'after')));
+    return $this->anyone(fn (): array => $this->browse->findEvents($this->currentUser(), $this->given($request, 'q'), $this->given($request, 'after')));
   }
 
   public function findTopics(Request $request): JsonResponse {
-    return $this->signedIn(fn (): array => $this->browse->findTopics($this->currentUser(), $this->given($request, 'q'), $this->given($request, 'after')));
+    return $this->anyone(fn (): array => $this->browse->findTopics($this->currentUser(), $this->given($request, 'q'), $this->given($request, 'after')));
   }
 
   public function groupTopics(string $uuid, Request $request): JsonResponse {
-    return $this->withGroup($uuid, fn (GroupInterface $group): array => $this->browse->findTopics($this->currentUser(), NULL, $this->given($request, 'after'), $group));
+    return $this->anyone($this->aboutGroup($uuid, fn (GroupInterface $group): array => $this->browse->findTopics($this->currentUser(), NULL, $this->given($request, 'after'), $group)));
   }
 
   public function topic(string $uuid): JsonResponse {
-    return $this->signedIn(function () use ($uuid): ?array {
+    return $this->anyone(function () use ($uuid): ?array {
       $topic = Uuid::isValid($uuid) ? $this->views->findTopic($uuid, $this->currentUser()) : NULL;
       return $topic ? $this->views->topic($topic, $this->currentUser()) : NULL;
     });
   }
 
   public function post(string $uuid): JsonResponse {
-    return $this->signedIn(function () use ($uuid): ?array {
+    return $this->anyone(function () use ($uuid): ?array {
       $post = Uuid::isValid($uuid) ? $this->views->findPost($uuid, $this->currentUser()) : NULL;
       return $post ? $this->views->post($post, $this->currentUser()) : NULL;
     });
   }
 
   public function groupPosts(string $uuid, Request $request): JsonResponse {
-    return $this->withGroup($uuid, fn (GroupInterface $group): array => $this->browse->groupPosts($this->currentUser(), $this->given($request, 'after'), $group));
+    return $this->anyone($this->aboutGroup($uuid, fn (GroupInterface $group): array => $this->browse->groupPosts($this->currentUser(), $this->given($request, 'after'), $group)));
   }
 
   public function comments(string $kind, string $uuid, Request $request): JsonResponse {
-    return $this->withItem($kind, $uuid, fn (FieldableEntityInterface $item): array => $this->views->commentsOn($item, $this->currentUser(), $this->given($request, 'after')));
+    return $this->anyone($this->aboutItem($kind, $uuid, fn (FieldableEntityInterface $item): array => $this->views->commentsOn($item, $this->currentUser(), $this->given($request, 'after'))));
   }
 
   public function createComment(string $kind, string $uuid, Request $request): JsonResponse {
@@ -177,39 +188,51 @@ final class AppController extends ControllerBase {
     return is_array($sent) ? $sent : throw new InvalidInput('', 'Send the new item as JSON.');
   }
 
-  /**
-   * Answers about something that can have comments.
-   */
   private function withItem(string $kind, string $uuid, callable $answer, int $status = 200): JsonResponse {
-    return $this->signedIn(function () use ($kind, $uuid, $answer): ?array {
+    return $this->signedIn($this->aboutItem($kind, $uuid, $answer), $status);
+  }
+
+  private function withGroup(string $uuid, callable $answer): JsonResponse {
+    return $this->signedIn($this->aboutGroup($uuid, $answer));
+  }
+
+  private function withEvent(string $uuid, callable $change): JsonResponse {
+    return $this->signedIn($this->aboutEvent($uuid, $change));
+  }
+
+  /**
+   * An answer about something that can have comments.
+   */
+  private function aboutItem(string $kind, string $uuid, callable $answer): \Closure {
+    return function () use ($kind, $uuid, $answer): ?array {
       $item = !Uuid::isValid($uuid) ? NULL : match ($kind) {
         'topics' => $this->views->findTopic($uuid, $this->currentUser()),
         'events' => $this->views->findEvent($uuid, $this->currentUser()),
         'posts' => $this->views->findPost($uuid, $this->currentUser()),
       };
       return $item ? $answer($item) : NULL;
-    }, $status);
+    };
   }
 
-  private function withGroup(string $uuid, callable $answer): JsonResponse {
-    return $this->signedIn(function () use ($uuid, $answer): ?array {
+  private function aboutGroup(string $uuid, callable $answer): \Closure {
+    return function () use ($uuid, $answer): ?array {
       $group = Uuid::isValid($uuid) ? $this->views->findGroup($uuid, $this->currentUser()) : NULL;
       return $group ? $answer($group) : NULL;
-    });
+    };
   }
 
   /**
    * Makes a change to an event, if any, and answers with the event.
    */
-  private function withEvent(string $uuid, callable $change): JsonResponse {
-    return $this->signedIn(function () use ($uuid, $change): ?array {
+  private function aboutEvent(string $uuid, callable $change): \Closure {
+    return function () use ($uuid, $change): ?array {
       $event = Uuid::isValid($uuid) ? $this->views->findEvent($uuid, $this->currentUser()) : NULL;
       if (!$event) {
         return NULL;
       }
       $change($event);
       return $this->views->event($event, $this->currentUser());
-    });
+    };
   }
 
 }

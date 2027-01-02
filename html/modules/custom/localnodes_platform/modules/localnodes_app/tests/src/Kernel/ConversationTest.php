@@ -141,7 +141,7 @@ final class ConversationTest extends AppKernelTestBase {
       $this->assertCount(1, $this->ask($this->member, 'comments', $address)['items']);
       $this->ask($this->outsider, 'comments', $address, 404);
       $this->say($this->outsider, $address, [], 404);
-      $this->ask(new AnonymousUserSession(), 'comments', $address, 401);
+      $this->ask(new AnonymousUserSession(), 'comments', $address, 404);
       $this->say(new AnonymousUserSession(), $address, [], 401);
     }
     $this->assertCount(4, Comment::loadMultiple());

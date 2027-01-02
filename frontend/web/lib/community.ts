@@ -2,7 +2,7 @@ import 'server-only'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { ApiError, createClient, madeUpApi, type CommunityApi } from '@shared'
-import { sessionCookie, siteFetch } from './site-fetch'
+import { asMember, sessionCookie, siteFetch } from './site-fetch'
 
 const madeUp = process.env.MADE_UP === '1' ? madeUpApi() : null
 
@@ -29,7 +29,7 @@ export async function community(): Promise<CommunityApi> {
 /** What a page needs, or null when the person has to sign in first. */
 export async function load<T>(ask: (api: CommunityApi) => Promise<T>): Promise<T | null> {
   try {
-    return await ask(await community())
+    return await asMember(await community(), ask)
   } catch (error) {
     if (error instanceof ApiError && error.kind === 'signed-out') return null
     if (error instanceof ApiError && error.kind === 'not-found') notFound()

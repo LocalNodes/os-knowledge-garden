@@ -9,6 +9,7 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
@@ -19,9 +20,9 @@ use Drupal\group\Entity\GroupMembership;
 use Drupal\group\Entity\GroupRelationship;
 use Drupal\localnodes_app\Event\EventSignup;
 use Drupal\node\NodeInterface;
+use Drupal\social_ai_indexing\Citation\RetrievedSource;
 use Drupal\social_event\Entity\Node\EventInterface;
 use Drupal\social_post\Entity\PostInterface;
-use Drupal\user\EntityOwnerInterface;
 
 /**
  * What the apps may know about groups, events, topics and posts, as plain arrays.
@@ -200,11 +201,12 @@ final class AppViews {
   }
 
   /**
-   * Who wrote it, or NULL when their account is gone.
+   * Who wrote it, or NULL when their account is gone or switched off, or the
+   * person may not see who it was. The same rule as the site's search.
    */
   private function author(EntityInterface $entity): ?array {
-    $owner = $entity instanceof EntityOwnerInterface ? $entity->getOwner() : NULL;
-    return $owner?->isAuthenticated() ? ['id' => $owner->uuid(), 'name' => (string) $owner->getDisplayName()] : NULL;
+    $name = $entity instanceof ContentEntityInterface ? RetrievedSource::authorName($entity) : '';
+    return $name === '' ? NULL : ['id' => $entity->getOwner()->uuid(), 'name' => $name];
   }
 
   /**

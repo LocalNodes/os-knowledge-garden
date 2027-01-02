@@ -6,13 +6,14 @@ import type { ReactNode } from 'react'
 import { ApiError, type Commentable, type JoinMethod, type Visibility } from '@shared'
 import { community } from '@/lib/community'
 import { goTo } from '@/lib/go'
+import { asMember } from '@/lib/site-fetch'
 import { addProblem, membershipProblem } from '@/lib/words'
 import { askFor, rowsOf, type Listing } from '@/ui/lists'
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? '').trim()
 
 export async function more(listing: Listing, after: string): Promise<{ rows: ReactNode; next: string | null }> {
-  const { items, next } = await askFor(await community(), listing, after)
+  const { items, next } = await asMember(await community(), (api) => askFor(api, listing, after))
   return { rows: items.length > 0 && rowsOf(listing, items, true), next }
 }
 

@@ -53,7 +53,7 @@ final class Comments {
    */
   public function mayAdd(FieldableEntityInterface $item, AccountInterface $account): bool {
     $field = $this->field($item);
-    if (!$field || (int) $item->get($field)->status !== CommentItemInterface::OPEN
+    if ($account->isAnonymous() || !$field || (int) $item->get($field)->status !== CommentItemInterface::OPEN
       || !$account->hasPermission('post comments') || $this->houses->deniesParticipation($item, $account)) {
       return FALSE;
     }
