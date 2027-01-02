@@ -63,6 +63,7 @@ final class ProofRoutesTest extends KernelTestBase {
     'localnodes_platform',
     'localnodes_web3',
     'localnodes_app_voting',
+    'localnodes_app_approving',
   ];
 
   /**
@@ -213,22 +214,25 @@ final class ProofRoutesTest extends KernelTestBase {
   }
 
   /**
-   * Voting from the app takes the app's token only, never a browser session.
+   * Voting and approving from the app take its token only, never a session.
+   *
+   * @testWith ["localnodes_app_voting", 4]
+   *           ["localnodes_app_approving", 2]
    */
-  public function testVotingFromTheAppNeedsThePhonesToken(): void {
-    $routes = array_filter($this->moduleRoutes(), static fn (string $name): bool => str_starts_with($name, 'localnodes_app_voting.'), ARRAY_FILTER_USE_KEY);
-    $this->assertCount(4, $routes);
+  public function testActingFromTheAppNeedsThePhonesToken(string $module, int $count): void {
+    $routes = array_filter($this->moduleRoutes(), static fn (string $name): bool => str_starts_with($name, $module . '.'), ARRAY_FILTER_USE_KEY);
+    $this->assertCount($count, $routes);
     foreach ($routes as $name => $route) {
       $this->assertSame(['oauth2'], $route->getOption('_auth'), $name);
       $this->assertStringStartsWith('/api/app/v1/', $route->getPath(), $name);
     }
     $collection = new RouteCollection();
-    $collection->add('localnodes_app_voting.later', new Route('/api/app/v1/later', ['_controller' => '\Drupal\localnodes_app_voting\Controller\VotingController::cast']));
+    $collection->add($module . '.later', new Route('/api/app/v1/later', ['_controller' => '\Drupal\\' . $module . '\Controller\Later::go']));
     (new SignatureProofRoutes($this->container->get('entity_type.manager')))->onAlterRoutes(new RouteBuildEvent($collection));
-    $later = $collection->get('localnodes_app_voting.later');
+    $later = $collection->get($module . '.later');
     foreach (['GET', 'HEAD', 'POST'] as $method) {
       $request = $this->routedRequest('group_treasury.unlink', $method);
-      $request->attributes->set('_route', 'localnodes_app_voting.later');
+      $request->attributes->set('_route', $module . '.later');
       $request->attributes->set('_route_object', $later);
       $this->assertSame(403, $this->guardAnswer($request)?->getStatusCode(), "A route added later, $method.");
     }

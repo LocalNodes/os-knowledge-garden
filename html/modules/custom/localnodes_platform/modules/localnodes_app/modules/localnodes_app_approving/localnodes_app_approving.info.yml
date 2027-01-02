@@ -1,0 +1,8 @@
+name: 'LocalNodes App: approving payments'
+type: module
+description: 'Lets the phone app pass on payment approvals that the approver''s own wallet signed. Off by default.'
+core_version_requirement: ^10 || ^11
+package: 'LocalNodes'
+dependencies:
+  - localnodes_app_payments:localnodes_app_payments
+  - localnodes_app_voting:localnodes_app_voting

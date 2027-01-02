@@ -22,6 +22,7 @@ use Drupal\safe_smart_accounts\Service\PaymentState;
 use Drupal\safe_smart_accounts\Service\ReceiptStatusUpdater;
 use Drupal\safe_smart_accounts\Service\SafeConfigurationService;
 use Drupal\safe_smart_accounts\Service\UserSignerResolver;
+use Drupal\safe_smart_accounts\Ui\AssetNames;
 use Drupal\safe_smart_accounts\Ui\CallKind;
 use Drupal\safe_smart_accounts\Ui\PaymentView;
 use Drupal\safe_smart_accounts\Value\Address;
@@ -56,6 +57,7 @@ final class Payments {
     private readonly SafeConfigurationService $settings,
     private readonly UserSignerResolver $signers,
     private readonly NetworkRegistry $networks,
+    private readonly AssetNames $names,
   ) {}
 
   /**
@@ -163,6 +165,7 @@ final class Payments {
     $key = $this->state($payment, $state);
     $call = $this->call($fund, $payment);
     $payee = $call->recipient ?? $call->target;
+    $plain = $people && $call->kind === CallKind::TRANSFER;
     $pays = in_array($call->kind, [CallKind::TRANSFER, CallKind::TOKEN_TRANSFER], TRUE);
     return [
       'id' => $payment->uuid(),
@@ -170,6 +173,10 @@ final class Payments {
       'group' => ['id' => $group->uuid(), 'title' => (string) $group->label()],
       'kind' => $pays ? 'payment' : ($call->kind === CallKind::SETTINGS_CHANGE ? 'change' : 'other'),
       'amount' => $pays ? $this->amount($fund, $payment) : NULL,
+      // What a wallet signs: exact, where the words above are rounded.
+      'value' => $plain ? $payment->signingFields()['value'] : NULL,
+      'coin' => $plain ? $this->coin($fund) : NULL,
+      'transaction' => $plain ? $this->transaction($fund, $payment) : NULL,
       'to' => $people && $pays ? $this->signers->getUserByAddress(strtolower($payee))?->getDisplayName() : NULL,
       'account' => $people && $pays ? $payee : NULL,
       'state' => $key,
@@ -222,6 +229,34 @@ final class Payments {
     $row = $this->view->row($payment, $fund, ['audience' => 'group', 'payment_details' => FALSE, 'payment_url' => static fn (): Url => Url::fromRoute('<none>')]);
     $text = (string) ($row['data'][1]['data']['content']['#context']['text'] ?? '');
     return $text === '' ? NULL : $text;
+  }
+
+  /**
+   * The network's own coin, named as in amount().
+   *
+   * @return array{name: string, decimals: int}
+   */
+  private function coin(SafeAccountInterface $fund): array {
+    $network = $this->networks->forAccount($fund);
+    $native = $network?->getNativeCurrency() ?? [];
+    return [
+      'name' => $this->names->plainName($network, 'native') ?? (string) ($native['symbol'] ?? ''),
+      'decimals' => (int) ($native['decimals'] ?? 18),
+    ];
+  }
+
+  /**
+   * Which transaction of which fund this is, or NULL without a place in line.
+   *
+   * @return array{fund: string, chainId: int, nonce: string}|null
+   */
+  private function transaction(SafeAccountInterface $fund, SafeTransactionInterface $payment): ?array {
+    $nonce = $payment->get('nonce')->value;
+    return $nonce === NULL || $nonce === '' ? NULL : [
+      'fund' => Address::checksum($fund->getSafeAddress()),
+      'chainId' => $this->networks->forAccount($fund)->getChainId(),
+      'nonce' => (string) (int) $nonce,
+    ];
   }
 
   /**

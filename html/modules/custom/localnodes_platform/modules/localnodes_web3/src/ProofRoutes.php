@@ -40,6 +40,7 @@ final class ProofRoutes {
     'gas_sponsor',
     'localnodes_web3',
     'localnodes_app_voting',
+    'localnodes_app_approving',
   ];
 
   /**
@@ -65,6 +66,8 @@ final class ProofRoutes {
     'localnodes_app_voting.read_notice' => 'Stores only the member\'s tick on the public-record notice, like group_treasury.public_notice.',
     'localnodes_app_voting.ballot' => 'Read-only: the vote for the member\'s wallet to sign. It casts nothing.',
     'localnodes_app_voting.cast' => 'Every vote carries its own wallet signature, made for that vote and choice by the member\'s linked account and checked by the voting service. A phone has no browser session to prove, and its token alone casts nothing.',
+    'localnodes_app_approving.approval' => 'Read-only: the payment for the approver\'s wallet to sign, never a stored approval.',
+    'localnodes_app_approving.approve' => 'Every approval is a wallet signature over that one payment, made by the member\'s linked account and checked on the public record before it is kept. A phone has no browser session to prove, and its token alone approves and sends nothing.',
   ];
 
   /**
