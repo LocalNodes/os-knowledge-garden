@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\localnodes_web3\Kernel;
 
-use Drupal\Core\Database\Database;
+use Drupal\Core\Entity\EntityStorageException;
 use Drupal\safe_smart_accounts\Entity\SafeTransactionInterface;
 use Drupal\safe_smart_accounts\Service\SafeTransactionService;
 use Drupal\Tests\safe_governance_group\Kernel\GovernanceGroupKernelTestBase;
@@ -14,6 +14,7 @@ use Drupal\Tests\safe_governance_group\Kernel\GovernanceGroupKernelTestBase;
  *
  * Every request loads the payment, asks the chain, then saves it. Here each
  * request is its own copy of the payment, loaded before the other one saved.
+ * PaymentSavesLockTest has them really wait for each other.
  *
  * @group localnodes_web3
  * @group localnodes_platform
@@ -28,8 +29,6 @@ final class PaymentSavesTest extends GovernanceGroupKernelTestBase {
 
   private const SENT = '0xabababababababababababababababababababababababababababababababab';
 
-  private const SENT_AGAIN = '0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd';
-
   /**
    * A fund's stored approvers have no config schema (safe_smart_accounts).
    *
@@ -40,6 +39,7 @@ final class PaymentSavesTest extends GovernanceGroupKernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->createVotingGroup(['members' => []]);
+    $this->safe->set('threshold', 2)->save();
     $this->entityTypeManager->getStorage('safe_configuration')->create([
       'id' => 'safe_' . $this->safe->id(),
       'label' => 'Fund',
@@ -52,35 +52,30 @@ final class PaymentSavesTest extends GovernanceGroupKernelTestBase {
 
   public function testApprovalsAtOnceAreAllKept(): void {
     $payment = $this->pay('draft', 0);
-    $copies = array_map(fn (): SafeTransactionInterface => $this->copy($payment), [self::ANA => 0, self::BEN => 1]);
-    foreach ($copies as $who => $copy) {
-      $this->assertTrue($this->service()->addSignature($copy, $this->signature(), $who));
-    }
+    [$anas, $bens] = [$this->copy($payment), $this->copy($payment)];
+    $this->assertTrue($this->service()->addSignature($anas, $this->signature(), self::ANA));
+    $this->assertSame('draft', $this->copy($payment)->getStatus(), 'One is not enough.');
+    $this->assertTrue($this->service()->addSignature($bens, $this->signature(), self::BEN));
+    $this->assertSame('pending', $this->copy($payment)->getStatus(), 'Together they are.');
     $this->assertSame([self::ANA, self::BEN], $this->approvers($payment));
-    $this->assertSame([self::ANA, self::BEN], array_column($copies[self::BEN]->getSignatures(), 'signer'), 'The caller sees all of them.');
-    $this->assertSame('pending', $this->copy($payment)->getStatus(), 'Together they are enough.');
-    $this->assertTrue($this->service()->addSignature($copies[self::ANA], $this->signature(), self::ANA));
-    $this->assertCount(2, $this->approvers($payment), 'Approving twice counts once.');
+    $this->assertSame([[self::ANA, self::BEN], 'pending'], [array_column($bens->getSignatures(), 'signer'), $bens->getStatus()], 'The caller sees both.');
+
+    $this->assertTrue($this->service()->addSignature($anas, $this->signature(), self::ANA));
+    $this->assertSame([self::ANA, self::BEN], $this->approvers($payment), 'Approving twice counts once.');
   }
 
   /**
-   * A send is reported between an approval's reload and its save.
+   * A send is reported while an approval is checked on the chain.
    */
   public function testAnApprovalNeverUndoesASend(): void {
-    foreach (['pending', 'executed', 'failed'] as $status) {
+    foreach (['pending', 'failed'] as $status) {
       $payment = $this->approved();
       $approving = $this->copy($payment);
-      $approving->setSignatures([...$approving->getSignatures(), $this->approvalOf(self::CAM)]);
-
-      $sending = $this->copy($payment);
-      $status === 'executed' ? $sending->markExecuted(self::SENT) : $sending->setStatus($status)->set('blockchain_tx_hash', self::SENT);
-      $sending->save();
-      $approving->save();
-
+      $this->copy($payment)->setStatus($status)->set('blockchain_tx_hash', self::SENT)->save();
+      $this->assertTrue($this->service()->addSignature($approving, $this->signature(), self::CAM));
       $this->assertSame([$status, self::SENT], $this->place($payment));
       $this->assertSame([self::ANA, self::BEN, self::CAM], $this->approvers($payment));
-      $this->assertSame($status === 'executed', $this->copy($payment)->get('executed_at')->value !== NULL);
-      $this->assertSame([$status, self::SENT], [$approving->getStatus(), $approving->get('blockchain_tx_hash')->value]);
+      $this->assertSame(self::SENT, $approving->get('blockchain_tx_hash')->value, 'The caller sees the send.');
     }
   }
 
@@ -91,42 +86,14 @@ final class PaymentSavesTest extends GovernanceGroupKernelTestBase {
     $sending->markExecuted(self::SENT)->save();
     $this->assertSame(['executed', self::SENT], $this->place($payment));
     $this->assertSame([self::ANA, self::BEN, self::CAM], $this->approvers($payment));
-  }
-
-  public function testAConfirmedPaymentStaysConfirmed(): void {
-    $payment = $this->approved();
-    // Another send, a cancel, and a slower look at the same send.
-    $resent = $this->copy($payment)->set('blockchain_tx_hash', self::SENT_AGAIN);
-    $cancelled = $this->copy($payment)->setStatus('cancelled');
-    $this->copy($payment)->set('blockchain_tx_hash', self::SENT)->save();
-    $looked = $this->copy($payment)->setStatus('failed');
-    $this->copy($payment)->markExecuted(self::SENT)->save();
-    foreach ([$resent, $cancelled, $looked] as $late) {
-      $late->save();
-      $this->assertSame(['executed', self::SENT], $this->place($payment));
-    }
-
-    // And it is believed over whatever was stored meanwhile.
-    $payment = $this->approved();
-    $confirmed = $this->copy($payment)->markExecuted(self::SENT);
-    $this->copy($payment)->set('blockchain_tx_hash', self::SENT_AGAIN)->setStatus('failed')->save();
-    $confirmed->save();
-    $this->assertSame(['executed', self::SENT], $this->place($payment));
-  }
-
-  public function testASentPaymentIsNotCancelledAndTheLastReportHolds(): void {
-    $payment = $this->approved();
-    $cancelled = $this->copy($payment)->setStatus('cancelled');
-    $resent = $this->copy($payment)->set('blockchain_tx_hash', self::SENT_AGAIN);
-    $this->copy($payment)->set('blockchain_tx_hash', self::SENT)->save();
-    $cancelled->save();
-    $this->assertSame(['pending', self::SENT], $this->place($payment));
-    $resent->save();
-    $this->assertSame(['pending', self::SENT_AGAIN], $this->place($payment));
+    $this->assertSame([self::ANA, self::BEN, self::CAM], array_column($sending->getSignatures(), 'signer'));
   }
 
   public function testAChangedOrFinishedPaymentTakesNoApproval(): void {
-    foreach ([['status' => 'cancelled'], ['status' => 'executed'], ['value' => '7'], ['nonce' => '9']] as $change) {
+    $other = $this->entityTypeManager->getStorage('safe_account')->create(['user_id' => $this->safe->getUser()?->id(), 'network' => $this->safe->getNetwork(), 'threshold' => 1, 'status' => 'pending']);
+    $other->save();
+    $changes = [['status' => 'cancelled'], ['status' => 'executed'], ['value' => '7'], ['to_address' => self::BEN], ['nonce' => '9'], ['safe_account' => $other->id()]];
+    foreach ($changes as $change) {
       $payment = $this->pay();
       $early = $this->copy($payment);
       $this->copy($payment)->set(key($change), current($change))->save();
@@ -140,25 +107,35 @@ final class PaymentSavesTest extends GovernanceGroupKernelTestBase {
   }
 
   /**
+   * An approval is for the payment as it was approved.
+   */
+  public function testAnApprovedPaymentIsNotChangedUnderItsApproval(): void {
+    foreach ([['value' => '7'], ['signatures' => '[]']] as $change) {
+      $payment = $this->approved();
+      $editing = $this->copy($payment);
+      $this->service()->addSignature($this->copy($payment), $this->signature(), self::CAM);
+      try {
+        $editing->set(key($change), current($change))->save();
+        $this->fail('Saved over an approval.');
+      }
+      catch (EntityStorageException) {
+      }
+      $this->assertSame('250000000000000000', $this->copy($payment)->getValue());
+      $this->assertSame([self::ANA, self::BEN, self::CAM], $this->approvers($payment));
+    }
+  }
+
+  /**
    * One object saved again and again, as most code does, just saves.
    */
   public function testSavingTheSameObjectAgain(): void {
     $payment = $this->pay();
-    $payment->setSignatures([$this->approvalOf(self::ANA)])->save();
+    $this->assertTrue($this->service()->addSignature($payment, $this->signature(), self::ANA));
     $payment->set('blockchain_tx_hash', self::SENT)->save();
+    $this->assertSame([self::ANA], $this->approvers($payment));
     $payment->set('blockchain_tx_hash', NULL)->setSignatures([])->save();
     $this->assertSame(['pending', NULL], $this->place($payment));
     $this->assertSame([], $this->approvers($payment));
-  }
-
-  public function testTheRowIsLockedBeforeItIsRead(): void {
-    $payment = $this->pay();
-    $early = $this->copy($payment);
-    Database::startLog('payment');
-    $this->service()->addSignature($early, $this->signature(), self::ANA);
-    $queries = array_column(Database::getLog('payment'), 'query');
-    $touching = array_values(preg_grep('/\{?safe_transaction\}?["`]/', $queries));
-    $this->assertStringContainsString('FOR UPDATE', $touching[0]);
   }
 
   private function service(): SafeTransactionService {

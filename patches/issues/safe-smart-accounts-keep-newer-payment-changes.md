@@ -27,15 +27,15 @@ All of them call `SafeTransaction::save()`. All others create new payments.
 
 ## Proposed resolution
 
-`SafeTransaction::save()` locks the stored row (`SELECT … FOR UPDATE`) in the same database transaction as the save, and compares it with what this object was loaded with:
+Approvals are written in one place, `addSignature()`, and every other save leaves them as they are stored.
 
-- Approvals this object added are added to the stored list.
-- Status, hash and sent time are one thing. If nobody else changed them, this object's are saved. Otherwise the stored ones stay, except that a confirmed payment beats everything, and that a report of another send is saved as before unless the payment is confirmed.
+- `addSignature()` locks the stored row (`SELECT … FOR UPDATE`), takes over the approvals, status, hash and sent time from it, and adds the signature to that, in one database transaction. It reads the locked row, not the entity cache. It stores nothing when what was signed (the fund or the payment) is no longer the same, or when the payment was sent or cancelled meanwhile.
+- `SafeTransaction::save()` locks the row too. When approvals were stored since this object was loaded, it keeps them. It refuses to save when this object also changed the approvals, or what they are for.
 
-`addSignature()` locks the row first, loads the payment again and adds the signature to that. It stores nothing when the payment's signed fields changed, or when it was sent or cancelled meanwhile.
+Everything else is saved as today: of two send reports or receipt checks, the later one holds, and so does a cancel. So no caller has to learn that a change of status was not kept.
 
 No storage class, field or schema changes.
 
 ## Tests
 
-In our distribution: `Drupal\Tests\localnodes_web3\Kernel\PaymentSavesTest`.
+In our distribution: `PaymentSavesTest` (kernel) for what is kept, and `PaymentSavesLockTest` (functional, on MariaDB) for two database connections that wait for each other.
