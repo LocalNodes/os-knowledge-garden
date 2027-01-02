@@ -4,7 +4,7 @@ The iPhone and Android app, built with Expo. After signing in there are four tab
 Find (groups, events and topics), New (start one of those, or a post) and You (your groups, and signing out). Groups,
 events, topics, posts, votes and payments have pages of their own; events, topics and posts have their comments there.
 People sign in and vote with their WaaP wallet, which opens in a panel in the app, where the community's site takes that.
-Otherwise, with another wallet, and for payments, the community's own page opens in the browser sheet.
+Otherwise, with another wallet, for sending payments, and for most approvals, the community's own page opens in the browser sheet.
 
 It opens a made-up community that talks to no server, or a real one that has the `localnodes_app_sign_in` module on. No
 live site has it on by default.

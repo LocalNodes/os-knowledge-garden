@@ -5,7 +5,18 @@ export interface ClientOptions {
   /** The site's address, or '' when the page is served from the same domain. */
   baseUrl: string
   /** Adds what identifies the person: the website's cookie, or the phone app's token. */
-  fetch: (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<HttpResponse>
+  fetch: (url: string, init: RequestOptions) => Promise<HttpResponse>
+}
+
+export interface RequestOptions {
+  method: string
+  headers: Record<string, string>
+  body?: string
+  /**
+   * Asked right before each time this is really sent, which may be after signing in was renewed. No means it is never sent.
+   * Only for what someone signed for the screen they are on.
+   */
+  wanted?: () => boolean
 }
 
 /** The part of a fetch Response this client reads. */
@@ -20,13 +31,14 @@ const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** The client for LocalNodes' own endpoints (the localnodes_app module). */
 export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
-  const call = async <T>(method: string, path: string, sent?: object, why = false): Promise<T> => {
+  const call = async <T>(method: string, path: string, sent?: object, why = false, wanted?: () => boolean): Promise<T> => {
     let response: HttpResponse
     try {
       response = await fetch(baseUrl + ROOT + path, {
         method,
         headers: { Accept: 'application/json', ...(sent && { 'Content-Type': 'application/json' }) },
         ...(sent && { body: JSON.stringify(sent) }),
+        ...(wanted && { wanted }),
       })
     } catch (error) {
       if (error instanceof ApiError) throw error
@@ -40,9 +52,9 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
     }
   }
   /** Ids come from links people open. One such as '..' would ask a different endpoint. */
-  const about = async <T>(method: string, kind: string, id: string, rest = '', sent?: object, why = false): Promise<T> => {
+  const about = async <T>(method: string, kind: string, id: string, rest = '', sent?: object, why = false, wanted?: () => boolean): Promise<T> => {
     if (!UUID.test(id)) throw new ApiError('not-found')
-    return call<T>(method, `/${kind}/${id}${rest}`, sent, why)
+    return call<T>(method, `/${kind}/${id}${rest}`, sent, why, wanted)
   }
 
   const list = <T>(path: string, { words = '', after }: Search): Promise<T> => {
@@ -85,6 +97,9 @@ export function createClient({ baseUrl, fetch }: ClientOptions): CommunityApi {
     waitingPayments: () => call('GET', '/payments'),
     groupPayments: (id, after) => about('GET', 'groups', id, '/payments' + from(after)),
     payment: (id) => about('GET', 'payments', id),
+    approval: (paymentId) => about('GET', 'payments', paymentId, '/approval', undefined, true),
+    approve: (paymentId, signature, wanted) =>
+      about('POST', 'payments', paymentId, '/approval', { signature }, true, wanted),
     createOptions: () => call('GET', '/create'),
     createGroup: (group) => call('POST', '/groups', group),
     createEvent: (event) => call('POST', '/events', event),

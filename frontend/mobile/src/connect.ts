@@ -147,6 +147,8 @@ function visitorApi(site: string): CommunityApi {
     ballot: notTheirs,
     castVote: notTheirs,
     payment: notTheirs,
+    approval: notTheirs,
+    approve: notTheirs,
     createOptions: notTheirs,
     createGroup: notTheirs,
     createEvent: notTheirs,

@@ -22,6 +22,12 @@ export function toApiError(error: unknown): ApiError {
   return error instanceof ApiError ? error : new ApiError('unknown', String(error));
 }
 
+/** Refuses an answer about something else than what was asked for. */
+export function theOne<T extends { id: string }>(id: string, found: T): T {
+  if (found?.id !== id) throw new ApiError('unknown', 'The site answered about something else');
+  return found;
+}
+
 /** Longer than this and a question counts as failed, so that nobody waits for an answer that never comes. */
 const GIVE_UP = 30_000;
 

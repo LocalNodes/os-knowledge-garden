@@ -1,5 +1,5 @@
 import { createContext, use, useCallback, useEffect, useRef, useState, type PropsWithChildren } from 'react';
-import { BackHandler, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { newId } from '@/phone';
@@ -326,11 +326,12 @@ export function WalletProvider({ children }: PropsWithChildren) {
                 justifyContent: 'space-between',
                 padding: space.sm,
               }}>
-              <View style={{ flex: 1 }}>
+              {/* With large letters this may be long. The wallet's own buttons need the room. */}
+              <ScrollView style={{ flex: 1, maxHeight: 132 }}>
                 <Type tone="label">Your wallet</Type>
                 {about ? <Type tone="small">{about}</Type> : null}
                 {long ? <Type tone="small">Is it empty below? Press Close and try again.</Type> : null}
-              </View>
+              </ScrollView>
               <Button label="Close" kind="quiet" onPress={() => end(new WalletClosed())} />
             </View>
             <WalletPage

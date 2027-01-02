@@ -528,6 +528,8 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
     agreeToNotice: () => answer(noWallets),
     ballot: () => answer(noWallets),
     castVote: () => answer(noWallets),
+    approval: () => answer(noWallets),
+    approve: () => answer(noWallets),
     waitingPayments: () => answer(() => payments.filter((p) => p.yourStep && isMine(p.group)).map(briefPayment)),
     groupPayments: (id, after) =>
       answer(() => {

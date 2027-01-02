@@ -2,7 +2,7 @@ import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { memberSeats, type Group } from '@/api';
+import { ApiError, memberSeats, type Group } from '@/api';
 import { loadProblem, members, membershipProblem, visibilityLabel } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import {
@@ -36,6 +36,8 @@ export default function GroupScreen() {
       // Only decides which ways on to show, so the page does without when it fails.
       api.createOptions().catch(() => null),
     ]);
+    // An empty answer would leave the page waiting for ever.
+    if (!group) throw new ApiError('unknown');
     return { group, events, place: options?.places.find((place) => place.group?.id === id) ?? null };
   }, [api, id]);
   const { data, error, refreshing, refresh } = useLoad(load);

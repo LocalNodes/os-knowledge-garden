@@ -29,7 +29,7 @@ export class NoAppSignIn extends Error {}
 
 export type Send = (
   url: string,
-  init: { method: string; headers: Record<string, string>; body?: string },
+  init: { method: string; headers: Record<string, string>; body?: string; wanted?: () => boolean },
 ) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
 export interface Randomness {
@@ -140,14 +140,20 @@ export class Keeper {
     this.tokens = first ?? null;
   }
 
-  readonly send: Send = async (url, init) => {
-    const ask = ({ access }: Tokens) =>
-      this.network(url, { ...init, headers: { ...init.headers, Authorization: `Bearer ${access}` } });
+  readonly send: Send = async (url, { wanted, ...init }) => {
+    const ask = ({ access }: Tokens) => {
+      // Renewing may have taken a while.
+      if (wanted && !wanted()) throw new ApiError('conflict', 'Not wanted any more', null, 'left');
+      return this.network(url, { ...init, headers: { ...init.headers, Authorization: `Bearer ${access}` } });
+    };
     const used = await this.current();
     const response = await ask(used);
     if (response.status !== 401) return response;
     // The site ended it early, or this phone's clock is off.
-    return ask(this.tokens === used ? await this.renew() : await this.current());
+    const next = this.tokens === used ? await this.renew() : await this.current();
+    // The site took nothing. What was looked at before this may be old by now, so whoever sent it looks again first.
+    if (wanted) throw new ApiError('conflict', 'Signed in again', null, 'renewed');
+    return ask(next);
   };
 
   /**

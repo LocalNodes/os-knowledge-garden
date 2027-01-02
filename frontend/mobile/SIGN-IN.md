@@ -91,8 +91,11 @@ new pair would live on; tokens tied to the community that issued them; a refused
 ## Votes and payments
 
 A token never counts as wallet proof, so the wallet signs each one. Votes are signed in the app where the site takes that
-(`src/wallet/sign-vote.ts`). Payments, and votes elsewhere, open the site's own page in the browser sheet, and the app then asks
-the site what it recorded.
+(`src/wallet/sign-vote.ts`), and so are approvals of plain payments of practice money (`src/wallet/sign-approval.ts`): the
+app writes the message from the payment on the screen, and signs only when the site names the same fund, network, number,
+account and amount. Sending,
+other payments, and votes elsewhere open the site's own page in the browser sheet, and the app then asks the site what it
+recorded.
 
 ## Built in the app
 
