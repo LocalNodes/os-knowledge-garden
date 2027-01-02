@@ -17,7 +17,7 @@ import { color, font, space, touchTarget } from './theme';
 export function Comments({
   on,
   id,
-  canComment,
+  canComment: allowed,
   onAdded,
 }: {
   on: Commentable;
@@ -27,6 +27,7 @@ export function Comments({
 }) {
   const api = useCommunityApi();
   const { visiting } = useSession();
+  const canComment = allowed && !visiting;
   const pages = usePages(useCallback((after?: string) => api.comments(on, id, after), [api, on, id]));
   const [answering, setAnswering] = useState<string | null>(null);
 

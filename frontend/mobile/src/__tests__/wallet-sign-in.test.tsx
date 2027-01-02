@@ -6,11 +6,11 @@ import { Text } from 'react-native';
 
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { finishSignIn, forget, signInTo, StaleSignIn, Superseded, type Connection } from '@/connect';
+import { finishSignIn, forget, joinAs, signInTo, StaleSignIn, Superseded, visit, type Connection } from '@/connect';
 import * as phone from '@/phone';
 import { SessionProvider } from '@/session';
 import type { PageProps } from '@/wallet/page';
-import { signInText } from '@/wallet/sign-in';
+import { NewHere, signInText } from '@/wallet/sign-in';
 import { useWallet, WalletProvider, type Wallet } from '@/wallet/wallet';
 
 jest.mock('expo-secure-store', () => {
@@ -454,6 +454,52 @@ test('only a community that LocalNodes runs may hold the wallet, whatever the si
   await waitFor(() => expect(phone.openSheet).toHaveBeenCalledTimes(1));
   expect(mockWallet.props).toBeNull();
   expect(calls.some(({ path }) => path === '/api/app/v1/sign-in')).toBe(false);
+});
+
+describe('a question about joining', () => {
+  beforeEach(() => {
+    answers['POST /api/app/v1/sign-in'] = [409, { error: 'refused', reason: 'new', ticket: 'the-ticket' }];
+    answers['GET https://orchard.example/api/app/v1/community'] = [200, { visitors: true }];
+  });
+  const joined = () => calls.filter(({ path }) => path.endsWith('/join'));
+
+  test('is gone once the person opens another community', async () => {
+    await signIn();
+    await loads();
+    expect(await screen.findByText('Join Garden?')).toBeOnTheScreen();
+    await act(async () => router.push('/communities'));
+    const user = userEvent.setup();
+    const fields = await screen.findAllByLabelText('Community address').catch(() => []);
+    if (fields.length === 0) await user.press(screen.getByRole('button', { name: 'Enter an address instead' }));
+    const field = screen.getByLabelText('Community address');
+    await user.clear(field);
+    await user.type(field, 'orchard.example');
+    await user.press(screen.getByRole('button', { name: 'Open' }));
+    await waitFor(() => expect(JSON.parse(kept.get('localnodes.session')!).kind).toBe('visit'));
+    await act(async () => router.navigate('/sign-in'));
+    expect(await screen.findByText('Sign in to orchard.example')).toBeOnTheScreen();
+    expect(screen.queryByText('Join Garden?')).toBeNull();
+    expect(joined()).toEqual([]);
+  });
+
+  test('is refused once something newer came, and can be tried again when only the connection failed', async () => {
+    const wallet = { signIn: async () => mockAccount, signOut: () => {}, ask: async () => mockSigned };
+    const take = jest.fn();
+    const ask = () => signInTo(SITE, (work) => work(wallet), take).catch((error: unknown) => error as NewHere);
+    const old = (await ask()) as NewHere;
+    expect(old).toBeInstanceOf(NewHere);
+    await visit('orchard.example', take);
+    await expect(joinAs(old, take)).rejects.toThrow(Superseded);
+    expect(joined()).toEqual([]);
+    expect(take).toHaveBeenCalledTimes(1);
+
+    const asked = (await ask()) as NewHere;
+    answers['POST /api/app/v1/sign-in/join'] = [500, {}];
+    await expect(joinAs(asked, take)).rejects.toThrow();
+    answers['POST /api/app/v1/sign-in/join'] = [200, { code: 'joined' }];
+    await joinAs(asked, take);
+    expect(take).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('the email address', () => {

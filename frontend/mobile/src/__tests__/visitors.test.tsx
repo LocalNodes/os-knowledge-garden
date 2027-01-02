@@ -111,11 +111,9 @@ test('opens a community from the list without signing in, and comes back to it',
   expect(JSON.parse(kept.get(SESSION)!)).toEqual({ kind: 'visit', site: SITE });
 
   // What needs a member is never asked, and nothing says who is asking.
-  expect(asked.map(({ path }) => path)).toEqual(
-    expect.not.arrayContaining(
-      ['/me', '/groups', '/events', '/votes', '/payments'].map((path) => `GET /api/app/v1${path}`),
-    ),
-  );
+  const calls = asked.map(({ path }) => path);
+  for (const path of ['/me', '/groups', '/events', '/votes', '/payments', '/create'])
+    expect(calls).not.toContain(`GET /api/app/v1${path}`);
   expect(asked.every(({ authorization }) => authorization === undefined)).toBe(true);
 
   await act(async () => router.navigate('/you'));
@@ -170,21 +168,54 @@ test('a community without visitors asks to sign in, and one without the app says
   expect(await screen.findByText('Latest')).toBeOnTheScreen();
 });
 
+test('the sign-in page is for the community that was chosen, also when the phone keeps nothing', async () => {
+  kept.set('localnodes.last-site', 'earlier.example');
+  const user = await open();
+  await screen.findByText('Closed');
+  jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error('full'));
+  await user.press(screen.getByText('Closed'));
+  expect(await screen.findByText('Sign in to closed.example')).toBeOnTheScreen();
+});
+
+test('whatever a site says, a visitor gets no way to act', async () => {
+  const answerNow = jest.mocked(phone.send).getMockImplementation()!;
+  jest.mocked(phone.send).mockImplementation(async (url, init) => {
+    const answer = await answerNow(url, init);
+    const event = url.includes('/events/') && !url.endsWith('/comments');
+    return event
+      ? {
+          ...answer,
+          json: async () => ({
+            ...((await answer.json()) as object),
+            canComment: true,
+            signup: { state: 'open', canCancel: false },
+          }),
+        }
+      : answer;
+  });
+  await visit();
+  const [event] = (await community.findEvents({})).items;
+  await act(async () => router.push(`/event/${event.id}`));
+  expect(await screen.findByRole('button', { name: 'Sign in to take part' })).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'Sign in to comment' })).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Add a comment')).toBeNull();
+});
+
 test('a late answer of one community never takes the place of another', async () => {
   const user = await open();
   const answerNow = jest.mocked(phone.send).getMockImplementation()!;
-  let late = () => {};
+  let late: (() => void) | null = null;
   jest.mocked(phone.send).mockImplementation(async (url, init) => {
     if (url.endsWith('/oauth/token')) await new Promise<void>((done) => (late = done));
     return answerNow(url, init);
   });
   await user.press(await screen.findByText('Closed'));
   await user.press(await screen.findByRole('button', { name: 'Sign in' }));
-  await waitFor(() => expect(asked.length).toBeGreaterThan(0));
+  await waitFor(() => expect(late).not.toBeNull());
   await act(async () => router.back());
   await user.press(await screen.findByText('Hillside'));
   await screen.findByText('Latest');
-  await act(async () => late());
+  await act(async () => late!());
   expect(JSON.parse(kept.get(SESSION)!)).toEqual({ kind: 'visit', site: SITE });
 });
 

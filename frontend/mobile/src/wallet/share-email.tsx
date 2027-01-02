@@ -4,7 +4,7 @@ import { send } from '@/phone';
 import { useSession } from '@/session';
 import { giveEmail } from '@/wallet/sign-in';
 import { firstAccount } from '@/wallet/talk';
-import { useWallet, WalletClosed, WalletRefused } from '@/wallet/wallet';
+import { PERSONS_NO, useWallet, WalletClosed, WalletRefused } from '@/wallet/wallet';
 
 /**
  * Right after signing in, asks the wallet for the person's email address, so that nobody types it twice. The wallet shows
@@ -17,24 +17,29 @@ export function ShareEmail() {
   useEffect(() => {
     if (!site || !account || !emailTicket) return;
     let here = true;
-    const share = () =>
-      withWallet(
+    const share = async () => {
+      const email = await withWallet(
         site,
         () => here,
         async ({ ask }) => {
           // Never the address of someone else's wallet.
-          if (firstAccount(await ask('eth_accounts')) !== account) return;
-          const about = `So that ${site} can write to you, and you can get back in if this wallet fails`;
-          const email = await ask('silk_requestEmail', [], about).catch((error: unknown) => {
-            if (here && (error instanceof WalletClosed || (error instanceof WalletRefused && error.byPerson)))
+          if (firstAccount(await ask('eth_accounts')) !== account) return null;
+          const about = `So that ${site} can write to you`;
+          return ask('silk_requestEmail', [], about).catch((error: unknown) => {
+            if (
+              here &&
+              (error instanceof WalletClosed || (error instanceof WalletRefused && error.code === PERSONS_NO))
+            )
               return '';
             throw error;
           });
-          if (typeof email === 'string') await giveEmail(send, site, emailTicket, email.trim());
         },
-      ).catch(() => undefined);
+      );
+      // The wallet is free again, however long the site takes.
+      if (typeof email === 'string') await giveEmail(send, site, emailTicket, email.trim());
+    };
     // The sign-in itself gives the wallet back first.
-    const soon = setTimeout(() => void share(), 0);
+    const soon = setTimeout(() => void share().catch(() => undefined), 0);
     return () => {
       here = false;
       clearTimeout(soon);

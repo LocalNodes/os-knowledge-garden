@@ -150,7 +150,7 @@ async function signIn() {
     await user.press(await button('Sign out'));
     expect(await text('Choose a community')).toBeOnTheScreen();
     await until(() => expect(requests.at(-1)).toMatchObject({ status: 204, authorization: undefined }));
-    await until(() => expect(kept.size).toBe(0));
+    await until(() => expect([...kept.keys()]).toEqual(['localnodes.last-site']));
 
     const me = await web(`${SITE_URL}/api/app/v1/me`, { headers: { Authorization: access } });
     expect(me.status).toBe(401);
@@ -192,6 +192,6 @@ async function signIn() {
     jest.mocked(phone.openSheet).mockImplementation((url) => browser(url, 'Deny'));
     await signIn();
     expect(await text(/You didn't allow the app/)).toBeOnTheScreen();
-    expect(kept.size).toBe(0);
+    expect([...kept.keys()]).toEqual(['localnodes.last-site']);
   });
 });

@@ -125,14 +125,13 @@ export function standing(event: EventSummary): string {
       return 'An organizer confirms places';
     case 'members-only':
       return 'For group members';
-    // What a visitor may do shows once they have signed in.
     case 'sign-in':
     case 'open':
       return (
         attendance({
           attendeeCount: event.spotsLeft === null ? event.attendeeCount : null,
           spotsLeft: event.spotsLeft,
-        }) ?? 'Open'
+        }) ?? (event.signup.state === 'open' ? 'Open' : 'Sign in to take part')
       );
   }
 }

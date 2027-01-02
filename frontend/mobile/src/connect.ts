@@ -17,7 +17,7 @@ import {
 import { openSheet, randomness, send } from '@/phone';
 import { isOurs, parseSiteAddress, SAMPLE_SITE } from '@/site-address';
 import { storage } from '@/storage';
-import { join, signInWithWallet, takesWallet, type Given, type NewHere } from '@/wallet/sign-in';
+import { join, NewHere, signInWithWallet, takesWallet, type Given } from '@/wallet/sign-in';
 import type { Wallet } from '@/wallet/wallet';
 
 /** What is kept on the phone between launches. The access token isn't: it lasts minutes, and a new one is easy to get. */
@@ -113,15 +113,45 @@ function visitorApi(site: string): CommunityApi {
   const notHere = async () => {
     throw new ApiError('not-found');
   };
+  const notTheirs = async () => {
+    throw new ApiError('not-allowed');
+  };
   return {
-    ...api,
-    myGroups: none,
+    feed: api.feed,
+    findGroups: api.findGroups,
+    findEvents: api.findEvents,
+    findTopics: api.findTopics,
+    group: api.group,
+    groupEvents: api.groupEvents,
+    groupTopics: api.groupTopics,
+    groupPosts: api.groupPosts,
+    event: api.event,
+    topic: api.topic,
+    post: api.post,
+    comments: api.comments,
     myEvents: async () => (await api.findEvents({})).items,
+    myGroups: none,
     openVotes: none,
     waitingPayments: none,
     groupVotes: notHere,
     groupPayments: notHere,
-    createOptions: notHere,
+    me: notTheirs,
+    joinGroup: notTheirs,
+    leaveGroup: notTheirs,
+    signUp: notTheirs,
+    cancelSignUp: notTheirs,
+    addComment: notTheirs,
+    vote: notTheirs,
+    publicNotice: notTheirs,
+    agreeToNotice: notTheirs,
+    ballot: notTheirs,
+    castVote: notTheirs,
+    payment: notTheirs,
+    createOptions: notTheirs,
+    createGroup: notTheirs,
+    createEvent: notTheirs,
+    createTopic: notTheirs,
+    createPost: notTheirs,
   };
 }
 
@@ -135,7 +165,7 @@ export async function restore(): Promise<Connection | null> {
   return connect(saved);
 }
 
-/** The community this phone last opened, so that nobody types its address twice. */
+/** The community this phone last opened, to put it first in the list. Nothing else may rely on it. */
 export async function lastSite(): Promise<string | null> {
   const site = await storage.get(LAST_SITE).catch(() => null);
   return site !== null && parseSiteAddress(site) === site ? site : null;
@@ -169,6 +199,9 @@ function supersede(): Promise<void> {
   newest += 1;
   return inTurn(() => storage.remove(STARTED).catch(() => storage.set(STARTED, 'null')));
 }
+
+/** The sign-in that a question about joining belongs to. It goes with that sign-in. */
+const offers = new WeakMap<NewHere, number>();
 
 /** Puts a new session to use. Called at most once for a sign-in, and never for one that was superseded. */
 export type Take = (connection: Connection) => void;
@@ -237,6 +270,7 @@ export async function signInTo(site: string, lend: LendWallet | null, take: Take
       });
       return true;
     } catch (error) {
+      if (error instanceof NewHere) offers.set(error, attempt);
       // This site asks new people more than a wallet can answer, on its own page.
       if (!(error instanceof ApiError && error.reason === 'email-needed')) throw error;
     }
@@ -255,8 +289,12 @@ export async function signInTo(site: string, lend: LendWallet | null, take: Take
 
 /** Goes on with a sign-in of someone who is new to the community and wants to join. */
 export async function joinAs(newHere: NewHere, take: Take): Promise<void> {
+  // They opened another community, signed in or signed out since they were asked.
+  if (offers.get(newHere) !== newest) throw new Superseded();
   const cleared = supersede();
   const attempt = newest;
+  // They may press Join again when it fails.
+  offers.set(newHere, attempt);
   await cleared;
   const given = await join(send, newHere).catch((error: unknown) => {
     // Refused is clear. Without an answer, they may have joined.

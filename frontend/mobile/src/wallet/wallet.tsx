@@ -29,7 +29,7 @@ const LOOKS_EMPTY_AFTER = 20_000;
 
 export class WalletClosed extends Error {}
 export class WalletUnreachable extends Error {}
-const PERSONS_NO = 4001;
+export const PERSONS_NO = 4001;
 
 /** The person said no, or with a `code` the wallet did by itself. */
 export class WalletRefused extends Error {

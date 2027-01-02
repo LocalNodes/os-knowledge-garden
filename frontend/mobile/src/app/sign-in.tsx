@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import { lastSite, Superseded } from '@/connect';
+import { Superseded } from '@/connect';
 import { signInProblem } from '@/messages';
 import { REDIRECT } from '@/oauth';
 import { useSession } from '@/session';
@@ -12,21 +12,21 @@ import { space, stage } from '@/ui/theme';
 import { NewHere } from '@/wallet/sign-in';
 import { hasWallet, refusedText, useWallet, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
 
+/** What was asked or went wrong for one community never stands under the name of another. */
 export default function SignIn() {
-  const { site: visited, signIn, finish, join } = useSession();
+  const { signInSite } = useSession();
+  return <SignInTo key={signInSite} site={signInSite} />;
+}
+
+/** `site` is never one from a link, which anyone can make. */
+function SignInTo({ site }: { site: string | null }) {
+  const { signIn, finish, join } = useSession();
   // Someone who joined through their email comes back here from the phone's own browser.
   const { state, code, error } = useLocalSearchParams<{ state?: string; code?: string; error?: string }>();
-  // The one they look around in, or chose just now. Never one from a link, which anyone can make.
-  const [chosen, setChosen] = useState<string | null>(null);
-  const site = visited ?? chosen;
   const [problem, setProblem] = useState<string | null>(null);
   const [unfinished, setUnfinished] = useState(false);
   const [newHere, setNewHere] = useState<NewHere | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    void lastSite().then(setChosen);
-  }, []);
 
   useEffect(() => {
     if (!state) return;

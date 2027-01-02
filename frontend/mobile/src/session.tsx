@@ -19,6 +19,8 @@ interface SessionState {
   /** True until the phone's saved session has been read. */
   loading: boolean;
   site: string | null;
+  /** The community to sign in to: the one that is open, or else the one that was chosen last since the app started. */
+  signInSite: string | null;
   api: CommunityApi | null;
   /** They look around and aren't signed in. */
   visiting: boolean;
@@ -55,6 +57,7 @@ export function useCommunityApi(): CommunityApi {
 export function SessionProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(true);
   const [connection, setConnection] = useState<Connection | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
   // The connection in use right now, so that a late answer to an old one can't end it.
   const current = useRef<Connection | null>(null);
   const signedIn = useCallback(() => current.current !== null && !current.current.visiting, []);
@@ -83,7 +86,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const visit = useCallback(
     async (site: string) => {
       await leaving.current;
-      return current.current !== null || visitSite(site, connect);
+      if (current.current !== null) return true;
+      const open = await visitSite(site, connect);
+      if (!open) setChosen(site);
+      return open;
     },
     [connect],
   );
@@ -124,6 +130,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     () => ({
       loading,
       site: connection?.site ?? null,
+      signInSite: connection?.site ?? chosen,
       account: connection?.account ?? null,
       emailTicket: connection?.emailTicket ?? null,
       api: connection?.api ?? null,
@@ -134,7 +141,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       join,
       signOut,
     }),
-    [loading, connection, visit, signIn, finish, join, signOut],
+    [loading, connection, chosen, visit, signIn, finish, join, signOut],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }
