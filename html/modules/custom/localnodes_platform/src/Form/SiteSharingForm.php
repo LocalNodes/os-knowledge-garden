@@ -7,6 +7,7 @@ namespace Drupal\localnodes_platform\Form;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\localnodes_platform\Account\SiteJoin;
+use Drupal\localnodes_platform\SharedLibrary;
 use Drupal\localnodes_platform\SiteSharing;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -15,13 +16,16 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 final class SiteSharingForm extends FormBase {
 
-  public function __construct(private readonly SiteSharing $sharing) {}
+  public function __construct(
+    private readonly SiteSharing $sharing,
+    private readonly SharedLibrary $library,
+  ) {}
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
-    return new self($container->get('localnodes_platform.site_sharing'));
+    return new self($container->get('localnodes_platform.site_sharing'), $container->get('localnodes_platform.shared_library'));
   }
 
   /**
@@ -63,7 +67,7 @@ final class SiteSharingForm extends FormBase {
       '#options' => [1 => $this->t('Yes'), 0 => $this->t('No')],
       '#default_value' => (int) $choices['listed'],
       '#required' => TRUE,
-      '#description' => $this->t("The hub shows this community's name and description to anyone, so other communities can find it. Being listed does not open anything members keep to themselves."),
+      '#description' => $this->t("The hub shows this community's name and description to anyone, so other communities can find it. Being listed does not open anything members keep to themselves. A Public community shares its public pages. A Community one gets a Shared library, a group anyone can read, and shares only the copies put there."),
     ];
     $form['actions'] = [
       '#type' => 'actions',
@@ -81,6 +85,7 @@ final class SiteSharingForm extends FormBase {
       'join' => (string) $form_state->getValue('join'),
       'listed' => (string) $form_state->getValue('listed') === '1',
     ]);
+    $this->library->ensure($this->currentUser());
     $this->messenger()->addStatus($this->t('Saved.'));
   }
 

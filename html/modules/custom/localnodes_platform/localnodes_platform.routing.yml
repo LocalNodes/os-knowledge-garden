@@ -128,3 +128,35 @@ localnodes_platform.close_retained_reading:
         type: entity:group
       user:
         type: entity:user
+
+# What a listed community shares, for the LocalNodes hub to read. Open to
+# everyone: the answers hold only what a visitor can read, and a community
+# that is not listed answers "not found" (see src/SharedPages.php).
+localnodes_platform.shared_pages:
+  path: '/api/shared/v1/pages'
+  defaults:
+    _controller: '\Drupal\localnodes_platform\Controller\SharedPagesController::list'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+
+localnodes_platform.shared_page:
+  path: '/api/shared/v1/pages/{uuid}'
+  defaults:
+    _controller: '\Drupal\localnodes_platform\Controller\SharedPagesController::page'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+    uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+
+localnodes_platform.share_page:
+  path: '/node/{node}/share'
+  defaults:
+    _form: '\Drupal\localnodes_platform\Form\SharePageForm'
+  requirements:
+    _custom_access: '\Drupal\localnodes_platform\Form\SharePageForm::access'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: entity:node
