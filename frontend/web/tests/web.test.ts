@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { sessionCookie, siteFetch } from '@/lib/site-fetch'
+import { ApiError, madeUpApi } from '@shared'
+import { asMember, sessionCookie, siteFetch } from '@/lib/site-fetch'
 import { ago, ahead, startDay, startsShort, when } from '@/lib/when'
 import { approvals, attendance, firstVisibility, payee, paymentStanding, paymentTitle, standing, turnout, voteStanding } from '@/lib/words'
 
@@ -23,6 +24,18 @@ describe('asking the site', () => {
     expect(sent[0]?.headers).toEqual({ Cookie: 'SESS1=x' })
     expect(sent[2]?.headers).toEqual({ Cookie: 'SESS1=x', 'X-CSRF-Token': 'proof' })
     expect(sent.every(({ redirect }) => redirect === 'manual')).toBe(true)
+  })
+})
+
+describe('a session that ran out', () => {
+  it('asks to sign in again, though the site answers visitors too', async () => {
+    const api = madeUpApi()
+    const out = { ...api, me: () => Promise.reject(new ApiError('signed-out')) }
+    expect(await asMember(api, (site) => site.feed())).toEqual(await api.feed())
+    await expect(asMember(out, (site) => site.feed())).rejects.toMatchObject({ kind: 'signed-out' })
+    // Also for what a visitor may not see.
+    await expect(asMember(out, () => Promise.reject(new ApiError('not-found')))).rejects.toMatchObject({ kind: 'signed-out' })
+    await expect(asMember(api, () => Promise.reject(new ApiError('not-found')))).rejects.toMatchObject({ kind: 'not-found' })
   })
 })
 
