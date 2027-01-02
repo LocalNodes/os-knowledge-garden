@@ -9,6 +9,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\group\Entity\Group;
 use Drupal\group\Entity\GroupInterface;
 use Drupal\localnodes_group_seeds\GroupSeedInterface;
+use Drupal\localnodes_platform\SharedLibrary;
 use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
 use Drupal\social_group_flexible_group\FlexibleGroupContentVisibilityUpdate;
@@ -204,6 +205,23 @@ final class WelcomeSeedTest extends GroupAccessKernelTestBase {
     $this->assertSame('topic', $welcome->bundle());
     $this->assertSame((int) $owner->id(), (int) $welcome->getOwnerId(), 'The group owner is the welcome author.');
     $this->assertTrue($welcome->access('update', $owner), 'The group owner can edit the welcome.');
+  }
+
+  /**
+   * The library a community shares from starts empty: nobody chose a welcome.
+   */
+  public function testSharedLibraryGetsNoWelcome(): void {
+    $owner = $this->createPersona('fictional_owner');
+    $group = Group::create([
+      'type' => 'flexible_group',
+      'uuid' => SharedLibrary::GROUP_UUID,
+      'label' => 'Shared library',
+      'uid' => $owner->id(),
+      'field_flexible_group_visibility' => 'public',
+    ]);
+    $group->save();
+    $group->save();
+    $this->assertSame([], $this->topicsOf($group));
   }
 
   /**

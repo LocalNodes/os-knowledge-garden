@@ -29,6 +29,15 @@ final class GroupSeeder {
   private const MAX_RETRIES = 3;
 
   /**
+   * The shared library's fixed uuid (SharedLibrary::GROUP_UUID).
+   *
+   * Anyone may read what is in that group, and a person puts each page there,
+   * so it starts empty. Written out here because this module also runs on
+   * sites without localnodes_platform; a test keeps the two the same.
+   */
+  private const SHARED_LIBRARY = '5d0c3c52-6b1e-4f0b-9a53-0f6d1b7e2a94';
+
+  /**
    * The seeds, in the order they were added.
    *
    * @var \Drupal\localnodes_group_seeds\GroupSeedInterface[]
@@ -58,6 +67,9 @@ final class GroupSeeder {
    * Runs every seed that has not yet run for this group.
    */
   public function seedGroup(GroupInterface $group): void {
+    if ($group->uuid() === self::SHARED_LIBRARY) {
+      return;
+    }
     $gid = (string) $group->id();
     foreach ($this->seeds as $seed) {
       if ($this->store->has($this->doneKey($gid, $seed))) {
