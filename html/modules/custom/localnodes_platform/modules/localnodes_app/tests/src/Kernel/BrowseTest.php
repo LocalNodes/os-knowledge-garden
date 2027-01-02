@@ -100,6 +100,7 @@ final class BrowseTest extends AppKernelTestBase {
     $this->assertSame(['none', 'open', FALSE], [$group['membership'], $group['join'], $group['canLeave']]);
     $event = $this->ask($visitor, 'event', $seen['event']->uuid());
     $this->assertSame(['state' => 'sign-in', 'canCancel' => FALSE], $event['signup']);
+    user_role_grant_permissions('anonymous', ['post comments']);
     foreach ($seen as $kind => $item) {
       $this->assertFalse($this->ask($visitor, $kind, $item->uuid())['canComment']);
       $this->ask($visitor, 'comments', "{$kind}s/{$item->uuid()}");
@@ -108,6 +109,10 @@ final class BrowseTest extends AppKernelTestBase {
       $this->ask($visitor, $call, $open->uuid(), 401);
     }
     $this->ask($visitor, 'createOptions', NULL, 401);
+
+    $this->assertNotNull($this->ask($visitor, 'topic', $seen['topic']->uuid())['author']);
+    $this->siteOwner->block()->save();
+    $this->assertNull($this->ask($visitor, 'topic', $seen['topic']->uuid())['author'], 'A switched-off account is not named, as in the search.');
   }
 
   public function testWhatIsLeftOutShowsNowhereInTheParts(): void {
