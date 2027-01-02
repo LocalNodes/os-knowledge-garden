@@ -4,19 +4,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { type Choice as Side, type PublicNotice, type SignedVote, type Vote } from '@/api';
-import { castProblem, choiceLabel, loadProblem, signedAt, votingTime } from '@/messages';
+import { castProblem, choiceLabel, loadProblem, signedAt, votingTime, walletProblem } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { laterThan, voteMark } from '@/ui/ballot';
 import { Button, Fact, Loading, Notice, Problem, StageScreen, Type, Where } from '@/ui/components';
-import { Choice, Toggle } from '@/ui/fields';
+import { Choice } from '@/ui/fields';
 import { PaymentFacts } from '@/ui/payment-facts';
+import { Public } from '@/ui/public-notice';
 import { space, stage } from '@/ui/theme';
 import { lastSent, noteSent, useLastSent } from '@/ui/sent';
 import { forgetTrip, useTrip, type Trip } from '@/ui/trip';
 import { isOurs } from '@/site-address';
 import { inTime, toApiError, useLoad } from '@/use-load';
 import { NUMBER, OtherWallet, signVote } from '@/wallet/sign-vote';
-import { refusedText, useWallet, WalletBusy, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
+import { useWallet } from '@/wallet/wallet';
 
 const SIDES: Side[] = ['for', 'against', 'abstain'];
 
@@ -146,15 +147,8 @@ function Form({
     try {
       await steps();
     } catch (error) {
-      if (error instanceof WalletClosed) setProblem("You closed the wallet, so your vote wasn't submitted.");
-      else if (error instanceof WalletRefused) setProblem(refusedText(error, "your vote wasn't submitted"));
-      else if (error instanceof WalletBusy) setProblem('Your wallet is still busy. Wait a moment and try again.');
-      else if (error instanceof WalletUnreachable)
-        setProblem("Your wallet didn't load, so your vote wasn't submitted. Check your connection and try again.");
-      else if (error instanceof OtherWallet)
-        setProblem(
-          "That isn't the wallet linked to your account, so your vote wasn't submitted. Try again with the right email.",
-        );
+      const said = walletProblem(error, "your vote wasn't submitted");
+      if (said) setProblem(said);
       else {
         const refused = toApiError(error);
         if (refused.kind === 'signed-out') return await signOut();
@@ -233,15 +227,13 @@ function Form({
           if (!busy) setSide(next);
         }}
       />
-      {notice.text || notice.needed ? (
-        <Public
-          notice={notice}
-          ticked={ticked === notice.version}
-          onTick={(on) => {
-            if (!busy) setTicked(on ? notice.version : null);
-          }}
-        />
-      ) : null}
+      <Public
+        notice={notice}
+        ticked={ticked === notice.version}
+        onTick={(on) => {
+          if (!busy) setTicked(on ? notice.version : null);
+        }}
+      />
       {problem ? <Notice tone="danger">{problem}</Notice> : null}
       <Button
         label={side ? `Vote ${choiceLabel[side]}` : 'Vote'}
@@ -260,20 +252,6 @@ function Form({
         />
       ) : null}
     </>
-  );
-}
-
-/** What the vote puts on public record. Open until the person has agreed to it once. */
-function Public({ notice, ticked, onTick }: { notice: PublicNotice; ticked: boolean; onTick: (on: boolean) => void }) {
-  const [open, setOpen] = useState(false);
-  if (!notice.needed && !open) return <Button label="What becomes public" kind="quiet" onPress={() => setOpen(true)} />;
-  return (
-    <View style={{ gap: space.sm }}>
-      <Type tone="heading">What becomes public</Type>
-      <Type>{notice.text}</Type>
-      {notice.details ? <Type tone="small">{notice.details}</Type> : null}
-      {notice.needed ? <Toggle label={notice.label} value={ticked} onChange={onTick} /> : null}
-    </View>
   );
 }
 

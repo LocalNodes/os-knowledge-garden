@@ -1,4 +1,5 @@
 import type {
+  Approval,
   Ballot,
   Choice,
   Comment,
@@ -85,6 +86,18 @@ export interface CommunityApi {
   /** Unsent ones first, in the order they go out, then the newest. Not found when there is no fund, or this person may not see it. */
   groupPayments(id: string, after?: string): Promise<Page<PaymentSummary>>
   payment(id: string): Promise<Payment>
+  /** What this person signs to approve a payment. Refused with a `reason` when they can't, or not in an app. */
+  approval(paymentId: string): Promise<Approval>
+  /** The signature is checked against their linked account. Approving twice counts once. */
+  approve(
+    paymentId: string,
+    signature: string,
+    /**
+     * Asked right before it is really sent. No is refused with the reason `left`. When signing in had to be renewed first,
+     * it is refused with `renewed`, and then the payment has to be looked at again.
+     */
+    wanted?: () => boolean,
+  ): Promise<{ approvals: number; needed: number; payment: Payment }>
   createOptions(): Promise<CreateOptions>
   createGroup(group: NewGroup): Promise<Group>
   createEvent(event: NewEvent): Promise<Event>

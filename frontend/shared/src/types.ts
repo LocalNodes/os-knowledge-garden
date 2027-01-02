@@ -396,6 +396,33 @@ export interface Payment extends PaymentSummary {
   approvers: Approver[] | null
   /** A sentence from the site, such as why it can't be approved here. */
   note: string | null
+  /**
+   * The exact amount, in the smallest unit of the network's own coin. `amount` is only for reading: it is cut short. Both
+   * are null when the account is hidden or it isn't a payment in that coin. Then people approve on the site's page.
+   */
+  value?: string | null
+  coin?: { name: string; decimals: number } | null
+  /**
+   * Which transaction this payment is: the fund's own account, its network, and the payment's number in the fund. Null
+   * whenever `value` is. An approval is only signed when it is for exactly this one.
+   */
+  transaction?: { fund: string; chainId: number; nonce: string } | null
   /** Its page on the community site, as a path. People approve and send there. */
   page: string
+}
+
+/** One approval, ready to sign (a Safe transaction). An app checks it against the payment it shows. */
+export interface Approval {
+  group: { id: string; title: string }
+  title: string
+  /** The wallet linked to this person's account. Only its signature counts. */
+  address: string
+  chainId: number
+  domain: { chainId: number; verifyingContract: string }
+  /** `operation` is a number; all other numbers are strings. */
+  message: Record<string, unknown>
+  approvals: number
+  needed: number
+  /** True when nothing more is needed after this one. */
+  last: boolean
 }

@@ -16,6 +16,9 @@ import {
 } from '@/api';
 import { JoinedOnly, StaleSignIn } from '@/connect';
 import { Declined, NoAppSignIn } from '@/oauth';
+import { NotThisPayment } from '@/wallet/sign-approval';
+import { OtherWallet } from '@/wallet/sign-vote';
+import { refusedText, WalletBusy, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
 import { ago, ahead, formatMoment, formatSecond } from '@/when';
 
 export function loadProblem(error: ApiError, thing: string): { title: string; detail: string; canRetry: boolean } {
@@ -174,6 +177,63 @@ export function kindOf(item: FeedItem): string {
 /** How much was said about something, or nothing when nobody did. */
 export function talk(count: number): string {
   return count === 0 ? '' : count === 1 ? '1 comment' : `${count} comments`;
+}
+
+/** What went wrong with the wallet, or null when it was something else. `so` is what that means. */
+export function walletProblem(error: unknown, so: string): string | null {
+  if (error instanceof WalletClosed) return `You closed the wallet, so ${so}.`;
+  if (error instanceof WalletRefused) return refusedText(error, so);
+  if (error instanceof WalletBusy) return 'Your wallet is still busy. Wait a moment and try again.';
+  if (error instanceof WalletUnreachable)
+    return `Your wallet didn't load, so ${so}. Check your connection and try again.`;
+  if (error instanceof OtherWallet)
+    return `That isn't the wallet linked to your account, so ${so}. Try again with the right email.`;
+  if (error instanceof NotThisPayment)
+    return `The site asked for something else than this payment, so ${so}. Approve it on the site's own page.`;
+  return null;
+}
+
+/** The site won't take an approval before something public is read. Another group with the same fund may have a notice too. */
+export const unreadNotice = (here: boolean): string =>
+  here
+    ? 'What becomes public has changed. Read it again, then approve.'
+    : "There is more about what becomes public that you haven't read, and the app can't show it. Approve it on the website.";
+
+/** Which payment of which fund this is, for telling apart two that are otherwise the same. */
+export const whichPayment = ({ fund, nonce }: { fund: string; nonce: string }): string =>
+  `Payment number ${nonce} of the fund ${fund}, on the Sepolia test network`;
+
+/** Why the site didn't take an approval that was signed in the app. `so` is what that means. */
+export function approveProblem({ kind, reason }: ApiError, so: string): string {
+  switch (reason) {
+    case 'refused':
+      return "The site couldn't take this approval from the app. Approve it on the website.";
+    case 'notice-changed':
+      return 'What becomes public has changed. Read it again, then approve.';
+    case 'no-wallet':
+      return `Your account has no linked wallet any more, so ${so}.`;
+    case 'wrong-account':
+      return `This isn't the wallet linked to your account, so ${so}.`;
+    case 'not-approver':
+      return "You don't approve this group's payments any more.";
+    case 'goes-by-vote':
+      return 'The group decides on this payment with a vote.';
+    case 'already':
+      return 'You approved this payment before.';
+    case 'sent':
+      return 'This payment was sent already.';
+    case 'cancelled':
+      return 'This payment was cancelled.';
+    case 'not-in-app':
+      return "This community doesn't take approvals from the app yet. Approve it on the website.";
+    case 'on-page':
+      return 'This one can only be approved on the website.';
+    case 'busy':
+      return `The site is busy, so ${so}. Wait a minute and try again.`;
+  }
+  if (kind === 'not-found') return `The site can't find this payment any more, so ${so}.`;
+  if (kind === 'offline') return `You're offline, so ${so}. Try again once you're back.`;
+  return `That didn't work, so ${so}. Try again.`;
 }
 
 /** Why the site didn't take a vote that was signed in the app. */
