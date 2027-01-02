@@ -310,12 +310,11 @@ function localnodes_web3_siwe_login_response_alter(array &$response_data, $user)
   }
   // The phone app's sign-in page shows nothing but its own question.
   if (!\Drupal::request()->attributes->has(InviteLanding::GO_ON)) {
-    // The wallet is asked first. Who shared nothing gets the offer next time.
-    if (\Drupal::service('localnodes_web3.shared_email')->ask($user)) {
-      $response_data['askEmail'] = TRUE;
-    }
-    else {
-      SignInEmail::offerOnce($user);
+    // Only WaaP can be asked; the offer goes away again if it shares one.
+    SignInEmail::offerOnce($user);
+    $ticket = \Drupal::service('localnodes_web3.shared_email')->ask($user);
+    if ($ticket !== NULL) {
+      $response_data['emailTicket'] = $ticket;
     }
   }
   $redirect = \Drupal::service('localnodes_platform.invite_landing')->walletRedirect($user, \Drupal::request());
@@ -347,11 +346,22 @@ function localnodes_web3_user_update(UserInterface $account): void {
   if ($original instanceof UserInterface && $original->isActive() && !$account->isActive()) {
     EmailLink::revoke($account);
   }
+  if (EmailLink::canReceive($account) && $original instanceof UserInterface && $original->getEmail() !== $account->getEmail()) {
+    \Drupal::service('localnodes_web3.shared_email')->forget($account);
+  }
   if (!$original instanceof UserInterface || EmailLink::canReceive($original) || !EmailLink::canReceive($account)) {
     return;
   }
   SignInEmail::claimEventInvites($account);
-  \Drupal::service('localnodes_web3.shared_email')->forget($account);
+}
+
+/**
+ * Implements hook_user_insert().
+ */
+function localnodes_web3_user_insert(UserInterface $account): void {
+  if (EmailLink::canReceive($account)) {
+    \Drupal::service('localnodes_web3.shared_email')->forget($account);
+  }
 }
 
 /**

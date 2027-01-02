@@ -29,6 +29,14 @@ final class EmailLinkSignInForm extends FormBase {
   }
 
   /**
+   * Names the session's link, without giving it away.
+   */
+  private function linkId(): string {
+    $entry = $this->getRequest()->getSession()->get(EmailLink::SESSION_KEY);
+    return hash('sha256', serialize($entry));
+  }
+
+  /**
    * The account the session's link signs in, if the link still works.
    *
    * @param bool $fresh
@@ -68,6 +76,8 @@ final class EmailLinkSignInForm extends FormBase {
       '#tag' => 'p',
       '#value' => $this->t('This link signs you in as %name. It works once.', ['%name' => $account->getDisplayName()]),
     ];
+    // Another link opened since, in another tab, is for another account.
+    $form['link'] = ['#type' => 'hidden', '#default_value' => $this->linkId()];
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = [
       '#type' => 'submit',
@@ -90,7 +100,8 @@ final class EmailLinkSignInForm extends FormBase {
     $lock_name = 'localnodes_web3.email_link:' . (is_array($entry) && is_int($entry['uid'] ?? NULL) ? $entry['uid'] : 0);
     $locked = $lock->acquire($lock_name, 30.0);
     try {
-      $this->signIn($form_state, $locked ? $this->linkedAccount(TRUE) : NULL);
+      $same = hash_equals($this->linkId(), (string) $form_state->getValue('link'));
+      $this->signIn($form_state, $locked && $same ? $this->linkedAccount(TRUE) : NULL);
     }
     finally {
       if ($locked) {

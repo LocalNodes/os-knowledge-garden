@@ -13,7 +13,7 @@ async function signedIn(result, requestEmail) {
   const scope = {
     Drupal: { url: (path) => `/${path}` },
     document: { addEventListener: (name, callback) => { assert.equal(name, 'siweLoginWaap:signedIn'); listener = callback; } },
-    fetch: async (url, options) => { sent.push([url, options]); return { text: async () => 'token' }; },
+    fetch: async (url, options) => { sent.push([url, options]);  },
     setTimeout: (callback, time) => setTimeout(callback, time).unref(),
   };
   vm.runInNewContext(source, scope);
@@ -28,16 +28,17 @@ test('asks only when the site says so', async () => {
   assert.deepEqual(await signedIn({ success: true }, () => 'ana@garden.org'), { asked: 0, sent: [] });
 });
 
-test('sends the shared email with the session token', async () => {
-  const { asked, sent } = await signedIn({ askEmail: true }, () => 'ana@garden.org');
+test('sends the shared email with the ticket of that sign-in', async () => {
+  const { asked, sent } = await signedIn({ emailTicket: 't1' }, () => 'ana@garden.org');
   assert.equal(asked, 1);
-  assert.deepEqual(sent.map(([url]) => url), ['/session/token', '/user/share-email']);
-  assert.equal(sent[1][1].headers['X-CSRF-Token'], 'token');
-  assert.equal(sent[1][1].body, '{"email":"ana@garden.org"}');
+  assert.deepEqual(sent.map(([url]) => url), ['/user/share-email']);
+  assert.equal(sent[0][1].body, '{"ticket":"t1","email":"ana@garden.org"}');
 });
 
-test('a no, or an account without an email, is silent', async () => {
+test('a no, or an account without an email, is an empty answer', async () => {
   const no = () => { throw Object.assign(new Error('User rejected'), { code: 4001 }); };
-  assert.deepEqual(await signedIn({ askEmail: true }, no), { asked: 1, sent: [] });
-  assert.deepEqual(await signedIn({ askEmail: true }, () => undefined), { asked: 1, sent: [] });
+  for (const answer of [no, () => undefined]) {
+    const { sent } = await signedIn({ emailTicket: 't1' }, answer);
+    assert.equal(sent[0][1].body, '{"ticket":"t1","email":""}');
+  }
 });

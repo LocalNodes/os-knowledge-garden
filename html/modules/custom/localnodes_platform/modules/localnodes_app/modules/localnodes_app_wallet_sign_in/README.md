@@ -18,7 +18,7 @@ The app writes the message itself, so a dishonest site can't pass on another com
 - **Kept apart from the site's own sign-in.** Each nonce works once, for ten minutes, for one wallet and one challenge. Neither kind of sign-in accepts the other's.
 - **No browser session or cookie is made**, and a token is never wallet proof: votes and payments ask the wallet again.
 - **Nobody joins by accident.** A wallet no account has gets `new` and a ticket, and nothing is made until the app sends the ticket back. It works once, for ten minutes. Only someone who signed is told that the wallet is unknown.
-- **The wallet's email, asked for once.** Beside a `code` the site may give an `emailTicket`, once for an account with no email. The app then asks the wallet for the email and sends it with the ticket, which works once, for ten minutes. A token can't do this. Nothing proves the address, so the site only sends its mail and sign-in links there (`SharedEmail` in `localnodes_web3`) until such a link is opened.
+- **The wallet's email, asked for once.** Beside a `code` the site may give an `emailTicket`, for an account with no email. The app then asks the wallet for the email and sends the answer with the ticket, `""` for a no or none. It works once, for ten minutes; after an answer there is no ticket again. A token can't do this. Nothing proves the address, so the site only sends its mail and sign-in links there (`SharedEmail` in `localnodes_web3`) until such a link is opened.
 
 A refusal is `{"error": "refused", "reason": …}`:
 

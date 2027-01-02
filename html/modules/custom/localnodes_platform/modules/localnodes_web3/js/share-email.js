@@ -10,20 +10,18 @@
 
   document.addEventListener('siweLoginWaap:signedIn', (event) => {
     const { waap, result, waitUntil } = event.detail;
-    if (!result.askEmail) {
+    const ticket = result.emailTicket;
+    if (!ticket) {
       return;
     }
     const share = async () => {
-      const email = await waap.requestEmail();
-      if (typeof email !== 'string' || !email) {
-        return;
-      }
-      const token = await (await fetch(Drupal.url('session/token'), { credentials: 'same-origin' })).text();
+      // A "no" and an account without an email both reject.
+      const email = await waap.requestEmail().catch(() => '');
       await fetch(Drupal.url('user/share-email'), {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-        body: JSON.stringify({ email }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket, email: typeof email === 'string' ? email : '' }),
       });
     };
     waitUntil(Promise.race([share(), new Promise((resolve) => { setTimeout(resolve, PATIENCE); })]).catch(() => {}));

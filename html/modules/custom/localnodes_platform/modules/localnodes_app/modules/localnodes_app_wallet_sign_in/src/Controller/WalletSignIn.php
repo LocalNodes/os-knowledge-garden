@@ -7,7 +7,6 @@ namespace Drupal\localnodes_app_wallet_sign_in\Controller;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\localnodes_app_sign_in\PhoneApp;
-use Drupal\localnodes_app_wallet_sign_in\EmailTickets;
 use Drupal\localnodes_app_wallet_sign_in\JoinTickets;
 use Drupal\localnodes_app_wallet_sign_in\PhoneNonces;
 use Drupal\localnodes_platform\FirstLanding;
@@ -55,7 +54,6 @@ final class WalletSignIn extends ControllerBase {
     private readonly SiweFloodControl $floodControl,
     private readonly AuthorizationServerFactoryInterface $servers,
     private readonly FirstLanding $firstLanding,
-    private readonly EmailTickets $emailTickets,
     private readonly SharedEmail $sharedEmail,
   ) {}
 
@@ -72,7 +70,6 @@ final class WalletSignIn extends ControllerBase {
       $container->get('siwe_login.flood_control'),
       $container->get('simple_oauth.server.authorization_server.factory'),
       $container->get('localnodes_platform.first_landing'),
-      $container->get('localnodes_app_wallet_sign_in.email_tickets'),
       $container->get('localnodes_web3.shared_email'),
     );
   }
@@ -189,14 +186,9 @@ final class WalletSignIn extends ControllerBase {
     if ($this->floodControl->verifyBlockedFor($ip, NULL) !== NULL) {
       return $this->refuse('busy', 429);
     }
-    $uid = $this->emailTickets->take($ticket);
-    if ($uid === NULL) {
+    if (!$this->sharedEmail->answer($ticket, $email)) {
       $this->floodControl->registerVerifyFailure($ip, NULL);
       return $this->refuse('expired');
-    }
-    $user = $this->entityTypeManager()->getStorage('user')->loadUnchanged($uid);
-    if ($user instanceof UserInterface && $user->isActive()) {
-      $this->sharedEmail->share($user, $email);
     }
     return $this->json(['done' => TRUE]);
   }
@@ -224,7 +216,7 @@ final class WalletSignIn extends ControllerBase {
     }
     $code = $this->code($user, $challenge);
     $this->signedIn($user);
-    return $this->json(['code' => $code] + ($this->sharedEmail->ask($user) ? ['emailTicket' => $this->emailTickets->give((int) $user->id())] : []));
+    return $this->json(array_filter(['code' => $code, 'emailTicket' => $this->sharedEmail->ask($user)]));
   }
 
   private function read(string $message): ?SiweMessage {

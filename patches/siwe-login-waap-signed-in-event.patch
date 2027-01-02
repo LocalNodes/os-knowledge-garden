@@ -58,3 +58,16 @@ index f23e8dd..7329ddd 100644
    js:
      # An ES module: never aggregated with classic scripts (its imports must
      # stay intact).
+diff --git a/tests/src/Unit/SignerAttachmentsTest.php b/tests/src/Unit/SignerAttachmentsTest.php
+index 7594c25..737a216 100644
+--- a/tests/src/Unit/SignerAttachmentsTest.php
++++ b/tests/src/Unit/SignerAttachmentsTest.php
+@@ -75,7 +75,7 @@ final class SignerAttachmentsTest extends UnitTestCase {
+     $this->setupPage(TRUE, TRUE); $build = [];
+     $this->assertTrue(SignerAttachments::attach($build));
+     $this->assertContains('siwe_login/signer', $build['#attached']['library']);
+-    $this->assertSame('https://site.test/base/modules/contrib/siwe_login/modules/siwe_login_waap/js/siwe-login-waap.js?v=1.1', $build['#attached']['drupalSettings']['siweSigner']['connectorUrl']);
++    $this->assertSame('https://site.test/base/modules/contrib/siwe_login/modules/siwe_login_waap/js/siwe-login-waap.js?v=1.2', $build['#attached']['drupalSettings']['siweSigner']['connectorUrl']);
+     $this->assertArrayNotHasKey('expectedAddress', $build['#attached']['drupalSettings']['siweSigner']);
+     $this->assertSame(['email'], $build['#attached']['drupalSettings']['siweLoginWaap']['authenticationMethods']);
+     $map = $build['#attached']['html_head'][0];

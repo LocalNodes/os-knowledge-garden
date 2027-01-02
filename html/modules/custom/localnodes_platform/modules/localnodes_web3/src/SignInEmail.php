@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\localnodes_web3;
 
+use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
@@ -163,7 +164,23 @@ final class SignInEmail {
       return;
     }
     $data->set('localnodes_web3', (int) $account->id(), 'email_offered', 1);
-    \Drupal::messenger()->addStatus(t('<a href=":url">Add your email address</a> to get notices, and a way back in if this sign-in ever fails.', [':url' => Url::fromRoute('localnodes_web3.add_email')->toString()]));
+    \Drupal::messenger()->addStatus(self::offer());
+  }
+
+  /**
+   * Takes that offer back, once the wallet shared an address.
+   */
+  public static function withdrawOffer(): void {
+    $offer = (string) self::offer();
+    foreach (\Drupal::messenger()->deleteByType('status') as $message) {
+      if ((string) $message !== $offer) {
+        \Drupal::messenger()->addStatus($message);
+      }
+    }
+  }
+
+  private static function offer(): MarkupInterface {
+    return t('<a href=":url">Add your email address</a> to get notices, and a way back in if this sign-in ever fails.', [':url' => Url::fromRoute('localnodes_web3.add_email')->toString()]);
   }
 
   /**

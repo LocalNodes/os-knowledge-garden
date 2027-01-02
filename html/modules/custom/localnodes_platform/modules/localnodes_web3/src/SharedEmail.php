@@ -6,6 +6,7 @@ namespace Drupal\localnodes_web3;
 
 use Drupal\Component\Utility\EmailValidatorInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\localnodes_platform\Mail\ReservedRecipientFilter;
 use Drupal\siwe_login\Exception\AddressLockUnavailableException;
 use Drupal\siwe_login\Exception\EmailInUseException;
@@ -44,35 +45,59 @@ final class SharedEmail {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly EmailValidatorInterface $validator,
     private readonly EthereumUserManager $wallets,
+    private readonly EmailTickets $tickets,
+    private readonly LockBackendInterface $lock,
     private readonly LoggerInterface $logger,
   ) {}
 
   /**
-   * Whether to ask this member's wallet for their email now. Says yes once.
+   * A ticket for the wallet's email, if it is still to be asked for.
+   *
+   * To be called only when that wallet just signed the member in.
    */
-  public function ask(UserInterface $account): bool {
-    $uid = (int) $account->id();
-    if (!SignInEmail::mayAdd($account) || $this->of($account) !== NULL || $this->userData->get('localnodes_web3', $uid, self::ASKED)) {
-      return FALSE;
+  public function ask(UserInterface $account): ?string {
+    if (!SignInEmail::mayAdd($account) || $this->of($account) !== NULL || $this->userData->get('localnodes_web3', (int) $account->id(), self::ASKED)) {
+      return NULL;
     }
-    $this->userData->set('localnodes_web3', $uid, self::ASKED, 1);
-    return TRUE;
+    return $this->tickets->give($account);
+  }
+
+  /**
+   * Takes the wallet's answer: an address, or '' for a no or none.
+   *
+   * The wallet is not asked again after either.
+   *
+   * @return \Drupal\user\UserInterface|null
+   *   Whose answer it was, or NULL for a ticket that no longer counts.
+   */
+  public function answer(string $ticket, string $email): ?UserInterface {
+    $account = $this->tickets->take($ticket);
+    if ($account) {
+      $this->userData->set('localnodes_web3', (int) $account->id(), self::ASKED, 1);
+      $this->share($account, $email);
+    }
+    return $account;
   }
 
   /**
    * Keeps an address for an account that has none.
    *
-   * The caller makes sure it comes right after the wallet signed in. Says
-   * nothing about an address it does not keep.
+   * Says nothing about an address it does not keep.
    */
-  public function share(UserInterface $account, string $email): void {
+  private function share(UserInterface $account, string $email): void {
     $email = trim($email);
-    if (!SignInEmail::mayAdd($account) || $this->of($account) !== NULL
-      || strlen($email) > 254 || !$this->validator->isValid($email) || ReservedRecipientFilter::isReserved($email)
-      || EmailLink::accountsWithMail($email)) {
+    $lock = 'localnodes_web3.shared_email:' . $account->id();
+    if (strlen($email) > 254 || !$this->validator->isValid($email) || ReservedRecipientFilter::isReserved($email) || !$this->lock->acquire($lock)) {
       return;
     }
-    $this->userData->set('localnodes_web3', (int) $account->id(), self::SHARED, $email);
+    try {
+      if (SignInEmail::mayAdd($account) && $this->of($account) === NULL && !EmailLink::accountsWithMail($email)) {
+        $this->userData->set('localnodes_web3', (int) $account->id(), self::SHARED, $email);
+      }
+    }
+    finally {
+      $this->lock->release($lock);
+    }
   }
 
   /**
@@ -92,12 +117,16 @@ final class SharedEmail {
    *   The accounts that signed in last come first.
    */
   public function accountsFor(string $email): array {
-    $email = mb_strtolower(trim($email));
-    $shared = array_filter((array) $this->userData->get('localnodes_web3', NULL, self::SHARED), static fn ($kept): bool => is_string($kept) && mb_strtolower($kept) === $email);
-    $accounts = $shared ? $this->entityTypeManager->getStorage('user')->loadMultiple(array_keys($shared)) : [];
+    $uids = $this->uidsFor($email);
+    $accounts = $uids ? $this->entityTypeManager->getStorage('user')->loadMultiple($uids) : [];
     $accounts = array_filter($accounts, fn ($account): bool => $account instanceof UserInterface && $account->isActive() && $this->of($account) !== NULL);
     usort($accounts, static fn (UserInterface $a, UserInterface $b): int => $b->getLastLoginTime() <=> $a->getLastLoginTime());
     return $accounts;
+  }
+
+  private function uidsFor(string $email): array {
+    $email = mb_strtolower(trim($email));
+    return array_keys(array_filter((array) $this->userData->get('localnodes_web3', NULL, self::SHARED), static fn ($kept): bool => is_string($kept) && mb_strtolower($kept) === $email));
   }
 
   /**
@@ -119,10 +148,13 @@ final class SharedEmail {
   }
 
   /**
-   * Forgets the shared address, once the account has an email of its own.
+   * Forgets what was shared, once this account has an email of its own.
+   *
+   * Every account lets go of that address for good, so it does not come back
+   * to them when this account changes its email later.
    */
   public function forget(UserInterface $account): void {
-    $this->userData->delete('localnodes_web3', (int) $account->id(), self::SHARED);
+    $this->userData->delete('localnodes_web3', array_merge([(int) $account->id()], $this->uidsFor((string) $account->getEmail())), self::SHARED);
   }
 
   /**
