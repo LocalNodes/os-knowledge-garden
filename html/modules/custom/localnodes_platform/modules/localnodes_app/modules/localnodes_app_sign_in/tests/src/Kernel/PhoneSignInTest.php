@@ -145,6 +145,10 @@ final class PhoneSignInTest extends GroupAccessKernelTestBase {
     $this->assertNull($this->refresh($phone));
   }
 
+  public function testThereIsNoWalletPageWithoutAWallet(): void {
+    $this->assertSame([], $this->container->get('router.route_provider')->getRoutesByNames(['localnodes_app_sign_in.wallet_page']));
+  }
+
   public function testTheClientIsStrict(): void {
     $client = $this->client(PhoneApp::CLIENT_ID);
     $this->assertSame(['localnodes://sign-in'], array_column($client->get('redirect')->getValue(), 'value'));

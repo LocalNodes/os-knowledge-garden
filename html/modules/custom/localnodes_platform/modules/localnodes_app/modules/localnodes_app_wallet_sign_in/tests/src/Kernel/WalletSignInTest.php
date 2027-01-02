@@ -158,6 +158,24 @@ final class WalletSignInTest extends GroupAccessKernelTestBase {
     $this->assertSame($before, $this->accounts());
   }
 
+  /**
+   * The app's wallet opens on an empty page of this site.
+   */
+  public function testTheWalletsPage(): void {
+    $page = $this->send(Request::create('/app-wallet'));
+    $this->assertSame(200, $page->getStatusCode());
+    $this->assertStringStartsWith('<!DOCTYPE html>', $page->getContent());
+    $this->assertStringContainsString('<body></body>', $page->getContent());
+    $this->assertStringContainsString('<meta name="app-wallet" content="1">', $page->getContent());
+    $this->assertStringNotContainsString('<script', $page->getContent());
+    $this->assertSame([], $page->headers->getCookies());
+    $this->assertSame("default-src 'none'; frame-src https://waap.xyz; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", $page->headers->get('Content-Security-Policy'));
+    $this->assertTrue($page->headers->hasCacheControlDirective('no-store'));
+    $this->assertSame('strict-origin', $page->headers->get('Referrer-Policy'));
+    $this->assertSame('DENY', $page->headers->get('X-Frame-Options'));
+    $this->assertFalse($page->headers->has('Permissions-Policy'));
+  }
+
   public function testBadRequests(): void {
     $address = $this->testAddress();
     foreach ([[], ['address' => $address], ['address' => 'x', 'challenge' => $this->challenge()], ['address' => $address, 'challenge' => 'short'], ['address' => [$address], 'challenge' => $this->challenge()]] as $body) {
