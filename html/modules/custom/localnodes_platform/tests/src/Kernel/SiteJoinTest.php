@@ -13,7 +13,7 @@ use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\ginvite\GroupInvitationLoaderInterface;
 use Drupal\localnodes_platform\Account\JoinRefused;
 use Drupal\localnodes_platform\Account\SiteJoin;
-use Drupal\localnodes_platform\Form\SiteJoinForm;
+use Drupal\localnodes_platform\Form\SiteSharingForm;
 use Drupal\symfony_mailer_test\MailerTestServiceInterface;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
@@ -244,22 +244,38 @@ final class SiteJoinTest extends LocalNodesEmailKernelTestBase {
   }
 
   /**
-   * The settings form offers the three methods and saves the choice.
+   * The settings page shows the three choices and saves them.
    */
   public function testSettingsForm(): void {
-    $this->site(SiteJoin::DIRECT);
-    $form_state = (new FormState())->setValues(['join_method' => SiteJoin::REQUEST]);
-    $this->container->get('form_builder')->submitForm(SiteJoinForm::class, $form_state);
+    $this->site(NULL);
+    $sharing = $this->container->get('localnodes_platform.site_sharing');
+    $this->assertSame(['visibility' => 'community', 'join' => 'direct', 'listed' => FALSE], $sharing->choices());
+
+    $form_state = (new FormState())->setValues(['visibility' => 'public', 'join' => SiteJoin::REQUEST, 'listed' => '1']);
+    $this->container->get('form_builder')->submitForm(SiteSharingForm::class, $form_state);
     $this->assertSame([], $form_state->getErrors());
+    $this->assertSame('public', $this->config('entity_access_by_field.settings')->get('default_visibility'));
     $this->assertSame(SiteJoin::REQUEST, $this->config('localnodes_platform.settings')->get('join_method'));
+    $this->assertTrue($this->config('localnodes_platform.settings')->get('hub_listed'));
+
+    $form_state = (new FormState())->setValues(['visibility' => 'community', 'join' => SiteJoin::ADDED, 'listed' => '0']);
+    $this->container->get('form_builder')->submitForm(SiteSharingForm::class, $form_state);
+    $this->assertSame(['visibility' => 'community', 'join' => 'added', 'listed' => FALSE], $sharing->choices());
+
     $this->assertSame(['direct' => 'Open to join', 'request' => 'Request to join', 'added' => 'Invite only'], array_map('strval', SiteJoin::labels()));
+  }
+
+  /**
+   * Site managers and administrators open that page; visitors do not.
+   */
+  public function testSettingsPageAccess(): void {
     $access = $this->container->get('access_manager');
     foreach (['administer users', 'administer social site configuration'] as $permission) {
       $manager = $this->createMock(AccountInterface::class);
       $manager->method('hasPermission')->willReturnCallback(fn (string $asked): bool => $asked === $permission);
-      $this->assertTrue($access->checkNamedRoute('localnodes_platform.site_join', [], $manager), $permission);
+      $this->assertTrue($access->checkNamedRoute('localnodes_platform.site_sharing', [], $manager), $permission);
     }
-    $this->assertFalse($access->checkNamedRoute('localnodes_platform.site_join', [], new AnonymousUserSession()));
+    $this->assertFalse($access->checkNamedRoute('localnodes_platform.site_sharing', [], new AnonymousUserSession()));
   }
 
 }

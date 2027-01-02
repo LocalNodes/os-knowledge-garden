@@ -358,6 +358,10 @@ final class CommunitySeedTest extends GroupAccessKernelTestBase {
       'a list for a text' => [$encode(['about' => ['One.']] + $texts)],
       'a text that is empty' => [$encode(['group_description' => ''] + $texts)],
       'a text that is only spaces and control characters' => [$encode(['assistant_context' => " \t\n "] + $texts)],
+      'choices that are not the three' => [$encode($texts + ['sharing' => ['visibility' => 'community', 'join' => 'request']])],
+      'a visibility only groups have' => [$encode($texts + ['sharing' => ['visibility' => 'members', 'join' => 'request', 'listed' => TRUE]])],
+      'an unknown way to join' => [$encode($texts + ['sharing' => ['visibility' => 'community', 'join' => 'anyone', 'listed' => TRUE]])],
+      'listed as a word' => [$encode($texts + ['sharing' => ['visibility' => 'community', 'join' => 'request', 'listed' => 'yes']])],
       'over 16384 characters' => [str_repeat('A', 16385)],
     ];
   }
@@ -681,6 +685,31 @@ final class CommunitySeedTest extends GroupAccessKernelTestBase {
     $this->assertSame(1, $code);
     $this->assertSame('The first group does not exist.', $printed);
     $this->assertEmpty($this->container->get('state')->get(self::MARKER));
+  }
+
+  /**
+   * The organizer's choices about the site are saved; without them nothing is.
+   */
+  public function testAppliesTheChoicesAboutTheSite(): void {
+    $sharing = $this->container->get('localnodes_platform.site_sharing');
+    $this->setSeed();
+    $this->assertSame(0, $this->runCommand()[0]);
+    $this->assertSame(['visibility' => 'community', 'join' => 'direct', 'listed' => FALSE], $sharing->choices());
+    $this->assertSame('community', $this->freshGroup()->get('field_flexible_group_visibility')->value);
+
+    foreach ([['community', 'request', TRUE], ['public', 'direct', FALSE]] as [$visibility, $join, $listed]) {
+      $this->container->get('state')->delete(self::MARKER);
+      $choices = ['visibility' => $visibility, 'join' => $join, 'listed' => $listed];
+      $this->setSeed(['sharing' => $choices]);
+      $this->assertSame(0, $this->runCommand()[0]);
+      $this->assertSame($choices, $sharing->choices());
+      $this->assertSame($visibility, $this->freshGroup()->get('field_flexible_group_visibility')->value);
+    }
+
+    // A later change by the organizer is never put back by a restart.
+    $sharing->save(['visibility' => 'community', 'join' => 'added', 'listed' => FALSE]);
+    $this->runCommand();
+    $this->assertSame('added', $sharing->choices()['join']);
   }
 
   /**

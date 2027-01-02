@@ -10,3 +10,6 @@ administrator_permissions_added: []
 # direct (Open to join), request (Request to join) or added (Invite only).
 # See src/Account/SiteJoin.php.
 join_method: direct
+# Whether the community is in the LocalNodes hub's public list. Only the
+# organizer's own yes turns it on (see src/SiteSharing.php).
+hub_listed: false
