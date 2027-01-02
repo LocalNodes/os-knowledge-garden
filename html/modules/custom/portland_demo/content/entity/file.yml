@@ -3,8 +3,8 @@
 # Copied from social_demo and renamed for Portland personas
 
 # River Willamette profile photo
-p0rt1003-0001-4001-a001-000000000001:
-  uuid: p0rt1003-0001-4001-a001-000000000001
+90471003-0001-4001-a001-000000000001:
+  uuid: 90471003-0001-4001-a001-000000000001
   langcode: en
   path: content/files/river_willamette.jpg
   uri: public://river_willamette.jpg
@@ -28,8 +28,8 @@ p0rt1003-0001-4001-a001-000000000001:
       height: 500
 
 # Sage Fernwood profile photo
-p0rt1003-0001-4001-a001-000000000002:
-  uuid: p0rt1003-0001-4001-a001-000000000002
+90471003-0001-4001-a001-000000000002:
+  uuid: 90471003-0001-4001-a001-000000000002
   langcode: en
   path: content/files/sage_fernwood.jpg
   uri: public://sage_fernwood.jpg
@@ -53,8 +53,8 @@ p0rt1003-0001-4001-a001-000000000002:
       height: 500
 
 # Luna Raincrow profile photo
-p0rt1003-0001-4001-a001-000000000003:
-  uuid: p0rt1003-0001-4001-a001-000000000003
+90471003-0001-4001-a001-000000000003:
+  uuid: 90471003-0001-4001-a001-000000000003
   langcode: en
   path: content/files/luna_raincrow.jpg
   uri: public://luna_raincrow.jpg
@@ -78,8 +78,8 @@ p0rt1003-0001-4001-a001-000000000003:
       height: 500
 
 # Portland Admin profile photo
-p0rt1003-0001-4001-a001-000000000004:
-  uuid: p0rt1003-0001-4001-a001-000000000004
+90471003-0001-4001-a001-000000000004:
+  uuid: 90471003-0001-4001-a001-000000000004
   langcode: en
   path: content/files/portland_admin.jpg
   uri: public://portland_admin.jpg
@@ -103,8 +103,8 @@ p0rt1003-0001-4001-a001-000000000004:
       height: 500
 
 # Landscape images for group headers and topic images
-p0rt1003-0001-4001-a001-000000000005:
-  uuid: p0rt1003-0001-4001-a001-000000000005
+90471003-0001-4001-a001-000000000005:
+  uuid: 90471003-0001-4001-a001-000000000005
   langcode: en
   path: content/files/01.jpg
   uri: public://01.jpg
@@ -121,8 +121,8 @@ p0rt1003-0001-4001-a001-000000000005:
       y: 0
       width: 423
       height: 423
-p0rt1003-0001-4001-a001-000000000006:
-  uuid: p0rt1003-0001-4001-a001-000000000006
+90471003-0001-4001-a001-000000000006:
+  uuid: 90471003-0001-4001-a001-000000000006
   langcode: en
   path: content/files/02.jpg
   uri: public://02.jpg

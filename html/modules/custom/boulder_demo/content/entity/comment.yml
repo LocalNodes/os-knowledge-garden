@@ -12,7 +12,7 @@ c1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a1c001:
   langcode: en
   body: >
     This is exactly the kind of platform our community needs! As a young organizer bridging regen tech and watershed work, I have been looking for a space where both worlds can connect. Excited to see the Boulder node come alive. Mountains meet the mesh indeed.
-  entity_id: t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
+  entity_id: 71a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
   entity_type: node
   field_name: field_topic_comments
   created: -29 day|10:30
@@ -24,7 +24,7 @@ c2a2b2c2-d2e2-4f2a-b2c2-d2e2f2a2c002:
   langcode: en
   body: >
     Thank you for this introduction. I want to emphasize that any platform for bioregional organizing on the Front Range must acknowledge the Indigenous peoples whose homeland this is. The waters of Boulder Creek have been tended by indigenous peoples long before the city existed. I look forward to contributing that perspective here.
-  entity_id: t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
+  entity_id: 71a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
   entity_type: node
   field_name: field_topic_comments
   created: -28 day|14:00
@@ -38,7 +38,7 @@ c3a3b3c3-d3e3-4f3a-b3c3-d3e3f3a3c003:
   parent: c2a2b2c2-d2e2-4f2a-b2c2-d2e2f2a2c002
   body: >
     Absolutely, Talia. Mesa Hearth wants to center indigenous voices in our programming. We would love to have you lead a session on Indigenous water relationships at the next community gathering. The regen tech builders need to hear this perspective -- good coordination tools must be grounded in right relationship with the land and its original stewards.
-  entity_id: t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
+  entity_id: 71a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
   entity_type: node
   field_name: field_topic_comments
   created: -27 day|09:15
@@ -51,7 +51,7 @@ c4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a4c004:
   langcode: en
   body: >
     This is a strong proposal, Devon. From the tech side, I can help build the smart contract infrastructure for the matching pool. We should use a simple QF implementation rather than a full off-the-shelf QF platform -- something we can explain to everyone in the community, not just the developers. Credibly neutral means transparent and understandable.
-  entity_id: t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
+  entity_id: 74a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
   entity_type: node
   field_name: field_topic_comments
   created: -16 day|11:00
@@ -65,7 +65,7 @@ c5a5b5c5-d5e5-4f5a-b5c5-d5e5f5a5c005:
   parent: c4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a4c004
   body: >
     I would love to see watershed restoration projects eligible in the QF round. We need monitoring equipment, BDA materials, and native plant stock. Having the community vote on which restoration projects get funding would be powerful -- it connects the tech coordination layer directly to the land work. That is the whole point of Ethereum localism.
-  entity_id: t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
+  entity_id: 74a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
   entity_type: node
   field_name: field_topic_comments
   created: -15 day|14:30
@@ -78,7 +78,7 @@ c6a6b6c6-d6e6-4f6a-b6c6-d6e6f6a6c006:
   parent: c5a5b5c5-d5e5-4f5a-b5c5-d5e5f5a5c005
   body: >
     From the governance perspective, I support allocating treasury funds to the matching pool. But let us make sure the QF round includes clear categories so community members can direct their contributions meaningfully. And we should run a practice round first with a small pool before committing the full $3,000.
-  entity_id: t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
+  entity_id: 74a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
   entity_type: node
   field_name: field_topic_comments
   created: -14 day|08:45
@@ -125,66 +125,66 @@ c9a9b9c9-d9e9-4f9a-b9c9-d9e9f9a9c009:
 
 # --- Comments on posts (5 comments across different post types) ---
 # Comment on the monitoring equipment question post (Post 11)
-c10a0b0c0-d0e0-4f0a-b0c0-d0e0f0a0c010:
-  uuid: c10a0b0c0-d0e0-4f0a-b0c0-d0e0f0a0c010
+c100b0c0-d0e0-4f0a-b0c0-d0e0f0a0c010:
+  uuid: c100b0c0-d0e0-4f0a-b0c0-d0e0f0a0c010
   uid: ff667788-9900-4aa1-1bb2-2cc33dd44ee5
   type: post_comment
   langcode: en
   body: >
     Finn, Cinquefoil College Env Studies has monitoring kits that we can lend for the youth program. I have portable DO meters and turbidity tubes that are designed for volunteer use. Come to the lab and I will train you on them -- then you can train the youth ambassadors. Community science grows by sharing equipment and knowledge.
-  entity_id: p11b1c1d1-e1f1-4a1b-c1d1-e1f1a1b10011
+  entity_id: 9111c1d1-e1f1-4a1b-c1d1-e1f1a1b10011
   entity_type: post
   field_name: field_post_comments
   created: -13 day|11:00
 
 # Comment on the solar coop post (Post 12)
-c11b1c1d1-e1f1-4a1b-c1d1-e1f1a1b1c011:
-  uuid: c11b1c1d1-e1f1-4a1b-c1d1-e1f1a1b1c011
+c111c1d1-e1f1-4a1b-c1d1-e1f1a1b1c011:
+  uuid: c111c1d1-e1f1-4a1b-c1d1-e1f1a1b1c011
   uid: dd44ee55-ff66-4778-8990-0aa11bb22cc3
   type: post_comment
   langcode: en
   body: >
     Marco, pairing the solar coop with community currency is a brilliant idea. Members could pay for their solar shares in mutual credit hours -- gardening, childcare, tech support, whatever they contribute to the community. This is exactly the kind of integration that makes Ethereum localism real rather than theoretical.
-  entity_id: p12c2d2e2-f2a2-4b2c-d2e2-f2a2b2c20012
+  entity_id: 9122d2e2-f2a2-4b2c-d2e2-f2a2b2c20012
   entity_type: post
   field_name: field_post_comments
   created: -11 day|09:30
 
 # Comment on the BDA sunrise photo post (Post 13)
-c12c2d2e2-f2a2-4b2c-d2e2-f2a2b2c2c012:
-  uuid: c12c2d2e2-f2a2-4b2c-d2e2-f2a2b2c2c012
+c122d2e2-f2a2-4b2c-d2e2-f2a2b2c2c012:
+  uuid: c122d2e2-f2a2-4b2c-d2e2-f2a2b2c2c012
   uid: aa11bb22-cc33-4dd4-ee55-ff6677889900
   type: post_comment
   langcode: en
   body: >
     That pool-riffle sequence is beautiful, Rowan. Two years from degraded channel to this -- BDAs are incredible. I showed this photo to the Silvercreek Watershed Collective board and they want to expand our partnership for next season. More funding, more sites, more community volunteers. The streams are responding.
-  entity_id: p13d3e3f3-a3b3-4c3d-e3f3-a3b3c3d30013
+  entity_id: 9133e3f3-a3b3-4c3d-e3f3-a3b3c3d30013
   entity_type: post
   field_name: field_post_comments
   created: -9 day|10:00
 
 # Comment on the youth ambassador post (Post 18)
-c13d3e3f3-a3b3-4c3d-e3f3-a3b3c3d3c013:
-  uuid: c13d3e3f3-a3b3-4c3d-e3f3-a3b3c3d3c013
+c133e3f3-a3b3-4c3d-e3f3-a3b3c3d3c013:
+  uuid: c133e3f3-a3b3-4c3d-e3f3-a3b3c3d3c013
   uid: ee55ff66-7788-4990-0aa1-1bb22cc33dd4
   type: post_comment
   langcode: en
   body: >
     This is wonderful, Finn. The governance circle has been discussing how to include youth voices in our decision-making. Could we connect the ambassador program with the circle as an observer pathway? Your generation brings energy and perspective that we need.
-  entity_id: p18c8d8e8-f8a8-4b8c-d8e8-f8a8b8c80018
+  entity_id: 9188d8e8-f8a8-4b8c-d8e8-f8a8b8c80018
   entity_type: post
   field_name: field_post_comments
   created: -1 day|16:30
 
 # Comment on the Cascadia land trust cross-node post (Post 4)
-c14e4f4a4-b4c4-4d4e-f4a4-b4c4d4e4c014:
-  uuid: c14e4f4a4-b4c4-4d4e-f4a4-b4c4d4e4c014
+c144f4a4-b4c4-4d4e-f4a4-b4c4d4e4c014:
+  uuid: c144f4a4-b4c4-4d4e-f4a4-b4c4d4e4c014
   uid: 33445566-7788-4990-0aab-bccddeeff012
   type: post_comment
   langcode: en
   body: >
     Devon, a Front Range land trust would be amazing. If we combined it with community-owned solar installations on trust properties, the land could generate clean energy for the community while being held in common. The cooperative finance model is ready -- we just need the land governance structure. Let us talk to the Cascadia folks and learn from their experience.
-  entity_id: p4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
+  entity_id: 94a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
   entity_type: post
   field_name: field_post_comments
   created: -24 day|15:00

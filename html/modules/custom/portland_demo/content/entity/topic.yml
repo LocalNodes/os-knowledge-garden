@@ -2,12 +2,12 @@
 # 3 topics for Portland bioregional community
 
 # Topic 1: Welcome to Portland Node (Blog, public, no group)
-p0rt1006-0001-4001-a001-000000000001:
-  uuid: p0rt1006-0001-4001-a001-000000000001
+90471006-0001-4001-a001-000000000001:
+  uuid: 90471006-0001-4001-a001-000000000001
   title: "Welcome to the Portland Node: Rain-Fed Resilience"
   type: topic
   langcode: en
-  uid: p0rt1004-0001-4001-a001-000000000001
+  uid: 90471004-0001-4001-a001-000000000001
   body: >
     <p><strong>Welcome to the Portland LocalNodes Instance</strong></p>
 
@@ -25,17 +25,17 @@ p0rt1006-0001-4001-a001-000000000001:
 
     <p>The Portland node is one instance in the LocalNodes network. We are connected to other bioregional nodes including the Cascadia instance and the Boulder node on the Front Range. When you share knowledge here, it can benefit stewards in other bioregions -- and their insights can benefit us. This is cosmo-local coordination in practice: knowledge shared globally, action rooted locally. Welcome to the node.</p>
   field_topic_type: Blog
-  image: p0rt1003-0001-4001-a001-000000000005
+  image: 90471003-0001-4001-a001-000000000005
   image_alt: Willamette Valley landscape
   field_content_visibility: public
 
 # Topic 2: Willamette Salmon Habitat Restoration (Blog, community, Watershed Network)
-p0rt1006-0001-4001-a001-000000000002:
-  uuid: p0rt1006-0001-4001-a001-000000000002
+90471006-0001-4001-a001-000000000002:
+  uuid: 90471006-0001-4001-a001-000000000002
   title: "Willamette Salmon Habitat: Spring Restoration Update"
   type: topic
   langcode: en
-  uid: p0rt1004-0001-4001-a001-000000000002
+  uid: 90471004-0001-4001-a001-000000000002
   body: >
     <p>Hello Watershed Network members! Here is our spring update on salmon habitat restoration projects across the Willamette tributaries we are monitoring.</p>
 
@@ -45,18 +45,18 @@ p0rt1006-0001-4001-a001-000000000002:
 
     <p><strong>Community Science Dashboard:</strong> We have updated our monitoring dashboard with the latest dissolved oxygen, turbidity, temperature, and macroinvertebrate data from 15 volunteer monitoring stations across the Willamette tributaries. If you want to contribute monitoring data from your local stretch of creek, reach out to River for training on our protocols.</p>
   field_topic_type: Blog
-  image: p0rt1003-0001-4001-a001-000000000005
+  image: 90471003-0001-4001-a001-000000000005
   image_alt: Willamette tributary restoration site
-  group: p0rt1005-0001-4001-a001-000000000001
+  group: 90471005-0001-4001-a001-000000000001
   field_content_visibility: community
 
 # Topic 3: Urban Food Forest Design for Portland (Blog, community, Food Commons)
-p0rt1006-0001-4001-a001-000000000003:
-  uuid: p0rt1006-0001-4001-a001-000000000003
+90471006-0001-4001-a001-000000000003:
+  uuid: 90471006-0001-4001-a001-000000000003
   title: "Urban Food Forest Design for Portland's Rain-Fed Climate"
   type: topic
   langcode: en
-  uid: p0rt1004-0001-4001-a001-000000000003
+  uid: 90471004-0001-4001-a001-000000000003
   body: >
     <p>Designing food forests in Portland means working with one of the best growing climates in North America -- if you embrace the rain. With mild winters, 37 inches of annual rainfall, and long cool springs, we can grow an incredible diversity of food with almost no irrigation.</p>
 
@@ -68,7 +68,7 @@ p0rt1006-0001-4001-a001-000000000003:
 
     <p>If you are interested in starting a food forest in your neighborhood, come to the Seed Swap workshop. We will do site assessment exercises and I can help you get started with a design suited to your specific microclimate.</p>
   field_topic_type: Blog
-  image: p0rt1003-0001-4001-a001-000000000006
+  image: 90471003-0001-4001-a001-000000000006
   image_alt: Urban food forest in Portland
-  group: p0rt1005-0001-4001-a001-000000000002
+  group: 90471005-0001-4001-a001-000000000002
   field_content_visibility: community

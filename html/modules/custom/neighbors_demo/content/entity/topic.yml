@@ -6,8 +6,8 @@
 # AI Coverage: Research and Question types showcase the other topic types
 
 # Topic 1: Welcome (Blog, public, no group) -- LONG for chunking
-t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001:
-  uuid: t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
+71a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001:
+  uuid: 71a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
   title: "Welcome! A look around a neighborhood site"
   type: topic
   langcode: en
@@ -38,8 +38,8 @@ t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001:
   field_content_visibility: public
 
 # Topic 2: What we've fixed (Blog, community, Fix-It Table)
-t2a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002:
-  uuid: t2a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002
+72a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002:
+  uuid: 72a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002
   title: "What we've fixed so far, and what beat us"
   type: topic
   langcode: en
@@ -62,8 +62,8 @@ t2a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002:
 
 # Topic 3: Notes from the last evening (News, public, the main group)
 # AI Coverage: Group-scoped content exercises retrieval within group boundaries
-t3a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003:
-  uuid: t3a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003
+73a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003:
+  uuid: 73a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003
   title: "Notes from our knife-sharpening evening"
   type: topic
   langcode: en
@@ -83,8 +83,8 @@ t3a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003:
   field_content_visibility: public
 
 # Topic 4: Idea: a tool shelf (Dialog, community, the main group)
-t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004:
-  uuid: t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
+74a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004:
+  uuid: 74a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
   title: "Idea: a shared tool shelf at the hall"
   type: topic
   langcode: en
@@ -112,8 +112,8 @@ t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004:
 
 # Topic 5: What grew in the shared bed (Research, community, Garden Swap and Share)
 # AI Coverage: Research topic type
-t5a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005:
-  uuid: t5a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005
+75a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005:
+  uuid: 75a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005
   title: "What grew well in our shared bed: a simple record"
   type: topic
   langcode: en
@@ -142,8 +142,8 @@ t5a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005:
 
 # Topic 6: Benches on the path (Question, community, Creek Path Walkers)
 # AI Coverage: Question topic type
-t6a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006:
-  uuid: t6a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006
+76a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006:
+  uuid: 76a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006
   title: "Where are the good spots to rest on the creek path?"
   type: topic
   langcode: en
@@ -166,8 +166,8 @@ t6a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006:
   field_content_visibility: community
 
 # Topic 7: Starting a vegetable patch (Blog, community, Garden Swap and Share)
-t7a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007:
-  uuid: t7a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007
+77a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007:
+  uuid: 77a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007
   title: "Starting a vegetable patch: notes for beginners"
   type: topic
   langcode: en
@@ -191,8 +191,8 @@ t7a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007:
   field_content_visibility: community
 
 # Topic 8: Fix-It Table so far (News, community, Fix-It Table)
-t8a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008:
-  uuid: t8a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008
+78a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008:
+  uuid: 78a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008
   title: "The Fix-It Table: what we've learned from our first sessions"
   type: topic
   langcode: en
@@ -215,8 +215,8 @@ t8a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008:
 
 # Topic 9: Fund plans (Dialog, group, Evening Hosts - members-only)
 # AI Coverage: PERMISSION TEST -- group-only visibility in a members-only group
-t9a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009:
-  uuid: t9a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009
+79a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009:
+  uuid: 79a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009
   title: "Shared fund: costs for the next three evenings"
   type: topic
   langcode: en
@@ -241,8 +241,8 @@ t9a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009:
   field_content_visibility: group
 
 # Topic 10: Neighborhood map (Dialog, public, the main group)
-t10a0b0c0-d0e0-4f0a-b0c0-d0e0f0a00010:
-  uuid: t10a0b0c0-d0e0-4f0a-b0c0-d0e0f0a00010
+7100b0c0-d0e0-4f0a-b0c0-d0e0f0a00010:
+  uuid: 7100b0c0-d0e0-4f0a-b0c0-d0e0f0a00010
   title: "Help us make a map of the neighborhood"
   type: topic
   langcode: en
