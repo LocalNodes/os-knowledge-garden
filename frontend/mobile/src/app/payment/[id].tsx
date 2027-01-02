@@ -192,6 +192,13 @@ function Step({
     return (
       <>
         {problem}
+        {check ? (
+          <Notice>
+            {yourStep === 'send'
+              ? "If you just sent this, the site may have it already. We couldn't check."
+              : "If you just approved this, the site may have it already. We couldn't check."}
+          </Notice>
+        ) : null}
         <Button label="Check again" kind="quiet" onPress={again} />
       </>
     );

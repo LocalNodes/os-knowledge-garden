@@ -224,13 +224,14 @@ export function approveProblem({ kind, reason }: ApiError, so: string): string {
       return 'This payment was sent already.';
     case 'cancelled':
       return 'This payment was cancelled.';
+    case 'not-in-app':
+      return "This community doesn't take approvals from the app yet. Approve it on the website.";
     case 'on-page':
       return 'This one can only be approved on the website.';
     case 'busy':
       return `The site is busy, so ${so}. Wait a minute and try again.`;
   }
-  // A site that shows payments but has no such call.
-  if (kind === 'not-found') return "This community doesn't take approvals from the app yet. Approve it on the website.";
+  if (kind === 'not-found') return `The site can't find this payment any more, so ${so}.`;
   if (kind === 'offline') return `You're offline, so ${so}. Try again once you're back.`;
   return `That didn't work, so ${so}. Try again.`;
 }

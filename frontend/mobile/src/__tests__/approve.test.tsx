@@ -339,6 +339,12 @@ test('leaving before the answer, the payment says that it may be on its way', as
   await act(async () => router.back());
   expect(await screen.findByText(/If you just approved it, give it a moment/)).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: GO })).toBeNull();
+  const known = api.payment;
+  api.payment = jest.fn().mockRejectedValue(new ApiError('offline'));
+  await act(async () => router.push({ pathname: '/group/[id]', params: { id: payment.group.id } }));
+  await act(async () => router.back());
+  expect(await screen.findByText(/If you just approved this, the site may have it already/)).toBeOnTheScreen();
+  api.payment = known;
   // The page asks again by itself once the site has answered.
   await act(async () => answer());
   expect(await screen.findByRole('button', { name: /^Send\. Opens/ })).toBeOnTheScreen();
@@ -442,6 +448,28 @@ test('what the app says to the site is asked about until it is really sent', asy
   expect(sent).toEqual(['token', 'approval', 'token', 'approval']);
 });
 
+test('swiping back ends an approval before the page is gone', async () => {
+  let look = () => {};
+  const user = await form();
+  const known = payment;
+  mockWallet.answers.eth_signTypedData_v4 = () => {
+    api.payment = jest.fn(async () => {
+      await new Promise<void>((done) => void (look = done));
+      return known;
+    });
+    return SIGNED;
+  };
+  await user.press(screen.getByRole('button', { name: APPROVE }));
+  await loads();
+  await waitFor(() => expect(asked('eth_signTypedData_v4')).toHaveLength(1));
+  await waitFor(() => expect(api.payment).toHaveBeenCalled());
+  await fireEvent(screen.getByText(payment.account!), 'willDisappear');
+  await act(async () => look());
+  // The finger let the page come back.
+  expect(await screen.findByText(/You left this page, so you haven't approved it/)).toBeOnTheScreen();
+  expect(api.approve).not.toHaveBeenCalled();
+});
+
 test('a payment page opened while an approval is answered asks again', async () => {
   const settle = noteApproval(api, payment);
   const before = payment;
@@ -478,7 +506,7 @@ test('leaving and coming back does not bring an approval to life again', async (
   await act(async () => sign());
   await act(async () => jest.advanceTimersByTimeAsync(100));
   expect(api.approve).not.toHaveBeenCalled();
-  expect(screen.getByText(/You left this page, so it isn't approved/)).toBeOnTheScreen();
+  expect(screen.getByText(/You left this page, so you haven't approved it/)).toBeOnTheScreen();
 });
 
 test('an approval does not settle a trip to the site from before or since', async () => {

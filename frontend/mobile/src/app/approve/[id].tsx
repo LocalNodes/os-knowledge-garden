@@ -161,6 +161,11 @@ function Receipt({ signed, taken }: Outcome) {
   );
 }
 
+/** What the phone says when a page starts to come or go, which the general type leaves out. */
+interface Slides {
+  addListener(event: 'transitionStart', heard: (event: { data: { closing: boolean } }) => void): () => void;
+}
+
 function Form({
   paper: { payment, notice },
   trip,
@@ -201,8 +206,14 @@ function Form({
       if (attempt.current) attempt.current.left = true;
     };
     const stop = navigation.addListener('blur', leaves);
+    // Swiping back is leaving from its first moment on, while the page only loses its place once it is gone.
+    const slides = navigation as unknown as Slides;
+    const stopSliding = slides.addListener('transitionStart', ({ data }) => {
+      if (data.closing) leaves();
+    });
     return () => {
       stop();
+      stopSliding();
       leaves();
     };
   }, [navigation]);
@@ -219,7 +230,8 @@ function Form({
     attempt.current = mine;
     const here = () => !mine.left && navigation.isFocused();
     // An earlier one may still arrive, so a failure of this one doesn't say that nothing is approved.
-    const so = trip.check === null ? "it isn't approved" : "this try didn't count, though an earlier one may have";
+    const so =
+      trip.check === null ? "you haven't approved it" : "this try didn't count, though an earlier one may have";
     setBusy(true);
     setProblem(null);
     setUnread(false);
@@ -237,7 +249,11 @@ function Form({
           `To approve "${paymentTitle(payment)}"`,
           other.current ? null : (linked ?? undefined),
         );
-        const approval = await inTime(api.approval(payment.id));
+        const approval = await inTime(api.approval(payment.id)).catch((error: unknown) => {
+          // The site has just shown the payment, so what it lacks is this way to approve it.
+          if (toApiError(error).kind === 'not-found') throw new ApiError('conflict', undefined, null, 'not-in-app');
+          throw error;
+        });
         const signed = await signApproval(ask, account, approval, payment, words).catch((error: unknown) => {
           // So that they can sign in to the right one.
           if (error instanceof OtherWallet) {
@@ -254,6 +270,7 @@ function Form({
             throw new ApiError('conflict', 'changed', null, 'changed');
           await send(signed, here);
         };
+        // The site took nothing while signing in was renewed, so this is once more, after the same look at the payment.
         await sendOnce().catch((error: unknown) => {
           if (toApiError(error).reason !== 'renewed') throw error;
           return sendOnce();
@@ -266,9 +283,9 @@ function Form({
       const refused = toApiError(error);
       if (refused.kind === 'signed-out') return await signOut();
       // Whatever changed shows at once.
-      if (refused.kind === 'conflict') refresh();
+      if (refused.kind === 'conflict' || refused.kind === 'not-found') refresh();
       if (refused.reason === 'changed') return onChanged(true);
-      setOnPage(['public-notice', 'on-page', 'refused'].includes(refused.reason ?? '') || refused.kind === 'not-found');
+      setOnPage(['public-notice', 'on-page', 'refused', 'not-in-app'].includes(refused.reason ?? ''));
       if (refused.reason === 'public-notice') setUnread(true);
       else setProblem(approveProblem(refused, so));
     } finally {
