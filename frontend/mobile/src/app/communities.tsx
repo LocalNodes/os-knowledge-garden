@@ -49,6 +49,8 @@ export default function Communities() {
     try {
       if (site === SAMPLE_SITE) await signIn(site, null);
       else if (!(await visit(site))) router.navigate('/sign-in');
+      // Under a second list, opened from a link, another community's sign-in page may still be waiting.
+      else router.dismissTo('/');
     } catch (thrown) {
       if (!(thrown instanceof Superseded)) setProblem({ at, text: openProblem(thrown, site) });
     } finally {

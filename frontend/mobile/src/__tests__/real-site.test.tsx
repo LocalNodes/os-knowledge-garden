@@ -128,7 +128,7 @@ async function signIn() {
   // The list of communities isn't reachable here, so the address is asked for at once.
   await user.type(await screen.findByLabelText('Community address'), NAME);
   await user.press(screen.getByRole('button', { name: 'Open' }));
-  await user.press(await screen.findByRole('button', { name: 'Sign in' }));
+  await user.press(await button('Sign in'));
   return user;
 }
 

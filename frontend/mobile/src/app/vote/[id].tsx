@@ -15,6 +15,8 @@ import { Destination, useSeen } from '@/ui/travel';
 import { useTrip } from '@/ui/trip';
 import { useLoad } from '@/use-load';
 
+export { Broken as ErrorBoundary } from '@/ui/broken';
+
 export default function VoteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();

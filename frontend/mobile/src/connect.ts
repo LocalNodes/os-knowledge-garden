@@ -239,6 +239,7 @@ export async function visit(site: string, take: Take): Promise<boolean> {
   if (!visitors) await checkSite(send, site);
   if (attempt !== newest) throw new Superseded();
   await keepSite(site);
+  if (attempt !== newest) throw new Superseded();
   if (visitors) await settle(attempt, { kind: 'visit', site }, take);
   return visitors;
 }

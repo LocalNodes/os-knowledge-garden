@@ -22,6 +22,8 @@ const paymentMark = ({ state, youApproved, yourStep }: Payment) => `${state} ${y
 
 const WHAT = { payment: 'Payment', change: 'Change', other: 'Request' } as const;
 
+export { Broken as ErrorBoundary } from '@/ui/broken';
+
 export default function PaymentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();

@@ -4,6 +4,8 @@ import type { ComponentProps } from 'react';
 import { Icon } from '@/ui/icon';
 import { color, font, stage } from '@/ui/theme';
 
+export { Broken as ErrorBoundary } from '@/ui/broken';
+
 export default function TabLayout() {
   return (
     <Tabs

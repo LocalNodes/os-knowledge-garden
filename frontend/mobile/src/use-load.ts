@@ -53,6 +53,8 @@ export function useLoad<T>(load: () => Promise<T>): Loaded<T> {
     try {
       const value = await inTime(load());
       if (mine !== newest.current) return;
+      // Nothing at all is no answer, and waiting for one would never end.
+      if (value === undefined || value === null) throw new ApiError('unknown');
       setData(value);
       setError(null);
       setAnswer('fresh');

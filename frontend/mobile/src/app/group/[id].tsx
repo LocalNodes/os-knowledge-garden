@@ -23,6 +23,8 @@ import { Destination, useSeen } from '@/ui/travel';
 import { toApiError, useLoad } from '@/use-load';
 import { usePages } from '@/use-pages';
 
+export { Broken as ErrorBoundary } from '@/ui/broken';
+
 export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();
@@ -190,7 +192,7 @@ export default function GroupScreen() {
               </Link>
             ) : null}
           </View>
-          {data.group.membership === 'member' && data.group.canLeave ? (
+          {!visiting && data.group.membership === 'member' && data.group.canLeave ? (
             <View style={{ marginTop: space.md, gap: space.sm }}>
               {problem ? <Notice tone="danger">{problem}</Notice> : null}
               {leaving ? (

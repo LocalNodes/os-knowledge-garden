@@ -27,6 +27,8 @@ import { Destination, useSeen } from '@/ui/travel';
 import { toApiError, useLoad } from '@/use-load';
 import { formatWhen, startDay } from '@/when';
 
+export { Broken as ErrorBoundary } from '@/ui/broken';
+
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();
@@ -194,7 +196,8 @@ function SignUp({
   onCancel: () => void;
 }) {
   const { state } = event.signup;
-  if (visiting && (state === 'open' || state === 'sign-in')) return <SignInButton label="Sign in to take part" />;
+  if (visiting && (state === 'open' || state === 'going' || state === 'sign-in'))
+    return <SignInButton label="Sign in to take part" />;
   const action = signupAction(event);
   if (action === 'sign-up') return <Button label="Sign up" busy={busy} onPress={onSignUp} />;
   switch (event.signup.state) {

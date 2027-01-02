@@ -460,6 +460,8 @@ describe('a question about joining', () => {
   beforeEach(() => {
     answers['POST /api/app/v1/sign-in'] = [409, { error: 'refused', reason: 'new', ticket: 'the-ticket' }];
     answers['GET https://orchard.example/api/app/v1/community'] = [200, { visitors: true }];
+    for (const path of ['find/events', 'feed'])
+      answers[`GET https://orchard.example/api/app/v1/${path}`] = [200, { items: [], next: null }];
   });
   const joined = () => calls.filter(({ path }) => path.endsWith('/join'));
 
@@ -476,6 +478,7 @@ describe('a question about joining', () => {
     await user.type(field, 'orchard.example');
     await user.press(screen.getByRole('button', { name: 'Open' }));
     await waitFor(() => expect(JSON.parse(kept.get('localnodes.session')!).kind).toBe('visit'));
+    expect(await screen.findByText('Latest')).toBeOnTheScreen();
     await act(async () => router.navigate('/sign-in'));
     expect(await screen.findByText('Sign in to orchard.example')).toBeOnTheScreen();
     expect(screen.queryByText('Join Garden?')).toBeNull();

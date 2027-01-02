@@ -197,7 +197,7 @@ export function castProblem({ kind, reason }: ApiError): string {
     case 'refused':
       return 'The site did not take your vote. Try again.';
   }
-  if (kind === 'offline') return "You're offline, so nothing was sent. Try again once you're back.";
+  if (kind === 'offline') return "You're offline, so your vote wasn't submitted. Try again once you're back.";
   return "That didn't work, so your vote was not taken. Try again.";
 }
 

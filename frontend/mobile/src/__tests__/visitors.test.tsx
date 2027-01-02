@@ -201,6 +201,24 @@ test('whatever a site says, a visitor gets no way to act', async () => {
   expect(screen.queryByLabelText('Add a comment')).toBeNull();
 });
 
+test('a community whose answers make no sense can be left, also after a restart', async () => {
+  kept.set(SESSION, JSON.stringify({ kind: 'visit', site: SITE }));
+  const answerNow = jest.mocked(phone.send).getMockImplementation()!;
+  jest.mocked(phone.send).mockImplementation(async (url, init) => {
+    const answer = await answerNow(url, init);
+    return url.includes('/find/events')
+      ? { ...answer, json: async () => ({ items: [{ id: 3 }], next: null }) }
+      : answer;
+  });
+  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const user = await open();
+  expect(await screen.findByText("This page didn't work")).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: 'Choose another community' }));
+  expect(await screen.findByText('Choose a community')).toBeOnTheScreen();
+  expect(kept.has(SESSION)).toBe(false);
+  quiet.mockRestore();
+});
+
 test('a late answer of one community never takes the place of another', async () => {
   const user = await open();
   const answerNow = jest.mocked(phone.send).getMockImplementation()!;

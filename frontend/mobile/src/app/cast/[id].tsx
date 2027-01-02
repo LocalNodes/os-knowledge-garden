@@ -148,7 +148,7 @@ function Form({
     } catch (error) {
       if (error instanceof WalletClosed) setProblem("You closed the wallet, so your vote wasn't submitted.");
       else if (error instanceof WalletRefused) setProblem(refusedText(error, "your vote wasn't submitted"));
-      else if (error instanceof WalletBusy) setProblem('Your last vote is still being sent. Wait a moment.');
+      else if (error instanceof WalletBusy) setProblem('Your wallet is still busy. Wait a moment and try again.');
       else if (error instanceof WalletUnreachable)
         setProblem("Your wallet didn't load, so your vote wasn't submitted. Check your connection and try again.");
       else if (error instanceof OtherWallet)
