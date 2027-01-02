@@ -247,20 +247,17 @@ h2 {
 }
 
 /* A vote's ring. The marks on a big one say the same as the colors, and so do the words beside every ring. */
-.seat-against circle {
-  fill: var(--ln-color-highlight);
-}
-
-.ring:not(.ring-big) .seat-against circle {
-  stroke: var(--ln-color-text);
-  stroke-width: 4.4;
+.seat-against rect {
+  fill: var(--ln-color-danger);
+  stroke: var(--ln-color-surface);
+  stroke-width: 2.2;
 }
 
 .seat-abstain circle {
   fill: var(--ln-color-border-control);
 }
 
-.ring .seat-yours circle {
+.ring .seat-yours :is(circle, rect) {
   stroke: var(--own);
   stroke-width: 4.4;
 }
@@ -273,6 +270,10 @@ h2 {
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.seat-against path {
+  stroke: var(--ln-color-surface);
 }
 
 .seat-abstain path {
@@ -774,7 +775,7 @@ summary:hover {
 }
 
 .tally-against {
-  --choice: var(--ln-color-highlight);
+  --choice: var(--ln-color-danger);
 }
 
 .tally-abstain {
@@ -967,18 +968,21 @@ summary:hover {
 /* Motion: only position, size and opacity, and only for people who don't mind it. */
 
 @media (prefers-reduced-motion: no-preference) {
-  .ring-big .ring-line,
+  /* As the ring opens, its circles spiral out one after another while the line is drawn around. */
+  .ring-big .ring-line {
+    animation: draw calc(var(--ln-motion-arrive) + 260ms) linear backwards;
+  }
+
   .ring-big .ring-middle {
     transform-origin: 100px 100px;
     animation: open var(--ln-motion-arrive) var(--ln-motion-settle) backwards;
   }
 
   .ring-big .seat {
-    animation: gather var(--ln-motion-arrive) var(--ln-motion-settle) backwards;
+    animation: gather var(--ln-motion-arrive) var(--ln-motion-settle) var(--wait) backwards;
   }
 
-  .ring-big .seat-you,
-  .ring-big .seat-yours {
+  .ring-big .seat-you {
     animation: take-place var(--ln-motion-arrive) var(--ln-motion-settle) backwards;
   }
 
@@ -1005,17 +1009,32 @@ summary:hover {
     }
   }
 
+  @keyframes draw {
+    from {
+      stroke-dasharray: 0 1;
+    }
+    to {
+      stroke-dasharray: 1 0;
+    }
+  }
+
   @keyframes gather {
     from {
       opacity: 0;
-      transform: translate(var(--x), var(--y));
+      transform: translate(var(--x), var(--y)) rotate(-60deg) scale(0.2) translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+    }
+    25% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(var(--x), var(--y)) rotate(0deg) scale(1) translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
     }
   }
 
   @keyframes take-place {
     from {
       opacity: 0;
-      transform: translate(var(--x), var(--y)) scale(3);
+      transform: translate(calc(0.7 * var(--x)), calc(0.7 * var(--y))) scale(3);
     }
   }
 

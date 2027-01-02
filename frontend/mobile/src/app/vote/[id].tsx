@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
-import { voteSeats, votesCast, type Choice, type VoteResults } from '@/api';
+import { voteLabel, voteSeats, votesCast, type Choice, type VoteResults } from '@/api';
 import { byline, choiceLabel, loadProblem, turnout, voted, voteStanding, votingTime } from '@/messages';
 import { useCommunityApi } from '@/session';
 import { Ballot, laterThan, Missing, voteMark } from '@/ui/ballot';
@@ -54,6 +54,7 @@ export default function VoteScreen() {
             onStage
             size={wide ? 300 : 184}
             seats={voteSeats({ results: vote.results, yourVote: yours })}
+            label={voteLabel(vote)}
           />
           <Where what={vote.kind === 'payment' ? 'Payment' : 'Decision'} group={vote.group} onStage />
           <Type tone="display" style={[styles.centred, { color: stage.text }]}>

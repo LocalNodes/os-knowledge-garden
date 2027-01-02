@@ -1,4 +1,4 @@
-import { approvalSeats, type Approver, type Payment } from '@shared'
+import { approvalLabel, approvalSeats, type Approver, type Payment } from '@shared'
 import { load } from '@/lib/community'
 import { ago } from '@/lib/when'
 import { approvals, byline, payee, paymentKind, paymentStanding, paymentTitle, price } from '@/lib/words'
@@ -20,7 +20,7 @@ export default async function PaymentPage({ params }: PageProps<'/payments/[id]'
         <>
           <title>{paymentTitle(payment)}</title>
           {/* On a payment that may not have gone out, a check mark would read as done. */}
-          <Ring big seats={approvalSeats(payment)} plain={state === 'unconfirmed' || state === 'failed' || state === 'cancelled'} />
+          <Ring big seats={approvalSeats(payment)} label={approvalLabel(payment)} plain={state === 'unconfirmed' || state === 'failed' || state === 'cancelled'} />
           <h1>{paymentTitle(payment)}</h1>
           <InGroupLine what={paymentKind[kind]} group={payment.group} />
           {payment.author && <p>{byline(payment.author, payment.createdAt)}</p>}

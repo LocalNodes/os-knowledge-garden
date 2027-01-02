@@ -24,6 +24,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   eventSeats,
   memberSeats,
+  approvalLabel,
+  voteLabel,
   voteSeats,
   type EventSummary,
   type GroupSummary,
@@ -224,7 +226,8 @@ export function VoteRow({ vote, ...props }: Omit<PressableProps, 'children'> & {
       {...props}
       item={vote}
       title={vote.title}
-      seats={voteSeats({ results: vote.results, yourVote: missing ? null : vote.yourVote })}>
+      seats={voteSeats({ results: vote.results, yourVote: missing ? null : vote.yourVote })}
+      label={voteLabel(vote)}>
       {vote.payment ? <Type tone="small">Pays {price(vote.payment)}</Type> : null}
       <Type tone="small" style={vote.needsVote && { fontFamily: font.strong, color: color.link }}>
         {voteStanding(vote, missing)}
@@ -235,7 +238,12 @@ export function VoteRow({ vote, ...props }: Omit<PressableProps, 'children'> & {
 
 export function PaymentRow({ payment, ...props }: Omit<PressableProps, 'children'> & { payment: PaymentSummary }) {
   return (
-    <Row {...props} item={payment} title={paymentTitle(payment)} seats={paymentSeats(payment)}>
+    <Row
+      {...props}
+      item={payment}
+      title={paymentTitle(payment)}
+      seats={paymentSeats(payment)}
+      label={approvalLabel(payment)}>
       {payment.amount ? (
         <Type tone="small">
           {paymentVerb(payment)} {price(payment)}

@@ -3,6 +3,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 const drawn = {
   check: <Path d="M5 12.5 9.5 17 19 7.5" />,
+  cross: <Path d="m7 7 10 10M17 7 7 17" />,
   home: <Path d="M4 11.5 12 4.500l8 7V20h-5.500v-5.500h-5V20H4z" />,
   search: (
     <>

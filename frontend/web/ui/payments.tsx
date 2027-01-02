@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { approvalSeats, type PaymentSummary } from '@shared'
+import { approvalLabel, approvalSeats, type PaymentSummary } from '@shared'
 import { paymentStanding, paymentTitle } from '@/lib/words'
 import { Ring } from './ring'
 
@@ -9,7 +9,7 @@ export function PaymentRows({ payments, inGroup = false }: { payments: PaymentSu
       {payments.map((payment) => (
         <li key={payment.id}>
           <Link href={`/payments/${payment.id}`}>
-            <Ring seats={approvalSeats(payment)} />
+            <Ring seats={approvalSeats(payment)} label={approvalLabel(payment)} />
             <span className="row-words">
               <strong>{paymentTitle(payment)}</strong>
               {!inGroup && <span>{payment.group.title}</span>}

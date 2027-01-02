@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
-import { seatAt, type Seat, type VoteSeat } from '@/api';
+import { seatAt, type RingLabel, type Seat, type VoteSeat } from '@/api';
 
 import { Icon } from './icon';
 import { native, settling, useAnimatedValue, useMotion } from './motion';
@@ -11,24 +11,41 @@ interface Props {
   seats: (Seat | VoteSeat)[];
   size: number;
   /** What the people gather around, such as a day and month. */
-  label?: { day: string; month: string };
+  label?: RingLabel;
   /** On the deep teal field instead of white. */
   onStage?: boolean;
-  /** Opens from the middle when it first shows. For the one big ring on a screen. */
-  opens?: boolean;
+  /** Opens from the middle when it first shows, or as this value goes from 0 to 1. For the one big ring on a screen. */
+  opens?: boolean | Animated.Value;
   /** Leaves out the person's own circle while it is on its way. */
   arriving?: boolean;
 }
 
+/** How long after the one before it each circle sets out, and the longest any of them waits. */
+const NEXT = 22;
+const LAST = 260;
+/** From the first circle setting out to the last one in place. */
+const OPENS = duration.arrive + LAST;
+/** How far around the middle a circle goes on its way out, in radians. */
+const TURN = Math.PI / 3;
+/** Native motion takes no easing for a part of the way, so the way is drawn as points along it. */
+const STEPS = Array.from({ length: 13 }, (_, i) => i / 12);
+
+/** Opens a ring, from 0 to 1. Linear, because each circle eases by itself. */
+export const opening = (value: Animated.Value) =>
+  Animated.timing(value, { toValue: 1, duration: OPENS, easing: Easing.linear, useNativeDriver: native });
+
 /** People gathered around one thing: the LocalNodes mark, drawn from real numbers. */
 export function Ring({ seats, size, label, onStage = false, opens = false, arriving = false }: Props) {
   const motion = useMotion();
-  const opened = useAnimatedValue(opens && motion ? 0 : 1);
+  const [alone] = useState(() => opens === true && motion);
+  const own = useAnimatedValue(alone ? 0 : 1);
   useEffect(() => {
-    const run = Animated.timing(opened, { toValue: 1, duration: duration.arrive, easing: settling, useNativeDriver: native });
+    if (!alone) return;
+    const run = opening(own);
     run.start();
     return () => run.stop();
-  }, [opened]);
+  }, [alone, own]);
+  const opened = typeof opens === 'object' ? opens : alone ? own : null;
 
   const small = size < 100;
   const person = onStage ? stage.person : color.primary;
@@ -38,34 +55,47 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
   const seat = size * (seats.length > 16 ? 0.07 : 0.13);
   const middle = size * (label ? (small ? 0.54 : 0.46) : 0.24);
   const track = size * 0.78 + line;
+  const at = { left: (size - track) / 2, top: (size - track) / 2 };
+  const drawn = { across: track, line, color: onStage ? stage.line : color['tint-line'] };
+  const landed = useAnimatedValue(1);
+  const waited = useRef(arriving);
+  useEffect(() => {
+    const lands = waited.current && !arriving;
+    waited.current = arriving;
+    if (!lands || !motion) return;
+    landed.setValue(0);
+    const run = Animated.timing(landed, { toValue: 1, duration: OPENS, easing: settling, useNativeDriver: native });
+    run.start();
+    return () => run.stop();
+  }, [arriving, motion, landed]);
 
   return (
     <View
       aria-hidden
       importantForAccessibility="no-hide-descendants"
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Animated.View
-        style={[
-          styles.free,
-          round(track),
-          {
-            left: (size - track) / 2,
-            top: (size - track) / 2,
-            borderWidth: line,
-            borderColor: onStage ? stage.line : color['tint-line'],
-            opacity: opened,
-            transform: [{ scale: opened.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
-          },
-        ]}
-      />
+      <View style={[styles.free, at]}>
+        {opened ? <Drawn {...drawn} way={opened} /> : <View style={outline(drawn)} />}
+      </View>
+      {small ? null : (
+        // Once the person's circle is in its place, a light goes around.
+        <Animated.View
+          style={[
+            styles.free,
+            at,
+            { opacity: landed.interpolate({ inputRange: [0, 0.01, 0.7, 1], outputRange: [0, 1, 1, 0] }) },
+          ]}>
+          <Drawn {...drawn} color={standout} way={landed} />
+        </Animated.View>
+      )}
       {seats.map((kind, index) => {
         const own = kind.startsWith('you');
         const vote = kind.replace('your-', '');
         const open = kind === 'open';
-        const edge = own || open || (vote === 'against' && !onStage);
+        const against = vote === 'against';
+        const edge = own || open || against;
         const across = own ? seat * (small ? 1.25 : 1.4) : seat;
         const { x, y } = seatAt(index, seats.length, size);
-        const from = (at: number) => opened.interpolate({ inputRange: [0, 1], outputRange: [(size / 2 - at) * 0.7, 0] });
         return (
           <Animated.View
             key={index}
@@ -73,6 +103,7 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
               styles.free,
               styles.centred,
               round(across),
+              against && { borderRadius: across / 6 },
               {
                 left: x - across / 2,
                 top: y - across / 2,
@@ -81,18 +112,17 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
                     ? standout
                     : open
                       ? field
-                      : vote === 'against' || vote === 'abstain'
-                        ? voteColor[vote]
+                      : against || vote === 'abstain'
+                        ? voteColor[vote as 'against' | 'abstain']
                         : person,
-                borderWidth: edge ? Math.max(line, 1.5) : 0,
-                // Amber on white needs an edge to be seen.
-                borderColor: kind === 'you' ? field : own ? standout : open ? person : color.text,
-                opacity: own && arriving ? 0 : opened,
-                transform: [{ translateX: from(x) }, { translateY: from(y) }],
+                borderWidth: edge ? Math.max(against && !own ? line / 2 : line, 1.5) : 0,
+                borderColor: kind === 'you' ? field : own ? standout : open ? person : color.surface,
+                opacity: own && arriving ? 0 : 1,
               },
+              opened && outward(opened, index, x - size / 2, y - size / 2, own && arriving),
             ]}>
-            {small ? null : vote === 'against' ? (
-              <View style={{ width: across * 0.45, height: across * 0.13, backgroundColor: stage.bg }} />
+            {small ? null : against ? (
+              <Icon name="cross" size={across * 0.7} color={stage.text} />
             ) : vote === 'abstain' ? (
               <View style={[round(across * 0.3), { backgroundColor: stage.bg }]} />
             ) : own ? (
@@ -104,11 +134,24 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
       <View style={[styles.centred, round(middle), { backgroundColor: color.highlight }]}>
         {label ? (
           <>
-            <Text allowFontScaling={false} style={[styles.label, { fontSize: size * (small ? 0.27 : 0.2), lineHeight: size * (small ? 0.33 : 0.23) }]}>
+            <Text
+              allowFontScaling={false}
+              style={[
+                styles.label,
+                {
+                  fontSize: size * (small ? 0.27 : 0.2) * (label.day.length > 2 ? 0.72 : 1),
+                  lineHeight: size * (small ? 0.33 : 0.23),
+                },
+              ]}>
               {label.day}
             </Text>
             {small ? null : (
-              <Text allowFontScaling={false} style={[styles.label, { fontSize: size * 0.075, lineHeight: size * 0.1 }]}>
+              <Text
+                allowFontScaling={false}
+                style={[
+                  styles.label,
+                  { fontSize: size * (label.month.length > 9 ? 0.055 : 0.065), lineHeight: size * 0.1 },
+                ]}>
                 {label.month}
               </Text>
             )}
@@ -119,8 +162,73 @@ export function Ring({ seats, size, label, onStage = false, opens = false, arriv
   );
 }
 
+/** A circle's way from the middle to its place, a little around it, each setting out just after the one before. */
+function outward(opened: Animated.Value, index: number, x: number, y: number, hidden: boolean) {
+  const starts = Math.min(index * NEXT, LAST) / OPENS;
+  const takes = duration.arrive / OPENS;
+  const inputRange = STEPS.map((step) => starts + step * takes);
+  const along = (at: (left: number) => number) =>
+    opened.interpolate({ inputRange, outputRange: STEPS.map((step) => at(1 - settling(step))), extrapolate: 'clamp' });
+  // `left` is what is still to go. Turned and shortened by that, and taken from where it ends up.
+  const turned = (left: number) => {
+    const reach = 1 - 0.8 * left;
+    const [cos, sin] = [Math.cos(-TURN * left) * reach, Math.sin(-TURN * left) * reach];
+    return { x: x * cos - y * sin - x, y: x * sin + y * cos - y };
+  };
+  return {
+    opacity: hidden
+      ? 0
+      : opened.interpolate({
+          inputRange: [starts, starts + takes / 4],
+          outputRange: [0, 1],
+          extrapolate: 'clamp',
+        }),
+    transform: [{ translateX: along((left) => turned(left).x) }, { translateY: along((left) => turned(left).y) }],
+  };
+}
+
+interface Line {
+  across: number;
+  line: number;
+  color: string;
+}
+const outline = ({ across, line, color: borderColor }: Line) => ({ ...round(across), borderWidth: line, borderColor });
+
+/** A circle that is drawn around from the top: two halves that each turn into view, so it needs no more than rotation. */
+function Drawn({ way, ...line }: Line & { way: Animated.Value }) {
+  const { across } = line;
+  const half = { width: across / 2, height: across, overflow: 'hidden' } as const;
+  return (
+    <View style={{ width: across, height: across }}>
+      {[0, 1].map((side) => (
+        <View key={side} style={[styles.free, half, { left: side ? 0 : across / 2 }]}>
+          <Animated.View
+            style={{
+              width: across,
+              height: across,
+              marginLeft: side ? 0 : -across / 2,
+              transform: [
+                {
+                  rotate: way.interpolate({
+                    inputRange: [side / 2, (side + 1) / 2],
+                    outputRange: ['0deg', '180deg'],
+                    extrapolate: 'clamp',
+                  }),
+                },
+              ],
+            }}>
+            <View style={[styles.free, half, { left: side ? across / 2 : 0 }]}>
+              <View style={[outline(line), { marginLeft: side ? -across / 2 : 0 }]} />
+            </View>
+          </Animated.View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** Beside the marks on a big ring and the words next to every ring, never the only sign of a choice. */
-export const voteColor = { for: color.primary, against: color.highlight, abstain: color['border-control'] } as const;
+export const voteColor = { for: color.primary, against: color.danger, abstain: color['border-control'] } as const;
 
 function round(across: number) {
   return { width: across, height: across, borderRadius: across / 2 };
