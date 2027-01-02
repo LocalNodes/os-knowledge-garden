@@ -19,7 +19,7 @@ export function parseSiteAddress(typed: string): string | null {
 }
 
 /**
- * Whether LocalNodes runs this community's site. Only such a site may have the app's wallet sign: the app can't check for
- * itself which vote a site asks a signature for, and a dishonest one could pass off another community's.
+ * Whether LocalNodes runs this community's site. Only such a site may hold the app's wallet: its page is around the wallet
+ * and could ask it for something else than the app says, and the app can't check which vote a site asks a signature for.
  */
 export const isOurs = (site: string | null) => site !== null && /^[a-z0-9-]+\.localnodes\.xyz$/.test(site);

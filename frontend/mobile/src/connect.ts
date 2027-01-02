@@ -14,7 +14,7 @@ import {
   type Tokens,
 } from '@/oauth';
 import { openSheet, randomness, send } from '@/phone';
-import { parseSiteAddress, SAMPLE_SITE } from '@/site-address';
+import { isOurs, parseSiteAddress, SAMPLE_SITE } from '@/site-address';
 import { storage } from '@/storage';
 import { join, signInWithWallet, takesWallet, type NewHere } from '@/wallet/sign-in';
 import type { Wallet } from '@/wallet/wallet';
@@ -147,7 +147,7 @@ function settle(attempt: number, saved: SavedSession, take: Take, tokens?: Token
 export type LendWallet = (work: (wallet: Wallet) => Promise<void>) => Promise<void>;
 
 /**
- * Signs in with the wallet in the app where the community takes that, and otherwise, or without `lend`, on the site's own
+ * Signs in with the wallet in the app where LocalNodes runs the community and it takes that, and otherwise, or without `lend`, on the site's own
  * page. False when the person closed that page before the end.
  */
 export async function signInTo(site: string, lend: LendWallet | null, take: Take): Promise<boolean> {
@@ -160,7 +160,7 @@ export async function signInTo(site: string, lend: LendWallet | null, take: Take
   }
   // The browser build is a preview and can't keep a real sign-in safe.
   if (Platform.OS === 'web') throw new NoAppSignIn(site);
-  const community = lend && (await takesWallet(send, site));
+  const community = lend && isOurs(site) && (await takesWallet(send, site));
   if (lend && community) {
     const started = start(site, randomness);
     try {

@@ -22,6 +22,11 @@ jest.mock('expo-secure-store', () => {
     deleteItemAsync: jest.fn(async (key: string) => void kept.delete(key)),
   };
 });
+const mockOurs = { sites: [] as string[] };
+jest.mock('@/site-address', () => ({
+  ...jest.requireActual('@/site-address'),
+  isOurs: (site: string) => mockOurs.sites.includes(site),
+}));
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
 jest.mock('@/phone', () => {
   let made = 0;
@@ -47,7 +52,14 @@ jest.mock('react-native-webview', () => {
   const { useEffect, useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
   return {
     WebView: (props: PageProps) => {
-      useEffect(() => () => void (mockWallet.props = null), []);
+      const script = props.injectedJavaScript;
+      useEffect(
+        () => () => {
+          // Another page may have taken its place already.
+          if (mockWallet.props?.injectedJavaScript === script) mockWallet.props = null;
+        },
+        [script],
+      );
       mockWallet.props = props;
       useImperativeHandle(props.ref, () => ({
         injectJavaScript: (script: string) => {
@@ -106,6 +118,7 @@ let calls: { path: string; body: string }[];
 let answers: Record<string, [number, unknown]>;
 beforeEach(() => {
   kept.clear();
+  mockOurs.sites = [SITE, 'orchard.example'];
   calls = [];
   Object.assign(mockWallet, { props: null, told: [], account: `0x${'7'.repeat(40)}`, signs: true, tells: true });
   let made = 0;
@@ -383,17 +396,46 @@ describe('only the newest sign-in counts', () => {
   });
 });
 
-test('a wallet that is open for one community is not used for another', async () => {
+test('a wallet left open for one community is gone before another is opened', async () => {
+  mockWallet.signs = false;
   const user = await signIn();
   await loads();
-  await screen.findByText('Latest');
-  expect(mockWallet.props!.source.uri).toBe(`https://${SITE}/app-wallet`);
-  await act(async () => router.navigate('/you'));
-  await user.press(await screen.findByRole('button', { name: 'Sign out' }));
-  const field = await screen.findByLabelText('Community address');
+  expect(await screen.findByText(/Your wallet didn't approve it/)).toBeOnTheScreen();
+  const first = mockWallet.props!;
+  expect(first.source.uri).toBe(`https://${SITE}/app-wallet`);
+
+  const field = screen.getByLabelText('Community address');
   await user.clear(field);
   await user.type(field, 'orchard.example');
   answers['GET https://orchard.example/api/app/v1/sign-in'] = [200, { wallet: true }];
+  mockWallet.told = [];
   await user.press(screen.getByRole('button', { name: 'Sign in' }));
   await waitFor(() => expect(mockWallet.props?.source.uri).toBe('https://orchard.example/app-wallet'));
+  expect(mockWallet.props!.injectedJavaScript).not.toBe(first.injectedJavaScript);
+  // What the first one still says or reports changes nothing.
+  await act(async () => first.onContentProcessDidTerminate());
+  expect(mockWallet.props).not.toBeNull();
+  expect(mockWallet.told).toEqual([]);
+});
+
+test("a wallet left open goes when someone signs in on a site's own page", async () => {
+  mockWallet.signs = false;
+  const user = await signIn();
+  await loads();
+  await screen.findByText(/Your wallet didn't approve it/);
+  expect(mockWallet.props).not.toBeNull();
+  jest
+    .mocked(phone.openSheet)
+    .mockImplementation(async (url) => `localnodes://sign-in?code=c&state=${new URL(url).searchParams.get('state')}`);
+  await user.press(screen.getByRole('button', { name: /^Sign in on the website/ }));
+  expect(await screen.findByText('Latest')).toBeOnTheScreen();
+  expect(mockWallet.props).toBeNull();
+});
+
+test('only a community that LocalNodes runs may hold the wallet, whatever the site says', async () => {
+  mockOurs.sites = [];
+  await signIn();
+  await waitFor(() => expect(phone.openSheet).toHaveBeenCalledTimes(1));
+  expect(mockWallet.props).toBeNull();
+  expect(calls.some(({ path }) => path === '/api/app/v1/sign-in')).toBe(false);
 });

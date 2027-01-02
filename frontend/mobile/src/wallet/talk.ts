@@ -11,7 +11,8 @@ export const holderOf = (site: string) => `https://${site}/${HOLDER}`;
 
 /**
  * Runs in the empty page, and only there. It opens the wallet in a frame and passes messages both ways: to the app with
- * this visit's key, and to the frame only while WaaP is in it. Nothing else in the page or the frame is listened to.
+ * this visit's key, and to the frame only while WaaP is in it. Nothing else in the page or the frame is listened to, and
+ * nothing before the frame has loaded, so that a page that is still being replaced can't take a request along.
  */
 export const listen = (key: string, site: string) => `(function () {
   var key = ${JSON.stringify(key)}, wallet = ${JSON.stringify(WALLET)};
@@ -23,7 +24,7 @@ export const listen = (key: string, site: string) => `(function () {
   var loads = 0;
   frame.onload = function () { if (++loads > 1) pass({ messageType: 'gone' }); };
   window.addEventListener('message', function (event) {
-    if (event.source !== frame.contentWindow || event.origin !== wallet) return;
+    if (loads !== 1 || event.source !== frame.contentWindow || event.origin !== wallet) return;
     if (event.data && typeof event.data === 'object') pass(event.data);
   });
   window.__localnodes = { key: key, tell: function (message) { frame.contentWindow.postMessage(message, wallet); } };

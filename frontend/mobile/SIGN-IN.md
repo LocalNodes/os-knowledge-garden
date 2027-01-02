@@ -8,7 +8,7 @@ module `localnodes_app_sign_in`, off by default.
 
 The app's half is `src/wallet/sign-in.ts`, and `src/connect.ts` picks the way.
 
-1. `GET /api/app/v1/sign-in` answers `{"wallet": true, "name": "…"}`. Anything else means the browser sheet.
+1. On a site that LocalNodes runs, `GET /api/app/v1/sign-in` answers `{"wallet": true, "name": "…"}`. Anything else means the browser sheet.
 2. The wallet panel opens (`src/wallet/wallet.tsx`). Whoever WaaP still knows is signed out first, then the person signs in.
 3. `POST …/sign-in/start` with the address and a PKCE challenge gives a nonce that works once, for that address and challenge.
 4. **The app writes the text to sign** (EIP-4361), with the address the person typed as its domain. So a dishonest site can't
@@ -31,6 +31,9 @@ WaaP signs a sign-in text only if it names the site that asks, and it takes that
 is what asks: the panel opens its empty page `/app-wallet` (`<meta name="app-wallet">`, no scripts, no session), and the app
 puts WaaP's frame in it, as every website with WaaP does. Opening WaaP's page straight from the app made it refuse every
 sign-in, seen on an iPad on 2027-01-02. Votes go the same way.
+
+That page is around the wallet, so a dishonest one could ask it for something else than the panel says. The app therefore
+opens the wallet only for sites that LocalNodes runs (`isOurs`). Everywhere else people sign in on the site's own page.
 
 ## On the site's own page
 

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { newId } from '@/phone';
 import { useSession } from '@/session';
 import { Button, Type } from '@/ui/components';
+import { isOurs } from '@/site-address';
 import { color, space } from '@/ui/theme';
 import { WalletPage, type Page } from '@/wallet/page';
 import {
@@ -52,11 +53,14 @@ export interface Wallet {
 }
 
 const PERSONS_NO = 4001;
+/** The codes for a request that was wrong in itself. */
+const OUR_MISTAKE = [-32600, -32601, -32602];
 /** What to tell someone after a `WalletRefused`, with what that means for what they were doing. */
-export const refusedText = ({ code }: WalletRefused, so: string) =>
-  code === null || code === PERSONS_NO
-    ? `Your wallet didn't approve it, so ${so}.`
-    : `The wallet wouldn't take the request (error ${code}), so ${so}. That's our mistake, not yours.`;
+export function refusedText({ code }: WalletRefused, so: string): string {
+  if (code === null || code === PERSONS_NO) return `Your wallet didn't approve it, so ${so}.`;
+  const why = `The wallet couldn't do it (error ${code}), so ${so}.`;
+  return OUR_MISTAKE.includes(code) ? `${why} That's our mistake, not yours.` : `${why} Try again.`;
+}
 
 /**
  * Lends the wallet to one piece of work at a time, so that an approval is only ever asked for under its own words.
@@ -117,13 +121,13 @@ export function WalletProvider({ children }: PropsWithChildren) {
   }, []);
 
   // Whatever was open belongs to the person who just left.
-  const { api, account: theirs } = useSession();
+  const { api, site: where, account: theirs } = useSession();
   useEffect(() => {
     if (!api) return;
     // The wallet someone signs in with stays open for what they do next. One left from another attempt doesn't.
-    if (open.current !== theirs) end(new WalletClosed());
+    if (!theirs || open.current !== theirs || host.current !== where) end(new WalletClosed());
     return () => end(new WalletClosed());
-  }, [api, theirs, end]);
+  }, [api, where, theirs, end]);
 
   const ask = useCallback<Ask>(
     (method, params = [], about = '') =>
@@ -152,6 +156,7 @@ export function WalletProvider({ children }: PropsWithChildren) {
   const taken = useRef(false);
   const withWallet = useCallback<WithWallet>(
     async (site, wanted, work) => {
+      if (!isOurs(site)) throw new WalletUnreachable();
       if (taken.current) throw new WalletBusy();
       taken.current = true;
       // A wallet that is open for one community never answers another.
@@ -248,7 +253,7 @@ export function WalletProvider({ children }: PropsWithChildren) {
   }, [shown, end]);
 
   /** The page listens only once its own code runs, so it is asked until it answers. */
-  const greet = (of: string, left = 40) => {
+  const greet = (of: string, left = 60) => {
     if (key.current !== of || ready.current || left === 0) return;
     say({ messageType: 'notification', data: 'ready' });
     setTimeout(() => greet(of, left - 1), 500);

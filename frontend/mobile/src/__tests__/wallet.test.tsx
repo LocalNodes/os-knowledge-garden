@@ -158,6 +158,8 @@ test('what passes between the app and the wallet survives odd text, and only Waa
   expect(page.told).toEqual([[{ target: 'silk', ...odd }, 'https://waap.xyz']]);
 
   const data = { messageType: 'notification', data: 'ready' };
+  page.says({ source: page.frame.contentWindow, origin: 'https://waap.xyz', data });
+  page.frame.onload();
   page.says({ source: {}, origin: 'https://waap.xyz', data });
   page.says({ source: page.frame.contentWindow, origin: 'https://example.com', data });
   page.says({ source: page.frame.contentWindow, origin: 'https://waap.xyz', data: 'text' });
@@ -170,8 +172,6 @@ test('what passes between the app and the wallet survives odd text, and only Waa
   expect(signature(SIGNED)).toBe(SIGNED);
 
   // Another page in the frame can't answer for the one that was asked.
-  page.frame.onload();
-  expect(page.heard).toHaveLength(1);
   page.frame.onload();
   expect(hear(page.heard[1], 'k1')).toEqual({ kind: 'gone' });
 });
@@ -379,7 +379,9 @@ test('anything but a signature is not taken for one', async () => {
   mockWallet.answers.eth_signTypedData_v4 = { error: { code: -32602, message: 'Invalid params' } };
   await press(user, 'For');
   await loads();
-  expect(await screen.findByText(/wouldn't take the request \(error -32602\), so nothing was sent/)).toBeOnTheScreen();
+  expect(
+    await screen.findByText(/couldn't do it \(error -32602\), so nothing was sent. That's our mistake/),
+  ).toBeOnTheScreen();
   expect(api.castVote).not.toHaveBeenCalled();
 });
 
