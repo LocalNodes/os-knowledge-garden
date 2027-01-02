@@ -1,0 +1,13 @@
+services:
+  logger.channel.localnodes_hub:
+    parent: logger.channel_base
+    arguments: ['localnodes_hub']
+  localnodes_hub.client:
+    class: Drupal\localnodes_hub\HubClient
+    arguments: ['@localnodes_import.safe_fetcher']
+  localnodes_hub.reader:
+    class: Drupal\localnodes_hub\HubReader
+    arguments: ['@localnodes_hub.client', '@entity_type.manager', '@config.factory', '@state', '@queue', '@datetime.time', '@lock', '@logger.channel.localnodes_hub']
+  localnodes_hub.search:
+    class: Drupal\localnodes_hub\HubSearch
+    arguments: ['@entity_type.manager']

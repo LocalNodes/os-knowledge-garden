@@ -1,0 +1,9 @@
+name: 'LocalNodes Hub'
+type: module
+description: 'Reads what listed communities share and answers their searches, with every page''s community named. Only for the one site that is the hub. Off by default.'
+core_version_requirement: ^10 || ^11
+package: 'LocalNodes'
+dependencies:
+  - localnodes_import:localnodes_import
+  - search_api:search_api
+  - social:social_search

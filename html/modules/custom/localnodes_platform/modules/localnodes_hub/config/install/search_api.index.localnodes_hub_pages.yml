@@ -1,0 +1,57 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - localnodes_hub
+    - search_api
+  config:
+    - search_api.server.social_solr
+  enforced:
+    module:
+      - localnodes_hub
+id: localnodes_hub_pages
+name: 'Hub pages'
+description: 'Pages that communities share, as the hub read them. Public pages only.'
+read_only: false
+field_settings:
+  title:
+    label: Title
+    datasource_id: 'entity:localnodes_hub_page'
+    property_path: title
+    type: text
+    boost: !!float 5
+  text:
+    label: Text
+    datasource_id: 'entity:localnodes_hub_page'
+    property_path: text
+    type: text
+datasource_settings:
+  'entity:localnodes_hub_page': {  }
+processor_settings:
+  ignorecase:
+    all_fields: true
+    fields:
+      - title
+      - text
+    weights:
+      preprocess_index: -20
+      preprocess_query: -20
+  tokenizer:
+    all_fields: true
+    fields:
+      - title
+      - text
+    spaces: ''
+    ignored: ._-
+    overlap_cjk: 1
+    minimum_word_size: '3'
+    weights:
+      preprocess_index: -6
+      preprocess_query: -6
+tracker_settings:
+  default:
+    indexing_order: fifo
+options:
+  index_directly: false
+  cron_limit: 50
+server: social_solr

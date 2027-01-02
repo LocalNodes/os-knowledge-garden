@@ -1,0 +1,13 @@
+localnodes_hub.settings:
+  type: config_object
+  label: 'LocalNodes hub settings'
+  mapping:
+    communities_url:
+      type: uri
+      label: 'Public list of communities'
+    read_every:
+      type: integer
+      label: 'Seconds between two readings of a community'
+    keep_unreachable:
+      type: integer
+      label: 'Seconds the pages of a site that does not answer are kept'

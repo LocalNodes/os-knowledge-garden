@@ -1,0 +1,11 @@
+# A community's site asks here for its member. POST, so the words stay out of
+# web server logs; nothing is changed or kept.
+localnodes_hub.search:
+  path: '/api/hub/v1/search'
+  defaults:
+    _controller: '\Drupal\localnodes_hub\Controller\HubSearchController::search'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
