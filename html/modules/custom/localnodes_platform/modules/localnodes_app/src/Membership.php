@@ -37,7 +37,8 @@ final class Membership {
    */
   public function way(GroupInterface $group, AccountInterface $account): string {
     if (FirstLanding::isOpenToJoin($group)) {
-      return $group->getMember($account) || $this->mayJoin($group, $account) ? self::OPEN : self::CLOSED;
+      // A visitor can, once they have signed in.
+      return $account->isAnonymous() || $group->getMember($account) || $this->mayJoin($group, $account) ? self::OPEN : self::CLOSED;
     }
     $ways = $group->hasField(self::WAYS) ? array_column($group->get(self::WAYS)->getValue(), 'value') : [];
     return in_array('request', $ways, TRUE) ? self::REQUEST_ONLY : self::CLOSED;

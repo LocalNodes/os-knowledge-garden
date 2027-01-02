@@ -31,6 +31,8 @@ final class BrowseTest extends AppKernelTestBase {
       $this->installShippedConfig('social_post', ["field.storage.post.$name", "field.field.post.post.$name"]);
     }
     $this->installShippedConfig('social_group_flexible_group', ['field.storage.group.field_group_allowed_join_method', 'field.field.group.flexible_group.field_group_allowed_join_method']);
+    // What Open Social gives visitors.
+    user_role_grant_permissions('anonymous', ['access content', 'access comments', 'view public posts', 'view published post entities', 'view public flexible_group group', 'view node.event.field_content_visibility:public content', 'view node.topic.field_content_visibility:public content']);
     user_role_grant_permissions('verified', ['view community posts', 'view public posts', 'view published post entities']);
   }
 
@@ -52,12 +54,53 @@ final class BrowseTest extends AppKernelTestBase {
     $nothing = ['items' => [], 'next' => NULL];
     foreach (['feed', 'findGroups', 'findEvents', 'findTopics'] as $call) {
       $this->assertSame($nothing, $this->ask($this->outsider, $call), $call);
-      $this->ask(new AnonymousUserSession(), $call, NULL, 401);
+      $this->assertSame($nothing, $this->ask(new AnonymousUserSession(), $call), $call);
     }
     foreach ([['topic', $topic], ['groupTopics', $secret], ['join', $secret], ['leave', $secret], ['topic', $post], ['topic', $event]] as [$call, $item]) {
       $this->ask($this->outsider, $call, $item->uuid(), 404);
     }
     $this->assertFalse((bool) $secret->getMember($this->outsider));
+  }
+
+  public function testVisitorsSeeWhatTheSiteShowsThem(): void {
+    $visitor = new AnonymousUserSession();
+    $open = $this->group('Hillside Builders', 'public');
+    $open->set('field_group_allowed_join_method', 'direct')->save();
+    $inside = $this->group('Neighbours', 'community');
+    $seen = [
+      'topic' => $this->topic($open, 'Tool list', 'public'),
+      'event' => $this->event($open),
+      'post' => $this->post('Hello all', '1', $open),
+    ];
+    foreach ([$open, $inside] as $group) {
+      $this->topic($group, 'For people here', 'community');
+      $this->event($group, ['field_content_visibility' => 'community']);
+      $this->post('For people here', '2', $group);
+    }
+    // As on the site: open to all, but its group is not named.
+    $loose = $this->topic($inside, 'Open to all', 'public', 1600000000);
+
+    $this->assertEqualsCanonicalizing([...array_keys($seen), 'topic'], array_column($this->ask($visitor, 'feed')['items'], 'kind'));
+    $this->assertSame([$open->uuid()], $this->ids('findGroups', $visitor));
+    $this->assertSame([$seen['event']->uuid()], $this->ids('findEvents', $visitor));
+    $this->assertSame([$seen['topic']->uuid(), $loose->uuid()], $this->ids('findTopics', $visitor));
+    $this->assertNull($this->ask($visitor, 'topic', $loose->uuid())['group']);
+    foreach (['groupTopics' => 'topic', 'groupPosts' => 'post'] as $call => $kind) {
+      $this->assertSame([$seen[$kind]->uuid()], array_column($this->ask($visitor, $call, $open->uuid())['items'], 'id'));
+    }
+    $this->ask($visitor, 'group', $inside->uuid(), 404);
+    $group = $this->ask($visitor, 'group', $open->uuid());
+    $this->assertSame(['none', 'open', FALSE], [$group['membership'], $group['join'], $group['canLeave']]);
+    $event = $this->ask($visitor, 'event', $seen['event']->uuid());
+    $this->assertSame(['state' => 'sign-in', 'canCancel' => FALSE], $event['signup']);
+    foreach ($seen as $kind => $item) {
+      $this->assertFalse($this->ask($visitor, $kind, $item->uuid())['canComment']);
+      $this->ask($visitor, 'comments', "{$kind}s/{$item->uuid()}");
+    }
+    foreach (['join', 'leave'] as $call) {
+      $this->ask($visitor, $call, $open->uuid(), 401);
+    }
+    $this->ask($visitor, 'createOptions', NULL, 401);
   }
 
   public function testWhatIsLeftOutShowsNowhereInTheParts(): void {

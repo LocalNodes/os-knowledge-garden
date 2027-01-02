@@ -33,6 +33,7 @@ final class EventSignup {
   public const CLOSED = 'closed';
   public const REQUEST_ONLY = 'request-only';
   public const MEMBERS_ONLY = 'members-only';
+  public const SIGN_IN = 'sign-in';
 
   /**
    * Invitations the person has not answered yet.
@@ -59,10 +60,11 @@ final class EventSignup {
     if ($enrollment?->isEnrolled()) {
       return self::GOING;
     }
-    if ($account->isAnonymous()
-      || !$event->isEnrollmentEnabled()
-      || $event->isEnded()) {
+    if (!$event->isEnrollmentEnabled() || $event->isEnded()) {
       return self::CLOSED;
+    }
+    if ($account->isAnonymous()) {
+      return self::SIGN_IN;
     }
     if ($this->houses->deniesParticipation($event, $account)
       || (!$enrollment && !$this->groupsAllow($event, $account))) {

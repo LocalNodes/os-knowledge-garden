@@ -23,7 +23,8 @@ The JSON endpoints behind `frontend/web` and `frontend/mobile`. Off by default; 
 
 The answers' shapes are in `frontend/shared/src/types.ts`.
 
-- An item the person may not view answers 404, the same as one that does not exist. Signed out is 401, a change the site doesn't allow (any more) is 409, and a value it can't use is 422 with `field` and `message`.
+- An item the person may not view answers 404, the same as one that does not exist. A change the site doesn't allow (any more) is 409, and a value it can't use is 422 with `field` and `message`.
+- Visitors who are not signed in may read what the site itself shows visitors: `/feed`, `/find/…`, one group, event, topic or post and the lists under it. `/me`, `/groups`, `/events`, `/create` and every change answer them 401. An event that takes sign-ups then has the state `sign-in`.
 - The feed, `/find/…` a group's topics and posts, and comments answer `{items, next}`, 20 at a time; send `next` back as `?after=`. Nothing hidden shows as a gap, a short page or a cursor.
 - The app picks each new item's UUID and sends it as `id`. Sending the same one again answers with what the first try made.
 - A new event's time without an offset is in the time zone of the person's account.

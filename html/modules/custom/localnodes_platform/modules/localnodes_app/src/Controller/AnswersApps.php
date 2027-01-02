@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * How every controller behind /api/app/v1 answers.
  *
- * 401 signed out, 404 not there or not theirs to know about, 409 the site
+ * 401 for someone signed in only, 404 not there or not theirs to know about, 409 the site
  * no longer allows it, 422 something sent can't be used.
  * frontend/shared/src/errors.ts turns these into words for people.
  */
@@ -29,10 +29,19 @@ trait AnswersApps {
     return $value === '' ? NULL : $value;
   }
 
+  /**
+   * Answers someone who is signed in.
+   */
   private function signedIn(callable $answer, int $status = 200): JsonResponse {
-    if ($this->currentUser()->isAnonymous()) {
-      return $this->json(['error' => 'signed-out'], 401);
-    }
+    return $this->currentUser()->isAnonymous() ? $this->json(['error' => 'signed-out'], 401) : $this->anyone($answer, $status);
+  }
+
+  /**
+   * Answers a visitor too, with what the site itself shows visitors.
+   *
+   * Only for reading, and only where each item is checked for the person.
+   */
+  private function anyone(callable $answer, int $status = 200): JsonResponse {
     try {
       $data = $answer();
     }
