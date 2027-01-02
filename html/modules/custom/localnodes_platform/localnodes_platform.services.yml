@@ -48,6 +48,16 @@ services:
     class: Drupal\localnodes_platform\EventSubscriber\NewsletterStopSessionSubscriber
     tags:
       - { name: event_subscriber }
+  # How people join the whole site. The invitation loader is optional for the
+  # same reason as below.
+  localnodes_platform.site_join:
+    class: Drupal\localnodes_platform\Account\SiteJoin
+    arguments: ['@config.factory', '@entity_type.manager', '@current_route_match', '@plugin.manager.mail', '@flood', '@messenger', '@request_stack', '@?ginvite.invitation_loader']
+  localnodes_platform.join_refused_subscriber:
+    class: Drupal\localnodes_platform\EventSubscriber\JoinRefusedSubscriber
+    arguments: ['@messenger']
+    tags:
+      - { name: event_subscriber }
   # Where a member lands after signing in: their invitations, or at the
   # first sign-in the community-wide group. The loader is optional so a site
   # or Kernel test without group invitations still builds a container.

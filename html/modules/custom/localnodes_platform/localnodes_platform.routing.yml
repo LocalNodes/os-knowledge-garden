@@ -84,6 +84,14 @@ localnodes_platform.newsletter_guide:
     _permission: 'access content'
     _user_is_logged_in: 'TRUE'
 
+localnodes_platform.site_join:
+  path: '/admin/config/people/how-people-join'
+  defaults:
+    _form: '\Drupal\localnodes_platform\Form\SiteJoinForm'
+    _title: 'How people join'
+  requirements:
+    _permission: 'administer users'
+
 localnodes_platform.site_export:
   path: '/admin/config/system/site-export'
   defaults:

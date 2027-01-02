@@ -6,3 +6,7 @@ export_enabled: false
 # permission is never given, whatever this list says. Account 1 edits it;
 # it applies the next time a module is installed or the policy runs.
 administrator_permissions_added: []
+# How people join the whole site, with Open Social's values for a group:
+# direct (Open to join), request (Request to join) or added (Invite only).
+# See src/Account/SiteJoin.php.
+join_method: direct

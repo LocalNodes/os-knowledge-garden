@@ -12,3 +12,10 @@ localnodes_platform.site_export:
   route_name: localnodes_platform.site_export
   parent: system.admin_config_system
   weight: 20
+
+localnodes_platform.site_join:
+  title: 'How people join'
+  description: 'Open to join, Request to join or Invite only.'
+  route_name: localnodes_platform.site_join
+  parent: user.admin_index
+  weight: -10
