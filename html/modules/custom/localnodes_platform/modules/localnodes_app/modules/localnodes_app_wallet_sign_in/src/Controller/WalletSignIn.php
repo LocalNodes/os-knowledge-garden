@@ -7,10 +7,12 @@ namespace Drupal\localnodes_app_wallet_sign_in\Controller;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\localnodes_app_sign_in\PhoneApp;
+use Drupal\localnodes_app_wallet_sign_in\EmailTickets;
 use Drupal\localnodes_app_wallet_sign_in\JoinTickets;
 use Drupal\localnodes_app_wallet_sign_in\PhoneNonces;
 use Drupal\localnodes_platform\FirstLanding;
 use Drupal\localnodes_web3\EmailLink;
+use Drupal\localnodes_web3\SharedEmail;
 use Drupal\simple_oauth\Entities\UserEntity;
 use Drupal\simple_oauth\Server\AuthorizationServerFactoryInterface;
 use Drupal\siwe_login\Exception\InvalidSiweMessageException;
@@ -53,6 +55,8 @@ final class WalletSignIn extends ControllerBase {
     private readonly SiweFloodControl $floodControl,
     private readonly AuthorizationServerFactoryInterface $servers,
     private readonly FirstLanding $firstLanding,
+    private readonly EmailTickets $emailTickets,
+    private readonly SharedEmail $sharedEmail,
   ) {}
 
   /**
@@ -68,6 +72,8 @@ final class WalletSignIn extends ControllerBase {
       $container->get('siwe_login.flood_control'),
       $container->get('simple_oauth.server.authorization_server.factory'),
       $container->get('localnodes_platform.first_landing'),
+      $container->get('localnodes_app_wallet_sign_in.email_tickets'),
+      $container->get('localnodes_web3.shared_email'),
     );
   }
 
@@ -170,6 +176,32 @@ final class WalletSignIn extends ControllerBase {
   }
 
   /**
+   * Takes the email the wallet shared. Never says whether it was kept.
+   */
+  public function email(Request $request): JsonResponse {
+    $body = Json::decode($request->getContent());
+    $ticket = is_array($body) ? ($body['ticket'] ?? NULL) : NULL;
+    $email = is_array($body) ? ($body['email'] ?? NULL) : NULL;
+    if (!is_string($ticket) || !is_string($email) || !$this->currentUser()->isAnonymous()) {
+      return $this->json(['error' => 'bad-request'], 400);
+    }
+    $ip = (string) $request->getClientIp();
+    if ($this->floodControl->verifyBlockedFor($ip, NULL) !== NULL) {
+      return $this->refuse('busy', 429);
+    }
+    $uid = $this->emailTickets->take($ticket);
+    if ($uid === NULL) {
+      $this->floodControl->registerVerifyFailure($ip, NULL);
+      return $this->refuse('expired');
+    }
+    $user = $this->entityTypeManager()->getStorage('user')->loadUnchanged($uid);
+    if ($user instanceof UserInterface && $user->isActive()) {
+      $this->sharedEmail->share($user, $email);
+    }
+    return $this->json(['done' => TRUE]);
+  }
+
+  /**
    * Signs in the wallet's account, made now if there is none.
    */
   private function enter(VerifiedSiweLogin $login, string $challenge): JsonResponse {
@@ -192,7 +224,7 @@ final class WalletSignIn extends ControllerBase {
     }
     $code = $this->code($user, $challenge);
     $this->signedIn($user);
-    return $this->json(['code' => $code]);
+    return $this->json(['code' => $code] + ($this->sharedEmail->ask($user) ? ['emailTicket' => $this->emailTickets->give((int) $user->id())] : []));
   }
 
   private function read(string $message): ?SiweMessage {

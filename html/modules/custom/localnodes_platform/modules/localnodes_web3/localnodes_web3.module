@@ -32,6 +32,7 @@ use Drupal\localnodes_web3\Votes\PublicVotesQueueHold;
 use Drupal\safe_smart_accounts\Entity\SafeAccountInterface;
 use Drupal\safe_smart_accounts\Entity\SafeTransactionInterface;
 use Drupal\siwe_login\SignerAttachments;
+use Drupal\symfony_mailer\EmailInterface;
 use Drupal\user\UserInterface;
 
 /**
@@ -55,6 +56,9 @@ function localnodes_web3_library_info_alter(array &$libraries, $extension) {
       $libraries['signature_proof']['dependencies'][] = 'siwe_login/signer';
     }
     return;
+  }
+  if ($extension === 'siwe_login_waap' && isset($libraries['connector'])) {
+    $libraries['connector']['dependencies'][] = 'localnodes_web3/share_email';
   }
   if (in_array($extension, ['safe_smart_accounts', 'group_treasury', 'safe_governance', 'safe_governance_group'], TRUE)) {
     foreach ($libraries as $name => $library) {
@@ -306,7 +310,13 @@ function localnodes_web3_siwe_login_response_alter(array &$response_data, $user)
   }
   // The phone app's sign-in page shows nothing but its own question.
   if (!\Drupal::request()->attributes->has(InviteLanding::GO_ON)) {
-    SignInEmail::offerOnce($user);
+    // The wallet is asked first. Who shared nothing gets the offer next time.
+    if (\Drupal::service('localnodes_web3.shared_email')->ask($user)) {
+      $response_data['askEmail'] = TRUE;
+    }
+    else {
+      SignInEmail::offerOnce($user);
+    }
   }
   $redirect = \Drupal::service('localnodes_platform.invite_landing')->walletRedirect($user, \Drupal::request());
   if ($redirect !== NULL) {
@@ -341,6 +351,16 @@ function localnodes_web3_user_update(UserInterface $account): void {
     return;
   }
   SignInEmail::claimEventInvites($account);
+  \Drupal::service('localnodes_web3.shared_email')->forget($account);
+}
+
+/**
+ * Implements hook_mailer_pre_render().
+ *
+ * Before localnodes_platform drops mail to made-up addresses.
+ */
+function localnodes_web3_mailer_pre_render(EmailInterface $email): void {
+  \Drupal::service('localnodes_web3.shared_email')->redirect($email);
 }
 
 /**

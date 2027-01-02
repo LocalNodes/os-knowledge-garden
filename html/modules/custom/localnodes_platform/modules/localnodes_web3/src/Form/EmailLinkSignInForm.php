@@ -120,6 +120,8 @@ final class EmailLinkSignInForm extends FormBase {
     $flood->clear('user.http_login', $identifier);
 
     user_login_finalize($account);
+    // The link came from that inbox, so an address shared by the wallet is theirs.
+    \Drupal::service('localnodes_web3.shared_email')->prove($account);
     $this->logger('localnodes_web3')->info('uid @uid signed in with an emailed link.', ['@uid' => $account->id()]);
     $this->messenger()->addStatus($this->t('You are signed in.'));
     // An inbox is not the wallet: funds and votes still ask for the proof.

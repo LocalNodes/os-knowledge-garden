@@ -159,7 +159,7 @@ final class SignInEmail {
    */
   public static function offerOnce(UserInterface $account): void {
     $data = \Drupal::service('user.data');
-    if (EmailLink::canReceive($account) || $data->get('localnodes_web3', (int) $account->id(), 'email_offered')) {
+    if (self::address($account) !== NULL || $data->get('localnodes_web3', (int) $account->id(), 'email_offered')) {
       return;
     }
     $data->set('localnodes_web3', (int) $account->id(), 'email_offered', 1);
@@ -174,12 +174,22 @@ final class SignInEmail {
       return;
     }
     $form['account']['mail']['#access'] = FALSE;
+    $shared = self::address($account);
     $form['account']['add_email'] = [
       '#type' => 'item',
       '#title' => t('Email address'),
-      '#markup' => Link::createFromRoute(t('Add your email address'), 'localnodes_web3.add_email')->toString(),
+      '#markup' => $shared === NULL
+        ? Link::createFromRoute(t('Add your email address'), 'localnodes_web3.add_email')->toString()
+        : t('@email, shared from your wallet. <a href=":url">Use another address</a>', ['@email' => $shared, ':url' => Url::fromRoute('localnodes_web3.add_email')->toString()]),
       '#weight' => $form['account']['mail']['#weight'] ?? -10,
     ];
+  }
+
+  /**
+   * Where the site's mail to this account goes, or NULL.
+   */
+  public static function address(UserInterface $account): ?string {
+    return EmailLink::canReceive($account) ? (string) $account->getEmail() : \Drupal::service('localnodes_web3.shared_email')->of($account);
   }
 
   /**

@@ -85,7 +85,7 @@ final class EmailLink {
       $timestamp,
       (int) $account->getLastLoginTime(),
       (int) $account->id(),
-      (string) $account->getEmail(),
+      SignInEmail::address($account) ?? (string) $account->getEmail(),
       (string) \Drupal::service('user.data')->get('localnodes_web3', (int) $account->id(), self::GENERATION),
     ]);
     $key = Settings::getHashSalt() . \Drupal::service('private_key')->get() . $account->getPassword();
@@ -114,7 +114,7 @@ final class EmailLink {
    * Whether a link still signs this account in.
    */
   public static function valid(?UserInterface $account, int $timestamp, string $hash, int $now): bool {
-    if ($account === NULL || $account->isAnonymous() || !$account->isActive() || !self::canReceive($account)) {
+    if ($account === NULL || $account->isAnonymous() || !$account->isActive() || SignInEmail::address($account) === NULL) {
       return FALSE;
     }
     $timeout = (int) \Drupal::config('user.settings')->get('password_reset_timeout');
@@ -150,6 +150,23 @@ final class EmailLink {
       }
     }
     return NULL;
+  }
+
+  /**
+   * The accounts a link asked for with this address is for.
+   *
+   * The account whose email it is, and only that one. If it is nobody's, the
+   * accounts it was shared for (SharedEmail), a few at most: each mail says
+   * which account its link opens.
+   *
+   * @return \Drupal\user\UserInterface[]
+   *   The accounts.
+   */
+  public static function accountsToMail(string $email): array {
+    if (self::accountsWithMail($email)) {
+      return array_filter([self::accountFor($email)]);
+    }
+    return array_slice(\Drupal::service('localnodes_web3.shared_email')->accountsFor($email), 0, 3);
   }
 
   /**

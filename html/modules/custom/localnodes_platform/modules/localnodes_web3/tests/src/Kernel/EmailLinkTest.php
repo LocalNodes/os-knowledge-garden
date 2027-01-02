@@ -21,6 +21,7 @@ use Drupal\localnodes_platform\Mail\ReservedRecipientFilter;
 use Drupal\localnodes_platform\SignInMethod;
 use Drupal\localnodes_web3\Controller\AddEmailController;
 use Drupal\localnodes_web3\Controller\EmailLinkController;
+use Drupal\localnodes_web3\Controller\ShareEmailController;
 use Drupal\localnodes_web3\EmailLink;
 use Drupal\localnodes_web3\EmailLinkMailer;
 use Drupal\localnodes_web3\Form\EmailLinkRequestForm;
@@ -734,6 +735,74 @@ final class EmailLinkTest extends KernelTestBase {
     SignInEmail::offerOnce($member);
     SignInEmail::offerOnce($this->member('ana', 'ana@example.com'));
     $this->assertSame([], $this->takeStatus());
+  }
+
+  /**
+   * The wallet's email is taken only right after the wallet signed in.
+   */
+  public function testTheWalletSharesItsEmailOnce(): void {
+    $member = $this->walletMember();
+    $shared = $this->container->get('localnodes_web3.shared_email');
+    $answer = [];
+    localnodes_web3_siwe_login_response_alter($answer, $member);
+    $this->assertTrue($answer['askEmail']);
+    $this->assertSame([], $this->takeStatus(), 'The wallet is asked first.');
+    $again = [];
+    localnodes_web3_siwe_login_response_alter($again, $member);
+    $this->assertArrayNotHasKey('askEmail', $again, 'Asked once.');
+    $this->assertStringContainsString('/user/add-email', $this->takeStatus()[0], 'Who shared nothing gets the offer.');
+
+    $share = function (?string $route, int $age, mixed $email) use ($member): ?string {
+      $this->pushRequest('/user/share-email');
+      $session = $this->request->getSession();
+      $session->setId(bin2hex(random_bytes(16)));
+      SignInMethod::record($session, $route, $this->now() - $age, (int) $member->id(), (string) $member->get('field_ethereum_address')->value);
+      $this->container->get('current_user')->setAccount($member);
+      $request = Request::create('/user/share-email', 'POST', content: json_encode(['email' => $email]));
+      $request->setSession($session);
+      $this->assertSame(204, ShareEmailController::create($this->container)($request)->getStatusCode());
+      return $this->container->get('localnodes_web3.shared_email')->of($member);
+    };
+    $this->member('ana', 'ana@garden.org');
+    $this->assertNull($share('localnodes_web3.email_link_sign_in', 0, 'new@garden.org'), 'Not by an emailed link.');
+    $this->assertNull($share('siwe_login.verify', 601, 'new@garden.org'), 'Not later.');
+    foreach (['Ana@Garden.org', 'not an address', 'x@ethereum.local', ['new@garden.org'], NULL] as $bad) {
+      $this->assertNull($share('siwe_login.verify', 0, $bad));
+    }
+    $this->assertSame('new@garden.org', $share('siwe_login.verify', 0, 'new@garden.org'));
+    $this->assertSame('new@garden.org', $share('siwe_login.verify', 0, 'other@garden.org'), 'It is not replaced.');
+    $form = $this->container->get('entity.form_builder')->getForm($member);
+    $this->assertStringContainsString('new@garden.org, shared from your wallet.', (string) $form['account']['add_email']['#markup']);
+  }
+
+  /**
+   * A shared address gets links, and is the account's once one is opened.
+   */
+  public function testASharedAddressIsProvenByALink(): void {
+    [$member, $other] = [$this->walletMember(), $this->walletMember()];
+    $shared = $this->container->get('localnodes_web3.shared_email');
+    $shared->share($member, 'new@garden.org');
+    $shared->share($other, 'New@garden.org');
+    $this->assertSame([], EmailLink::accountsWithMail('new@garden.org'), 'It names no account.');
+    $this->assertFalse(EmailLink::canReceive(User::load($member->id())));
+
+    $mailer = $this->container->get('localnodes_web3.email_link_mailer');
+    $mailer->queue('new@garden.org');
+    $this->sendQueued();
+    $this->assertEqualsCanonicalizing(['new@garden.org', 'New@garden.org'], array_column($this->getMails(['key' => 'email_link']), 'to'));
+
+    $now = $this->now();
+    $hash = EmailLink::hash($member, $now);
+    EmailLinkController::create($this->container)->open($this->request, (int) $member->id(), $now, $hash);
+    $this->assertFalse(EmailLink::canReceive(User::load($member->id())), 'Opening the page alone proves nothing.');
+    $this->pushRequest('/user/email-link/sign-in', 'localnodes_web3.email_link_sign_in', $this->request->getSession());
+    $state = (new FormState())->setValues(['op' => 'Sign in']);
+    $this->container->get('form_builder')->submitForm(EmailLinkSignInForm::class, $state);
+    $this->assertSame((int) $member->id(), (int) $this->container->get('current_user')->id());
+    $this->assertSame('new@garden.org', User::load($member->id())->getEmail());
+    $this->assertNull($shared->of(User::load($other->id())), 'The other account lets go of it.');
+    $this->assertFalse(EmailLink::valid(User::load($other->id()), $now, EmailLink::hash($other, $now), $now));
+    $this->assertSame([(int) $member->id()], array_map(static fn ($account): int => (int) $account->id(), array_values(EmailLink::accountsToMail('new@garden.org'))));
   }
 
   /**

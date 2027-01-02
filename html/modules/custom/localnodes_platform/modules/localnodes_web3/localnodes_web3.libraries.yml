@@ -25,6 +25,14 @@ signin:
     - core/once
     - localnodes_platform/tokens
 
+# Asks WaaP for the member's email right after it signed them in.
+share_email:
+  version: VERSION
+  js:
+    js/share-email.js: {}
+  dependencies:
+    - core/drupal
+
 export_confirmation:
   js:
     js/export-confirmation.js: {}

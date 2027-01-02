@@ -12,6 +12,8 @@ use Drupal\localnodes_app_sign_in\PhoneApp;
 use Drupal\localnodes_app_wallet_sign_in\Controller\WalletSignIn;
 use Drupal\Tests\siwe_login\Traits\SiweTestTrait;
 use Drupal\Tests\social_ai_indexing\Kernel\GroupAccessKernelTestBase;
+use Drupal\symfony_mailer\Address;
+use Drupal\symfony_mailer\EmailInterface;
 use Drupal\user\Entity\User;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -70,7 +72,7 @@ final class WalletSignInTest extends GroupAccessKernelTestBase {
     $signed = $this->signed();
     $answer = $this->call('POST', '', $signed);
     $this->assertSame(200, $answer[0], Json::encode($answer));
-    $this->assertSame(['code'], array_keys($answer[1]));
+    $this->assertSame(['code', 'emailTicket'], array_keys($answer[1]));
     $this->assertNull($this->token($answer[1]['code'], str_repeat('x', 50)), 'Only the phone that started can swap the code.');
 
     $token = $this->token($this->call('POST', '', $this->signed())[1]['code']);
@@ -174,6 +176,31 @@ final class WalletSignInTest extends GroupAccessKernelTestBase {
     $this->assertSame('strict-origin', $page->headers->get('Referrer-Policy'));
     $this->assertSame('DENY', $page->headers->get('X-Frame-Options'));
     $this->assertFalse($page->headers->has('Permissions-Policy'));
+  }
+
+  /**
+   * The wallet's email: asked for once, with a ticket only a signature gives.
+   */
+  public function testTheWalletsEmail(): void {
+    $member = $this->walletMember();
+    $member->setEmail('0xabc@ethereum.local')->save();
+    $shared = $this->container->get('localnodes_web3.shared_email');
+    $answer = $this->call('POST', '', $this->signed())[1];
+    $this->assertSame(['code', 'emailTicket'], array_keys($answer));
+    $this->assertRefused('expired', $this->call('POST', '/email', ['ticket' => $answer['code'], 'email' => 'ana@garden.org']));
+    $give = ['ticket' => $answer['emailTicket'], 'email' => 'ana@garden.org'];
+    $this->assertSame([200, ['done' => TRUE]], $this->call('POST', '/email', $give));
+    $this->assertSame('ana@garden.org', $shared->of(User::load($member->id())));
+    $this->assertSame('0xabc@ethereum.local', User::load($member->id())->getEmail(), 'It is not the account\'s own email.');
+    $this->assertRefused('expired', $this->call('POST', '/email', $give), 'A ticket works once.');
+
+    // The site's mail to the made-up address goes to the shared one.
+    $mail = $this->createMock(EmailInterface::class);
+    $mail->method('getTo')->willReturn([new Address('0xabc@ethereum.local', 'Ana'), new Address('bo@garden.org')]);
+    $mail->expects($this->once())->method('setAddress')->with('to', $this->callback(static fn (array $to): bool => array_map(static fn ($address) => $address->getEmail(), $to) === ['ana@garden.org', 'bo@garden.org']), TRUE);
+    $shared->redirect($mail);
+    $this->assertSame(400, $this->call('POST', '/email', ['ticket' => 'x'])[0]);
+    $this->assertSame(['code'], array_keys($this->call('POST', '', $this->signed())[1]), 'Asked once.');
   }
 
   public function testBadRequests(): void {
