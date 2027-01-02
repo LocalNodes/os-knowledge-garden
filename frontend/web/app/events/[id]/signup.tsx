@@ -46,6 +46,8 @@ function State({ event: { signup, group, page } }: Parameters<typeof Signup>[0])
           The organizer confirms each place. <a href={page}>Ask for yours on the event&apos;s full page</a>.
         </p>
       )
+    case 'sign-in':
+      return <p className="notice">Sign in to sign up for this event.</p>
     case 'closed':
       return <p className="notice">Sign-up is closed.</p>
   }

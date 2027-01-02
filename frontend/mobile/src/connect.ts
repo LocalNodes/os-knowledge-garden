@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { ApiError, createClient, madeUpApi, type CommunityApi } from '@/api';
+import { takesVisitors } from '@/communities';
 import {
   authorizeUrl,
   checkSite,
@@ -16,19 +17,25 @@ import {
 import { openSheet, randomness, send } from '@/phone';
 import { isOurs, parseSiteAddress, SAMPLE_SITE } from '@/site-address';
 import { storage } from '@/storage';
-import { join, signInWithWallet, takesWallet, type NewHere } from '@/wallet/sign-in';
+import { join, signInWithWallet, takesWallet, type Given, type NewHere } from '@/wallet/sign-in';
 import type { Wallet } from '@/wallet/wallet';
 
 /** What is kept on the phone between launches. The access token isn't: it lasts minutes, and a new one is easy to get. */
-/** `account` is the wallet they signed in with, when they did that in the app. */
+/** `account` is the wallet they signed in with, when they did that in the app. A visit is looking around without signing in. */
 export type SavedSession =
-  { kind: 'demo'; site: string } | { kind: 'site'; site: string; refresh: string; account?: string };
+  | { kind: 'demo'; site: string }
+  | { kind: 'visit'; site: string }
+  | { kind: 'site'; site: string; refresh: string; account?: string };
 
 export interface Connection {
   site: string;
   api: CommunityApi;
+  /** They look around and aren't signed in. */
+  visiting: boolean;
   /** The wallet they signed in with in the app, in lower case. Null when they signed in on the site's own page. */
   account: string | null;
+  /** Lets the app give the site their email address once, right after signing in. */
+  emailTicket: string | null;
   /** Stops all requests and says which sign-in to end on the site, if any. */
   close: () => { now: Ended; last: Promise<Ended> } | null;
 }
@@ -62,23 +69,59 @@ export function parseSavedSession(text: string | null): SavedSession | null {
   const { kind, site, refresh, account } = parse(text) ?? {};
   if (typeof site !== 'string') return null;
   if (kind === 'demo') return site === SAMPLE_SITE ? { kind, site } : null;
-  if (kind !== 'site' || typeof refresh !== 'string' || parseSiteAddress(site) !== site) return null;
+  if (parseSiteAddress(site) !== site) return null;
+  if (kind === 'visit') return { kind, site };
+  if (kind !== 'site' || typeof refresh !== 'string') return null;
   return { kind, site, refresh, ...(typeof account === 'string' && /^0x[0-9a-f]{40}$/.test(account) && { account }) };
 }
 
 /** The only place that decides where a session's data comes from. */
-export function connect(saved: SavedSession, first?: Tokens): Connection {
+export function connect(saved: SavedSession, first?: Tokens, emailTicket: string | null = null): Connection {
   const { site } = saved;
-  if (saved.kind === 'demo') return { site, account: null, api: madeUpApi({ delay: 250 }), close: () => null };
+  if (saved.kind === 'demo')
+    return { site, visiting: false, account: null, emailTicket, api: madeUpApi({ delay: 250 }), close: () => null };
+  if (saved.kind === 'visit')
+    return { site, visiting: true, account: null, emailTicket, api: visitorApi(site), close: () => null };
   const keeper = new Keeper(site, saved.refresh, send, (refresh) => inTurn(() => save({ ...saved, refresh })), first);
   return {
     site,
+    visiting: false,
     account: saved.account ?? null,
+    emailTicket,
     api: createClient({ baseUrl: `https://${site}`, fetch: keeper.send }),
     close: () => {
       const { now, last } = keeper.close();
       return { now: { site, refresh: now }, last: last.then((refresh) => ({ site, refresh })) };
     },
+  };
+}
+
+/**
+ * What a visitor may ask. The site answers the rest only to someone who is signed in, so the app doesn't ask it, and a
+ * page that shows such a part leaves it out.
+ */
+function visitorApi(site: string): CommunityApi {
+  const api = createClient({
+    baseUrl: `https://${site}`,
+    fetch: async (url, init) => {
+      const response = await send(url, init);
+      // Nobody is signed in who could be signed out.
+      return response.status === 401 ? { ...response, status: 403 } : response;
+    },
+  });
+  const none = async () => [];
+  const notHere = async () => {
+    throw new ApiError('not-found');
+  };
+  return {
+    ...api,
+    myGroups: none,
+    myEvents: async () => (await api.findEvents({})).items,
+    openVotes: none,
+    waitingPayments: none,
+    groupVotes: notHere,
+    groupPayments: notHere,
+    createOptions: notHere,
   };
 }
 
@@ -92,11 +135,14 @@ export async function restore(): Promise<Connection | null> {
   return connect(saved);
 }
 
-/** The community this phone last signed in to, so that nobody types its address twice. */
+/** The community this phone last opened, so that nobody types its address twice. */
 export async function lastSite(): Promise<string | null> {
   const site = await storage.get(LAST_SITE).catch(() => null);
   return site !== null && parseSiteAddress(site) === site ? site : null;
 }
+
+/** Only a convenience: everything works without it. */
+const keepSite = (site: string) => storage.set(LAST_SITE, site).catch(() => undefined);
 
 /** A newer sign-in, or signing out, took the place of this one. */
 export class Superseded extends Error {}
@@ -128,19 +174,40 @@ function supersede(): Promise<void> {
 export type Take = (connection: Connection) => void;
 
 /** Keeps a session and puts it to use, unless a newer sign-in or signing out came first. */
-function settle(attempt: number, saved: SavedSession, take: Take, tokens?: Tokens): Promise<void> {
+function settle(
+  attempt: number,
+  saved: SavedSession,
+  take: Take,
+  tokens?: Tokens,
+  emailTicket?: string | null,
+): Promise<void> {
   const superseded = () => attempt !== newest;
   return inTurn(async () => {
     if (superseded()) throw new Superseded();
     await save(saved);
-    // Only a convenience: signing in works without it.
-    if (saved.kind === 'site') await storage.set(LAST_SITE, saved.site).catch(() => undefined);
+    if (saved.kind === 'site') await keepSite(saved.site);
     if (superseded()) {
       await storage.remove(SESSION).catch(() => undefined);
       throw new Superseded();
     }
-    take(connect(saved, tokens));
+    take(connect(saved, tokens, emailTicket));
   });
+}
+
+/**
+ * Opens a community to look around in. False when it shows visitors nothing but lets people sign in from the app. Ends
+ * any sign-in that isn't finished, so that a late answer can't swap the community on the screen for another.
+ */
+export async function visit(site: string, take: Take): Promise<boolean> {
+  const cleared = supersede();
+  const attempt = newest;
+  await cleared;
+  const visitors = await takesVisitors(send, site);
+  if (!visitors) await checkSite(send, site);
+  if (attempt !== newest) throw new Superseded();
+  await keepSite(site);
+  if (visitors) await settle(attempt, { kind: 'visit', site }, take);
+  return visitors;
 }
 
 /** Lends the wallet in the app to a sign-in. */
@@ -165,8 +232,8 @@ export async function signInTo(site: string, lend: LendWallet | null, take: Take
     const started = start(site, randomness);
     try {
       await lend(async (wallet) => {
-        const { code, account } = await signInWithWallet(send, randomness, started, community, wallet);
-        await begin(attempt, started, code, take, account);
+        const given = await signInWithWallet(send, randomness, started, community, wallet);
+        await begin(attempt, started, given, take, given.account);
       });
       return true;
     } catch (error) {
@@ -191,11 +258,11 @@ export async function joinAs(newHere: NewHere, take: Take): Promise<void> {
   const cleared = supersede();
   const attempt = newest;
   await cleared;
-  const code = await join(send, newHere).catch((error: unknown) => {
+  const given = await join(send, newHere).catch((error: unknown) => {
     // Refused is clear. Without an answer, they may have joined.
     throw error instanceof ApiError && error.reason === null ? new JoinedOnly(false) : error;
   });
-  await begin(attempt, newHere.started, code, take, newHere.account).catch((error: unknown) => {
+  await begin(attempt, newHere.started, given, take, newHere.account).catch((error: unknown) => {
     throw error instanceof Superseded ? error : new JoinedOnly(true);
   });
 }
@@ -223,11 +290,17 @@ async function use(url: string, take: Take): Promise<void> {
   });
   const code = answer.get('code');
   if (!code) throw answer.get('error') === 'access_denied' ? new Declined() : new ApiError('unknown');
-  await begin(attempt, started, code, take);
+  await begin(attempt, started, { code, emailTicket: null }, take);
 }
 
 /** Swaps the code for tokens, keeps them and puts them to use. */
-async function begin(attempt: number, started: Started, code: string, take: Take, account?: string): Promise<void> {
+async function begin(
+  attempt: number,
+  started: Started,
+  { code, emailTicket }: Given,
+  take: Take,
+  account?: string,
+): Promise<void> {
   const { site } = started;
   if (attempt !== newest) throw new Superseded();
   const tokens = await finish(send, started, code).catch((error: unknown) => {
@@ -235,7 +308,7 @@ async function begin(attempt: number, started: Started, code: string, take: Take
   });
   const saved = { kind: 'site', site, refresh: tokens.refresh, ...(account && { account }) } as const;
   try {
-    await settle(attempt, saved, take, tokens);
+    await settle(attempt, saved, take, tokens, emailTicket);
   } catch (error) {
     await discard({ site, refresh: tokens.refresh });
     throw error;

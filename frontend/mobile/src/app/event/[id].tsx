@@ -13,6 +13,7 @@ import {
   Loading,
   Notice,
   Problem,
+  SignInButton,
   StageScreen,
   Type,
   Waiting,
@@ -216,6 +217,8 @@ function SignUp({
           ) : null}
         </>
       );
+    case 'sign-in':
+      return <SignInButton label="Sign in to take part" />;
     case 'open':
     case 'closed':
       return <Notice>Sign-ups are closed.</Notice>;

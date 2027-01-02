@@ -41,6 +41,8 @@ beforeEach(() => {
   jest.mocked(phone.send).mockImplementation(async (url, { headers, body = '' }) => {
     if (!site.online) throw new Error('no network');
     const path = url.replace(`https://${SITE}`, '');
+    if (path === 'https://localnodes.xyz/communities.json')
+      return { ok: true, status: 200, json: async () => ({ communities: [] }) };
     asked.push({ path, authorization: headers.Authorization, body });
     const answer = (status: number, data: unknown = {}) => ({ ok: status < 300, status, json: async () => data });
     if (path === '/api/app/v1/sign-out') return answer(body === '{}' ? 400 : 204);
@@ -68,10 +70,11 @@ const open = async (path = '/') => {
 };
 const signIn = async () => {
   const user = await open();
-  const field = await screen.findByLabelText('Community address');
-  await user.clear(field);
+  await user.press(await screen.findByRole('button', { name: 'Enter an address instead' }));
+  const field = screen.getByLabelText('Community address');
   await user.type(field, SITE);
-  await user.press(screen.getByRole('button', { name: 'Sign in' }));
+  await user.press(screen.getByRole('button', { name: 'Open' }));
+  await user.press(await screen.findByRole('button', { name: 'Sign in' }));
   return user;
 };
 /** The address the site sends an allowed sign-in back to. */
@@ -82,7 +85,7 @@ const signOut = async (user: ReturnType<typeof userEvent.setup>) => {
   await act(async () => router.navigate('/you'));
   await user.press(await screen.findByRole('button', { name: 'Sign out' }));
 };
-const signedOut = () => screen.findByText('Sign in to your community');
+const signedOut = () => screen.findByText('Choose a community');
 
 test('signs in through the site, keeps only the refresh token, and knows the community next time', async () => {
   jest.mocked(phone.openSheet).mockImplementation(async (url) => allowed(url));
@@ -96,13 +99,13 @@ test('signs in through the site, keeps only the refresh token, and knows the com
   expect(sent.get('code')).toBe('the-code');
   expect(query.get('code_challenge')).toBe(`hash_of-${sent.get('code_verifier')}`);
   expect([...kept]).toEqual([
-    [SESSION, JSON.stringify({ kind: 'site', site: SITE, refresh: 'refresh-1' })],
     ['localnodes.last-site', SITE],
+    [SESSION, JSON.stringify({ kind: 'site', site: SITE, refresh: 'refresh-1' })],
   ]);
 
   await signOut(user);
   await signedOut();
-  expect(await screen.findByDisplayValue(SITE)).toBeOnTheScreen();
+  expect(await screen.findByText(SITE)).toBeOnTheScreen();
 });
 
 test('goes on when the answer comes as a link after the sheet was closed, once', async () => {

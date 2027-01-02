@@ -1,10 +1,24 @@
 import { Link, type Href } from 'expo-router';
 
-import { LinkRow, Type } from '@/ui/components';
+import { useSession } from '@/session';
+import { LinkRow, SignInButton, StageScreen, Type } from '@/ui/components';
 import { Rows } from '@/ui/lists';
 import { NewScreen } from '@/ui/new-screen';
+import { stage } from '@/ui/theme';
 
 export default function New() {
+  if (useSession().visiting)
+    return (
+      <StageScreen
+        stage={
+          <Type tone="display" style={{ color: stage.text }}>
+            Add something to your community
+          </Type>
+        }>
+        <Type>Posts, topics, events and groups come from members.</Type>
+        <SignInButton />
+      </StageScreen>
+    );
   return (
     <NewScreen
       title="Add something to your community"

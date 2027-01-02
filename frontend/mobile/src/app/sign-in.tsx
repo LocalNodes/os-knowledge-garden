@@ -1,31 +1,31 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { lastSite, Superseded } from '@/connect';
 import { signInProblem } from '@/messages';
 import { REDIRECT } from '@/oauth';
 import { useSession } from '@/session';
-import { parseSiteAddress, SAMPLE_SITE } from '@/site-address';
 import { Button, Notice, StageScreen, Type } from '@/ui/components';
 import { Ring } from '@/ui/ring';
-import { color, font, radius, size, space, stage, touchTarget } from '@/ui/theme';
+import { space, stage } from '@/ui/theme';
 import { NewHere } from '@/wallet/sign-in';
 import { hasWallet, refusedText, useWallet, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
 
 export default function SignIn() {
-  const { signIn, finish, join } = useSession();
+  const { site: visited, signIn, finish, join } = useSession();
   // Someone who joined through their email comes back here from the phone's own browser.
   const { state, code, error } = useLocalSearchParams<{ state?: string; code?: string; error?: string }>();
-  const [address, setAddress] = useState<string | null>(null);
+  // The one they look around in, or chose just now. Never one from a link, which anyone can make.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const site = visited ?? chosen;
   const [problem, setProblem] = useState<string | null>(null);
   const [unfinished, setUnfinished] = useState(false);
   const [newHere, setNewHere] = useState<NewHere | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    // Whatever the person typed meanwhile stays.
-    void lastSite().then((site) => setAddress((typed) => typed ?? site ?? SAMPLE_SITE));
+    void lastSite().then(setChosen);
   }, []);
 
   useEffect(() => {
@@ -50,11 +50,7 @@ export default function SignIn() {
   }, []);
 
   const submit = async (inApp = hasWallet) => {
-    const site = parseSiteAddress(address ?? '');
-    if (!site) {
-      setProblem(`Enter your community's web address, such as ${SAMPLE_SITE}.`);
-      return;
-    }
+    if (!site) return;
     await attempt(site, async () => {
       setUnfinished(!(await signIn(site, inApp ? (work) => withWallet(site, () => !gone.current, work) : null)));
     });
@@ -88,9 +84,8 @@ export default function SignIn() {
   if (newHere)
     return (
       <StageScreen
-        topInset
         stage={
-          <View style={{ gap: space.sm, paddingTop: space.lg }}>
+          <View style={{ gap: space.sm }}>
             <Ring opens onStage size={128} seats={['taken', 'taken', 'open']} />
             <Type tone="display" style={{ color: stage.text }}>
               Join {newHere.community}?
@@ -120,72 +115,33 @@ export default function SignIn() {
     );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StageScreen
-        topInset
-        stage={
-          <View style={{ gap: space.sm, paddingTop: space.lg }}>
-            <Ring opens onStage size={128} seats={['taken', 'taken', 'taken']} />
-            <Type tone="display" style={{ color: stage.text }}>
-              Sign in to your community
-            </Type>
-            <Type style={{ color: stage['text-muted'] }}>See your groups and sign up for events.</Type>
-          </View>
-        }>
-        <View style={{ gap: space.xs }}>
-          <Type tone="label" nativeID="address-label">
-            Community address
+    <StageScreen
+      stage={
+        <View style={{ gap: space.sm }}>
+          <Ring opens onStage size={128} seats={['taken', 'taken', 'taken']} />
+          <Type tone="display" style={{ color: stage.text }}>
+            {site ? `Sign in to ${site}` : 'Sign in'}
           </Type>
-          <TextInput
-            aria-label="Community address"
-            aria-labelledby="address-label"
-            value={address ?? ''}
-            onChangeText={setAddress}
-            editable={!busy}
-            onSubmitEditing={() => void submit()}
-            autoCapitalize="none"
-            autoCorrect={false}
-            inputMode="url"
-            enterKeyHint="go"
-            style={[styles.input, problem !== null && { borderColor: color.danger }]}
-          />
+          <Type style={{ color: stage['text-muted'] }}>Join groups, sign up for events, post and vote.</Type>
         </View>
-        {problem ? <Notice tone="danger">{problem}</Notice> : null}
-        <Button label="Sign in" busy={busy} onPress={() => void submit()} />
-        {hasWallet && parseSiteAddress(address ?? '') !== SAMPLE_SITE ? (
-          <Button
-            label={onWebsite}
-            description={unfinished ? onWebsite : `${onWebsite}. For another wallet, such as MetaMask`}
-            kind="quiet"
-            busy={busy}
-            onPress={() => void submit(false)}
-          />
-        ) : null}
-        {unfinished ? (
-          <Notice>
-            Sign-in isn&apos;t finished. If you just joined, press {hasWallet ? onWebsite : 'Sign in'} to go on.
-          </Notice>
-        ) : (
-          <Notice>
-            {SAMPLE_SITE} is a made-up community to look around in. No account is needed, and nothing you do there is
-            sent anywhere.
-          </Notice>
-        )}
-      </StageScreen>
-    </KeyboardAvoidingView>
+      }>
+      {problem ? <Notice tone="danger">{problem}</Notice> : null}
+      {site ? <Button label="Sign in" busy={busy} onPress={() => void submit()} /> : null}
+      {site && hasWallet ? (
+        <Button
+          label={onWebsite}
+          description={unfinished ? onWebsite : `${onWebsite}. For another wallet, such as MetaMask`}
+          kind="quiet"
+          busy={busy}
+          onPress={() => void submit(false)}
+        />
+      ) : null}
+      {site ? null : <Button label="Choose your community" onPress={() => router.replace('/')} />}
+      {unfinished ? (
+        <Notice>
+          Sign-in isn&apos;t finished. If you just joined, press {hasWallet ? onWebsite : 'Sign in'} to go on.
+        </Notice>
+      ) : null}
+    </StageScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  input: {
-    minHeight: touchTarget,
-    paddingHorizontal: space.md,
-    borderWidth: 1,
-    borderColor: color['border-control'],
-    borderRadius: radius.control,
-    backgroundColor: color.surface,
-    fontFamily: font.regular,
-    fontSize: size.body,
-    color: color.text,
-  },
-});

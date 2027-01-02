@@ -125,10 +125,10 @@ const button = (name: string | RegExp) => until(() => screen.getByRole('button',
 async function signIn() {
   await launch();
   const user = userEvent.setup();
-  const field = await screen.findByLabelText('Community address');
-  await user.clear(field);
-  await user.type(field, NAME);
-  await user.press(screen.getByRole('button', { name: 'Sign in' }));
+  // The list of communities isn't reachable here, so the address is asked for at once.
+  await user.type(await screen.findByLabelText('Community address'), NAME);
+  await user.press(screen.getByRole('button', { name: 'Open' }));
+  await user.press(await screen.findByRole('button', { name: 'Sign in' }));
   return user;
 }
 
@@ -148,7 +148,7 @@ async function signIn() {
     expect(refresh.length).toBeLessThan(2000);
     await act(async () => router.navigate('/you'));
     await user.press(await button('Sign out'));
-    expect(await text('Sign in to your community')).toBeOnTheScreen();
+    expect(await text('Choose a community')).toBeOnTheScreen();
     await until(() => expect(requests.at(-1)).toMatchObject({ status: 204, authorization: undefined }));
     await until(() => expect(kept.size).toBe(0));
 
@@ -185,7 +185,7 @@ async function signIn() {
       body: JSON.stringify({ refreshToken: refresh }),
     });
     await userEvent.setup().press(screen.getByText('Garden work day'));
-    expect(await text('Sign in to your community')).toBeOnTheScreen();
+    expect(await text('Choose a community')).toBeOnTheScreen();
   });
 
   test('says so when the person does not allow it', async () => {

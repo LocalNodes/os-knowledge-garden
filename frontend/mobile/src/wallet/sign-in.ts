@@ -96,6 +96,12 @@ export function signInText(site: string, account: string, given: Record<string, 
 /** Every character of the text is plain ASCII. */
 const hex = (text: string) => `0x${[...text].map((one) => one.charCodeAt(0).toString(16).padStart(2, '0')).join('')}`;
 
+/** What a sign-in gives: a code that works once, and a ticket when the site would like to know their email address. */
+export interface Given {
+  code: string;
+  emailTicket: string | null;
+}
+
 /** Has the person sign in to their wallet and then to the community with it. The code it returns works once, here only. */
 export async function signInWithWallet(
   send: Send,
@@ -103,7 +109,7 @@ export async function signInWithWallet(
   started: Started,
   community: string,
   { signIn, ask: askWallet }: Wallet,
-): Promise<{ code: string; account: string }> {
+): Promise<Given & { account: string }> {
   const { site } = started;
   const about = `To sign in to ${site}`;
   // Whoever the wallet still knows may be someone else, so this always starts over.
@@ -118,15 +124,20 @@ export async function signInWithWallet(
   const answer = await ask(send, site, ROOT, { message, signature: signed }).catch((error: unknown) => {
     throw error instanceof Ticket ? new NewHere(community, started, error.message, account) : error;
   });
-  return { code: codeIn(answer), account };
+  return { ...answerIn(answer), account };
 }
 
 /** Makes someone a member who said so, with the signature they gave a moment ago. */
-export async function join(send: Send, { started, ticket }: NewHere): Promise<string> {
-  return codeIn(await ask(send, started.site, `${ROOT}/join`, { ticket }));
+export async function join(send: Send, { started, ticket }: NewHere): Promise<Given> {
+  return answerIn(await ask(send, started.site, `${ROOT}/join`, { ticket }));
 }
 
-function codeIn({ code }: Record<string, unknown>): string {
+function answerIn({ code, emailTicket }: Record<string, unknown>): Given {
   if (typeof code !== 'string' || code === '') throw new ApiError('unknown');
-  return code;
+  return { code, emailTicket: typeof emailTicket === 'string' && emailTicket !== '' ? emailTicket : null };
+}
+
+/** Answers the site's question for an email address, once. Empty when the person or the wallet gives none. */
+export async function giveEmail(send: Send, site: string, ticket: string, email: string): Promise<void> {
+  await ask(send, site, `${ROOT}/email`, { ticket, email });
 }

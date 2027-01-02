@@ -39,9 +39,20 @@ export const listen = (key: string, site: string) => `(function () {
  * may say that it does: WaaP has no screen for a change of network, and would show an empty one and never answer.
  */
 export type WalletMethod =
-  'login' | 'logout' | 'eth_accounts' | 'wallet_switchEthereumChain' | 'personal_sign' | 'eth_signTypedData_v4';
+  | 'login'
+  | 'logout'
+  | 'eth_accounts'
+  | 'wallet_switchEthereumChain'
+  | 'personal_sign'
+  | 'eth_signTypedData_v4'
+  | 'silk_requestEmail';
 
-const SHOWS: ReadonlySet<string> = new Set<WalletMethod>(['login', 'personal_sign', 'eth_signTypedData_v4']);
+const SHOWS: ReadonlySet<string> = new Set<WalletMethod>([
+  'login',
+  'personal_sign',
+  'eth_signTypedData_v4',
+  'silk_requestEmail',
+]);
 export const showsWallet = (method: WalletMethod) => SHOWS.has(method);
 
 /** Script that gives the wallet one message. Only the page that `listen` ran in passes it on. */

@@ -56,6 +56,7 @@ export function standing({ signup, attendeeCount, spotsLeft }: Pick<EventSummary
       return 'The organizer confirms each place'
     case 'members-only':
       return 'For group members'
+    case 'sign-in':
     case 'open':
       return attendance({ attendeeCount: spotsLeft === null ? attendeeCount : null, spotsLeft }).replace(/\.$/, '') || 'Open for sign-up'
   }

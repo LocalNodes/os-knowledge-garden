@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
-import { eventSeats, type EventSummary, type FeedItem } from '@/api';
+import { ApiError, eventSeats, type EventSummary, type FeedItem } from '@/api';
 import { loadProblem, standing } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
 import { LinkRow, Loading, Notice, Problem, StageScreen, Type, useWide } from '@/ui/components';
@@ -18,14 +18,28 @@ import { formatStart, startDay } from '@/when';
 /** Enough to see what is on without burying what's new. All events are under Find, your groups under You. */
 const SHOWN = 2;
 
+/** Loads a list that not every site has. One that isn't there is only asked for once. */
+function unlessMissing<T>(load: () => Promise<T[]>): () => Promise<T[]> {
+  let missing = false;
+  return async () => {
+    if (missing) return [];
+    try {
+      return await load();
+    } catch (error) {
+      missing = error instanceof ApiError && error.kind === 'not-found';
+      return [];
+    }
+  };
+}
+
 export default function Home() {
   const api = useCommunityApi();
-  const { site } = useSession();
+  const { site, visiting } = useSession();
   const { data: events, error, refreshing, refresh } = useLoad(useCallback(() => api.myEvents(), [api]));
   // A site without votes, or one that can't answer, only leaves this part out.
-  const votes = useLoad(useCallback(() => api.openVotes().catch(() => []), [api]));
+  const votes = useLoad(useMemo(() => unlessMissing(() => api.openVotes()), [api]));
   const waiting = votes.data?.filter((vote) => vote.needsVote) ?? [];
-  const payments = useLoad(useCallback(() => api.waitingPayments().catch(() => []), [api]));
+  const payments = useLoad(useMemo(() => unlessMissing(() => api.waitingPayments()), [api]));
   const toSign = payments.data ?? [];
   const feed = usePages(useCallback((after?: string) => api.feed(after), [api]));
 
@@ -55,11 +69,16 @@ export default function Home() {
             <NextUp event={next} />
           </Link>
         ) : (
-          <Type style={{ color: stage.text }}>Nothing is planned yet. New events in your groups show up here.</Type>
+          <Type style={{ color: stage.text }}>Nothing is planned yet. New events show up here.</Type>
         )
       }>
       <Tabs.Screen options={{ headerTitle: site ?? 'Home' }} />
       {error ? <Notice tone="danger">{loadProblem(error, 'the latest').detail}</Notice> : null}
+      {visiting ? (
+        <Link href="/sign-in" asChild>
+          <LinkRow title="Sign in to take part" detail="Join groups, sign up for events, post and vote." />
+        </Link>
+      ) : null}
       {waiting.length > 0 ? (
         <View>
           <Type tone="heading">Waiting for your vote</Type>
@@ -92,9 +111,11 @@ export default function Home() {
       ) : null}
       <View style={{ marginTop: rest.length + waiting.length + toSign.length > 0 ? space.md : 0 }}>
         <Type tone="heading">Latest</Type>
-        <Link href="/new/post" asChild>
-          <LinkRow title="Write a post" icon="plus" />
-        </Link>
+        {visiting ? null : (
+          <Link href="/new/post" asChild>
+            <LinkRow title="Write a post" icon="plus" />
+          </Link>
+        )}
         <PagedRows
           pages={{ ...feed, items: feed.items?.filter(unseen) ?? null }}
           thing="what's new"

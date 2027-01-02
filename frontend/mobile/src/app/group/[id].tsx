@@ -5,7 +5,18 @@ import { StyleSheet, View } from 'react-native';
 import { memberSeats, type Group } from '@/api';
 import { loadProblem, members, membershipProblem, visibilityLabel } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { Button, LinkRow, Loading, Notice, Problem, StageScreen, Type, Waiting, useWide } from '@/ui/components';
+import {
+  Button,
+  LinkRow,
+  Loading,
+  Notice,
+  Problem,
+  SignInButton,
+  StageScreen,
+  Type,
+  Waiting,
+  useWide,
+} from '@/ui/components';
 import { EventLink, PagedRows, PaymentLink, PostLink, Rows, TopicLink, VoteLink } from '@/ui/lists';
 import { space, stage } from '@/ui/theme';
 import { Destination, useSeen } from '@/ui/travel';
@@ -36,7 +47,7 @@ export default function GroupScreen() {
     useCallback((after?: string) => api.groupPayments(id, after), [api, id]),
     true,
   );
-  const { site, signOut } = useSession();
+  const { site, visiting, signOut } = useSession();
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -86,7 +97,11 @@ export default function GroupScreen() {
         data?.group.membership === 'none' ? (
           <>
             {problem ? <Notice tone="danger">{problem}</Notice> : null}
-            <Join group={data.group} site={site} busy={busy} onJoin={() => change(() => api.joinGroup(id))} />
+            {visiting && data.group.join === 'open' ? (
+              <SignInButton label="Sign in to join" />
+            ) : (
+              <Join group={data.group} site={site} busy={busy} onJoin={() => change(() => api.joinGroup(id))} />
+            )}
           </>
         ) : null
       }

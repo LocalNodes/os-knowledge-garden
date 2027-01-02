@@ -62,9 +62,10 @@ export interface EventSummary {
  * - full: no places left
  * - members-only: may see the event, but has to join its group to sign up
  * - closed: sign-up is off, or the event is over
+ * - sign-in: for a visitor, who finds out once signed in
  * - request-only: the organizer approves people, which these apps do not do yet
  */
-export type SignupState = 'open' | 'going' | 'full' | 'members-only' | 'closed' | 'request-only'
+export type SignupState = 'open' | 'going' | 'full' | 'members-only' | 'closed' | 'request-only' | 'sign-in'
 
 export interface Signup {
   state: SignupState

@@ -47,6 +47,7 @@ const mockWallet = {
   account: null as string | null,
   signs: true,
   tells: true,
+  email: 'alice@example.com' as unknown,
 };
 jest.mock('react-native-webview', () => {
   const { useEffect, useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
@@ -84,6 +85,7 @@ jest.mock('react-native-webview', () => {
             told.method === 'personal_sign' && Buffer.from(told.params[0].slice(2), 'hex').toString().split(' ')[0];
           const data = {
             logout: true,
+            silk_requestEmail: mockWallet.email,
             login: { isComplete: true },
             eth_accounts: !mockWallet.tells ? { error: 'No' } : mockWallet.account ? [mockWallet.account] : [],
             personal_sign:
@@ -93,7 +95,8 @@ jest.mock('react-native-webview', () => {
                   ? mockSigned
                   : { error: { code: 4001 } },
           }[told.method];
-          say({ messageType: 'response', id: told.id, data });
+          // Nothing to say yet.
+          if (data !== undefined) say({ messageType: 'response', id: told.id, data });
         },
       }));
       return null;
@@ -120,12 +123,20 @@ beforeEach(() => {
   kept.clear();
   mockOurs.sites = [SITE, 'orchard.example'];
   calls = [];
-  Object.assign(mockWallet, { props: null, told: [], account: `0x${'7'.repeat(40)}`, signs: true, tells: true });
+  Object.assign(mockWallet, {
+    props: null,
+    told: [],
+    account: `0x${'7'.repeat(40)}`,
+    signs: true,
+    tells: true,
+    email: 'alice@example.com',
+  });
   let made = 0;
   phone.randomness.bytes = (size) => new Uint8Array(size).fill(++made);
   phone.randomness.sha256 = async (text) => `hash/of+${text}==`;
   jest.mocked(phone.openSheet).mockReset().mockResolvedValue(null);
   answers = {
+    'GET https://localnodes.xyz/communities.json': [200, { communities: [] }],
     'GET /api/app/v1/sign-in': [200, { wallet: true, name: 'Garden' }],
     'POST /api/app/v1/sign-in/start': [200, GIVEN],
     'POST /api/app/v1/sign-in': [200, { code: 'the-code' }],
@@ -149,10 +160,11 @@ const loads = async () => {
 async function signIn(button = 'Sign in') {
   await renderRouter('./src/app', { initialUrl: '/' });
   const user = userEvent.setup();
-  const field = await screen.findByLabelText('Community address');
-  await user.clear(field);
+  await user.press(await screen.findByRole('button', { name: 'Enter an address instead' }));
+  const field = screen.getByLabelText('Community address');
   await user.type(field, SITE);
-  await user.press(screen.getByRole('button', { name: button }));
+  await user.press(screen.getByRole('button', { name: 'Open' }));
+  await user.press(await screen.findByRole('button', { name: button }));
   return user;
 }
 
@@ -197,7 +209,7 @@ Expiration Time: 2027-01-01T22:10:00Z`,
   expect(mockWallet.props).not.toBeNull();
   await act(async () => router.navigate('/you'));
   await user.press(await screen.findByRole('button', { name: 'Sign out' }));
-  await screen.findByText('Sign in to your community');
+  await screen.findByText('Choose a community');
   expect(mockWallet.props).toBeNull();
 });
 
@@ -404,12 +416,16 @@ test('a wallet left open for one community is gone before another is opened', as
   const first = mockWallet.props!;
   expect(first.source.uri).toBe(`https://${SITE}/app-wallet`);
 
-  const field = screen.getByLabelText('Community address');
+  await act(async () => router.back());
+  const field = await screen.findByLabelText('Community address');
   await user.clear(field);
   await user.type(field, 'orchard.example');
   answers['GET https://orchard.example/api/app/v1/sign-in'] = [200, { wallet: true }];
+  answers['GET https://orchard.example/api/app/v1/community'] = [404, {}];
+  answers['POST https://orchard.example/api/app/v1/sign-out'] = [400, {}];
   mockWallet.told = [];
-  await user.press(screen.getByRole('button', { name: 'Sign in' }));
+  await user.press(screen.getByRole('button', { name: 'Open' }));
+  await user.press(await screen.findByRole('button', { name: 'Sign in' }));
   await waitFor(() => expect(mockWallet.props?.source.uri).toBe('https://orchard.example/app-wallet'));
   expect(mockWallet.props!.injectedJavaScript).not.toBe(first.injectedJavaScript);
   // What the first one still says or reports changes nothing.
@@ -438,4 +454,49 @@ test('only a community that LocalNodes runs may hold the wallet, whatever the si
   await waitFor(() => expect(phone.openSheet).toHaveBeenCalledTimes(1));
   expect(mockWallet.props).toBeNull();
   expect(calls.some(({ path }) => path === '/api/app/v1/sign-in')).toBe(false);
+});
+
+describe('the email address', () => {
+  const given = () => calls.filter(({ path }) => path.endsWith('/email')).map(({ body }) => JSON.parse(body) as object);
+  const signsIn = async () => {
+    answers['POST /api/app/v1/sign-in'] = [200, { code: 'the-code', emailTicket: 'mail-ticket' }];
+    await signIn();
+    await loads();
+    expect(await screen.findByText('Latest')).toBeOnTheScreen();
+    await waitFor(() => expect(asked()).toContain('silk_requestEmail'));
+  };
+
+  test.each([
+    ['is taken over from the wallet', 'alice@example.com', 'alice@example.com'],
+    ['stays empty after a no, or when the wallet has none', { error: { code: 4001 } }, ''],
+  ])('%s', async (_, email, sent) => {
+    mockWallet.email = email;
+    await signsIn();
+    await waitFor(() => expect(given()).toEqual([{ ticket: 'mail-ticket', email: sent }]));
+    // Nobody signs in to the wallet again for it.
+    expect(asked().filter((method) => method === 'login')).toHaveLength(1);
+  });
+
+  test('is asked for again next time when the wallet failed', async () => {
+    mockWallet.email = { error: { code: -32603 } };
+    await signsIn();
+    await act(async () => jest.advanceTimersByTimeAsync(50));
+    expect(given()).toEqual([]);
+    expect(screen.getByText('Latest')).toBeOnTheScreen();
+  });
+
+  test('is a no when the person closes the wallet', async () => {
+    mockWallet.email = undefined;
+    await signsIn();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(given()).toEqual([{ ticket: 'mail-ticket', email: '' }]));
+  });
+
+  test('is not asked for without a ticket', async () => {
+    await signIn();
+    await loads();
+    expect(await screen.findByText('Latest')).toBeOnTheScreen();
+    await act(async () => jest.advanceTimersByTimeAsync(50));
+    expect(asked()).not.toContain('silk_requestEmail');
+  });
 });

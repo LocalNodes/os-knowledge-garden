@@ -48,7 +48,7 @@ async function garden() {
 
 test('signs in, signs up for an event and sees it after going back in', async () => {
   const user = await open('/', false);
-  await user.press(await screen.findByRole('button', { name: 'Sign in' }));
+  await user.press(await screen.findByText('Maple Street'));
   await user.press(await screen.findByText('Garden work day'));
   expect(await screen.findByText('4 people are going. 8 places left')).toBeOnTheScreen();
 
@@ -107,25 +107,24 @@ test('looks again after a sign-up whose answer was lost', async () => {
 test('refuses a community it cannot open and saves nothing', async () => {
   jest.mocked(phone.send).mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
   const user = await open('/', false);
-  const field = await screen.findByLabelText('Community address');
-  await user.clear(field);
-  await user.type(field, 'other.example');
-  await user.press(screen.getByRole('button', { name: 'Sign in' }));
-  expect(await screen.findByText(/other.example doesn't offer sign-in from this app/)).toBeOnTheScreen();
+  // The list couldn't be loaded either, so the address is asked for at once.
+  await user.type(await screen.findByLabelText('Community address'), 'other.example');
+  await user.press(screen.getByRole('button', { name: 'Open' }));
+  expect(await screen.findByText(/other.example isn't open in the app yet/)).toBeOnTheScreen();
   expect(await SecureStore.getItemAsync(KEY)).toBeNull();
 });
 
 test('signing out forgets the saved session', async () => {
   const user = await open('/you');
   await user.press(await screen.findByRole('button', { name: 'Sign out' }));
-  expect(await screen.findByText('Sign in to your community')).toBeOnTheScreen();
+  expect(await screen.findByText('Choose a community')).toBeOnTheScreen();
   expect(await SecureStore.getItemAsync(KEY)).toBeNull();
 });
 
 test('goes to sign-in when the site says the session is over', async () => {
   api = realMadeUpApi({ signedIn: false });
   await open();
-  expect(await screen.findByText('Sign in to your community')).toBeOnTheScreen();
+  expect(await screen.findByText('Choose a community')).toBeOnTheScreen();
   expect(await SecureStore.getItemAsync(KEY)).toBeNull();
 });
 
@@ -535,7 +534,7 @@ test('a late answer to an ended sign-in never ends the one after it', async () =
 
   await act(async () => router.dismissAll());
   await user.press(await screen.findByRole('button', { name: 'Sign out' }));
-  await user.press(await screen.findByRole('button', { name: 'Sign in' }));
+  await user.press(await screen.findByText('Maple Street'));
   expect(await screen.findByText('Latest')).toBeOnTheScreen();
   await act(async () => refuse());
   expect(screen.getByText('Latest')).toBeOnTheScreen();
@@ -827,11 +826,13 @@ test('a group shows its payments, a stranger sees no details, and a group withou
   expect(screen.queryByText('Who can approve')).toBeNull();
 });
 
-test('a site without payments still shows Home', async () => {
-  api.waitingPayments = async () => {
-    throw new ApiError('not-found');
-  };
+test('a site without payments still shows Home, and is asked for them only once', async () => {
+  const ask = jest.fn().mockRejectedValue(new ApiError('not-found'));
+  api.waitingPayments = ask;
   await open();
   expect(await screen.findByText('Latest')).toBeOnTheScreen();
+  await act(async () => router.navigate('/find'));
+  await act(async () => router.navigate('/'));
+  expect(ask).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Payments waiting for you')).toBeNull();
 });

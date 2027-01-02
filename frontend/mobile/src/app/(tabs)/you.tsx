@@ -4,12 +4,39 @@ import { View } from 'react-native';
 
 import { loadProblem } from '@/messages';
 import { useCommunityApi, useSession } from '@/session';
-import { Button, Notice, StageScreen, Type } from '@/ui/components';
+import { Button, Notice, SignInButton, StageScreen, Type } from '@/ui/components';
 import { GroupLink, Rows } from '@/ui/lists';
 import { space, stage } from '@/ui/theme';
 import { useLoad } from '@/use-load';
 
 export default function You() {
+  return useSession().visiting ? <Visitor /> : <Member />;
+}
+
+function Visitor() {
+  const { site, signOut } = useSession();
+  return (
+    <StageScreen
+      stage={
+        <View style={{ gap: space.xs }}>
+          <Type tone="display" style={{ color: stage.text }}>
+            Just looking around
+          </Type>
+          <Type tone="small" style={{ color: stage['text-muted'] }}>
+            {site}
+          </Type>
+        </View>
+      }>
+      <Type>
+        You see what this community shows everyone. Sign in to join groups, sign up for events, post and vote.
+      </Type>
+      <SignInButton />
+      <Button label="Choose another community" kind="quiet" onPress={() => void signOut()} />
+    </StageScreen>
+  );
+}
+
+function Member() {
   const api = useCommunityApi();
   const { site, signOut } = useSession();
   const { data, error, refreshing, refresh } = useLoad(
