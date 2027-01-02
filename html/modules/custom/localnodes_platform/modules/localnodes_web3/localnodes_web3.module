@@ -18,6 +18,7 @@ use Drupal\Core\Render\Element;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\group\Entity\GroupInterface;
+use Drupal\localnodes_platform\InviteLanding;
 use Drupal\localnodes_web3\EmailLink;
 use Drupal\localnodes_web3\SignIn;
 use Drupal\localnodes_web3\SignInEmail;
@@ -225,11 +226,23 @@ function localnodes_web3_form_siwe_email_verification_form_alter(array &$form, F
 }
 
 /**
+ * Implements hook_form_BASE_FORM_ID_alter() for user_form.
+ */
+function localnodes_web3_form_user_form_alter(array &$form, FormStateInterface $form_state): void {
+  $account = $form_state->getFormObject()->getEntity();
+  if ($account instanceof UserInterface && !$account->isNew()) {
+    SignInEmail::alterAccountForm($form, $account);
+  }
+}
+
+/**
  * Implements hook_mail().
  *
  * - email_link: the sign-in link (EmailLink), params 'account' and 'url'.
  * - not_switched_on: sent by SignInEmail to the inbox of an account that
  *   is not switched on yet, when someone signs in and gives its address.
+ * - address_taken: sent to the inbox of an account when someone signed in to
+ *   another account gives its address.
  */
 function localnodes_web3_mail(string $key, array &$message, array $params): void {
   $account = $params['account'] ?? NULL;
@@ -246,6 +259,14 @@ function localnodes_web3_mail(string $key, array &$message, array $params): void
       $message['body'][] = _localnodes_web3_mail_paragraph(t('Here is your link to sign in to @site:', $vars, $options));
       $message['body'][] = (string) ($params['url'] ?? '');
       $message['body'][] = _localnodes_web3_mail_paragraph(t('It works once, for one day, on any device. If you did not ask for it, you can ignore this email; nothing changes on your account.', $vars, $options));
+      $message['body'][] = _localnodes_web3_mail_paragraph(t('-- @site team', $vars, $options));
+      break;
+
+    case 'address_taken':
+      $message['subject'] = t('This address already has an account on @site', $vars, $options);
+      $message['body'][] = _localnodes_web3_mail_paragraph(t('@name,', $vars, $options));
+      $message['body'][] = _localnodes_web3_mail_paragraph(t('Someone signed in to @site with another account and gave this email address. It already belongs to your account here, so it was not added to the other one.', $vars, $options));
+      $message['body'][] = _localnodes_web3_mail_paragraph(t('If it was you, you have two accounts. Use another address for the new one, or ask an organizer which to keep. If it was not you, you can ignore this email; nothing changed on your account.', $vars, $options));
       $message['body'][] = _localnodes_web3_mail_paragraph(t('-- @site team', $vars, $options));
       break;
 
@@ -282,6 +303,10 @@ function _localnodes_web3_mail_paragraph(\Stringable|string $text): MarkupInterf
 function localnodes_web3_siwe_login_response_alter(array &$response_data, $user): void {
   if (!$user instanceof UserInterface) {
     return;
+  }
+  // The phone app's sign-in page shows nothing but its own question.
+  if (!\Drupal::request()->attributes->has(InviteLanding::GO_ON)) {
+    SignInEmail::offerOnce($user);
   }
   $redirect = \Drupal::service('localnodes_platform.invite_landing')->walletRedirect($user, \Drupal::request());
   if ($redirect !== NULL) {

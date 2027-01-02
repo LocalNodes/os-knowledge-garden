@@ -50,6 +50,14 @@ final class InviteLanding {
   ];
 
   /**
+   * A request attribute: where someone who came from the phone app goes on.
+   *
+   * Set at a sign-in whose own answer does not redirect. The sign-in button's
+   * answer sends them there when its page names no destination.
+   */
+  public const GO_ON = 'localnodes_platform.go_on';
+
+  /**
    * Constructs the service.
    *
    * @param \Drupal\ginvite\GroupInvitationLoaderInterface|null $loader
@@ -127,12 +135,13 @@ final class InviteLanding {
    * Where the sign-in button's answer sends the browser, or NULL to reload.
    *
    * The button posts from the page it is on, so a destination in that page's
-   * address (the Referer) wins, if it stays on this site.
+   * address (the Referer) wins, if it stays on this site. Then the way back to
+   * the phone app, for a browser that sends no such address.
    */
   public function walletRedirect(AccountInterface $account, Request $request): ?string {
     $referer = (string) $request->headers->get('referer', '');
     parse_str((string) parse_url($referer, PHP_URL_QUERY), $query);
-    $destination = self::localDestination($query['destination'] ?? NULL);
+    $destination = self::localDestination($query['destination'] ?? NULL) ?? self::localDestination($request->attributes->get(self::GO_ON));
     if ($destination !== NULL) {
       $this->choose($account);
       return $destination;

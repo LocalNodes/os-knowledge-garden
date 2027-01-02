@@ -10,3 +10,15 @@ localnodes_app_sign_in.sign_out:
     _csrf_request_header_token: 'TRUE'
   options:
     no_cache: TRUE
+
+# The page the app opens its wallet on; only where the app asks a wallet.
+localnodes_app_sign_in.wallet_page:
+  path: '/app-wallet'
+  defaults:
+    _controller: '\Drupal\localnodes_app_sign_in\Controller\WalletPage'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+    _module_dependencies: 'localnodes_app_wallet_sign_in,localnodes_app_voting'
+  options:
+    no_cache: TRUE

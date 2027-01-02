@@ -39,6 +39,7 @@ final class ProofRoutes {
     'safe_governance_group',
     'gas_sponsor',
     'localnodes_web3',
+    'localnodes_app_voting',
   ];
 
   /**
@@ -51,6 +52,7 @@ final class ProofRoutes {
     'localnodes_web3.email_link' => 'Signed-out sign-in by emailed link; no session to prove yet.',
     'localnodes_web3.email_link_sign_in' => 'Signed-out sign-in by emailed link; no session to prove yet.',
     'localnodes_web3.email_link_open' => 'Signed-out sign-in by emailed link; no session to prove yet.',
+    'localnodes_web3.add_email' => 'Opens the form for the member\'s own email address; the address counts once its inbox is proven. It touches no fund or vote.',
     'localnodes_web3.export_challenge' => 'Site export asks for its own fresh signature on every use.',
     'group_treasury.fund_creation_status' => 'GET only: reports fund-setup progress to a fund manager. It may record a result the site verifies on chain, but never starts, resends or signs a setup; that is the marked create form.',
     'group_treasury.public_notice' => 'POST that stores only the member\'s tick on the public-record notice (member, group, text hash, time); it changes no fund and casts nothing. The vote, payment and setup steps it unlocks are marked.',
@@ -58,6 +60,10 @@ final class ProofRoutes {
     'gas_sponsor.network_fees' => 'Its only form re-reads the public fee balance (NetworkFeeRefreshForm); it changes no fund.',
     'safe_governance_group.votes' => 'Its only form re-reads the public vote record (RefreshVotesForm); voting posts to the marked vote route.',
     'safe_governance_group.proposal' => 'Its only form re-reads the public vote record (RefreshVotesForm); voting posts to the marked vote route.',
+    'localnodes_app_voting.notice' => 'Read-only: the public-record notice, for the phone app.',
+    'localnodes_app_voting.read_notice' => 'Stores only the member\'s tick on the public-record notice, like group_treasury.public_notice.',
+    'localnodes_app_voting.ballot' => 'Read-only: the vote for the member\'s wallet to sign. It casts nothing.',
+    'localnodes_app_voting.cast' => 'Every vote carries its own wallet signature, made for that vote and choice by the member\'s linked account and checked by the voting service. A phone has no browser session to prove, and its token alone casts nothing.',
   ];
 
   /**

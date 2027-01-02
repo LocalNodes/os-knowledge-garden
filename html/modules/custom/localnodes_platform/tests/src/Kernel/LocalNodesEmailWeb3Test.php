@@ -65,7 +65,8 @@ final class LocalNodesEmailWeb3Test extends LocalNodesEmailKernelTestBase {
     }
     $this->readMail();
     $html = str_replace('&#039;', "'", (string) $this->email->getHtmlBody());
-    $this->assertStringContainsString("You can also use the site's Sign in button with this same email address. We then email you a link that adds that way of signing in to this account.", $html);
+    $this->assertStringContainsString("You can also use the site's Sign in button. Start from the page below and give this same email address. We then email you a link that adds that way of signing in to this account.", $html);
+    $this->assertStringContainsString('/user/login?account=1"', $html);
   }
 
   /**

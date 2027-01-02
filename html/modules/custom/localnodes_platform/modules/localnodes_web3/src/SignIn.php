@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\localnodes_web3;
 
 use Drupal\Core\Url;
+use Drupal\localnodes_platform\InviteLanding;
 
 /**
  * The sign-in button where a signed-out visitor meets the site.
@@ -79,6 +80,53 @@ final class SignIn {
    * The query that opens the log-in page with the password form.
    */
   public const MANAGER_QUERY = 'manager';
+
+  /**
+   * The query that opens the log-in page for someone who has an account.
+   */
+  public const ACCOUNT_QUERY = 'account';
+
+  /**
+   * The way to add the sign-in button to an account made from an email.
+   *
+   * Without it a first sign-in with the button starts a new account. The
+   * page it opens asks for the account's address next (see WalletAccounts).
+   *
+   * @return array<string, mixed>
+   *   A render array: the link, or on the page it opens, what happens next.
+   */
+  public static function accountNote(): array {
+    $cache = ['#cache' => ['contexts' => ['url.query_args:' . self::ACCOUNT_QUERY, 'url.query_args:destination']]];
+    $here = \Drupal::requestStack()->getCurrentRequest()?->query->all() ?? [];
+    if (($here[self::ACCOUNT_QUERY] ?? NULL) === '1') {
+      return $cache + [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => t('Sign in, then give the email address of your account here. We email it a link that adds this way of signing in.'),
+      ];
+    }
+    // Where they were going, such as back to the phone app, stays.
+    $destination = InviteLanding::localDestination($here['destination'] ?? NULL);
+    return $cache + [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['ln-signin__account']],
+      'link' => self::accountLink($destination),
+    ];
+  }
+
+  /**
+   * The quiet "I already have an account here" link.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  private static function accountLink(?string $destination = NULL): array {
+    return [
+      '#type' => 'link',
+      '#title' => t('I already have an account here'),
+      '#url' => Url::fromRoute('user.login', [], ['query' => [self::ACCOUNT_QUERY => 1] + ($destination === NULL ? [] : ['destination' => $destination])]),
+    ];
+  }
 
   /**
    * Whether this request is the manager view of the log-in page.
@@ -164,6 +212,9 @@ final class SignIn {
       '#attributes' => ['class' => ['ln-signin__email']],
       'link' => $email,
     ] : $email);
+    $account = self::accountNote();
+    // What happens next is said above the button.
+    $element['account'] = ['#weight' => isset($account['link']) ? 25 : -10] + $account;
     if ($manager_link) {
       $element['manager_link'] = [
         '#weight' => 30,
@@ -297,6 +348,11 @@ final class SignIn {
       'wallet' => ['#weight' => 10] + self::walletChoice(),
       'failed' => ['#weight' => 15] + self::failedNote(),
       'email_link' => ['#weight' => 20] + self::heroEmailLink(),
+      // The button above starts the sign-in right here.
+      'account' => [
+        '#weight' => 25,
+        '#attributes' => ['class' => ['ln-signin-hero__account']],
+      ] + self::accountLink(),
       'manager_link' => [
         '#weight' => 30,
         '#attributes' => ['class' => ['ln-signin-hero__manager']],

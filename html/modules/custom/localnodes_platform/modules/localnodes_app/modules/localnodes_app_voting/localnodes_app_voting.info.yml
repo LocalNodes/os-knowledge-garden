@@ -1,0 +1,8 @@
+name: 'LocalNodes App: voting'
+type: module
+description: 'Lets the phone app cast votes that the member''s own wallet signed. Off by default.'
+core_version_requirement: ^10 || ^11
+package: 'LocalNodes'
+dependencies:
+  - localnodes_app_sign_in:localnodes_app_sign_in
+  - localnodes_app_votes:localnodes_app_votes

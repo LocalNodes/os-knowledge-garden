@@ -59,7 +59,9 @@ final class SignatureProofRoutes implements EventSubscriberInterface {
         continue;
       }
       $route->setOption(SignatureSession::ROUTE_OPTION, TRUE);
-      if (in_array($name, ProofRoutes::PROOF_ON_READ, TRUE)) {
+      // A phone has no session to prove, so an unlisted route of its voting
+      // module is closed to reads too.
+      if (in_array($name, ProofRoutes::PROOF_ON_READ, TRUE) || str_starts_with($name, 'localnodes_app_voting.')) {
         $route->setOption(SignatureSession::READ_OPTION, TRUE);
       }
     }

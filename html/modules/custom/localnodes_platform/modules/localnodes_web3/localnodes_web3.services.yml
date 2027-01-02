@@ -94,3 +94,10 @@ services:
   localnodes_web3.members_only_wait:
     class: Drupal\localnodes_web3\Votes\MembersOnlyWait
     arguments: ['@entity_type.manager', '@lock', '@database', '@keyvalue', '@logger.channel.localnodes_web3', '@datetime.time', '@?group_treasury.treasury_service']
+
+  # Remembers that someone signing in is already known here by an address.
+  localnodes_web3.known_here:
+    class: Drupal\localnodes_web3\EventSubscriber\KnownHere
+    arguments: ['@current_route_match', '@current_user', '@page_cache_kill_switch', '@datetime.time']
+    tags:
+      - { name: event_subscriber }

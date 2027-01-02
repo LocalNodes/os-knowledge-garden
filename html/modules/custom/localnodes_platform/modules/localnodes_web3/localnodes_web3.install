@@ -36,14 +36,13 @@ use Drupal\user\Entity\Role;
  * setting is empty, so the distribution sets its own name here. A name the
  * site already chose is kept. Idempotent.
  *
- * It also gives every member a confirmed email address. siwe_login ships
- * require_email_verification off, so a member who signs in with the button
- * would otherwise get only a made-up "@ethereum.local" address, and no way
- * in by email if the sign-in service is down. Turned on, a member with no
- * real address is asked for one at their next sign-in (see SignInEmail).
- * The two mails siwe_login sends at that step are worded here for members:
- * no wallet words, and a note to open the link in the same browser.
- * Idempotent.
+ * It also words siwe_login's two email mails for members: no wallet words,
+ * and a note to open the link in the same browser. Nobody is asked for an
+ * email before they get in (require_email_verification stays off, as
+ * siwe_login ships it), except people known here by one (WalletAccounts). Members
+ * add an address later (see SignInEmail); until then they have a made-up
+ * "@ethereum.local" one, which gets no mail, and no way in by email if the
+ * wallet service is down. Idempotent.
  *
  * And it shows siwe_login's wallet button, so a member whose only way in is
  * a browser wallet (such as MetaMask) can sign in. siwe_login_waap ships it
@@ -62,7 +61,7 @@ function localnodes_web3_install() {
   _localnodes_web3_grant_network_fee_permission();
   _localnodes_web3_enable_sponsored_execution();
   _localnodes_web3_set_governance_platform_name();
-  _localnodes_web3_require_member_email();
+  _localnodes_web3_word_sign_in_mails();
   _localnodes_web3_word_welcome_mail();
   _localnodes_web3_show_wallet_button();
   _localnodes_web3_set_public_notice();
@@ -134,18 +133,13 @@ function _localnodes_web3_word_welcome_mail(): void {
 }
 
 /**
- * Asks every member for a real email address, and words siwe_login's mails.
+ * Words the two mails siwe_login sends when someone gives an address.
  */
-function _localnodes_web3_require_member_email(): void {
-  $factory = \Drupal::configFactory();
-  $factory->getEditable('siwe_login.settings')
-    ->set('require_email_verification', TRUE)
-    ->save(TRUE);
-
-  $factory->getEditable('siwe_login.mail')
+function _localnodes_web3_word_sign_in_mails(): void {
+  \Drupal::configFactory()->getEditable('siwe_login.mail')
     ->set('email_verification', [
       'subject' => 'Confirm your email address for [site:name]',
-      'body' => "Hello,\n\nTo finish signing in to [site:name], confirm this is your email address. Open this link in the same browser where you signed in:\n\n[siwe:email-verification-url]\n\nThe link works once, for one day. If you did not just sign in to [site:name], you can ignore this email.\n\n-- [site:name]",
+      'body' => "Hello,\n\nTo use this email address at [site:name], confirm that it is yours. Open this link in the same browser where you gave it:\n\n[siwe:email-verification-url]\n\nThe link works once, for one day. If you did not give this address at [site:name], you can ignore this email.\n\n-- [site:name]",
     ])
     ->set('account_link', [
       'subject' => 'Add a sign-in to your [site:name] account',

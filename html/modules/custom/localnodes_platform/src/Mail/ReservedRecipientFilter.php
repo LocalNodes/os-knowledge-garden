@@ -22,6 +22,9 @@ use Psr\Log\LoggerInterface;
  * - top-level domains .example, .test, .invalid, .localhost;
  * - second-level domains example.com, example.net, example.org and their
  *   subdomains.
+ *
+ * ethereum.local counts too: siwe_login makes up an address there for a
+ * member who signed in with a wallet and gave no email.
  */
 final class ReservedRecipientFilter {
 
@@ -31,9 +34,9 @@ final class ReservedRecipientFilter {
   private const RESERVED_TLDS = ['example', 'test', 'invalid', 'localhost'];
 
   /**
-   * Reserved second-level domains (RFC 2606 section 3).
+   * Reserved second-level domains (RFC 2606 section 3), and siwe_login's.
    */
-  private const RESERVED_DOMAINS = ['example.com', 'example.net', 'example.org'];
+  private const RESERVED_DOMAINS = ['example.com', 'example.net', 'example.org', 'ethereum.local'];
 
   /**
    * Whether an address belongs to a reserved test domain.

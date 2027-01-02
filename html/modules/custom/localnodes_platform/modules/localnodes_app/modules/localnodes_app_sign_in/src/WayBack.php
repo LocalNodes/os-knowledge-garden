@@ -151,6 +151,8 @@ final class WayBack implements EventSubscriberInterface {
       return;
     }
     $request->getSession()->remove(self::KEY);
+    // The sign-in button's answer redirects later, and by itself.
+    $request->attributes->set(InviteLanding::GO_ON, $kept);
     if (in_array($this->routeMatch->getRouteName(), InviteLanding::ADDRESS_ROUTES, TRUE) && !$request->query->has('destination')) {
       $request->query->set('destination', $kept);
     }

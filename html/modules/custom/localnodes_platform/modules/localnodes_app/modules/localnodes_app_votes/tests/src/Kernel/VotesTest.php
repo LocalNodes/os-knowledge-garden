@@ -156,8 +156,20 @@ final class VotesTest extends GovernanceGroupKernelTestBase {
     // Someone who voted can change it, whatever their role is now.
     $proposal->setVotes([self::BEN => ['choice' => 2, 'created' => $this->now, 'receipt' => '0x1', 'confirmed' => TRUE]])->save();
     $vote = $this->vote($proposal, $this->ben);
-    $this->assertSame(['can', 'against', FALSE], [$vote['standing'], $vote['yourVote'], $vote['needsVote']]);
-    $this->assertNull($this->vote($proposal, $this->ana)['yourVote']);
+    $this->assertSame(['can', 'against', $this->now, FALSE], [$vote['standing'], $vote['yourVote'], $vote['yourVoteAt'], $vote['needsVote']]);
+    $this->assertSame($this->now, $this->votes()->ofGroup($this->group, $this->ben, NULL)['items'][0]['yourVoteAt']);
+    $other = $this->vote($proposal, $this->ana);
+    $this->assertSame([NULL, NULL], [$other['yourVote'], $other['yourVoteAt']]);
+  }
+
+  public function testOnlySomeoneWhoCanVoteIsToldWhatASignedVoteNames(): void {
+    $open = $this->proposal();
+    $this->assertSame(['space' => 'garden-tools.eth', 'proposal' => $open->getHubId()], $this->vote($open, $this->ana)['signing']);
+    foreach ([[$open, $this->noWallet], [$open, $this->outsider], [$this->proposal($this->ended()), $this->ana]] as [$proposal, $who]) {
+      $vote = $this->vote($proposal, $who);
+      $this->assertNull($vote['signing'], $vote['standing']);
+      $this->assertStringNotContainsString($proposal->getHubId(), json_encode($vote));
+    }
   }
 
   public function testAPaymentNamesPeopleToMembersOnly(): void {

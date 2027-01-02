@@ -1,0 +1,8 @@
+name: 'LocalNodes App: wallet sign-in'
+type: module
+description: 'Lets a person sign in to the phone app with the wallet inside it, with no browser page. Off by default.'
+core_version_requirement: ^10 || ^11
+package: 'LocalNodes'
+dependencies:
+  - localnodes_app_sign_in:localnodes_app_sign_in
+  - localnodes_web3:localnodes_web3
