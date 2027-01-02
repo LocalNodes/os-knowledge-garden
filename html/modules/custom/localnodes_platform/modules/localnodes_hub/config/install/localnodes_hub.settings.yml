@@ -1,0 +1,8 @@
+# The public list of communities the hub reads: {"communities": [{"site": "host", "name": "..."}]}.
+communities_url: 'https://localnodes.xyz/communities.json'
+# Seconds between two readings of one community's list. A page taken back
+# leaves the hub at the next reading, so this is the longest it stays while
+# the community's site answers.
+read_every: 3600
+# Seconds a community's pages are kept while its site doesn't answer.
+keep_unreachable: 259200

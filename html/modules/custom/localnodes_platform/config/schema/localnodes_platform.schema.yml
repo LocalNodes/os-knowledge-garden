@@ -92,6 +92,9 @@ localnodes_platform.settings:
     hub_listed:
       type: boolean
       label: 'Listed in the LocalNodes hub'
+    hub_url:
+      type: string
+      label: 'Address of the LocalNodes hub'
     administrator_permissions_added:
       type: sequence
       label: 'Permissions this site gives the administrator role on purpose (never a withheld one)'

@@ -68,6 +68,7 @@ Install and redeploy flow:
 - `localnodes_platform` — AI config, block placement, Solr/Qdrant overrides, Resend SMTP transport (all through `config/install` and `localnodes_platform_install()`)
 - `localnodes_platform/modules/localnodes_web3` — the optional Web3 stack, opt-in through `WEB3_ENABLED`: wallet and email sign-in (`siwe_login`), Safe smart accounts, group treasuries, group governance (`safe_governance`) and gas sponsoring (`gas_sponsor`)
 - `localnodes_platform/modules/localnodes_app` — the JSON endpoints behind the website (`frontend/web`) and the phone app; off by default
+- `localnodes_platform/modules/localnodes_hub` — for the one site that is the hub: reads what listed communities share (`/api/shared/v1/pages`, in `localnodes_platform`) and answers their searches; off by default
 - `social_ai_indexing` — search indexing, RAG, the chatbot, the AI overview
 - `localnodes_import` — the document importer
 - `localnodes_demo` / `boulder_demo` / `neighbors_demo` / `portland_demo` — instance-specific demo content (`boulder_demo` is the Ethereum localism example; `neighbors_demo` is a plain neighbourhood site)

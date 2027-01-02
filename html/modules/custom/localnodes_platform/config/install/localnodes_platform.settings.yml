@@ -13,3 +13,6 @@ join_method: direct
 # Whether the community is in the LocalNodes hub's public list. Only the
 # organizer's own yes turns it on (see src/SiteSharing.php).
 hub_listed: false
+# The address of the LocalNodes hub members can search other communities
+# through, like https://hub.example.org. Empty: no "Other communities" tab.
+hub_url: ''

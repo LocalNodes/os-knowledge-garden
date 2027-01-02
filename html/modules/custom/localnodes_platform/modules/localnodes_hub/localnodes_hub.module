@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * The LocalNodes hub: reads what communities share and answers searches.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_cron().
+ */
+function localnodes_hub_cron(): void {
+  \Drupal::service('localnodes_hub.reader')->read();
+}
