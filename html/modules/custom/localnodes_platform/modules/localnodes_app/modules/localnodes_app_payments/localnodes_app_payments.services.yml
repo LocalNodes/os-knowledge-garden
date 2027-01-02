@@ -13,3 +13,4 @@ services:
       - '@safe_smart_accounts.configuration_service'
       - '@safe_smart_accounts.user_signer_resolver'
       - '@safe_smart_accounts.network_registry'
+      - '@safe_smart_accounts.asset_names'

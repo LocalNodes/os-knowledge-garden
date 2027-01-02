@@ -9,7 +9,7 @@ namespace Drupal\localnodes_app_voting;
  */
 final class Refused extends \RuntimeException {
 
-  public function __construct(public readonly string $reason, public readonly int $status = 409) {
+  public function __construct(public readonly string $reason, public readonly int $status = 409, public readonly ?string $group = NULL) {
     parent::__construct($reason);
   }
 

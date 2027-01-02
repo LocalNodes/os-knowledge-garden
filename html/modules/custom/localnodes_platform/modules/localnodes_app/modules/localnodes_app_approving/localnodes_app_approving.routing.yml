@@ -1,0 +1,26 @@
+# Approving payments from the phone app. Each approval is its own wallet
+# signature, so localnodes_web3's ProofRoutes lists these routes one by one: a
+# route added here stays closed to phones until it is listed there. Phone
+# tokens only.
+localnodes_app_approving.approval:
+  path: '/api/app/v1/payments/{uuid}/approval'
+  defaults:
+    _controller: '\Drupal\localnodes_app_approving\Controller\ApprovingController::approval'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+    _auth: ['oauth2']
+
+localnodes_app_approving.approve:
+  path: '/api/app/v1/payments/{uuid}/approval'
+  defaults:
+    _controller: '\Drupal\localnodes_app_approving\Controller\ApprovingController::approve'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+    _auth: ['oauth2']

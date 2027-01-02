@@ -8,6 +8,7 @@ use Drupal\group\PermissionScopeInterface;
 use Drupal\localnodes_app\InvalidInput;
 use Drupal\localnodes_app_payments\Payments;
 use Drupal\safe_smart_accounts\Entity\SafeTransactionInterface;
+use Drupal\safe_smart_accounts\Value\Address;
 use Drupal\safe_smart_accounts_fund_voting_test\TestFundVoting;
 use Drupal\Tests\safe_governance_group\Kernel\GovernanceGroupKernelTestBase;
 use Drupal\user\UserInterface;
@@ -122,6 +123,11 @@ final class PaymentsTest extends GovernanceGroupKernelTestBase {
     $this->assertStringNotContainsString('Ben', json_encode($seen));
 
     $this->assertSame([self::BEN, NULL], [strtolower($shown['account']), $seen['account']]);
+    $this->assertSame(['250000000000000000', ['name' => 'ETH', 'decimals' => 18]], [$shown['value'], $shown['coin']]);
+    $this->assertSame(['fund' => Address::checksum($this->safe->getSafeAddress()), 'chainId' => 11155111, 'nonce' => '3'], $shown['transaction']);
+    $this->assertSame([NULL, NULL, NULL], [$seen['value'], $seen['coin'], $seen['transaction']]);
+    $tiny = $this->shown($this->pay(5, ['value' => '1250500000000000000001']), $this->member);
+    $this->assertSame(['1,250.5 ETH', '1250500000000000000001'], [$tiny['amount'], $tiny['value']], 'The words are rounded, the value is not.');
 
     $away = $this->shown($this->pay(4, ['to_address' => self::AWAY]), $this->member);
     $this->assertSame([NULL, self::AWAY], [$away['to'], strtolower($away['account'])]);
@@ -133,6 +139,7 @@ final class PaymentsTest extends GovernanceGroupKernelTestBase {
     foreach (['change' => $this->safe->getSafeAddress(), 'other' => self::AWAY] as $kind => $to) {
       $shown = $this->shown($this->pay(3, ['to_address' => $to, 'value' => '0', 'data' => $data, 'description' => 'Lunch']), $this->member);
       $this->assertSame([$kind, NULL, NULL, NULL], [$shown['kind'], $shown['amount'], $shown['to'], $shown['account']]);
+      $this->assertSame([NULL, NULL], [$shown['value'], $shown['transaction']]);
       $this->assertStringNotContainsString('Lunch', $shown['title']);
       $this->assertSame('Lunch', $shown['description']);
     }
@@ -220,6 +227,7 @@ final class PaymentsTest extends GovernanceGroupKernelTestBase {
       $this->container->get('safe_smart_accounts.configuration_service'),
       $this->container->get('safe_smart_accounts.user_signer_resolver'),
       $this->container->get('safe_smart_accounts.network_registry'),
+      $this->container->get('safe_smart_accounts.asset_names'),
     );
   }
 
