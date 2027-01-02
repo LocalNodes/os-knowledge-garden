@@ -90,7 +90,8 @@ localnodes_platform.site_join:
     _form: '\Drupal\localnodes_platform\Form\SiteJoinForm'
     _title: 'How people join'
   requirements:
-    _permission: 'administer users'
+    # Site managers hold the second one, not the first.
+    _permission: 'administer users+administer social site configuration'
 
 localnodes_platform.site_export:
   path: '/admin/config/system/site-export'

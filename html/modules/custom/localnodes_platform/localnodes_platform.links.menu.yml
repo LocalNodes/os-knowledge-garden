@@ -17,5 +17,5 @@ localnodes_platform.site_join:
   title: 'How people join'
   description: 'Open to join, Request to join or Invite only.'
   route_name: localnodes_platform.site_join
-  parent: user.admin_index
+  parent: entity.user.collection
   weight: -10

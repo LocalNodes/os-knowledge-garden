@@ -8,13 +8,14 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Mail\MailManagerInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\ginvite\GroupInvitationLoaderInterface;
+use Drupal\symfony_mailer\EmailFactoryInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -31,14 +32,15 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * own registration setting.
  *
  * - Request: the account starts switched off, and the site managers get a
- *   mail. One of them switches it on from the People page.
+ *   mail. One of them unblocks it on the People page.
  * - Invite only: no account is made without an invitation waiting for that
  *   email address. An invitation to any group on the site counts.
  *
  * An invited person is let in by Request too. Accounts made by someone signed
  * in (Add user), or outside a page visit (drush, the install), are never
  * touched. Nobody gets in on a typed address alone: the register form mails
- * the sign-in link to it, and a wallet's address is confirmed first.
+ * the sign-in link to it, and a wallet's address is confirmed first. A wallet
+ * without one matches no invitation; the invitation page asks for it.
  */
 final class SiteJoin {
 
@@ -56,6 +58,8 @@ final class SiteJoin {
   /**
    * Constructs the service.
    *
+   * @param \Drupal\symfony_mailer\EmailFactoryInterface|null $emailFactory
+   *   The mailer; NULL only where symfony_mailer is off.
    * @param \Drupal\ginvite\GroupInvitationLoaderInterface|null $invitations
    *   The invitation loader; NULL on a site without group invitations.
    */
@@ -63,10 +67,11 @@ final class SiteJoin {
     private readonly ConfigFactoryInterface $configFactory,
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly RouteMatchInterface $routeMatch,
-    private readonly MailManagerInterface $mailManager,
     private readonly FloodInterface $flood,
     private readonly MessengerInterface $messenger,
     private readonly RequestStack $requestStack,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
+    private readonly ?EmailFactoryInterface $emailFactory,
     private readonly ?GroupInvitationLoaderInterface $invitations,
   ) {}
 
@@ -128,8 +133,15 @@ final class SiteJoin {
     $this->flood->register(self::FLOOD, self::WINDOW, 'site');
     $managers = $this->entityTypeManager->getStorage('user')->loadByProperties(['roles' => 'sitemanager', 'status' => 1]);
     foreach ($managers as $manager) {
-      if ((string) $manager->getEmail() !== '') {
-        $this->mailManager->mail('localnodes_platform', 'join_request', $manager->getEmail(), $manager->getPreferredLangcode(), ['name' => $account->getDisplayName()]);
+      if ((string) $manager->getEmail() === '') {
+        continue;
+      }
+      // The request is saved already: a mail that fails must not undo it.
+      try {
+        $this->emailFactory?->sendTypedEmail('localnodes_join', 'request', $manager, $account->getDisplayName());
+      }
+      catch (\Throwable $e) {
+        $this->loggerFactory->get('localnodes_platform')->error('A site manager was not told about a request to join: @message', ['@message' => $e->getMessage()]);
       }
     }
   }
@@ -197,7 +209,7 @@ final class SiteJoin {
    * What someone with no invitation reads.
    */
   public static function refusal(): TranslatableMarkup {
-    return new TranslatableMarkup("This community is invite only, and we couldn't find an invitation for you. Use the email address your invitation was sent to, or ask an organizer to invite you.");
+    return new TranslatableMarkup("This community is invite only, and we couldn't find an invitation for you. Open the link in your invitation email, or ask an organizer to invite you.");
   }
 
   /**

@@ -48,11 +48,11 @@ services:
     class: Drupal\localnodes_platform\EventSubscriber\NewsletterStopSessionSubscriber
     tags:
       - { name: event_subscriber }
-  # How people join the whole site. The invitation loader is optional for the
-  # same reason as below.
+  # How people join the whole site. The mailer and the invitation loader are
+  # optional so Kernel tests without them still build a container.
   localnodes_platform.site_join:
     class: Drupal\localnodes_platform\Account\SiteJoin
-    arguments: ['@config.factory', '@entity_type.manager', '@current_route_match', '@plugin.manager.mail', '@flood', '@messenger', '@request_stack', '@?ginvite.invitation_loader']
+    arguments: ['@config.factory', '@entity_type.manager', '@current_route_match', '@flood', '@messenger', '@request_stack', '@logger.factory', '@?email_factory', '@?ginvite.invitation_loader']
   localnodes_platform.join_refused_subscriber:
     class: Drupal\localnodes_platform\EventSubscriber\JoinRefusedSubscriber
     arguments: ['@messenger']

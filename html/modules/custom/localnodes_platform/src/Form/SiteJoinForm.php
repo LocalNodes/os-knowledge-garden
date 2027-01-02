@@ -39,7 +39,7 @@ final class SiteJoinForm extends ConfigFormBase {
       '#required' => TRUE,
       '#description' => $this->t('This is about the whole site. Each group keeps its own setting. People who already have an account keep it.'),
       SiteJoin::DIRECT => ['#description' => $this->t('People can join without approval.')],
-      SiteJoin::REQUEST => ['#description' => $this->t('People ask, and a site manager approves them on the People page. Anyone invited to a group here gets in without asking.')],
+      SiteJoin::REQUEST => ['#description' => $this->t('People ask, and a site manager lets them in with Unblock on the People page. Anyone invited to a group here gets in without asking.')],
       SiteJoin::ADDED => ['#description' => $this->t('People can only join if they were invited by email to a group here, or a site manager adds them.')],
     ];
     return parent::buildForm($form, $form_state);

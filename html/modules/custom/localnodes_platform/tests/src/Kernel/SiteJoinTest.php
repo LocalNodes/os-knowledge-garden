@@ -8,13 +8,13 @@ use Drupal\Core\Form\FormState;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatch;
 use Drupal\Core\Routing\RouteObjectInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
-use Drupal\Core\Test\AssertMailTrait;
 use Drupal\ginvite\GroupInvitationLoaderInterface;
-use Drupal\KernelTests\KernelTestBase;
 use Drupal\localnodes_platform\Account\JoinRefused;
 use Drupal\localnodes_platform\Account\SiteJoin;
 use Drupal\localnodes_platform\Form\SiteJoinForm;
+use Drupal\symfony_mailer_test\MailerTestServiceInterface;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,35 +29,26 @@ use Symfony\Component\Routing\Route;
  *
  * @group localnodes_platform
  */
-final class SiteJoinTest extends KernelTestBase {
-
-  use AssertMailTrait;
+final class SiteJoinTest extends LocalNodesEmailKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['system', 'user', 'filter', 'field', 'block', 'localnodes_platform'];
-
-  /**
-   * {@inheritdoc}
-   */
-  protected $strictConfigSchema = FALSE;
+  protected static $modules = [
+    'system', 'user', 'filter', 'field', 'block', 'symfony_mailer',
+    'symfony_mailer_test', 'social_swiftmail', 'localnodes_platform',
+  ];
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->installConfig(['system', 'user', 'filter']);
-    $this->installEntitySchema('user');
     $this->installSchema('user', ['users_data']);
-    $this->container->get('theme_installer')->install(['localnodes_stock_email_test']);
-    $this->config('system.theme')->set('default', 'localnodes_stock_email_test')->save();
-    $this->config('system.site')->set('name', 'Repair Collective')->set('mail', 'site@example.org')->save();
     $this->config('user.settings')->set('register', 'visitors')->save();
     User::create(['uid' => 1, 'name' => 'root-reserved', 'status' => 1])->save();
     Role::create(['id' => 'sitemanager', 'label' => 'Site manager'])->grantPermission('administer users')->save();
-    User::create(['name' => 'Mo', 'mail' => 'mo@example.org', 'status' => 1, 'roles' => ['sitemanager']])->save();
+    User::create(['name' => 'Mo', 'mail' => 'mo@mail.localnodes.xyz', 'status' => 1, 'roles' => ['sitemanager']])->save();
     $this->container->get('router.builder')->rebuild();
   }
 
@@ -72,10 +63,11 @@ final class SiteJoinTest extends KernelTestBase {
       $this->container->get('config.factory'),
       $this->container->get('entity_type.manager'),
       new RouteMatch($page ? 'siwe_login.verify' : NULL, new Route('/')),
-      $this->container->get('plugin.manager.mail'),
       $this->container->get('flood'),
       $this->container->get('messenger'),
       $this->container->get('request_stack'),
+      $this->container->get('logger.factory'),
+      $this->container->get('email_factory'),
       $loader,
     );
     $this->container->set('localnodes_platform.site_join', $join);
@@ -111,6 +103,14 @@ final class SiteJoinTest extends KernelTestBase {
   }
 
   /**
+   * The mails sent to site managers about requests so far.
+   */
+  private function requestMails(): array {
+    $mails = $this->container->get('state')->get(MailerTestServiceInterface::STATE_KEY, []);
+    return array_values(array_filter($mails, fn ($mail) => $mail->getType() === 'localnodes_join'));
+  }
+
+  /**
    * Open to join, and a site from before the setting, stay as they were.
    */
   public function testOpenSitesAreUnchanged(): void {
@@ -120,7 +120,7 @@ final class SiteJoinTest extends KernelTestBase {
       $this->assertSame([], $this->signUp("form$i", "form$i@example.org")->getErrors());
       $this->assertTrue($this->named("form$i")->isActive());
     }
-    $this->assertSame([], $this->getMails(['key' => 'join_request']));
+    $this->assertSame([], $this->requestMails());
   }
 
   /**
@@ -140,10 +140,10 @@ final class SiteJoinTest extends KernelTestBase {
     $this->assertFalse($this->named('form')->isActive());
     $this->assertTrue($this->wallet('ann', 'ann@example.org')->isActive(), 'An invited person does not wait.');
 
-    $mails = $this->getMails(['key' => 'join_request']);
-    $this->assertSame(['mo@example.org', 'mo@example.org'], array_column($mails, 'to'));
-    $this->assertSame('wallet asks to join Repair Collective', $mails[0]['subject']);
-    $this->assertStringContainsString('/admin/people', $mails[0]['body']);
+    $mails = $this->requestMails();
+    $this->assertSame(['wallet asks to join Repair Collective', 'form asks to join Repair Collective'], array_map(fn ($mail) => $mail->getSubject(), $mails));
+    $this->assertSame('mo@mail.localnodes.xyz', $mails[0]->getTo()[0]->getEmail());
+    $this->assertStringContainsString('/admin/people', $mails[0]->getHtmlBody());
 
     $waiting = $this->named('form');
     $waiting->activate()->save();
@@ -158,7 +158,7 @@ final class SiteJoinTest extends KernelTestBase {
     for ($i = 0; $i < 13; $i++) {
       $this->wallet("w$i", "0x$i@ethereum.local");
     }
-    $this->assertCount(10, $this->getMails(['key' => 'join_request']));
+    $this->assertCount(10, $this->requestMails());
   }
 
   /**
@@ -254,7 +254,11 @@ final class SiteJoinTest extends KernelTestBase {
     $this->assertSame(SiteJoin::REQUEST, $this->config('localnodes_platform.settings')->get('join_method'));
     $this->assertSame(['direct' => 'Open to join', 'request' => 'Request to join', 'added' => 'Invite only'], array_map('strval', SiteJoin::labels()));
     $access = $this->container->get('access_manager');
-    $this->assertTrue($access->checkNamedRoute('localnodes_platform.site_join', [], $this->named('Mo')));
+    foreach (['administer users', 'administer social site configuration'] as $permission) {
+      $manager = $this->createMock(AccountInterface::class);
+      $manager->method('hasPermission')->willReturnCallback(fn (string $asked): bool => $asked === $permission);
+      $this->assertTrue($access->checkNamedRoute('localnodes_platform.site_join', [], $manager), $permission);
+    }
     $this->assertFalse($access->checkNamedRoute('localnodes_platform.site_join', [], new AnonymousUserSession()));
   }
 

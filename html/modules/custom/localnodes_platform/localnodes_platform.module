@@ -1472,18 +1472,3 @@ function localnodes_platform_user_presave(UserInterface $account): void {
 function localnodes_platform_user_insert(UserInterface $account): void {
   \Drupal::service('localnodes_platform.site_join')->inserted($account);
 }
-
-/**
- * Implements hook_mail().
- *
- * join_request: someone asks to join a Request to join site.
- */
-function localnodes_platform_mail($key, &$message, $params): void {
-  if ($key !== 'join_request') {
-    return;
-  }
-  $options = ['langcode' => $message['langcode']];
-  $message['subject'] = (string) t('@name asks to join @site', ['@name' => $params['name'], '@site' => \Drupal::config('system.site')->get('name')], $options);
-  $message['body'][] = (string) t('@name made an account and is waiting for approval. To let them in, open the People page and switch the account on:', ['@name' => $params['name']], $options);
-  $message['body'][] = \Drupal\Core\Url::fromRoute('entity.user.collection', [], ['absolute' => TRUE])->toString();
-}
