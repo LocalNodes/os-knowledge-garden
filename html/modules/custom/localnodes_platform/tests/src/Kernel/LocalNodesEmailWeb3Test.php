@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\localnodes_platform\Kernel;
 
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\localnodes_platform\Drush\Commands\OrganizerCommands;
 use Drupal\user\Entity\Role;
+use Drupal\user\Entity\User;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
@@ -31,6 +34,34 @@ final class LocalNodesEmailWeb3Test extends LocalNodesEmailKernelTestBase {
     'system', 'user', 'filter', 'field', 'symfony_mailer', 'symfony_mailer_test',
     'social_swiftmail', 'localnodes_platform', 'siwe_login', 'localnodes_web3',
   ];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installSchema('user', ['users_data']);
+  }
+
+  /**
+   * An address shared by a wallet gets no mail that opens the account.
+   */
+  public function testASharedAddressGetsNoPasswordMail(): void {
+    _localnodes_platform_configure_email();
+    FieldStorageConfig::create(['field_name' => 'field_ethereum_address', 'entity_type' => 'user', 'type' => 'string'])->save();
+    FieldConfig::create(['field_name' => 'field_ethereum_address', 'entity_type' => 'user', 'bundle' => 'user'])->save();
+    $member = User::create(['name' => 'ana', 'mail' => '0xabc@ethereum.local', 'status' => 1, 'field_ethereum_address' => '0x' . str_repeat('ab', 20)]);
+    $member->save();
+    $shared = $this->container->get('localnodes_web3.shared_email');
+    $shared->answer($shared->ask($member), 'ana@garden.org');
+    $this->assertSame('ana@garden.org', $shared->of($member));
+
+    $mail = $this->container->get('plugin.manager.mail');
+    foreach (['password_reset', 'cancel_confirm', 'status_activated'] as $op) {
+      $mail->mail('user', $op, $member->getEmail(), 'en', ['account' => $member]);
+    }
+    $this->noMail();
+  }
 
   /**
    * The organizer-created welcome mail carries the line on a Web3 site.

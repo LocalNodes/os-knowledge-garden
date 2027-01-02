@@ -10,10 +10,6 @@ use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\localnodes_platform\Mail\ReservedRecipientFilter;
-use Drupal\siwe_login\Exception\AddressLockUnavailableException;
-use Drupal\siwe_login\Exception\EmailInUseException;
-use Drupal\siwe_login\Exception\EmailLockUnavailableException;
-use Drupal\siwe_login\Service\EthereumUserManager;
 use Drupal\symfony_mailer\Address;
 use Drupal\symfony_mailer\EmailInterface;
 use Drupal\user\UserDataInterface;
@@ -29,7 +25,8 @@ use Psr\Log\LoggerInterface;
  * That is why it is kept beside the account and not as the account's email,
  * which other code takes for proven: it matches no account and claims no
  * invitation. It does two things:
- * - the site's mail to the account goes there;
+ * - the site's notifications to the account go there (NOTIFICATIONS), but no
+ *   mail that gets anyone into the account, such as core's password mail;
  * - a sign-in link can be sent there (EmailLink). Opening one shows that the
  *   inbox is the member's, and the address becomes the account's email.
  *
@@ -41,12 +38,20 @@ final class SharedEmail {
 
   private const ASKED = 'shared_email_asked';
 
+  private const LOCK = 'localnodes_web3.shared_email';
+
+  /**
+   * The modules whose mail is forwarded.
+   */
+  private const NOTIFICATIONS = ['activity_send_email', 'group_treasury', 'localnodes_consensus', 'safe_governance_group'];
+
+  private bool $locked = FALSE;
+
   public function __construct(
     private readonly KeyValueFactoryInterface $store,
     private readonly UserDataInterface $userData,
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly EmailValidatorInterface $validator,
-    private readonly EthereumUserManager $wallets,
     private readonly EmailTickets $tickets,
     private readonly LockBackendInterface $lock,
     private readonly LoggerInterface $logger,
@@ -67,7 +72,7 @@ final class SharedEmail {
   /**
    * Takes the wallet's answer: an address, or '' for a no or none.
    *
-   * The wallet is not asked again after either.
+   * Only the first answer counts, and the wallet is not asked again.
    *
    * @return \Drupal\user\UserInterface|null
    *   Whose answer it was, or NULL for a ticket that no longer counts.
@@ -75,8 +80,12 @@ final class SharedEmail {
   public function answer(string $ticket, string $email): ?UserInterface {
     $account = $this->tickets->take($ticket);
     if ($account) {
-      $this->userData->set('localnodes_web3', (int) $account->id(), self::ASKED, 1);
-      $this->share($account, $email);
+      $this->alone(function () use ($account, $email): void {
+        if (!$this->userData->get('localnodes_web3', (int) $account->id(), self::ASKED)) {
+          $this->userData->set('localnodes_web3', (int) $account->id(), self::ASKED, 1);
+          $this->share($account, $email);
+        }
+      });
     }
     return $account;
   }
@@ -91,14 +100,12 @@ final class SharedEmail {
     if (strlen($email) > 254 || !$this->validator->isValid($email) || ReservedRecipientFilter::isReserved($email)) {
       return;
     }
-    $this->alone($email, function () use ($account, $email): void {
-      if (!SignInEmail::mayAdd($account) || $this->of($account) !== NULL || EmailLink::accountsWithMail($email)) {
-        return;
-      }
-      $uid = (int) $account->id();
-      $this->accounts()->set((string) $uid, ['email' => $email, 'wallet' => $this->wallet($account)]);
-      $this->emails()->set($this->key($email), array_values(array_unique([...$this->emails()->get($this->key($email), []), $uid])));
-    });
+    if (!SignInEmail::mayAdd($account) || $this->of($account) !== NULL || EmailLink::accountsWithMail($email)) {
+      return;
+    }
+    $uid = (int) $account->id();
+    $this->accounts()->set((string) $uid, ['email' => $email, 'wallet' => $this->wallet($account)]);
+    $this->emails()->set($this->key($email), array_values(array_unique([...$this->emails()->get($this->key($email), []), $uid])));
   }
 
   /**
@@ -128,20 +135,31 @@ final class SharedEmail {
 
   /**
    * Makes the shared address the account's email: its inbox was just opened.
+   *
+   * Changes this account and no other, and only while it still has the wallet
+   * and the address that the link was for. Otherwise, or when it is busy, the
+   * account stays as it was.
+   *
+   * @return \Drupal\user\UserInterface
+   *   The account as it is now.
    */
-  public function prove(UserInterface $account): void {
+  public function prove(UserInterface $account): UserInterface {
     $email = $this->of($account);
     if ($email === NULL) {
-      return;
+      return $account;
     }
-    try {
-      // siwe_login's own way to save a confirmed address, with its locks.
-      $this->wallets->findOrCreateUserWithEmail((string) $account->get('field_ethereum_address')->value, ['email' => $email, 'ensName' => NULL]);
-    }
-    catch (AddressLockUnavailableException | EmailLockUnavailableException | EmailInUseException $e) {
-      // It stays as it was; the next link tries again.
-      $this->logger->notice('The shared email of uid @uid was not confirmed: @reason', ['@uid' => $account->id(), '@reason' => $e->getMessage()]);
-    }
+    $storage = $this->entityTypeManager->getStorage('user');
+    // siwe_login takes the same two locks to link a wallet and to save an
+    // email, in this order.
+    $wallet = 'siwe_login_link:' . hash('sha256', $this->wallet($account));
+    $this->alone(fn () => $this->holding($wallet, fn () => $this->holding('siwe_login_email:' . $this->key($email), function () use ($storage, $account, $email): void {
+      $now = $storage->loadUnchanged($account->id());
+      if ($now instanceof UserInterface && $now->isActive() && $this->wallet($now) === $this->wallet($account) && $this->of($now) === $email) {
+        $now->setEmail($email)->save();
+      }
+    })));
+    $now = $storage->loadUnchanged($account->id());
+    return $now instanceof UserInterface ? $now : $account;
   }
 
   /**
@@ -157,11 +175,7 @@ final class SharedEmail {
    * For good, so it does not come back to them when that account moves on.
    */
   public function claimed(string $email): void {
-    $uids = $this->emails()->get($this->key($email), []);
-    if (!$uids) {
-      return;
-    }
-    $this->alone($email, function () use ($email): void {
+    $this->alone(function () use ($email): void {
       foreach ($this->emails()->get($this->key($email), []) as $uid) {
         if ($this->key($this->accounts()->get((string) $uid)['email'] ?? '') === $this->key($email)) {
           $this->accounts()->delete((string) $uid);
@@ -172,9 +186,12 @@ final class SharedEmail {
   }
 
   /**
-   * Sends mail for a made-up address to the one its member shared.
+   * Sends notifications for a made-up address to the one its member shared.
    */
   public function redirect(EmailInterface $email): void {
+    if (!in_array($email->getType(), self::NOTIFICATIONS, TRUE)) {
+      return;
+    }
     $changed = FALSE;
     $to = [];
     foreach ($email->getTo() as $address) {
@@ -190,12 +207,33 @@ final class SharedEmail {
   }
 
   /**
-   * Runs one change to who shared this address at a time.
+   * Runs one change to the shared emails at a time.
+   *
+   * They are rare, so one lock for all of them will do. Saving an account
+   * inside one (prove()) comes back here through claimed().
    */
-  private function alone(string $email, callable $change): void {
-    $name = 'localnodes_web3.shared_email:' . $this->key($email);
+  private function alone(callable $change): void {
+    if ($this->locked) {
+      $change();
+      return;
+    }
+    $this->holding(self::LOCK, function () use ($change): void {
+      $this->locked = TRUE;
+      try {
+        $change();
+      }
+      finally {
+        $this->locked = FALSE;
+      }
+    });
+  }
+
+  /**
+   * Runs a change under a lock, or not at all while someone else keeps it.
+   */
+  private function holding(string $name, callable $change): void {
     if (!$this->lock->acquire($name) && ($this->lock->wait($name, 5) || !$this->lock->acquire($name))) {
-      $this->logger->notice('A shared email was busy and was left as it is.');
+      $this->logger->notice('The shared emails were busy, and a change was left out.');
       return;
     }
     try {

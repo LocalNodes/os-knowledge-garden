@@ -96,12 +96,17 @@ final class EmailLinkSignInForm extends FormBase {
     // in. The second waits for nothing; it gets the "already used" page, and
     // once the first has signed in the link no longer checks out anyway.
     $entry = $this->getRequest()->getSession()->get(EmailLink::SESSION_KEY);
+    if ($entry !== NULL && !hash_equals($this->linkId(), (string) $form_state->getValue('link'))) {
+      // The newer link keeps working in its own tab.
+      $this->messenger()->addError($this->t('You opened another sign-in link after this one. Use that page, or ask for a new link here.'));
+      $form_state->setRedirect('localnodes_web3.email_link');
+      return;
+    }
     $lock = \Drupal::lock();
     $lock_name = 'localnodes_web3.email_link:' . (is_array($entry) && is_int($entry['uid'] ?? NULL) ? $entry['uid'] : 0);
     $locked = $lock->acquire($lock_name, 30.0);
     try {
-      $same = hash_equals($this->linkId(), (string) $form_state->getValue('link'));
-      $this->signIn($form_state, $locked && $same ? $this->linkedAccount(TRUE) : NULL);
+      $this->signIn($form_state, $locked ? $this->linkedAccount(TRUE) : NULL);
     }
     finally {
       if ($locked) {
@@ -132,7 +137,7 @@ final class EmailLinkSignInForm extends FormBase {
 
     user_login_finalize($account);
     // The link came from that inbox, so an address shared by the wallet is theirs.
-    \Drupal::service('localnodes_web3.shared_email')->prove($account);
+    $account = \Drupal::service('localnodes_web3.shared_email')->prove($account);
     $this->logger('localnodes_web3')->info('uid @uid signed in with an emailed link.', ['@uid' => $account->id()]);
     $this->messenger()->addStatus($this->t('You are signed in.'));
     // An inbox is not the wallet: funds and votes still ask for the proof.

@@ -253,6 +253,8 @@
           }
         }, true);
         window.addEventListener('pagehide', () => watching?.stop());
+        // It opened and worked; WaaP may now ask for the email (share-email.js).
+        document.addEventListener('siweLoginWaap:signedIn', () => watching?.stop());
       });
       const controls = once('ln-signin', '[data-ln-signin]', context);
       if (!controls.length) {

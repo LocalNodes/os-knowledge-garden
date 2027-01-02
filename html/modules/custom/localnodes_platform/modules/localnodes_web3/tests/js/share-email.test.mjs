@@ -35,6 +35,11 @@ test('sends the shared email with the ticket of that sign-in', async () => {
   assert.equal(sent[0][1].body, '{"ticket":"t1","email":"ana@garden.org"}');
 });
 
+test('a wallet that could not ask is asked again next time', async () => {
+  const { asked, sent } = await signedIn({ emailTicket: 't1' }, () => { throw new Error('Network'); });
+  assert.deepEqual([asked, sent], [1, []]);
+});
+
 test('a no, or an account without an email, is an empty answer', async () => {
   const no = () => { throw Object.assign(new Error('User rejected'), { code: 4001 }); };
   for (const answer of [no, () => undefined]) {

@@ -777,6 +777,13 @@ final class EmailLinkTest extends KernelTestBase {
     $form = $this->container->get('entity.form_builder')->getForm($member);
     $this->assertStringContainsString('new@garden.org, shared from your wallet.', (string) $form['account']['add_email']['#markup']);
 
+    // A no counts, also against a yes from a sign-in before it.
+    $account = $this->walletMember();
+    [$before, $after] = [$ticket($account), $ticket($account)];
+    $share($after, '');
+    $share($before, 'late@garden.org');
+    $this->assertNull($shared->of($account));
+
     foreach (['', 'Ana@Garden.org', 'not an address', 'x@ethereum.local'] as $bad) {
       $account = $this->walletMember();
       $share($ticket($account), $bad);
@@ -822,10 +829,30 @@ final class EmailLinkTest extends KernelTestBase {
     $submit($mine);
     $this->assertTrue($this->container->get('current_user')->isAnonymous(), 'A page signs in only the account it names.');
     $this->assertFalse(EmailLink::canReceive(User::load($other->id())));
+    $this->assertStringContainsString($other->getDisplayName(), (string) $this->container->get('form_builder')->getForm(EmailLinkSignInForm::class)['message']['#value'], 'The newer page still works.');
+
+    // The wallet moved to another account after the link was checked.
+    $wallet = $member->get('field_ethereum_address')->value;
+    $accounts = fn (): int => (int) \Drupal::entityQuery('user')->accessCheck(FALSE)->count()->execute();
+    $count = $accounts();
+    foreach ([NULL, '0x' . bin2hex(random_bytes(20))] as $changed) {
+      $moved = $this->walletMember();
+      $was = clone $moved;
+      $shared->answer($shared->ask($moved), 'moved-wallet@garden.org');
+      $holder = $this->walletMember();
+      $moved->set('field_ethereum_address', $changed)->save();
+      $holder->set('field_ethereum_address', $was->get('field_ethereum_address')->value)->save();
+      $count += 2;
+      $this->assertFalse(EmailLink::canReceive($shared->prove($was)));
+      $this->assertFalse(EmailLink::canReceive(User::load($holder->id())), 'No other account gets it.');
+      $this->assertSame($count, $accounts(), 'Nor a new one.');
+    }
+
     EmailLinkController::create($this->container)->open($this->request, (int) $member->id(), $now, $hash);
     $submit($link());
     $this->assertSame((int) $member->id(), (int) $this->container->get('current_user')->id());
     $this->assertSame('new@garden.org', User::load($member->id())->getEmail());
+    $this->assertSame($wallet, User::load($member->id())->get('field_ethereum_address')->value);
     $this->assertNull($shared->of(User::load($other->id())), 'The other account lets go of it.');
     $this->assertFalse(EmailLink::valid(User::load($other->id()), $now, EmailLink::hash($other, $now), $now));
     $this->assertSame([(int) $member->id()], array_map(static fn ($account): int => (int) $account->id(), array_values(EmailLink::accountsToMail('new@garden.org'))));

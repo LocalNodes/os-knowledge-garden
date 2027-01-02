@@ -15,8 +15,14 @@
       return;
     }
     const share = async () => {
-      // A "no" and an account without an email both reject.
-      const email = await waap.requestEmail().catch(() => '');
+      // A "no" and an account without an email both reject with 4001. After
+      // anything else the member was not asked, so the next sign-in may.
+      const email = await waap.requestEmail().catch((error) => {
+        if (error?.code !== 4001) {
+          throw error;
+        }
+        return '';
+      });
       await fetch(Drupal.url('user/share-email'), {
         method: 'POST',
         credentials: 'same-origin',

@@ -194,8 +194,14 @@ final class WalletSignInTest extends GroupAccessKernelTestBase {
     $this->assertSame('0xabc@ethereum.local', User::load($member->id())->getEmail(), 'It is not the account\'s own email.');
     $this->assertRefused('expired', $this->call('POST', '/email', $give), 'A ticket works once.');
 
-    // The site's mail to the made-up address goes to the shared one.
+    // Notifications to the made-up address go to the shared one. Core's
+    // password mail does not: its link opens the account.
     $mail = $this->createMock(EmailInterface::class);
+    $mail->method('getType')->willReturn('user');
+    $mail->expects($this->never())->method('setAddress');
+    $shared->redirect($mail);
+    $mail = $this->createMock(EmailInterface::class);
+    $mail->method('getType')->willReturn('activity_send_email');
     $mail->method('getTo')->willReturn([new Address('0xabc@ethereum.local', 'Ana'), new Address('bo@garden.org')]);
     $mail->expects($this->once())->method('setAddress')->with('to', $this->callback(static fn (array $to): bool => array_map(static fn ($address) => $address->getEmail(), $to) === ['ana@garden.org', 'bo@garden.org']), TRUE);
     $shared->redirect($mail);

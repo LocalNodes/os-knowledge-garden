@@ -59,7 +59,7 @@ services:
     arguments: ['@entity_type.manager', '@state', '@datetime.time', '@logger.channel.localnodes_web3']
   localnodes_web3.shared_email:
     class: Drupal\localnodes_web3\SharedEmail
-    arguments: ['@keyvalue', '@user.data', '@entity_type.manager', '@email.validator', '@siwe_login.user_manager', '@localnodes_web3.email_tickets', '@lock', '@logger.channel.localnodes_web3']
+    arguments: ['@keyvalue', '@user.data', '@entity_type.manager', '@email.validator', '@localnodes_web3.email_tickets', '@lock', '@logger.channel.localnodes_web3']
   localnodes_web3.email_tickets:
     class: Drupal\localnodes_web3\EmailTickets
     arguments: ['@keyvalue.expirable', '@lock', '@entity_type.manager']
