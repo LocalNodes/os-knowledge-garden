@@ -1,6 +1,16 @@
 # What the website and the phone app ask a site. The controller answers every
 # refusal itself, as JSON with a status the apps know, so the routes stay open
 # to visitors who are not signed in and none of them may be cached.
+localnodes_app.community:
+  path: '/api/app/v1/community'
+  defaults:
+    _controller: '\Drupal\localnodes_app\Controller\AppController::community'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
 localnodes_app.me:
   path: '/api/app/v1/me'
   defaults:

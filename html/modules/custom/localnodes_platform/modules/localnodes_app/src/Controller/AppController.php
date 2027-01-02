@@ -15,6 +15,7 @@ use Drupal\localnodes_app\Event\EventSignup;
 use Drupal\localnodes_app\InvalidInput;
 use Drupal\localnodes_app\Membership;
 use Drupal\social_event\Entity\Node\EventInterface;
+use Drupal\user\RoleInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,6 +48,16 @@ final class AppController extends ControllerBase {
       $container->get('localnodes_app.membership'),
       $container->get('localnodes_app.create'),
     );
+  }
+
+  /**
+   * What the app needs to know before anyone signs in.
+   */
+  public function community(): JsonResponse {
+    return $this->json([
+      'name' => (string) $this->config('system.site')->get('name'),
+      'visitors' => (bool) $this->entityTypeManager()->getStorage('user_role')->load(RoleInterface::ANONYMOUS_ID)?->hasPermission('access content'),
+    ]);
   }
 
   public function me(): JsonResponse {

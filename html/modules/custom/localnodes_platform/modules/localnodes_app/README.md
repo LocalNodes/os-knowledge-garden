@@ -4,6 +4,7 @@ The JSON endpoints behind `frontend/web` and `frontend/mobile`. Off by default; 
 
 | Route under `/api/app/v1` | Answer |
 |---|---|
+| `GET /community` | the site's name, and whether visitors may look around without signing in |
 | `GET /me` | who is signed in |
 | `GET /groups` | the groups they belong to |
 | `GET /events` | the next 20 events of their groups, and any others they signed up for |

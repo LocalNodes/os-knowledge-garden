@@ -64,6 +64,13 @@ final class BrowseTest extends AppKernelTestBase {
 
   public function testVisitorsSeeWhatTheSiteShowsThem(): void {
     $visitor = new AnonymousUserSession();
+    $this->config('system.site')->set('name', 'Hillside')->save();
+    user_role_grant_permissions('anonymous', ['access content']);
+    $this->assertSame(['name' => 'Hillside', 'visitors' => TRUE], $this->ask($visitor, 'community'));
+    user_role_revoke_permissions('anonymous', ['access content']);
+    $this->assertFalse($this->ask($this->member, 'community')['visitors']);
+    user_role_grant_permissions('anonymous', ['access content']);
+
     $open = $this->group('Hillside Builders', 'public');
     $open->set('field_group_allowed_join_method', 'direct')->save();
     $inside = $this->group('Neighbours', 'community');
