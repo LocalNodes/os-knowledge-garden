@@ -22,7 +22,8 @@ export interface Trip {
   failed: boolean;
   /** How far the app is in finding out what happened in the sheet. Null when there is nothing to find out. */
   check: 'checking' | 'failed' | 'unchanged' | 'changed' | null;
-  go: () => Promise<void>;
+  /** False when the page couldn't be opened. */
+  go: () => Promise<boolean>;
 }
 
 /**
@@ -44,6 +45,9 @@ function remember(api: CommunityApi, id: string, mark: string | null) {
   tried.set(api, all);
   watching.forEach((changed) => changed());
 }
+
+/** Forgets a trip, once something later has replaced whatever came of it. */
+export const forgetTrip = (api: CommunityApi, id: string) => remember(api, id, null);
 
 /**
  * A trip to something's own page on the site, where people sign with their wallet, and what came of it.
@@ -77,19 +81,22 @@ export function useTrip<T extends { id: string; page: string }>(
 
   const page = item && sheetPage(site, item.page);
   const go = async () => {
-    if (!item || !page || !api) return;
+    if (!item || !page || !api) return false;
     setOpen(true);
     setFailed(false);
+    let went = true;
     try {
       await openSheet(page, BACK);
       remember(api, item.id, mark(item));
     } catch {
       // Whatever an earlier trip left unknown still is.
       setFailed(true);
+      went = false;
     }
     // However the sheet closed, only the site knows what happened there.
     look();
     setOpen(false);
+    return went;
   };
   const check =
     kept === null || over

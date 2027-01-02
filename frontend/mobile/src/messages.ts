@@ -14,9 +14,9 @@ import {
   type VotePayment,
   type VoteSummary,
 } from '@/api';
-import { StaleSignIn } from '@/connect';
+import { JoinedOnly, StaleSignIn } from '@/connect';
 import { Declined, NoAppSignIn } from '@/oauth';
-import { ago, ahead, formatMoment } from '@/when';
+import { ago, ahead, formatMoment, formatSecond } from '@/when';
 
 export function loadProblem(error: ApiError, thing: string): { title: string; detail: string; canRetry: boolean } {
   switch (error.kind) {
@@ -39,6 +39,21 @@ export function signInProblem(error: unknown, site = 'your community'): string {
     return 'That sign-in took too long or was already used. Press Sign in to start again.';
   if (error instanceof ApiError && error.kind === 'offline') {
     return `We couldn't reach ${site}. Check the address and your connection.`;
+  }
+  if (error instanceof JoinedOnly) {
+    return error.sure
+      ? `You've joined, but signing in didn't finish. Press Sign in.`
+      : `The connection dropped, so you may have joined already. Press Sign in to find out.`;
+  }
+  switch (error instanceof ApiError ? error.reason : null) {
+    case 'waiting':
+      return 'An organizer has to let you in first. Try again after that.';
+    case 'blocked':
+      return `Your account at ${site} is blocked. Ask an organizer.`;
+    case 'expired':
+      return 'That took too long. Press Sign in to start again.';
+    case 'busy':
+      return 'The site is busy. Wait a minute and try again.';
   }
   return "We couldn't sign you in. Nothing was saved.";
 }
@@ -152,6 +167,31 @@ export function talk(count: number): string {
   return count === 0 ? '' : count === 1 ? '1 comment' : `${count} comments`;
 }
 
+/** Why the site didn't take a vote that was signed in the app. */
+export function castProblem({ kind, reason }: ApiError): string {
+  switch (reason) {
+    case 'public-notice':
+    case 'notice-changed':
+      return 'What becomes public has changed. Read it again, then vote. Your vote was not taken.';
+    case 'no-wallet':
+      return 'Your account has no linked wallet any more, so your vote was not taken.';
+    case 'wrong-account':
+      return "This isn't the wallet linked to your account, so your vote was not taken.";
+    case 'members-only':
+      return 'Only members of this group can vote.';
+    case 'no-power':
+      return "You couldn't vote yet when this one started, so your vote was not taken.";
+    case 'closed':
+      return 'Voting is not open any more, so your vote was not taken.';
+    case 'busy':
+      return 'The site is busy, so your vote was not taken. Wait a minute and try again.';
+    case 'refused':
+      return 'The site did not take your vote. Try again.';
+  }
+  if (kind === 'offline') return "You're offline, so nothing was sent. Try again once you're back.";
+  return "That didn't work, so your vote was not taken. Try again.";
+}
+
 export function createProblem(error: ApiError): string {
   switch (error.kind) {
     case 'invalid':
@@ -183,15 +223,30 @@ export function membershipProblem(error: ApiError): string {
 
 export const choiceLabel: Record<Choice, string> = { for: 'For', against: 'Against', abstain: 'Abstain' };
 
-/** Where a vote stands for this person, for lists. */
-export function voteStanding(vote: VoteSummary): string {
+/** When a vote was signed, from the seconds in its message. */
+export const signedAt = (seconds: number) => formatSecond(new Date(seconds * 1000).toISOString());
+
+/**
+ * Which vote of this person's the site has, and when they signed it. The site can run a little behind, so the time lets
+ * them see whether it is their latest.
+ */
+export function voted({ yourVote, yourVoteAt }: VoteSummary): string | null {
+  if (!yourVote) return null;
+  const when = yourVoteAt ? `, ${signedAt(yourVoteAt)}` : '';
+  return `${choiceLabel[yourVote]}${when}`;
+}
+
+/** Where a vote stands for this person, for lists. `missing` says that the site doesn't show their last vote yet. */
+export function voteStanding(vote: VoteSummary, missing = false): string {
   switch (vote.state) {
     case 'upcoming':
       return `Voting starts ${ahead(vote.startsAt)}`;
     case 'open': {
       const ends = `Ends ${ahead(vote.endsAt)}`;
-      if (vote.yourVote) return `You voted ${choiceLabel[vote.yourVote]}. ${ends}`;
-      return vote.needsVote ? `You haven't voted yet. ${ends}` : ends;
+      if (missing) return `We don't see your last vote yet. ${ends}`;
+      const yours = voted(vote);
+      if (yours) return `You voted ${yours}. ${ends}`;
+      return vote.needsVote ? `We don't see a vote from you yet. ${ends}` : ends;
     }
     case 'counting':
       return 'Votes are being counted';

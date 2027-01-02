@@ -14,12 +14,15 @@ export type ApiErrorKind =
 export class ApiError extends Error {
   readonly kind: ApiErrorKind
   readonly field: string | null
+  /** The site's own short word for why, such as 'closed'. Only some endpoints give one. */
+  readonly reason: string | null
 
-  constructor(kind: ApiErrorKind, message: string = kind, field: string | null = null) {
+  constructor(kind: ApiErrorKind, message: string = kind, field: string | null = null, reason: string | null = null) {
     super(message)
     this.name = 'ApiError'
     this.kind = kind
     this.field = field
+    this.reason = reason
   }
 }
 

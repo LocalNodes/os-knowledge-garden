@@ -1,9 +1,9 @@
-import { act, screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 
-import { connect } from '@/connect';
+import { connect, forget, restore } from '@/connect';
 import { Keeper } from '@/oauth';
 import * as phone from '@/phone';
 
@@ -112,7 +112,7 @@ test('goes on when the answer comes as a link after the sheet was closed, once',
     return null;
   });
   const user = await signIn();
-  expect(await screen.findByText(/If you just joined, press Sign in again/)).toBeOnTheScreen();
+  expect(await screen.findByText(/If you just joined, press Continue on the website/)).toBeOnTheScreen();
   await act(async () => router.navigate(link.replace('localnodes://', '/') as '/sign-in'));
   expect(await home()).toBeOnTheScreen();
   expect(count('/oauth/token')).toBe(1);
@@ -180,9 +180,32 @@ test.each([
 test('a renewal that is running when someone signs out is finished first, and its new token is the one to end', async () => {
   const connection = connect({ kind: 'site', site: SITE, refresh: 'refresh-0' });
   const me = connection.api.me();
-  expect(await connection.close()).toEqual({ site: SITE, refresh: 'refresh-1' });
+  const { now, last } = connection.close()!;
+  expect(now).toEqual({ site: SITE, refresh: 'refresh-0' });
+  expect(await last).toEqual({ site: SITE, refresh: 'refresh-1' });
   await me;
   await expect(connection.api.me()).rejects.toMatchObject({ kind: 'signed-out' });
+});
+
+test('the phone forgets at once when someone signs out, also while the site still has to answer', async () => {
+  save();
+  const real = jest.mocked(phone.send).getMockImplementation()!;
+  let answer = () => {};
+  const waits = new Promise<void>((done) => (answer = done));
+  jest.mocked(phone.send).mockImplementation(async (url, init) => {
+    if (url.endsWith('/oauth/token')) await waits;
+    return real(url, init);
+  });
+  const connection = (await restore())!;
+  const me = connection.api.me().catch(() => undefined);
+  const leaving = forget(connection);
+  await waitFor(() => expect(kept.has(SESSION)).toBe(false));
+  // What the next start would find if the app were closed now.
+  expect(await restore()).toBeNull();
+  answer();
+  await Promise.all([me, leaving]);
+  expect(kept.size).toBe(0);
+  expect(asked.at(-1)!.body).toBe(JSON.stringify({ refreshToken: 'refresh-1' }));
 });
 
 test('stays signed in when the site has trouble, and signs out when it refuses', async () => {

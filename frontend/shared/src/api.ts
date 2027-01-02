@@ -1,4 +1,6 @@
 import type {
+  Ballot,
+  Choice,
   Comment,
   Commentable,
   CreateOptions,
@@ -14,6 +16,8 @@ import type {
   NewPost,
   NewTopic,
   Page,
+  PublicNotice,
+  SignedVote,
   Post,
   Payment,
   PaymentSummary,
@@ -68,6 +72,14 @@ export interface CommunityApi {
   /** Open ones first, then those being counted, then the newest. Not found when the group doesn't vote. */
   groupVotes(id: string, after?: string): Promise<Page<VoteSummary>>
   vote(id: string): Promise<Vote>
+  /** Not found when this site can't take votes signed in an app. */
+  publicNotice(groupId: string): Promise<PublicNotice>
+  /** For the version the person read. A conflict when the text has changed since. */
+  agreeToNotice(groupId: string, version: string): Promise<PublicNotice>
+  /** What the wallet signs for this choice. It is timed now, so ask for it right before signing. */
+  ballot(voteId: string, choice: Choice): Promise<Ballot>
+  /** A newer vote replaces an older one. After an unclear error the vote may still have counted: load it again. */
+  castVote(voteId: string, signed: SignedVote): Promise<{ choice: Choice; vote: Vote }>
   /** What this person can approve or send now, in all their groups, 20 at most, oldest first. */
   waitingPayments(): Promise<PaymentSummary[]>
   /** Unsent ones first, in the order they go out, then the newest. Not found when there is no fund, or this person may not see it. */

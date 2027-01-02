@@ -257,6 +257,9 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
       results: { for: 4, against: 6, abstain: 0, needed: 8, asOf },
     }),
   ]
+  const noWallets = (): never => {
+    throw new ApiError('not-found')
+  }
   const briefVote = (v: Vote): VoteSummary => {
     const { author: _author, description: _description, standing: _standing, note: _note, page: _page, ...summary } = v
     return summary
@@ -520,6 +523,11 @@ export function madeUpApi({ now = new Date(), delay = 0, signedIn = true }: Made
         const payment = v.payment && { ...v.payment, to: null, account: null }
         return { ...v, author: null, payment, needsVote: false, standing: v.state === 'open' ? 'members-only' : 'closed' }
       }),
+    // Nobody's wallet is linked to a made-up community.
+    publicNotice: () => answer(noWallets),
+    agreeToNotice: () => answer(noWallets),
+    ballot: () => answer(noWallets),
+    castVote: () => answer(noWallets),
     waitingPayments: () => answer(() => payments.filter((p) => p.yourStep && isMine(p.group)).map(briefPayment)),
     groupPayments: (id, after) =>
       answer(() => {

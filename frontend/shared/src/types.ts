@@ -256,6 +256,8 @@ export interface VoteSummary {
   /** Null while they are being counted, or when the site couldn't read them. */
   results: VoteResults | null
   yourVote: Choice | null
+  /** When that vote was signed, in seconds, as its message says. Tells an app whether this answer covers a vote it just sent. */
+  yourVoteAt?: number | null
   /** True when it is open and this person can vote, but hasn't. */
   needsVote: boolean
   payment: VotePayment | null
@@ -282,8 +284,54 @@ export interface Vote extends VoteSummary {
   /** Plain text; paragraphs are separated by a blank line. */
   description: string
   standing: VoteStanding
+  /** What a vote on this names, for apps that have it signed themselves. Without it, people vote on the site's page. */
+  signing?: { space: string; proposal: string } | null
   /** Its page on the community site, as a path: '/group/12/votes/3'. People vote there. */
   page: string
+}
+
+/** What a vote, an approval or a payment puts on a record that can't be erased, in the site's own words. */
+export interface PublicNotice {
+  /** True until this person has agreed to this version, for this group. */
+  needed: boolean
+  /** The texts are empty when the site has no notice. */
+  text: string
+  details: string
+  /** What the person ticks. */
+  label: string
+  version: string
+}
+
+/** A message in the form wallets sign (EIP-712). */
+export interface TypedData {
+  domain: Record<string, unknown>
+  types: Record<string, { name: string; type: string }[]>
+  primaryType: string
+  message: Record<string, unknown>
+}
+
+/** One choice, ready to sign. An app that checks it against the vote's `signing` knows it is for the right one. */
+export interface Ballot {
+  group: { id: string; title: string }
+  title: string
+  choice: Choice
+  /** The wallet linked to this person's account. Only its signature counts. */
+  address: string
+  /** For wallets that want it in the domain, which `typedData` leaves out. */
+  chainId: number
+  typedData: TypedData
+}
+
+/** The site takes these keys in this order, and no others. */
+export interface SignedVote {
+  address: string
+  sig: string
+  data: {
+    /** As it was signed. */
+    domain: Record<string, unknown>
+    types: { Vote: { name: string; type: string }[] }
+    message: Record<string, unknown>
+  }
 }
 
 /**

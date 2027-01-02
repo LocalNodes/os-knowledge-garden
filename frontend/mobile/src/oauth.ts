@@ -45,17 +45,20 @@ export function start(site: string, { bytes }: Randomness, at = Date.now()): Sta
   return { site, state: secret(), verifier: secret(), at };
 }
 
-export async function authorizeUrl({ site, state, verifier }: Started, { sha256 }: Randomness): Promise<string> {
+/** Ties a sign-in to this phone: only who knows the verifier behind it can use the code. */
+export const challenge = async ({ verifier }: Started, { sha256 }: Randomness) => urlSafe(await sha256(verifier));
+
+export async function authorizeUrl(started: Started, randomness: Randomness): Promise<string> {
   const query = new URLSearchParams({
     response_type: 'code',
     client_id: CLIENT,
     redirect_uri: REDIRECT,
     scope: CLIENT,
-    state,
-    code_challenge: urlSafe(await sha256(verifier)),
+    state: started.state,
+    code_challenge: await challenge(started, randomness),
     code_challenge_method: 'S256',
   });
-  return `https://${site}/oauth/authorize?${query}`;
+  return `https://${started.site}/oauth/authorize?${query}`;
 }
 
 async function reach(send: Send, url: string, init: Parameters<Send>[1]) {
@@ -147,11 +150,14 @@ export class Keeper {
     return ask(this.tokens === used ? await this.renew() : await this.current());
   };
 
-  /** Waits for a running renewal, because its new token would live on, and says which refresh token to end. */
-  async close(): Promise<string> {
+  /**
+   * Says which refresh token to end: the one of now, and the last one, which waits for a running renewal because its new
+   * token would live on. Nothing is kept from here on.
+   */
+  close(): { now: string; last: Promise<string> } {
     this.closed = true;
-    await this.renewing?.catch(() => undefined);
-    return this.refresh;
+    const done = this.renewing?.catch(() => undefined) ?? Promise.resolve();
+    return { now: this.refresh, last: done.then(() => this.refresh) };
   }
 
   private async current(): Promise<Tokens> {
@@ -167,7 +173,7 @@ export class Keeper {
         this.refresh = tokens.refresh;
         this.tokens = tokens;
         // If the phone can't save it, this run still works and the next one asks to sign in.
-        await this.keep(tokens.refresh).catch(() => undefined);
+        if (!this.closed) await this.keep(tokens.refresh).catch(() => undefined);
         return tokens;
       })
       .finally(() => {

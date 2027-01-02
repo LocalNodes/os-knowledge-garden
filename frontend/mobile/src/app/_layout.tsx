@@ -12,6 +12,7 @@ import { SessionProvider, useSession } from '@/session';
 import { MotionProvider } from '@/ui/motion';
 import { color, font, space, stage, touchTarget } from '@/ui/theme';
 import { TravelProvider } from '@/ui/travel';
+import { WalletProvider } from '@/wallet/wallet';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -21,7 +22,9 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <MotionProvider>
         <TravelProvider>
-          <Screens />
+          <WalletProvider>
+            <Screens />
+          </WalletProvider>
         </TravelProvider>
       </MotionProvider>
     </SessionProvider>
@@ -71,6 +74,7 @@ function Screens() {
         <Stack.Screen name="group/[id]" options={page('Group')} />
         <Stack.Screen name="event/[id]" options={page('Event')} />
         <Stack.Screen name="vote/[id]" options={page('Vote')} />
+        <Stack.Screen name="cast/[id]" options={read('Your vote')} />
         <Stack.Screen name="payment/[id]" options={page('Payment')} />
         <Stack.Screen name="back" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Screen name="topic/[id]" options={read('Topic')} />

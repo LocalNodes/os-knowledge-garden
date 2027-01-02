@@ -134,6 +134,20 @@ export function formatMoment(iso: string, locale?: string): string {
   }).format(time);
 }
 
+/** A moment to the second, where two of them can be that close. */
+export function formatSecond(iso: string, locale?: string): string {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return '';
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+  }).format(time);
+}
+
 /** A picked moment as the site wants it: the phone's own clock time with its offset, such as 2027-03-01T18:00:00+01:00. */
 export function withOffset(date: Date): string {
   const offset = -date.getTimezoneOffset();
