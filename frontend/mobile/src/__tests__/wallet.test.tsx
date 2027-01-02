@@ -7,7 +7,7 @@ import { ApiError, madeUpApi, type Ballot, type CommunityApi, type PublicNotice 
 import { signedAt } from '@/messages';
 import * as phone from '@/phone';
 import type { PageProps } from '@/wallet/page';
-import { hear, isWallet, listen, signature, tell } from '@/wallet/talk';
+import { hear, listen, signature, tell } from '@/wallet/talk';
 
 jest.mock('expo-secure-store', () => {
   const kept = new Map<string, string>();
@@ -42,11 +42,10 @@ const mockWallet = {
   props: null as PageProps | null,
   told: [] as Told[],
   answers: {} as Record<string, unknown>,
-  key: () => /key: ("[^"]+")/.exec(mockWallet.props!.injectedJavaScript)![1],
+  key: () => /key = ("[^"]+")/.exec(mockWallet.props!.injectedJavaScript)![1],
   say: (message: object, key?: string) =>
     mockWallet.props?.onMessage({
       nativeEvent: {
-        url: 'https://waap.xyz/iframe',
         data: JSON.stringify({ key: key ?? JSON.parse(mockWallet.key()), message }),
       },
     }),
@@ -60,7 +59,7 @@ jest.mock('react-native-webview', () => {
       mockWallet.props = props;
       useImperativeHandle(props.ref, () => ({
         injectJavaScript: (script: string) => {
-          const message = JSON.parse(/data: (\{.*\}), origin/.exec(script)![1]) as Told;
+          const message = JSON.parse(/tell\((\{.*\})\); true;$/.exec(script)![1]) as Told;
           mockWallet.told.push(message);
           const reply = message.data === 'ready' ? { messageType: 'notification', data: 'ready' } : null;
           const known = mockWallet.answers[message.method];
@@ -110,46 +109,84 @@ const loads = async () => {
   await act(async () => mockWallet.props?.onLoadEnd());
 };
 
-test('what passes between the app and the page survives odd text', () => {
-  const sent: { data: object; source: unknown }[] = [];
-  const page = { __localnodes: '', dispatchEvent: (event: (typeof sent)[number]) => sent.push(event) };
-  const Message = function (_: string, init: object) {
-    return init;
-  };
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval
-  const give = new Function('window', 'MessageEvent', 'location', tell({ params: ['"</script>\u2028\\'] }, 'k1'));
-  give(page, Message, { origin: 'https://waap.xyz' });
-  expect(sent).toEqual([]);
-  page.__localnodes = 'k1';
-  give(page, Message, { origin: 'https://waap.xyz' });
-  expect(sent[0].source).toBe(page);
-  expect(sent[0].data).toEqual({ target: 'silk', params: ['"</script>\u2028\\'] });
-
+/** Runs the app's script in a stand-in for the community's page, with a stand-in for WaaP's frame in it. */
+function holder(url: string, { marked = true, framed = false } = {}) {
   const heard: string[] = [];
-  const real = (_: unknown) => {};
-  const wallet: Record<string, unknown> = {
-    postMessage: real,
-    ReactNativeWebView: { postMessage: (text: string) => heard.push(text) },
+  const told: [object, string][] = [];
+  const frame = {
+    onload: () => {},
+    src: '',
+    style: {},
+    contentWindow: { postMessage: (message: object, to: string) => told.push([message, to]) },
   };
-  wallet.parent = wallet;
-  const script = new Function('window', 'location', listen('k1'));
-  const at = (url: string) => script(wallet, new URL(url));
-  // In a frame, on another page of WaaP's, and elsewhere it stays quiet.
-  at('https://waap.xyz/iframe');
-  wallet.top = wallet;
-  at('https://waap.xyz/other');
-  at('https://example.com/iframe');
-  expect(wallet.postMessage).toBe(real);
-  at('https://waap.xyz/iframe');
-  at('https://waap.xyz/iframe');
-  // WaaP's page only hears its parent, which at the top is itself.
-  expect(wallet.parent).toBe(wallet);
-  (wallet.postMessage as typeof real)({ messageType: 'notification', data: 'ready' });
-  expect(heard.map((text) => hear(text, 'k1'))).toEqual([{ kind: 'ready' }]);
-  expect(hear(heard[0], 'k2')).toBeNull();
-  expect(hear('{"messageType":"notification","data":"ready"}', 'k1')).toBeNull();
+  let listener: (event: { source: unknown; origin: string; data: unknown }) => void = () => {};
+  const window: Record<string, unknown> = {
+    ReactNativeWebView: { postMessage: (text: string) => heard.push(text) },
+    addEventListener: (_: string, listens: typeof listener) => (listener = listens),
+  };
+  window.top = framed ? {} : window;
+  const document = {
+    querySelector: () => (marked ? {} : null),
+    createElement: () => frame,
+    body: { appendChild: jest.fn() },
+  };
+  const run = (script: string) =>
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    new Function('window', 'document', 'location', script)(window, document, { href: url });
+  run(listen('k1', 'garden.example'));
+  return {
+    run,
+    frame,
+    told,
+    heard,
+    opened: document.body.appendChild,
+    says: (event: object) => listener(event as never),
+  };
+}
+
+test('what passes between the app and the wallet survives odd text, and only WaaP in its own frame is heard', () => {
+  const page = holder('https://garden.example/app-wallet');
+  expect(page.frame.src).toBe('https://waap.xyz/iframe');
+  page.run(listen('k1', 'garden.example'));
+  expect(page.opened).toHaveBeenCalledTimes(1);
+
+  const odd = { params: ['"</script>\u2028\\'] };
+  page.run(tell(odd, 'k2'));
+  expect(page.told).toEqual([]);
+  page.run(tell(odd, 'k1'));
+  // The browser drops it unless WaaP is what the frame shows.
+  expect(page.told).toEqual([[{ target: 'silk', ...odd }, 'https://waap.xyz']]);
+
+  const data = { messageType: 'notification', data: 'ready' };
+  page.says({ source: {}, origin: 'https://waap.xyz', data });
+  page.says({ source: page.frame.contentWindow, origin: 'https://example.com', data });
+  page.says({ source: page.frame.contentWindow, origin: 'https://waap.xyz', data: 'text' });
+  expect(page.heard).toEqual([]);
+  page.says({ source: page.frame.contentWindow, origin: 'https://waap.xyz', data });
+  expect(page.heard.map((text) => hear(text, 'k1'))).toEqual([{ kind: 'ready' }]);
+  expect(hear(page.heard[0], 'k2')).toBeNull();
+  expect(hear(JSON.stringify(data), 'k1')).toBeNull();
   expect(hear('nonsense', 'k1')).toBeNull();
   expect(signature(SIGNED)).toBe(SIGNED);
+
+  // Another page in the frame can't answer for the one that was asked.
+  page.frame.onload();
+  expect(page.heard).toHaveLength(1);
+  page.frame.onload();
+  expect(hear(page.heard[1], 'k1')).toEqual({ kind: 'gone' });
+});
+
+test("the wallet only opens in the community's own empty page", () => {
+  for (const url of [
+    'https://garden.example/app-wallet?a',
+    'https://garden.example/user',
+    'https://evil.example/app-wallet',
+  ])
+    expect(holder(url).opened).not.toHaveBeenCalled();
+  expect(holder('https://garden.example/app-wallet', { framed: true }).opened).not.toHaveBeenCalled();
+  const other = holder('https://garden.example/app-wallet', { marked: false });
+  expect(other.opened).not.toHaveBeenCalled();
+  expect(hear(other.heard[0], 'k1')).toEqual({ kind: 'gone' });
 });
 
 /** A community site that takes votes from the app. */
@@ -315,9 +352,9 @@ test("only this visit's own page can answer", async () => {
   expect(api.castVote).not.toHaveBeenCalled();
   const may = mockWallet.props!.onShouldStartLoadWithRequest;
   expect(may({ url: 'https://example.com/', isTopFrame: true })).toBe(false);
-  expect(may({ url: 'https://waap.xyz/other', isTopFrame: true })).toBe(false);
-  expect(may({ url: 'https://waap.xyz/iframe' })).toBe(true);
-  expect(isWallet('javascript:alert(1)')).toBe(false);
+  expect(may({ url: 'https://waap.xyz/iframe', isTopFrame: true })).toBe(false);
+  expect(may({ url: 'https://maple-street.example/app-wallet' })).toBe(true);
+  expect(may({ url: 'https://waap.xyz/iframe', isTopFrame: false })).toBe(true);
   await act(async () => mockWallet.props!.onLoadStart());
   expect(await screen.findByText(/Your wallet didn't load/)).toBeOnTheScreen();
 });
@@ -338,6 +375,11 @@ test('anything but a signature is not taken for one', async () => {
     if (said && typeof said === 'object') await loads();
     expect(await screen.findByText(/didn't approve it/)).toBeOnTheScreen();
   }
+  // What the wallet refuses by itself isn't the person's doing.
+  mockWallet.answers.eth_signTypedData_v4 = { error: { code: -32602, message: 'Invalid params' } };
+  await press(user, 'For');
+  await loads();
+  expect(await screen.findByText(/wouldn't take the request \(error -32602\), so nothing was sent/)).toBeOnTheScreen();
   expect(api.castVote).not.toHaveBeenCalled();
 });
 
@@ -449,6 +491,8 @@ test('opens the site where it takes no votes from the app, and for another walle
 test.each([
   ['dies', () => mockWallet.props!.onContentProcessDidTerminate()],
   ['loads again', () => mockWallet.props!.onLoadStart()],
+  ['loses its frame', () => mockWallet.say({ messageType: 'gone' })],
+  ['is missing', () => mockWallet.props!.onHttpError({ nativeEvent: { url: mockWallet.props!.source.uri } })],
 ])('a wallet page that %s while the site is asked ends the vote, and the next one starts over', async (_, goes) => {
   const user = await choose(await site({ notice: { needed: false } }), 'For');
   const { ballot } = api;

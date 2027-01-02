@@ -16,7 +16,7 @@ import { forgetTrip, useTrip, type Trip } from '@/ui/trip';
 import { isOurs } from '@/site-address';
 import { inTime, toApiError, useLoad } from '@/use-load';
 import { NUMBER, OtherWallet, signVote } from '@/wallet/sign-vote';
-import { useWallet, WalletBusy, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
+import { refusedText, useWallet, WalletBusy, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
 
 const SIDES: Side[] = ['for', 'against', 'abstain'];
 
@@ -147,7 +147,7 @@ function Form({
       await steps();
     } catch (error) {
       if (error instanceof WalletClosed) setProblem('You closed the wallet, so nothing was sent.');
-      else if (error instanceof WalletRefused) setProblem("Your wallet didn't approve it, so nothing was sent.");
+      else if (error instanceof WalletRefused) setProblem(refusedText(error, 'nothing was sent'));
       else if (error instanceof WalletBusy) setProblem('Your last vote is still being sent. Wait a moment.');
       else if (error instanceof WalletUnreachable)
         setProblem("Your wallet didn't load, so nothing was sent. Check your connection and try again.");
@@ -173,7 +173,7 @@ function Form({
     if (notice.needed && ticked !== notice.version)
       return setProblem('Read what becomes public, then turn on the switch under it.');
     void once(() =>
-      withWallet(here, async ({ ask, signIn, signOut: leaveWallet }) => {
+      withWallet(site, here, async ({ ask, signIn, signOut: leaveWallet }) => {
         if (notice.needed) replace({ vote, notice: await inTime(api.agreeToNotice(vote.group.id, notice.version)) });
         const account = await signIn(`To vote on "${vote.title}"`, other.current ? null : (mine ?? undefined));
         // Asked for only now, because the voting service takes no vote that was timed long ago.

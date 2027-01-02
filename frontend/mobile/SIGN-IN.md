@@ -25,6 +25,13 @@ There is no session and no redirect, so no other app can pick the code up. A tok
   any other is signed out first.
 - WaaP tells the app the person's email without proof, so the app never passes it on.
 
+### Who the wallet sees
+
+WaaP signs a sign-in text only if it names the site that asks, and it takes that from the browser. So the community's site
+is what asks: the panel opens its empty page `/app-wallet` (`<meta name="app-wallet">`, no scripts, no session), and the app
+puts WaaP's frame in it, as every website with WaaP does. Opening WaaP's page straight from the app made it refuse every
+sign-in, seen on an iPad on 2027-01-02. Votes go the same way.
+
 ## On the site's own page
 
 The app opens the community's own sign-in page in the phone's secure browser sheet, the person signs in there the way they
@@ -98,5 +105,5 @@ the sign-in screen.
 
 ## Why not WaaP's React Native SDK
 
-It is a web view of the same page the app opens itself, plus native modules that Expo Go doesn't include. Its Google and
+It is a web view of the same wallet page, plus native modules that Expo Go doesn't include. Its Google and
 other social sign-ins return through a `waap.xyz` link, which opens an app only once WaaP lists it (checked 2026-12-31).

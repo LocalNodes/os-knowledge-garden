@@ -7,15 +7,29 @@ import { useSession } from '@/session';
 import { Button, Type } from '@/ui/components';
 import { color, space } from '@/ui/theme';
 import { WalletPage, type Page } from '@/wallet/page';
-import { firstAccount, hear, isWallet, listen, showsWallet, tell, WALLET, type WalletMethod } from '@/wallet/talk';
+import {
+  firstAccount,
+  hear,
+  holderOf,
+  isHolder,
+  listen,
+  refusal,
+  showsWallet,
+  tell,
+  type WalletMethod,
+} from '@/wallet/talk';
 
 /** Long enough for a slow connection to load the wallet. */
 const LOADS_WITHIN = 30_000;
 
 export class WalletClosed extends Error {}
 export class WalletUnreachable extends Error {}
-/** The wallet said no, or the person did. */
-export class WalletRefused extends Error {}
+/** The person said no, or with a `code` the wallet did by itself. */
+export class WalletRefused extends Error {
+  constructor(readonly code: number | null = null) {
+    super();
+  }
+}
 
 /** Something else is still waiting for the wallet. */
 export class WalletBusy extends Error {}
@@ -37,11 +51,18 @@ export interface Wallet {
   signOut: () => void;
 }
 
+const PERSONS_NO = 4001;
+/** What to tell someone after a `WalletRefused`, with what that means for what they were doing. */
+export const refusedText = ({ code }: WalletRefused, so: string) =>
+  code === null || code === PERSONS_NO
+    ? `Your wallet didn't approve it, so ${so}.`
+    : `The wallet wouldn't take the request (error ${code}), so ${so}. That's our mistake, not yours.`;
+
 /**
  * Lends the wallet to one piece of work at a time, so that an approval is only ever asked for under its own words.
- * Nothing more is asked once `wanted` says no, such as when the person has left the screen.
+ * `site` is the community that asks, and the wallet shows it. Nothing more is asked once `wanted` says no, such as when the person has left the screen.
  */
-export type WithWallet = <T>(wanted: () => boolean, work: (wallet: Wallet) => Promise<T>) => Promise<T>;
+export type WithWallet = <T>(site: string, wanted: () => boolean, work: (wallet: Wallet) => Promise<T>) => Promise<T>;
 
 const WalletContext = createContext<WithWallet | null>(null);
 
@@ -61,7 +82,9 @@ interface Waiting {
 export function WalletProvider({ children }: PropsWithChildren) {
   const insets = useSafeAreaInsets();
   /** The key of the wallet page that is open. None is until it is needed, or after one has failed or been closed. */
-  const [visit, setVisit] = useState<string | null>(null);
+  const [visit, setVisit] = useState<{ key: string; site: string } | null>(null);
+  /** The community the wallet is open for. */
+  const host = useRef('');
   const [shown, setShown] = useState(false);
   const [about, setAbout] = useState('');
   const view = useRef<Page>(null);
@@ -121,16 +144,19 @@ export function WalletProvider({ children }: PropsWithChildren) {
         if (ready.current) return send();
         whenReady.current.push(send);
         key.current ||= newId();
-        setVisit(key.current);
+        setVisit({ key: key.current, site: host.current });
       }),
     [end, say],
   );
 
   const taken = useRef(false);
   const withWallet = useCallback<WithWallet>(
-    async (wanted, work) => {
+    async (site, wanted, work) => {
       if (taken.current) throw new WalletBusy();
       taken.current = true;
+      // A wallet that is open for one community never answers another.
+      if (key.current && host.current !== site) end(new WalletClosed());
+      host.current = site;
       const { times } = ended.current;
       const goesOn = () => {
         // A new page would know nothing of who signed in on the last one, so the work has to start over there.
@@ -160,7 +186,10 @@ export function WalletProvider({ children }: PropsWithChildren) {
             await askNow('logout').catch(unlessRefused);
             if (firstAccount(await askNow('eth_accounts')) !== null) throw new WalletUnreachable();
             await askNow('login', [], about);
-            const next = firstAccount(await askNow('eth_accounts'));
+            // Right after signing in the wallet may need a moment to say who they are.
+            const next =
+              firstAccount(await askNow('eth_accounts')) ||
+              (await new Promise((done) => setTimeout(done, 1000)), firstAccount(await askNow('eth_accounts')));
             if (!next) throw new WalletRefused();
             return (open.current = next);
           },
@@ -192,7 +221,8 @@ export function WalletProvider({ children }: PropsWithChildren) {
         params: [{ authenticationMethods: ['email'], allowedSocials: [], styles: { darkMode: false } }],
       });
       whenReady.current.splice(0).forEach((send) => send());
-    } else if (said.kind === 'show') setShown(waiting.current.size > 0);
+    } else if (said.kind === 'gone') end(new WalletUnreachable());
+    else if (said.kind === 'show') setShown(waiting.current.size > 0);
     // Until it answers, the panel stays, so that people can always close it.
     else if (said.kind === 'hide') setShown([...waiting.current.values()].some(({ shows }) => shows));
     else if (said.kind === 'answer') {
@@ -200,8 +230,10 @@ export function WalletProvider({ children }: PropsWithChildren) {
       if (!asked) return;
       waiting.current.delete(said.id);
       if (waiting.current.size === 0) setShown(false);
-      if (said.error) asked.fail(new WalletRefused());
-      else asked.answer(said.data);
+      if (said.error) {
+        if (__DEV__) console.log('The wallet refused', said.error);
+        asked.fail(new WalletRefused(refusal(said.error)));
+      } else asked.answer(said.data);
     }
   };
 
@@ -267,23 +299,25 @@ export function WalletProvider({ children }: PropsWithChildren) {
               <Button label="Close" kind="quiet" onPress={() => end(new WalletClosed())} />
             </View>
             <WalletPage
-              key={visit}
+              key={visit.key}
               ref={view}
-              source={{ uri: `${WALLET}/iframe` }}
+              source={{ uri: holderOf(visit.site) }}
               // Anything left out here would open in another app before the check below sees it.
               originWhitelist={['*']}
-              injectedJavaScriptBeforeContentLoaded={listen(visit)}
-              injectedJavaScript={listen(visit)}
-              onShouldStartLoadWithRequest={({ url, isTopFrame }) => isTopFrame === false || isWallet(url)}
+              injectedJavaScript={listen(visit.key, visit.site)}
+              onShouldStartLoadWithRequest={({ url, isTopFrame }) => isTopFrame === false || isHolder(url, visit.site)}
               // Another page in the place of the one that was asked can't answer for it.
               onLoadStart={() => {
-                if (ready.current) endVisit(visit, new WalletUnreachable());
+                if (ready.current) endVisit(visit.key, new WalletUnreachable());
               }}
-              onLoadEnd={() => greet(visit)}
-              onError={() => endVisit(visit, new WalletUnreachable())}
-              onContentProcessDidTerminate={() => endVisit(visit, new WalletUnreachable())}
-              onRenderProcessGone={() => endVisit(visit, new WalletUnreachable())}
-              onMessage={({ nativeEvent }) => heard(nativeEvent.data, visit)}
+              onLoadEnd={() => greet(visit.key)}
+              onError={() => endVisit(visit.key, new WalletUnreachable())}
+              onHttpError={({ nativeEvent }) => {
+                if (isHolder(nativeEvent.url, visit.site)) endVisit(visit.key, new WalletUnreachable());
+              }}
+              onContentProcessDidTerminate={() => endVisit(visit.key, new WalletUnreachable())}
+              onRenderProcessGone={() => endVisit(visit.key, new WalletUnreachable())}
+              onMessage={({ nativeEvent }) => heard(nativeEvent.data, visit.key)}
               setSupportMultipleWindows={false}
               style={{ flex: 1, backgroundColor: color.surface }}
             />

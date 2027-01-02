@@ -1,30 +1,36 @@
 /**
- * How the app talks to the WaaP wallet. WaaP's own phone kit shows the page https://waap.xyz/iframe in a web view and
- * passes these same messages; the app does that part itself, so that it also runs in Expo Go.
- * The app never sees a key or a code: people type those into WaaP's page, and only the answers come back.
+ * How the app talks to the WaaP wallet, the way a website does: the community's site has an empty page, and the app puts
+ * WaaP's own frame in it. So WaaP sees which community asks, and keeps checking that a sign-in text names that one.
+ * The app never sees a key or a code: people type those into WaaP's frame, and only the answers come back.
  */
 export const WALLET = 'https://waap.xyz';
 
-/** The one page of WaaP that fills the panel. */
-const PAGE = '/iframe';
-/** True in that page alone. */
-const HERE = `(window === window.top && location.origin === '${WALLET}' && location.pathname.replace(/\\/$/, '') === '${PAGE}')`;
+/** The empty page, on the community's own site. It marks itself with a meta tag of this name. */
+export const HOLDER = 'app-wallet';
+export const holderOf = (site: string) => `https://${site}/${HOLDER}`;
 
 /**
- * Runs in WaaP's page, which talks to "the site around it" through `window.parent`. At the top that is the page itself,
- * and it has to stay so: the page only hears what comes from its parent. So its postMessage is what gets replaced, and
- * passes everything on to the app with this visit's key.
- *
- * Frames from elsewhere can't reach the replacement. The browser hands another origin its own postMessage, whatever the
- * page put there. On Android such a frame can reach the app's bridge, but it has no key. WaaP's own code is trusted: it
- * holds the wallet, and could press its buttons itself.
+ * Runs in the empty page, and only there. It opens the wallet in a frame and passes messages both ways: to the app with
+ * this visit's key, and to the frame only while WaaP is in it. Nothing else in the page or the frame is listened to.
  */
-export const listen = (key: string) => `(function () {
-  if (window.__localnodes || !${HERE}) return;
-  window.__localnodes = ${JSON.stringify(key)};
-  window.postMessage = function (message) {
-    if (message && typeof message === 'object') window.ReactNativeWebView.postMessage(JSON.stringify({ key: ${JSON.stringify(key)}, message: message }));
-  };
+export const listen = (key: string, site: string) => `(function () {
+  var key = ${JSON.stringify(key)}, wallet = ${JSON.stringify(WALLET)};
+  if (window.__localnodes || window !== window.top || location.href !== ${JSON.stringify(holderOf(site))}) return;
+  var app = window.ReactNativeWebView;
+  var pass = function (message) { app.postMessage(JSON.stringify({ key: key, message: message })); };
+  if (!document.querySelector('meta[name="${HOLDER}"]')) return pass({ messageType: 'gone' });
+  var frame = document.createElement('iframe');
+  var loads = 0;
+  frame.onload = function () { if (++loads > 1) pass({ messageType: 'gone' }); };
+  window.addEventListener('message', function (event) {
+    if (event.source !== frame.contentWindow || event.origin !== wallet) return;
+    if (event.data && typeof event.data === 'object') pass(event.data);
+  });
+  window.__localnodes = { key: key, tell: function (message) { frame.contentWindow.postMessage(message, wallet); } };
+  frame.allow = 'publickey-credentials-get; publickey-credentials-create';
+  frame.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0';
+  frame.src = wallet + '/iframe';
+  document.body.appendChild(frame);
 })(); true;`;
 
 /** What the wallet can be asked. Everything that signs shows the wallet, so the person sees what they approve. */
@@ -39,17 +45,17 @@ const SHOWS: ReadonlySet<string> = new Set<WalletMethod>([
 ]);
 export const showsWallet = (method: WalletMethod) => SHOWS.has(method);
 
-/** Script that gives the page one message, as if the site around it had sent it. */
+/** Script that gives the wallet one message. Only the page that `listen` ran in passes it on. */
 export function tell(message: object, key: string): string {
   const data = JSON.stringify({ target: 'silk', ...message });
-  // Only the page that `listen` ran in gets it.
-  return `if (window.__localnodes === ${JSON.stringify(key)} && location.origin === '${WALLET}') window.dispatchEvent(new MessageEvent('message', { data: ${data}, origin: 'react-native-sdk://waap', source: window })); true;`;
+  return `if (window.__localnodes && window.__localnodes.key === ${JSON.stringify(key)}) window.__localnodes.tell(${data}); true;`;
 }
 
 export type FromWallet =
   | { kind: 'ready' }
   | { kind: 'show' }
   | { kind: 'hide' }
+  | { kind: 'gone' }
   | { kind: 'answer'; id: string; data: unknown; error: unknown };
 
 /** What the page said on this visit, or null for anything the app has no use for. */
@@ -65,6 +71,7 @@ export function hear(text: string, key: string): FromWallet | null {
     return null;
   }
   if (said.messageType === 'notification' && said.data === 'ready') return { kind: 'ready' };
+  if (said.messageType === 'gone') return { kind: 'gone' };
   if (said.messageType === 'request' && said.method === 'show_modal') return { kind: 'show' };
   if (said.messageType === 'request' && said.method === 'hide_modal') return { kind: 'hide' };
   if (said.messageType === 'response' && typeof said.id === 'string') {
@@ -76,14 +83,13 @@ export function hear(text: string, key: string): FromWallet | null {
   return null;
 }
 
-/** Whether the web view may go to this address. Only WaaP's wallet page ever fills the panel. */
-export function isWallet(url: string): boolean {
-  try {
-    const { origin, pathname } = new URL(url);
-    return origin === WALLET && pathname.replace(/\/$/, '') === PAGE;
-  } catch {
-    return false;
-  }
+/** Whether the panel may show this address. Only the community's empty page ever fills it. */
+export const isHolder = (url: string, site: string) => url === holderOf(site);
+
+/** The number that says why the wallet refused. 4001 is the person's own no. */
+export function refusal(error: unknown): number | null {
+  const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : null;
+  return Number.isSafeInteger(code) ? (code as number) : null;
 }
 
 /** The wallet's first account in lower case, or null when it says that nobody is signed in. Undefined is no answer. */

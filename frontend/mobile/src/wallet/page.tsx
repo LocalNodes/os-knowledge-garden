@@ -11,15 +11,15 @@ export interface PageProps {
   ref?: Ref<Page>;
   source: { uri: string };
   originWhitelist: string[];
-  injectedJavaScriptBeforeContentLoaded: string;
   injectedJavaScript: string;
   onShouldStartLoadWithRequest: (to: { url: string; isTopFrame?: boolean }) => boolean;
   onLoadStart: () => void;
   onLoadEnd: () => void;
   onError: () => void;
+  onHttpError: (event: { nativeEvent: { url: string } }) => void;
   onContentProcessDidTerminate: () => void;
   onRenderProcessGone: () => void;
-  onMessage: (event: { nativeEvent: { url: string; data: string } }) => void;
+  onMessage: (event: { nativeEvent: { data: string } }) => void;
   setSupportMultipleWindows: boolean;
   style: StyleProp<ViewStyle>;
 }

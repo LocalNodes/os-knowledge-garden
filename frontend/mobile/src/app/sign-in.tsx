@@ -11,7 +11,7 @@ import { Button, Notice, StageScreen, Type } from '@/ui/components';
 import { Ring } from '@/ui/ring';
 import { color, font, radius, size, space, stage, touchTarget } from '@/ui/theme';
 import { NewHere } from '@/wallet/sign-in';
-import { hasWallet, useWallet, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
+import { hasWallet, refusedText, useWallet, WalletClosed, WalletRefused, WalletUnreachable } from '@/wallet/wallet';
 
 export default function SignIn() {
   const { signIn, finish, join } = useSession();
@@ -56,7 +56,7 @@ export default function SignIn() {
       return;
     }
     await attempt(site, async () => {
-      setUnfinished(!(await signIn(site, inApp ? (work) => withWallet(() => !gone.current, work) : null)));
+      setUnfinished(!(await signIn(site, inApp ? (work) => withWallet(site, () => !gone.current, work) : null)));
     });
   };
 
@@ -74,7 +74,7 @@ export default function SignIn() {
     } catch (thrown) {
       setNewHere(thrown instanceof NewHere ? thrown : null);
       if (thrown instanceof NewHere) return;
-      if (thrown instanceof WalletRefused) setProblem("Your wallet didn't approve it, so you're not signed in.");
+      if (thrown instanceof WalletRefused) setProblem(refusedText(thrown, "you're not signed in"));
       else if (thrown instanceof WalletUnreachable)
         setProblem("Your wallet didn't load. Check your connection and try again.");
       else if (!(thrown instanceof WalletClosed || thrown instanceof Superseded))

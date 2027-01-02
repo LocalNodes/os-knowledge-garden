@@ -51,13 +51,13 @@ jest.mock('react-native-webview', () => {
       mockWallet.props = props;
       useImperativeHandle(props.ref, () => ({
         injectJavaScript: (script: string) => {
-          const told = JSON.parse(/data: (\{.*\}), origin/.exec(script)![1]) as Told;
-          const key = JSON.parse(/key: ("[^"]+")/.exec(props.injectedJavaScript)![1]) as string;
+          const told = JSON.parse(/tell\((\{.*\})\); true;$/.exec(script)![1]) as Told;
+          const key = JSON.parse(/key = ("[^"]+")/.exec(props.injectedJavaScript)![1]) as string;
           const say = (message: object) =>
             setTimeout(
               () =>
                 mockWallet.props?.onMessage({
-                  nativeEvent: { url: 'https://waap.xyz/iframe', data: JSON.stringify({ key, message }) },
+                  nativeEvent: { data: JSON.stringify({ key, message }) },
                 }),
               0,
             );
@@ -67,11 +67,19 @@ jest.mock('react-native-webview', () => {
           if (told.method === 'logout') mockWallet.account = null;
           if (told.method === 'logout') mockWallet.tells = true;
           if (told.method === 'login') mockWallet.account = mockAccount;
+          // As WaaP does: a sign-in text has to name the site that asks.
+          const named =
+            told.method === 'personal_sign' && Buffer.from(told.params[0].slice(2), 'hex').toString().split(' ')[0];
           const data = {
             logout: true,
             login: { isComplete: true },
             eth_accounts: !mockWallet.tells ? { error: 'No' } : mockWallet.account ? [mockWallet.account] : [],
-            personal_sign: mockWallet.signs ? mockSigned : { error: 'No' },
+            personal_sign:
+              named && named !== new URL(props.source.uri).hostname
+                ? { error: { code: -32602 } }
+                : mockWallet.signs
+                  ? mockSigned
+                  : { error: { code: 4001 } },
           }[told.method];
           say({ messageType: 'response', id: told.id, data });
         },
@@ -271,6 +279,7 @@ test('an open wallet is only used when it is the one that signed in', async () =
     let opened: string | null = null;
     await act(async () => {
       void wallet(
+        SITE,
         () => true,
         ({ signIn }: Wallet) => signIn('To vote', account),
       ).then((said) => (opened = said));
@@ -372,4 +381,19 @@ describe('only the newest sign-in counts', () => {
     expect(taken).toHaveLength(1);
     expect(kept.has('localnodes.session')).toBe(false);
   });
+});
+
+test('a wallet that is open for one community is not used for another', async () => {
+  const user = await signIn();
+  await loads();
+  await screen.findByText('Latest');
+  expect(mockWallet.props!.source.uri).toBe(`https://${SITE}/app-wallet`);
+  await act(async () => router.navigate('/you'));
+  await user.press(await screen.findByRole('button', { name: 'Sign out' }));
+  const field = await screen.findByLabelText('Community address');
+  await user.clear(field);
+  await user.type(field, 'orchard.example');
+  answers['GET https://orchard.example/api/app/v1/sign-in'] = [200, { wallet: true }];
+  await user.press(screen.getByRole('button', { name: 'Sign in' }));
+  await waitFor(() => expect(mockWallet.props?.source.uri).toBe('https://orchard.example/app-wallet'));
 });
