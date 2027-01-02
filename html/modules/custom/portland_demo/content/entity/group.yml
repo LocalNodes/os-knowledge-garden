@@ -2,12 +2,12 @@
 # 2 groups for Portland bioregional community
 
 # Alderleaf Watershed Network
-p0rt1005-0001-4001-a001-000000000001:
-  uuid: p0rt1005-0001-4001-a001-000000000001
+90471005-0001-4001-a001-000000000001:
+  uuid: 90471005-0001-4001-a001-000000000001
   langcode: en
-  image: p0rt1003-0001-4001-a001-000000000005
+  image: 90471003-0001-4001-a001-000000000005
   image_alt: Willamette Valley watershed landscape
-  uid: p0rt1004-0001-4001-a001-000000000002
+  uid: 90471004-0001-4001-a001-000000000002
   created: -90 day|10:00
   label: Alderleaf Watershed Network
   type: flexible_group
@@ -19,18 +19,18 @@ p0rt1005-0001-4001-a001-000000000001:
   description: >
     <p>Central coordination space for watershed stewardship across the Willamette Valley. Members share monitoring data from the Willamette River and its tributaries, coordinate salmon habitat restoration, organize native riparian planting days, and connect community science efforts. From the Cascade headwaters to the Columbia confluence, this is where stewards of the Willamette gather.</p>
   members:
-    - p0rt1004-0001-4001-a001-000000000001
-    - p0rt1004-0001-4001-a001-000000000002
-    - p0rt1004-0001-4001-a001-000000000003
-    - p0rt1004-0001-4001-a001-000000000004
+    - 90471004-0001-4001-a001-000000000001
+    - 90471004-0001-4001-a001-000000000002
+    - 90471004-0001-4001-a001-000000000003
+    - 90471004-0001-4001-a001-000000000004
 
 # Rainbarrel Food Commons
-p0rt1005-0001-4001-a001-000000000002:
-  uuid: p0rt1005-0001-4001-a001-000000000002
+90471005-0001-4001-a001-000000000002:
+  uuid: 90471005-0001-4001-a001-000000000002
   langcode: en
-  image: p0rt1003-0001-4001-a001-000000000006
+  image: 90471003-0001-4001-a001-000000000006
   image_alt: Urban garden in Portland
-  uid: p0rt1004-0001-4001-a001-000000000003
+  uid: 90471004-0001-4001-a001-000000000003
   created: -85 day|14:00
   label: Rainbarrel Food Commons
   type: flexible_group
@@ -42,7 +42,7 @@ p0rt1005-0001-4001-a001-000000000002:
   description: >
     <p>Connecting urban farmers, community gardeners, food rescue networks, and food sovereignty organizers across Portland. Share growing knowledge for the Pacific Northwest climate, coordinate seed swaps, organize farm-to-table events, and build the food commons infrastructure our bioregion needs. Rain-fed resilience starts in the garden.</p>
   members:
-    - p0rt1004-0001-4001-a001-000000000001
-    - p0rt1004-0001-4001-a001-000000000002
-    - p0rt1004-0001-4001-a001-000000000003
-    - p0rt1004-0001-4001-a001-000000000004
+    - 90471004-0001-4001-a001-000000000001
+    - 90471004-0001-4001-a001-000000000002
+    - 90471004-0001-4001-a001-000000000003
+    - 90471004-0001-4001-a001-000000000004

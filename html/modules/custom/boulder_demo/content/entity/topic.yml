@@ -7,8 +7,8 @@
 # AI Coverage: Boulder-specific vocabulary (BDA, quadratic funding, regen tech) exercises embedding quality
 
 # Topic 1: Welcome to the Boulder Node (Blog, public, no group) -- LONG for chunking
-t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001:
-  uuid: t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
+71a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001:
+  uuid: 71a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001
   title: "Welcome to the Boulder Node: Where Mountains Meet the Mesh"
   type: topic
   langcode: en
@@ -39,8 +39,8 @@ t1a1b1c1-d1e1-4f1a-b1c1-d1e1f1a10001:
   field_content_visibility: public
 
 # Topic 2: What is Ethereum Localism? (Blog, community, Regen Tech) -- LONG for embedding quality
-t2a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002:
-  uuid: t2a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002
+72a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002:
+  uuid: 72a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002
   title: "What is Ethereum Localism? Technology in Service of Place"
   type: topic
   langcode: en
@@ -75,8 +75,8 @@ t2a2b2c2-d2e2-4f2a-b2c2-d2e2f2a20002:
 
 # Topic 3: Boulder Creek Restoration Update (News, community, Watershed Hub)
 # AI Coverage: Group-scoped content exercises retrieval within group boundaries
-t3a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003:
-  uuid: t3a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003
+73a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003:
+  uuid: 73a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003
   title: "Boulder Creek Restoration: Progress Update"
   type: topic
   langcode: en
@@ -96,8 +96,8 @@ t3a3b3c3-d3e3-4f3a-b3c3-d3e3f3a30003:
   field_content_visibility: community
 
 # Topic 4: Proposal: Quadratic Funding Round (Dialog, community, Regen Tech)
-t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004:
-  uuid: t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
+74a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004:
+  uuid: 74a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004
   title: "Proposal: Quadratic Funding Round for Front Range Public Goods"
   type: topic
   langcode: en
@@ -127,8 +127,8 @@ t4a4b4c4-d4e4-4f4a-b4c4-d4e4f4a40004:
 
 # Topic 5: Beaver Dam Analogs (Research, community, Watershed Hub) -- NEW TYPE
 # AI Coverage: Research topic type exercises new topic type not used in Cascadia
-t5a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005:
-  uuid: t5a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005
+75a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005:
+  uuid: 75a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005
   title: "Beaver Dam Analogs: Restoring Stream Complexity on the Front Range"
   type: topic
   langcode: en
@@ -165,8 +165,8 @@ t5a5b5c5-d5e5-4f5a-b5c5-d5e5f5a50005:
 
 # Topic 6: How Do We Bridge the Tech-Land Divide? (Question, community, Mesa Hearth) -- NEW TYPE
 # AI Coverage: Question topic type exercises new topic type not used in Cascadia
-t6a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006:
-  uuid: t6a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006
+76a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006:
+  uuid: 76a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006
   title: "How Do We Bridge the Tech-Land Divide in Our Community?"
   type: topic
   langcode: en
@@ -192,8 +192,8 @@ t6a6b6c6-d6e6-4f6a-b6c6-d6e6f6a60006:
   field_content_visibility: community
 
 # Topic 7: Front Range Food Forest Design (Blog, community, Food Commons)
-t7a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007:
-  uuid: t7a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007
+77a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007:
+  uuid: 77a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007
   title: "Front Range Food Forest Design for Semi-Arid Climates"
   type: topic
   langcode: en
@@ -217,8 +217,8 @@ t7a7b7c7-d7e7-4f7a-b7c7-d7e7f7a70007:
   field_content_visibility: community
 
 # Topic 8: Community Currency Pilot Lessons (News, community, Regen Tech)
-t8a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008:
-  uuid: t8a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008
+78a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008:
+  uuid: 78a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008
   title: "Community Currency Pilot: Lessons from Month One"
   type: topic
   langcode: en
@@ -241,8 +241,8 @@ t8a8b8c8-d8e8-4f8a-b8c8-d8e8f8a80008:
 
 # Topic 9: Treasury Allocation Discussion (Dialog, group, Governance Circle)
 # AI Coverage: PERMISSION TEST -- group-only visibility in closed Governance Circle
-t9a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009:
-  uuid: t9a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009
+79a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009:
+  uuid: 79a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009
   title: "Treasury Allocation Discussion: Boulder Node Q2"
   type: topic
   langcode: en
@@ -270,8 +270,8 @@ t9a9b9c9-d9e9-4f9a-b9c9-d9e9f9a90009:
   field_content_visibility: group
 
 # Topic 10: Mapping Boulder's Water Bioregion (Dialog, community, Watershed Hub)
-t10a0b0c0-d0e0-4f0a-b0c0-d0e0f0a00010:
-  uuid: t10a0b0c0-d0e0-4f0a-b0c0-d0e0f0a00010
+7100b0c0-d0e0-4f0a-b0c0-d0e0f0a00010:
+  uuid: 7100b0c0-d0e0-4f0a-b0c0-d0e0f0a00010
   title: "Mapping Boulder's Water Bioregion: From Continental Divide to Gulf"
   type: topic
   langcode: en

@@ -2,12 +2,12 @@
 # 2 events for Portland bioregional community
 
 # Event 1: Willamette Watershed Assembly (future +30 day, community, Watershed Network)
-p0rt1007-0001-4001-a001-000000000001:
-  uuid: p0rt1007-0001-4001-a001-000000000001
+90471007-0001-4001-a001-000000000001:
+  uuid: 90471007-0001-4001-a001-000000000001
   title: Willamette Watershed Assembly
   type: event
   langcode: en
-  uid: p0rt1004-0001-4001-a001-000000000002
+  uid: 90471004-0001-4001-a001-000000000002
   body: >
     <p>Join us for the Willamette Watershed Assembly, bringing together stewards, scientists, and organizers from across the Willamette Valley. This gathering is where we share monitoring data, celebrate restoration victories, coordinate upcoming projects, and strengthen the bonds that hold our watershed community together.</p>
 
@@ -19,20 +19,20 @@ p0rt1007-0001-4001-a001-000000000001:
     address_line1: 118 SE Larkspur Lane
   field_event_date: +30 day|09:00
   field_event_date_end: +30 day|16:00
-  image: p0rt1003-0001-4001-a001-000000000005
+  image: 90471003-0001-4001-a001-000000000005
   image_alt: Willamette Valley landscape
   field_event_location: Larkspur Commons Hall
   field_content_visibility: community
-  field_event_type: p0rt1002-0001-4001-a001-000000000001
-  group: p0rt1005-0001-4001-a001-000000000001
+  field_event_type: 90471002-0001-4001-a001-000000000001
+  group: 90471005-0001-4001-a001-000000000001
 
 # Event 2: Seed Swap & Rain Garden Workshop (future +14 day, community, Food Commons)
-p0rt1007-0001-4001-a001-000000000002:
-  uuid: p0rt1007-0001-4001-a001-000000000002
+90471007-0001-4001-a001-000000000002:
+  uuid: 90471007-0001-4001-a001-000000000002
   title: "Seed Swap & Rain Garden Workshop"
   type: event
   langcode: en
-  uid: p0rt1004-0001-4001-a001-000000000003
+  uid: 90471004-0001-4001-a001-000000000003
   body: >
     <p>Bring your saved seeds, plant starts, and growing tips to share with fellow Portland growers. This is our spring seed swap where we strengthen the genetic diversity of our regional food systems by exchanging locally adapted varieties that thrive in Portland's rain-fed climate.</p>
 
@@ -44,9 +44,9 @@ p0rt1007-0001-4001-a001-000000000002:
     address_line1: 742 SE Quillwort Street
   field_event_date: +14 day|10:00
   field_event_date_end: +14 day|14:00
-  image: p0rt1003-0001-4001-a001-000000000006
+  image: 90471003-0001-4001-a001-000000000006
   image_alt: Community seed swap
   field_event_location: Quillwort Street Community Garden
   field_content_visibility: community
-  field_event_type: p0rt1002-0001-4001-a001-000000000002
-  group: p0rt1005-0001-4001-a001-000000000002
+  field_event_type: 90471002-0001-4001-a001-000000000002
+  group: 90471005-0001-4001-a001-000000000002
