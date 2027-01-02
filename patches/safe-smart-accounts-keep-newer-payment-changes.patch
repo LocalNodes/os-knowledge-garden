@@ -1,0 +1,267 @@
+diff --git a/src/Entity/SafeTransaction.php b/src/Entity/SafeTransaction.php
+index 2ac0b9b..8cacfb7 100644
+--- a/src/Entity/SafeTransaction.php
++++ b/src/Entity/SafeTransaction.php
+@@ -60,6 +60,25 @@ class SafeTransaction extends ContentEntityBase implements SafeTransactionInterf
+    */
+   private ?string $serverBuiltKind = NULL;
+ 
++  /**
++   * Where a payment is: one thing, kept together.
++   */
++  private const PLACE_FIELDS = ['status', 'blockchain_tx_hash', 'executed_at'];
++
++  /**
++   * What save() may find changed by someone else since the load.
++   */
++  private const SHARED_FIELDS = [...self::PLACE_FIELDS, 'signatures'];
++
++  /**
++   * SHARED_FIELDS as they were loaded or last saved, or NULL for a new one.
++   *
++   * A plain property, never a field.
++   *
++   * @var array<string, string|null>|null
++   */
++  private ?array $loaded = NULL;
++
+   /**
+    * Marks a new transaction as built by server code, as one batch kind.
+    *
+@@ -332,6 +351,122 @@ class SafeTransaction extends ContentEntityBase implements SafeTransactionInterf
+     return $fields;
+   }
+ 
++  /**
++   * {@inheritdoc}
++   */
++  public static function postLoad(EntityStorageInterface $storage, array &$entities): void {
++    parent::postLoad($storage, $entities);
++    foreach ($entities as $entity) {
++      $entity->loaded = $entity->shared();
++    }
++  }
++
++  /**
++   * Saves the payment without undoing what was saved since it was loaded.
++   *
++   * Approvals, send reports and receipt checks each load the payment, ask
++   * the chain, which takes a second or more, and save the whole payment. Two
++   * of them can overlap. So the stored row is locked first, and what someone
++   * else changed in it meanwhile is kept (keepNewer()). Two saves of one
++   * payment wait for each other.
++   *
++   * {@inheritdoc}
++   */
++  public function save() {
++    if ($this->isNew() || $this->loaded === NULL) {
++      $saved = parent::save();
++      $this->loaded = $this->shared();
++      return $saved;
++    }
++    $transaction = \Drupal::database()->startTransaction();
++    try {
++      $stored = $this->lockStored();
++      if ($stored !== NULL) {
++        $this->keepNewer($this->loaded, $stored);
++      }
++      $saved = parent::save();
++    }
++    catch (\Throwable $e) {
++      $transaction->rollBack();
++      throw $e;
++    }
++    $this->loaded = $this->shared();
++    return $saved;
++  }
++
++  /**
++   * Locks the payment's row until the current database transaction ends.
++   *
++   * @return array<string, string|null>|null
++   *   SHARED_FIELDS as they are stored now, or NULL when the row is gone.
++   *
++   * @internal
++   *   For save() and SafeTransactionService::addSignature().
++   */
++  public function lockStored(): ?array {
++    $row = \Drupal::database()->select($this->getEntityType()->getBaseTable(), 'payment')
++      ->fields('payment', self::SHARED_FIELDS)
++      ->condition('id', $this->id())
++      ->forUpdate()
++      ->execute()
++      ->fetchAssoc();
++    return $row ? array_map(static fn ($value): ?string => $value === NULL ? NULL : (string) $value, $row) : NULL;
++  }
++
++  /**
++   * SHARED_FIELDS of this object.
++   *
++   * @return array<string, string|null>
++   */
++  private function shared(): array {
++    $values = [];
++    foreach (self::SHARED_FIELDS as $field) {
++      $value = $this->get($field)->value;
++      $values[$field] = $value === NULL ? NULL : (string) $value;
++    }
++    return $values;
++  }
++
++  /**
++   * Takes over what was stored since this object was loaded.
++   *
++   * - Approvals: this object's changes to the list are made to the stored
++   *   list, so neither side's approval is lost.
++   * - Where the payment is: when nobody else changed it, this object's holds.
++   *   Otherwise the stored one holds, with two exceptions. A confirmed
++   *   payment beats everything. And a report of another send is kept, as
++   *   before, unless the payment is confirmed.
++   *
++   * @param array<string, string|null> $loaded
++   *   SHARED_FIELDS when this object was loaded.
++   * @param array<string, string|null> $stored
++   *   SHARED_FIELDS now.
++   */
++  private function keepNewer(array $loaded, array $stored): void {
++    $mine = $this->shared();
++    if ($stored['signatures'] !== $loaded['signatures']) {
++      [$before, $own, $kept] = array_map(
++        static fn (?string $list): array => array_column(json_decode((string) $list, TRUE) ?: [], NULL, 'signer'),
++        [$loaded['signatures'], $mine['signatures'], $stored['signatures']],
++      );
++      $withdrawn = array_diff_key($before, $own);
++      $added = array_diff_key($own, $before);
++      $this->setSignatures(array_values(array_diff_key($kept, $withdrawn) + $added));
++    }
++
++    $moved = static fn (string $field): bool => $stored[$field] !== $loaded[$field];
++    if (array_filter(self::PLACE_FIELDS, $moved) === []) {
++      return;
++    }
++    $reports_send = $mine['blockchain_tx_hash'] !== $loaded['blockchain_tx_hash'];
++    if ($stored['status'] !== 'executed' && ($mine['status'] === 'executed' || $reports_send)) {
++      return;
++    }
++    foreach (self::PLACE_FIELDS as $field) {
++      $this->set($field, $stored[$field]);
++    }
++  }
++
+   /**
+    * {@inheritdoc}
+    *
+diff --git a/src/Service/SafeTransactionService.php b/src/Service/SafeTransactionService.php
+index 5863970..d05ff42 100644
+--- a/src/Service/SafeTransactionService.php
++++ b/src/Service/SafeTransactionService.php
+@@ -337,8 +337,13 @@ class SafeTransactionService {
+   /**
+    * Adds a signature to a transaction.
+    *
++   * The caller loaded the payment before the signature was checked on the
++   * chain, and it may have changed since. So the stored payment is locked and
++   * read again, and the signature is added to that one.
++   *
+    * @param \Drupal\safe_smart_accounts\Entity\SafeTransaction $transaction
+-   *   The transaction entity.
++   *   The transaction entity whose fields the signature was checked against.
++   *   It gets the stored approvals and status.
+    * @param string $signature
+    *   The signature to add.
+    * @param string $signer_address
+@@ -357,40 +362,17 @@ class SafeTransactionService {
+         return FALSE;
+       }
+ 
+-      // Get existing signatures.
+-      $signatures = $transaction->getSignatures();
+-
+-      // Check if this signer already signed.
+-      foreach ($signatures as $existing_signature) {
+-        if ($existing_signature['signer'] === $signer_address) {
+-          $this->logger->info('Signer @signer already signed transaction @id', [
+-            '@signer' => $signer_address,
+-            '@id' => $transaction->id(),
+-          ]);
+-          // Already signed.
+-          return TRUE;
+-        }
++      $database_transaction = \Drupal::database()->startTransaction();
++      try {
++        $added = $this->addToStored($transaction, $signature, $signer_address);
+       }
+-
+-      // Add new signature.
+-      $signatures[] = [
+-        'signer' => $signer_address,
+-        'signature' => $signature,
+-        'signed_at' => time(),
+-      ];
+-
+-      $transaction->setSignatures($signatures);
+-
+-      // Update status if we have enough signatures. Only a draft becomes
+-      // pending: a failed payment stays failed, so a late approval never
+-      // opens it to a send again.
+-      if (in_array($transaction->getStatus(), ['draft', 'pending'], TRUE) && $transaction->canExecute()) {
+-        $transaction->setStatus('pending');
++      catch (\Throwable $e) {
++        $database_transaction->rollBack();
++        throw $e;
+       }
++      unset($database_transaction);
+ 
+-      $transaction->save();
+-
+-      $this->logger->info('Added signature from @signer to transaction @id', [
++      $this->logger->info($added ? 'Added signature from @signer to transaction @id' : 'Signer @signer already signed transaction @id', [
+         '@signer' => $signer_address,
+         '@id' => $transaction->id(),
+       ]);
+@@ -407,6 +389,45 @@ class SafeTransactionService {
+     return FALSE;
+   }
+ 
++  /**
++   * Adds a signature to the stored payment, in the caller's transaction.
++   *
++   * @return bool
++   *   FALSE when the signer's approval was there already.
++   */
++  private function addToStored(SafeTransaction $transaction, string $signature, string $signer_address): bool {
++    // Locked before it is read, so no other save comes in between.
++    $locked = $transaction->lockStored();
++    $stored = $locked === NULL ? NULL : $this->entityTypeManager->getStorage('safe_transaction')->loadUnchanged($transaction->id());
++    if (!$stored instanceof SafeTransaction || $stored->signingFields() !== $transaction->signingFields()) {
++      throw new \RuntimeException('The payment changed while its approval was checked.');
++    }
++    if (in_array($stored->getStatus(), ['executed', 'cancelled'], TRUE)) {
++      throw new \RuntimeException('The payment was finished while its approval was checked.');
++    }
++
++    $signatures = $stored->getSignatures();
++    $add = !in_array($signer_address, array_column($signatures, 'signer'), TRUE);
++    if ($add) {
++      $signatures[] = [
++        'signer' => $signer_address,
++        'signature' => $signature,
++        'signed_at' => time(),
++      ];
++      $stored->setSignatures($signatures);
++
++      // Update status if we have enough signatures. Only a draft becomes
++      // pending: a failed payment stays failed, so a late approval never
++      // opens it to a send again.
++      if (in_array($stored->getStatus(), ['draft', 'pending'], TRUE) && $stored->canExecute()) {
++        $stored->setStatus('pending');
++      }
++      $stored->save();
++    }
++    $transaction->setSignatures($signatures)->setStatus($stored->getStatus());
++    return $add;
++  }
++
+   /**
+    * Gets the next nonce for a Safe account, under the Safe's nonce lock.
+    *
