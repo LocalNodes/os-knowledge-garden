@@ -34,16 +34,14 @@ export const listen = (key: string, site: string) => `(function () {
   document.body.appendChild(frame);
 })(); true;`;
 
-/** What the wallet can be asked. Everything that signs shows the wallet, so the person sees what they approve. */
+/**
+ * What the wallet can be asked. Everything that signs shows the wallet, so the person sees what they approve. Nothing else
+ * may say that it does: WaaP has no screen for a change of network, and would show an empty one and never answer.
+ */
 export type WalletMethod =
   'login' | 'logout' | 'eth_accounts' | 'wallet_switchEthereumChain' | 'personal_sign' | 'eth_signTypedData_v4';
 
-const SHOWS: ReadonlySet<string> = new Set<WalletMethod>([
-  'login',
-  'wallet_switchEthereumChain',
-  'personal_sign',
-  'eth_signTypedData_v4',
-]);
+const SHOWS: ReadonlySet<string> = new Set<WalletMethod>(['login', 'personal_sign', 'eth_signTypedData_v4']);
 export const showsWallet = (method: WalletMethod) => SHOWS.has(method);
 
 /** Script that gives the wallet one message. Only the page that `listen` ran in passes it on. */

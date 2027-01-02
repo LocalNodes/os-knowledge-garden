@@ -22,6 +22,10 @@ import {
 
 /** Long enough for a slow connection to load the wallet. */
 const LOADS_WITHIN = 30_000;
+/** The wallet says at once that it shows something. After this it won't. */
+const SHOWS_WITHIN = 15_000;
+/** By now the person has seen what the wallet shows, or sees that it shows nothing. */
+const LOOKS_EMPTY_AFTER = 20_000;
 
 export class WalletClosed extends Error {}
 export class WalletUnreachable extends Error {}
@@ -79,6 +83,8 @@ export function useWallet(): WithWallet {
 
 interface Waiting {
   shows: boolean;
+  /** The wallet said that it shows the question. */
+  seen: boolean;
   answer: (data: unknown) => void;
   fail: (error: Error) => void;
 }
@@ -91,6 +97,13 @@ export function WalletProvider({ children }: PropsWithChildren) {
   const host = useRef('');
   const [shown, setShown] = useState(false);
   const [about, setAbout] = useState('');
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    setLong(false);
+    if (!shown) return;
+    const timer = setTimeout(() => setLong(true), LOOKS_EMPTY_AFTER);
+    return () => clearTimeout(timer);
+  }, [shown, about]);
   const view = useRef<Page>(null);
   const waiting = useRef(new Map<string, Waiting>());
   const ready = useRef(false);
@@ -134,9 +147,15 @@ export function WalletProvider({ children }: PropsWithChildren) {
       new Promise((answer, fail) => {
         if (!WalletPage) return fail(new WalletUnreachable());
         const id = newId();
-        waiting.current.set(id, { answer, fail, shows: showsWallet(method) });
-        const send = () =>
+        waiting.current.set(id, { answer, fail, shows: showsWallet(method), seen: false });
+        const send = () => {
+          if (__DEV__) console.log('Asked the wallet', method);
           say({ messageType: 'request', id, method, params, interactionRequired: showsWallet(method) });
+          if (showsWallet(method))
+            setTimeout(() => {
+              if (waiting.current.get(id)?.seen === false) end(new WalletUnreachable());
+            }, SHOWS_WITHIN);
+        };
         if (showsWallet(method)) {
           setAbout(about);
           setShown(true);
@@ -227,7 +246,10 @@ export function WalletProvider({ children }: PropsWithChildren) {
       });
       whenReady.current.splice(0).forEach((send) => send());
     } else if (said.kind === 'gone') end(new WalletUnreachable());
-    else if (said.kind === 'show') setShown(waiting.current.size > 0);
+    else if (said.kind === 'show') {
+      waiting.current.forEach((one) => (one.seen ||= one.shows));
+      setShown(waiting.current.size > 0);
+    }
     // Until it answers, the panel stays, so that people can always close it.
     else if (said.kind === 'hide') setShown([...waiting.current.values()].some(({ shows }) => shows));
     else if (said.kind === 'answer') {
@@ -300,6 +322,7 @@ export function WalletProvider({ children }: PropsWithChildren) {
               <View style={{ flex: 1 }}>
                 <Type tone="label">Your wallet</Type>
                 {about ? <Type tone="small">{about}</Type> : null}
+                {long ? <Type tone="small">Is it empty below? Press Close and try again.</Type> : null}
               </View>
               <Button label="Close" kind="quiet" onPress={() => end(new WalletClosed())} />
             </View>

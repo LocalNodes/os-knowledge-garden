@@ -35,12 +35,14 @@ interface Told {
   id: string;
   method: string;
   params: unknown[];
+  interactionRequired?: boolean;
   data?: string;
 }
 /** A stand-in for WaaP's page. */
 const mockWallet = {
   props: null as PageProps | null,
   told: [] as Told[],
+  opens: true,
   answers: {} as Record<string, unknown>,
   key: () => /key = ("[^"]+")/.exec(mockWallet.props!.injectedJavaScript)![1],
   say: (message: object, key?: string) =>
@@ -64,6 +66,10 @@ jest.mock('react-native-webview', () => {
           const reply = message.data === 'ready' ? { messageType: 'notification', data: 'ready' } : null;
           const known = mockWallet.answers[message.method];
           const data: unknown = typeof known === 'function' ? known(message) : known;
+          // As WaaP does: it opens for whatever says it shows something, and never answers what it has no screen for.
+          if (message.interactionRequired && mockWallet.opens)
+            setTimeout(() => mockWallet.say({ messageType: 'request', method: 'show_modal' }), 0);
+          if (message.interactionRequired && message.method === 'wallet_switchEthereumChain') return;
           if (reply) setTimeout(() => mockWallet.say(reply), 0);
           else if (data !== undefined)
             setTimeout(() => mockWallet.say({ messageType: 'response', id: message.id, data }), 0);
@@ -87,6 +93,7 @@ beforeEach(() => {
   mockWallet.props = null;
   mockOurs.site = 'maple-street.example';
   mockWallet.told = [];
+  mockWallet.opens = true;
   // Someone is still signed in on WaaP's page from before.
   let account: string | null = '0x' + '7'.repeat(40);
   mockWallet.answers = {
@@ -346,6 +353,24 @@ test('closing the wallet ends the question, also when WaaP has hidden its own wi
   expect(api.castVote).not.toHaveBeenCalled();
 });
 
+test('a wallet that shows nothing ends with words and a way to try again, and one that shows something waits', async () => {
+  const { user } = await signing();
+  await act(async () => jest.advanceTimersByTime(21_000));
+  // The person may still be reading. In case it is empty, the panel says what to do.
+  expect(screen.getByText(/Is it empty below\? Press Close and try again/)).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: 'Close' }));
+  expect(await screen.findByText(/You closed the wallet, so your vote wasn't submitted/)).toBeOnTheScreen();
+
+  mockWallet.opens = false;
+  await press(user, 'For');
+  await loads();
+  await waitFor(() => expect(asked('eth_signTypedData_v4')).toHaveLength(2));
+  await act(async () => jest.advanceTimersByTime(16_000));
+  expect(await screen.findByText(/Your wallet didn't load/)).toBeOnTheScreen();
+  expect(mockWallet.props).toBeNull();
+  expect(api.castVote).not.toHaveBeenCalled();
+});
+
 test("only this visit's own page can answer", async () => {
   const { answer } = await signing();
   await act(async () => mockWallet.say(answer, 'another-key'));
@@ -380,7 +405,7 @@ test('anything but a signature is not taken for one', async () => {
   await press(user, 'For');
   await loads();
   expect(
-    await screen.findByText(/couldn't do it \(error -32602\), so nothing was sent. That's our mistake/),
+    await screen.findByText(/couldn't do it \(error -32602\), so your vote wasn't submitted. That's our mistake/),
   ).toBeOnTheScreen();
   expect(api.castVote).not.toHaveBeenCalled();
 });
