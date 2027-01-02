@@ -342,12 +342,14 @@ function localnodes_web3_user_update(UserInterface $account): void {
   if ($original instanceof UserInterface && $account->hasField('field_ethereum_address')
     && strtolower((string) $original->get('field_ethereum_address')->value) !== strtolower((string) $account->get('field_ethereum_address')->value)) {
     \Drupal::service('localnodes_web3.signature_session')->addressChanged((int) $account->id());
+    \Drupal::service('localnodes_web3.shared_email')->forget($account);
   }
   if ($original instanceof UserInterface && $original->isActive() && !$account->isActive()) {
     EmailLink::revoke($account);
   }
   if (EmailLink::canReceive($account) && $original instanceof UserInterface && $original->getEmail() !== $account->getEmail()) {
     \Drupal::service('localnodes_web3.shared_email')->forget($account);
+    \Drupal::service('localnodes_web3.shared_email')->claimed((string) $account->getEmail());
   }
   if (!$original instanceof UserInterface || EmailLink::canReceive($original) || !EmailLink::canReceive($account)) {
     return;
@@ -360,8 +362,15 @@ function localnodes_web3_user_update(UserInterface $account): void {
  */
 function localnodes_web3_user_insert(UserInterface $account): void {
   if (EmailLink::canReceive($account)) {
-    \Drupal::service('localnodes_web3.shared_email')->forget($account);
+    \Drupal::service('localnodes_web3.shared_email')->claimed((string) $account->getEmail());
   }
+}
+
+/**
+ * Implements hook_user_delete().
+ */
+function localnodes_web3_user_delete(UserInterface $account): void {
+  \Drupal::service('localnodes_web3.shared_email')->forget($account);
 }
 
 /**

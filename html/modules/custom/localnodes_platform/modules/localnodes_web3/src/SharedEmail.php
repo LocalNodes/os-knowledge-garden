@@ -6,6 +6,8 @@ namespace Drupal\localnodes_web3;
 
 use Drupal\Component\Utility\EmailValidatorInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
+use Drupal\Core\KeyValueStore\KeyValueStoreInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\localnodes_platform\Mail\ReservedRecipientFilter;
 use Drupal\siwe_login\Exception\AddressLockUnavailableException;
@@ -33,14 +35,14 @@ use Psr\Log\LoggerInterface;
  *
  * Two accounts may name the same address; whoever opens a link keeps it. An
  * address that is already an account's email belongs to that account alone.
+ * It goes when the account gets another wallet, or an email of its own.
  */
 final class SharedEmail {
-
-  private const SHARED = 'shared_email';
 
   private const ASKED = 'shared_email_asked';
 
   public function __construct(
+    private readonly KeyValueFactoryInterface $store,
     private readonly UserDataInterface $userData,
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly EmailValidatorInterface $validator,
@@ -86,28 +88,28 @@ final class SharedEmail {
    */
   private function share(UserInterface $account, string $email): void {
     $email = trim($email);
-    $lock = 'localnodes_web3.shared_email:' . $account->id();
-    if (strlen($email) > 254 || !$this->validator->isValid($email) || ReservedRecipientFilter::isReserved($email) || !$this->lock->acquire($lock)) {
+    if (strlen($email) > 254 || !$this->validator->isValid($email) || ReservedRecipientFilter::isReserved($email)) {
       return;
     }
-    try {
-      if (SignInEmail::mayAdd($account) && $this->of($account) === NULL && !EmailLink::accountsWithMail($email)) {
-        $this->userData->set('localnodes_web3', (int) $account->id(), self::SHARED, $email);
+    $this->alone($email, function () use ($account, $email): void {
+      if (!SignInEmail::mayAdd($account) || $this->of($account) !== NULL || EmailLink::accountsWithMail($email)) {
+        return;
       }
-    }
-    finally {
-      $this->lock->release($lock);
-    }
+      $uid = (int) $account->id();
+      $this->accounts()->set((string) $uid, ['email' => $email, 'wallet' => $this->wallet($account)]);
+      $this->emails()->set($this->key($email), array_values(array_unique([...$this->emails()->get($this->key($email), []), $uid])));
+    });
   }
 
   /**
    * The address shared for this account, while it has none of its own.
    *
-   * Not once the address became another account's email.
+   * Only as long as the account has the wallet it came from, and not once the
+   * address became another account's email.
    */
   public function of(UserInterface $account): ?string {
-    $email = EmailLink::canReceive($account) ? NULL : $this->userData->get('localnodes_web3', (int) $account->id(), self::SHARED);
-    return is_string($email) && !EmailLink::accountsWithMail($email) ? $email : NULL;
+    $kept = EmailLink::canReceive($account) ? NULL : $this->accounts()->get((string) $account->id());
+    return is_array($kept) && $kept['wallet'] !== '' && $kept['wallet'] === $this->wallet($account) && !EmailLink::accountsWithMail($kept['email']) ? $kept['email'] : NULL;
   }
 
   /**
@@ -117,16 +119,11 @@ final class SharedEmail {
    *   The accounts that signed in last come first.
    */
   public function accountsFor(string $email): array {
-    $uids = $this->uidsFor($email);
+    $uids = $this->emails()->get($this->key($email), []);
     $accounts = $uids ? $this->entityTypeManager->getStorage('user')->loadMultiple($uids) : [];
-    $accounts = array_filter($accounts, fn ($account): bool => $account instanceof UserInterface && $account->isActive() && $this->of($account) !== NULL);
+    $accounts = array_filter($accounts, fn ($account): bool => $account instanceof UserInterface && $account->isActive() && $this->key((string) $this->of($account)) === $this->key($email));
     usort($accounts, static fn (UserInterface $a, UserInterface $b): int => $b->getLastLoginTime() <=> $a->getLastLoginTime());
     return $accounts;
-  }
-
-  private function uidsFor(string $email): array {
-    $email = mb_strtolower(trim($email));
-    return array_keys(array_filter((array) $this->userData->get('localnodes_web3', NULL, self::SHARED), static fn ($kept): bool => is_string($kept) && mb_strtolower($kept) === $email));
   }
 
   /**
@@ -148,13 +145,30 @@ final class SharedEmail {
   }
 
   /**
-   * Forgets what was shared, once this account has an email of its own.
-   *
-   * Every account lets go of that address for good, so it does not come back
-   * to them when this account changes its email later.
+   * Forgets what this account shared.
    */
   public function forget(UserInterface $account): void {
-    $this->userData->delete('localnodes_web3', array_merge([(int) $account->id()], $this->uidsFor((string) $account->getEmail())), self::SHARED);
+    $this->accounts()->delete((string) $account->id());
+  }
+
+  /**
+   * Has every account let go of an address that is now an account's email.
+   *
+   * For good, so it does not come back to them when that account moves on.
+   */
+  public function claimed(string $email): void {
+    $uids = $this->emails()->get($this->key($email), []);
+    if (!$uids) {
+      return;
+    }
+    $this->alone($email, function () use ($email): void {
+      foreach ($this->emails()->get($this->key($email), []) as $uid) {
+        if ($this->key($this->accounts()->get((string) $uid)['email'] ?? '') === $this->key($email)) {
+          $this->accounts()->delete((string) $uid);
+        }
+      }
+      $this->emails()->delete($this->key($email));
+    });
   }
 
   /**
@@ -173,6 +187,45 @@ final class SharedEmail {
     if ($changed) {
       $email->setAddress('to', $to, TRUE);
     }
+  }
+
+  /**
+   * Runs one change to who shared this address at a time.
+   */
+  private function alone(string $email, callable $change): void {
+    $name = 'localnodes_web3.shared_email:' . $this->key($email);
+    if (!$this->lock->acquire($name) && ($this->lock->wait($name, 5) || !$this->lock->acquire($name))) {
+      $this->logger->notice('A shared email was busy and was left as it is.');
+      return;
+    }
+    try {
+      $change();
+    }
+    finally {
+      $this->lock->release($name);
+    }
+  }
+
+  /**
+   * By account id: the address, and the wallet it came from.
+   */
+  private function accounts(): KeyValueStoreInterface {
+    return $this->store->get('localnodes_web3.shared_email');
+  }
+
+  /**
+   * By address: the ids of the accounts that shared it, some of them past.
+   */
+  private function emails(): KeyValueStoreInterface {
+    return $this->store->get('localnodes_web3.shared_email_by_address');
+  }
+
+  private function key(string $email): string {
+    return hash('sha256', mb_strtolower(trim($email)));
+  }
+
+  private function wallet(UserInterface $account): string {
+    return $account->hasField('field_ethereum_address') ? strtolower(trim((string) $account->get('field_ethereum_address')->value)) : '';
   }
 
 }

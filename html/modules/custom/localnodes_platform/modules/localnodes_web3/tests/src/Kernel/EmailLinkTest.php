@@ -829,6 +829,19 @@ final class EmailLinkTest extends KernelTestBase {
     $this->assertNull($shared->of(User::load($other->id())), 'The other account lets go of it.');
     $this->assertFalse(EmailLink::valid(User::load($other->id()), $now, EmailLink::hash($other, $now), $now));
     $this->assertSame([(int) $member->id()], array_map(static fn ($account): int => (int) $account->id(), array_values(EmailLink::accountsToMail('new@garden.org'))));
+    // Another wallet on an account, or none, ends what the first one shared.
+    foreach (['0x' . bin2hex(random_bytes(20)), NULL] as $wallet) {
+      $moving = $this->walletMember();
+      $shared->answer($shared->ask($moving), 'old@garden.org');
+      $hash = EmailLink::hash($moving, $now);
+      $this->assertTrue(EmailLink::valid($moving, $now, $hash, $now));
+      $first = $moving->get('field_ethereum_address')->value;
+      $moving->set('field_ethereum_address', $wallet)->save();
+      $this->assertFalse(EmailLink::valid($moving, $now, $hash, $now));
+      $this->assertSame([], EmailLink::accountsToMail('old@garden.org'));
+      $moving->set('field_ethereum_address', $first)->save();
+      $this->assertNull($shared->of($moving), 'Not even when it comes back.');
+    }
     User::load($member->id())->setEmail('moved@garden.org')->save();
     $this->assertNull($shared->of(User::load($other->id())), 'For good.');
   }
