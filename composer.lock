@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3919e73d5a03c3a4eeb22daf76450ded",
+    "content-hash": "aa601563ee81db1955d037214749688d",
     "packages": [
         {
             "name": "asm89/stack-cors",

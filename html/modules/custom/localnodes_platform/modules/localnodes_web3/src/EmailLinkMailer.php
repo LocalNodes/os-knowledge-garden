@@ -8,6 +8,7 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\DestructableInterface;
 use Drupal\Core\Mail\MailManagerInterface;
+use Drupal\user\UserInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -63,10 +64,15 @@ final class EmailLinkMailer implements DestructableInterface {
    * Mails a link to the account that uses the address, within the limit.
    */
   private function send(string $email): void {
-    $account = EmailLink::accountFor($email);
-    if ($account === NULL) {
-      return;
+    foreach (EmailLink::accountsToMail($email) as $account) {
+      $this->sendTo($account);
     }
+  }
+
+  /**
+   * Mails one account its link.
+   */
+  private function sendTo(UserInterface $account): void {
     $config = $this->configFactory->get('user.flood');
     $id = (string) $account->id();
     $limit = [
@@ -78,7 +84,7 @@ final class EmailLinkMailer implements DestructableInterface {
     if ($this->allowance->reserve([$limit]) !== NULL) {
       return;
     }
-    $message = $this->mailManager->mail('localnodes_web3', 'email_link', (string) $account->getEmail(), $account->getPreferredLangcode(), [
+    $message = $this->mailManager->mail('localnodes_web3', 'email_link', (string) SignInEmail::address($account), $account->getPreferredLangcode(), [
       'account' => $account,
       'url' => EmailLink::url($account, $this->time->getRequestTime()),
     ]);

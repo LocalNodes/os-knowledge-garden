@@ -32,6 +32,18 @@ localnodes_web3.add_email:
   options:
     no_cache: TRUE
 
+# The email the wallet shared, right after it signed the member in. The ticket
+# that sign-in gave says whose it is, not the session.
+localnodes_web3.share_email:
+  path: '/user/share-email'
+  defaults:
+    _controller: '\Drupal\localnodes_web3\Controller\ShareEmailController'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
 localnodes_web3.email_link_sign_in:
   path: '/user/email-link/sign-in'
   defaults:

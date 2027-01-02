@@ -57,6 +57,12 @@ services:
   localnodes_web3.mail_probe:
     class: Drupal\localnodes_web3\MailProbe
     arguments: ['@entity_type.manager', '@state', '@datetime.time', '@logger.channel.localnodes_web3']
+  localnodes_web3.shared_email:
+    class: Drupal\localnodes_web3\SharedEmail
+    arguments: ['@keyvalue', '@user.data', '@entity_type.manager', '@email.validator', '@localnodes_web3.email_tickets', '@lock', '@logger.channel.localnodes_web3']
+  localnodes_web3.email_tickets:
+    class: Drupal\localnodes_web3\EmailTickets
+    arguments: ['@keyvalue.expirable', '@lock', '@entity_type.manager']
   localnodes_web3.email_link_mailer:
     class: Drupal\localnodes_web3\EmailLinkMailer
     arguments: ['@localnodes_web3.flood_allowance', '@config.factory', '@plugin.manager.mail', '@datetime.time', '@logger.channel.localnodes_web3']

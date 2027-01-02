@@ -42,3 +42,14 @@ localnodes_app_wallet_sign_in.join:
     _csrf_request_header_token: 'TRUE'
   options:
     no_cache: TRUE
+
+localnodes_app_wallet_sign_in.email:
+  path: '/api/app/v1/sign-in/email'
+  defaults:
+    _controller: '\Drupal\localnodes_app_wallet_sign_in\Controller\WalletSignIn::email'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE

@@ -1,0 +1,73 @@
+diff --git a/modules/siwe_login_waap/js/siwe-login-waap.js b/modules/siwe_login_waap/js/siwe-login-waap.js
+index 98fe8f3..04f6771 100644
+--- a/modules/siwe_login_waap/js/siwe-login-waap.js
++++ b/modules/siwe_login_waap/js/siwe-login-waap.js
+@@ -6,7 +6,7 @@
+  * the same /siwe/nonce -> /siwe/verify exchange every SIWE login uses (D-07):
+  * the server checks the signature, and only {message, signature} is sent.
+  *
+- * Never asks WaaP for the member's email (D-11). Never requests a
++ * Never asks WaaP for the member's email itself (D-11). Never requests a
+  * transaction or a chain switch: signing in costs no gas.
+  *
+  * The SDK and ethers come from the SRI import map; this file is an ES module.
+@@ -597,6 +597,11 @@ async function signIn(settings, attempt) {
+     throw notice(result.error || Drupal.t('Sign-in failed. Please try again.'));
+   }
+ 
++  if (type === 'waap') {
++    await signedIn(sdk, result);
++    step('the page can leave');
++  }
++
+   if (result.redirect) {
+     window.location.href = result.redirect;
+   }
+@@ -606,6 +611,21 @@ async function signIn(settings, attempt) {
+   return true;
+ }
+ 
++/**
++ * Lets the site's own code use WaaP once more before the page leaves.
++ *
++ * Fires 'siweLoginWaap:signedIn' on the document. Its detail holds the SDK
++ * instance, the server's answer and waitUntil(promise), which keeps the page.
++ * A failure there never undoes the sign-in.
++ */
++async function signedIn(waap, result) {
++  const waits = [];
++  document.dispatchEvent(new CustomEvent('siweLoginWaap:signedIn', {
++    detail: { waap, result, waitUntil: (promise) => { waits.push(promise); } },
++  }));
++  await Promise.allSettled(waits);
++}
++
+ /**
+  * Starts a sign-in attempt from a click.
+  *
+diff --git a/modules/siwe_login_waap/siwe_login_waap.libraries.yml b/modules/siwe_login_waap/siwe_login_waap.libraries.yml
+index f23e8dd..7329ddd 100644
+--- a/modules/siwe_login_waap/siwe_login_waap.libraries.yml
++++ b/modules/siwe_login_waap/siwe_login_waap.libraries.yml
+@@ -2,7 +2,7 @@
+ # listed here: it comes only through the SRI import map that
+ # siwe_login_waap_block_view_siwe_login_block_alter() attaches.
+ connector:
+-  version: 1.1
++  version: 1.2
+   js:
+     # An ES module: never aggregated with classic scripts (its imports must
+     # stay intact).
+diff --git a/tests/src/Unit/SignerAttachmentsTest.php b/tests/src/Unit/SignerAttachmentsTest.php
+index 7594c25..737a216 100644
+--- a/tests/src/Unit/SignerAttachmentsTest.php
++++ b/tests/src/Unit/SignerAttachmentsTest.php
+@@ -75,7 +75,7 @@ final class SignerAttachmentsTest extends UnitTestCase {
+     $this->setupPage(TRUE, TRUE); $build = [];
+     $this->assertTrue(SignerAttachments::attach($build));
+     $this->assertContains('siwe_login/signer', $build['#attached']['library']);
+-    $this->assertSame('https://site.test/base/modules/contrib/siwe_login/modules/siwe_login_waap/js/siwe-login-waap.js?v=1.1', $build['#attached']['drupalSettings']['siweSigner']['connectorUrl']);
++    $this->assertSame('https://site.test/base/modules/contrib/siwe_login/modules/siwe_login_waap/js/siwe-login-waap.js?v=1.2', $build['#attached']['drupalSettings']['siweSigner']['connectorUrl']);
+     $this->assertArrayNotHasKey('expectedAddress', $build['#attached']['drupalSettings']['siweSigner']);
+     $this->assertSame(['email'], $build['#attached']['drupalSettings']['siweLoginWaap']['authenticationMethods']);
+     $map = $build['#attached']['html_head'][0];
