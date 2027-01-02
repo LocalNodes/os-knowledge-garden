@@ -5,6 +5,7 @@ namespace Drupal\localnodes_platform\Drush\Commands;
 use Drupal\Component\Utility\Html;
 use Drupal\group\Entity\GroupInterface;
 use Drupal\localnodes_platform\CommonsName;
+use Drupal\localnodes_platform\SiteSharing;
 use Drupal\user\UserInterface;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
@@ -650,7 +651,8 @@ class OrganizerCommands extends DrushCommands {
    * Applies the community's four texts from sign-up, once per site.
    *
    * Reads LOCALNODES_COMMUNITY_SEED: base64url JSON of {about,
-   * group_description, assistant_context, welcome_post}, set by the
+   * group_description, assistant_context, welcome_post}, and optionally
+   * sharing (the three choices of SiteSharing), set by the
    * provisioning workflow. The texts are organizer-derived, so
    * each is cleaned again here (control characters to spaces, a length cap)
    * and escaped on output.
@@ -682,11 +684,13 @@ class OrganizerCommands extends DrushCommands {
       return self::EXIT_SUCCESS;
     }
 
-    $texts = $this->decodeCommunitySeed($raw);
-    if ($texts === NULL) {
+    $seed = $this->decodeCommunitySeed($raw);
+    if ($seed === NULL) {
       $this->output()->writeln('LOCALNODES_COMMUNITY_SEED is not a community seed.');
       return self::EXIT_FAILURE;
     }
+
+    ['texts' => $texts, 'sharing' => $sharing] = $seed;
 
     $email = trim((string) getenv('ORGANIZER_EMAIL'));
     if ($email === '') {
@@ -714,6 +718,14 @@ class OrganizerCommands extends DrushCommands {
       return self::EXIT_FAILURE;
     }
 
+    if ($sharing !== NULL) {
+      \Drupal::service('localnodes_platform.site_sharing')->save($sharing);
+      // The first group was made for the community. On a Public site it is
+      // public too; one that is for its members only stays so.
+      if ($sharing['visibility'] === 'public' && $group->get('field_flexible_group_visibility')->value === 'community') {
+        $group->set('field_flexible_group_visibility', 'public')->save();
+      }
+    }
     $this->applyTaglineAndAboutPage($organizer, $texts['about']);
     $this->applyGroupDescription($group, $texts['group_description']);
     // The assistant's context is a per-site value read at run time by
@@ -731,12 +743,22 @@ class OrganizerCommands extends DrushCommands {
   /**
    * Decodes and cleans the four texts of a community seed.
    *
-   * @return array<string, string>|null
-   *   The cleaned texts by key, or NULL when the value is not exactly an object
-   *   of the four keys with a string each that is not empty once cleaned.
+   * @return array{texts: array<string, string>, sharing: array{visibility: string, join: string, listed: bool}|null}|null
+   *   The cleaned texts by key, and the organizer's choices about the site when
+   *   the sign-up sent them. NULL when the value is not exactly an object of the
+   *   four keys with a string each that is not empty once cleaned, or when the
+   *   choices are there but not usable.
    */
   protected function decodeCommunitySeed(string $raw): ?array {
     $decoded = $this->decodeBase64UrlJson($raw, self::COMMUNITY_SEED_ENV_MAX_LENGTH);
+    $sharing = NULL;
+    if (is_array($decoded) && array_key_exists('sharing', $decoded)) {
+      $sharing = $decoded['sharing'];
+      unset($decoded['sharing']);
+      if (!SiteSharing::valid($sharing)) {
+        return NULL;
+      }
+    }
     if ($decoded === NULL || array_is_list($decoded) || count($decoded) !== count(self::COMMUNITY_SEED_TEXTS)) {
       return NULL;
     }
@@ -751,7 +773,7 @@ class OrganizerCommands extends DrushCommands {
       }
       $texts[$key] = $text;
     }
-    return $texts;
+    return ['texts' => $texts, 'sharing' => $sharing];
   }
 
   /**

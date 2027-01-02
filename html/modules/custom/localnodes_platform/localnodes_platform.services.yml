@@ -48,6 +48,19 @@ services:
     class: Drupal\localnodes_platform\EventSubscriber\NewsletterStopSessionSubscriber
     tags:
       - { name: event_subscriber }
+  # How people join the whole site. The mailer and the invitation loader are
+  # optional so Kernel tests without them still build a container.
+  localnodes_platform.site_join:
+    class: Drupal\localnodes_platform\Account\SiteJoin
+    arguments: ['@config.factory', '@entity_type.manager', '@current_route_match', '@flood', '@messenger', '@request_stack', '@logger.factory', '@?email_factory', '@?ginvite.invitation_loader']
+  localnodes_platform.site_sharing:
+    class: Drupal\localnodes_platform\SiteSharing
+    arguments: ['@config.factory', '@localnodes_platform.site_join']
+  localnodes_platform.join_refused_subscriber:
+    class: Drupal\localnodes_platform\EventSubscriber\JoinRefusedSubscriber
+    arguments: ['@messenger']
+    tags:
+      - { name: event_subscriber }
   # Where a member lands after signing in: their invitations, or at the
   # first sign-in the community-wide group. The loader is optional so a site
   # or Kernel test without group invitations still builds a container.

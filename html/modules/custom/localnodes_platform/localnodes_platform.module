@@ -933,6 +933,7 @@ function localnodes_platform_form_user_register_form_alter(array &$form, FormSta
   if (!empty($form['administer_users']['#value']) || !isset($form['account'])) {
     return;
   }
+  \Drupal::service('localnodes_platform.site_join')->alterRegisterForm($form);
   $form['account']['terms_consent'] = [
     '#type' => 'checkbox',
     '#title' => t('I agree to the site terms'),
@@ -1017,6 +1018,9 @@ function localnodes_platform_group_content_predelete(\Drupal\group\Entity\GroupR
  * which need the account holder, not only their inbox, can tell.
  */
 function localnodes_platform_user_login(UserInterface $account): void {
+  if (\Drupal::service('localnodes_platform.site_join')->holdAtDoor($account, \Drupal::currentUser())) {
+    return;
+  }
   $request = \Drupal::request();
   \Drupal::service('localnodes_platform.invite_landing')->afterSignIn($account, $request, \Drupal::routeMatch()->getRouteName());
   if (!$request->hasSession()) {
@@ -1454,8 +1458,17 @@ function localnodes_platform_role_delegation_assignable_roles_alter(array &$assi
  * Implements hook_ENTITY_TYPE_presave() for user.
  *
  * A role added by someone who may not hand it out is taken back, whatever
- * screen or bulk action added it.
+ * screen or bulk action added it. A visitor's new account follows how people
+ * join the site (see SiteJoin).
  */
 function localnodes_platform_user_presave(UserInterface $account): void {
+  \Drupal::service('localnodes_platform.site_join')->presave($account, \Drupal::currentUser());
   \Drupal\localnodes_platform\Account\AccountDoors::presave($account, \Drupal::currentUser());
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for user.
+ */
+function localnodes_platform_user_insert(UserInterface $account): void {
+  \Drupal::service('localnodes_platform.site_join')->inserted($account);
 }

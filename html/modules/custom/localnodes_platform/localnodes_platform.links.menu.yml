@@ -12,3 +12,10 @@ localnodes_platform.site_export:
   route_name: localnodes_platform.site_export
   parent: system.admin_config_system
   weight: 20
+
+localnodes_platform.site_sharing:
+  title: 'Who can see and join'
+  description: 'Who can see this community, how people join, and the LocalNodes hub.'
+  route_name: localnodes_platform.site_sharing
+  parent: entity.user.collection
+  weight: -10

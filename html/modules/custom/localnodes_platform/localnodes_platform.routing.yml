@@ -84,6 +84,15 @@ localnodes_platform.newsletter_guide:
     _permission: 'access content'
     _user_is_logged_in: 'TRUE'
 
+localnodes_platform.site_sharing:
+  path: '/admin/config/people/who-can-see-and-join'
+  defaults:
+    _form: '\Drupal\localnodes_platform\Form\SiteSharingForm'
+    _title: 'Who can see and join'
+  requirements:
+    # Site managers hold the second one, not the first.
+    _permission: 'administer users+administer social site configuration'
+
 localnodes_platform.site_export:
   path: '/admin/config/system/site-export'
   defaults:

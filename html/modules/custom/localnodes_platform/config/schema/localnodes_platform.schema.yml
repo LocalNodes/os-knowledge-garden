@@ -86,6 +86,12 @@ localnodes_platform.settings:
     export_enabled:
       type: boolean
       label: 'Offer the whole-site export (Export this site) to the recorded owner'
+    join_method:
+      type: string
+      label: 'How people join the site: direct, request or added'
+    hub_listed:
+      type: boolean
+      label: 'Listed in the LocalNodes hub'
     administrator_permissions_added:
       type: sequence
       label: 'Permissions this site gives the administrator role on purpose (never a withheld one)'
