@@ -169,11 +169,11 @@ After a deployment, check:
 
 ## Remote Debugging via SSH
 
-The Coolify server is reachable over SSH for reads:
+The Coolify server is reachable over SSH, for reading and for drush:
 
 - Connect with `ssh localnodes-coolify`. `localnodes-coolify` is an SSH host alias defined in each machine's `~/.ssh/config` (host, user and key stay out of the repo). Its login is in the docker group with no sudo, for container reads and drush. The server's root login is a second alias in the same file; use it only for system tasks the first login cannot do.
 - Find the app container: `docker ps --filter name=opensocial-<app uuid> --format '{{.Names}}'`
 - Run drush: `docker exec <container> /var/www/html/vendor/bin/drush -r /var/www/html/html <command>`
 - Example, check active config: `docker exec <container> /var/www/html/vendor/bin/drush -r /var/www/html/html config:get ai_assistant_api.ai_assistant.group_assistant instructions`
 
-The permission check refuses remote shell writes. A drush command that changes state on a live instance goes to the user as one command.
+Every site today is a test or demo site, and none of them counts as live. On those, run drush commands that change state yourself, without asking first. Save a database copy before a change you may want to undo, and say afterwards what you changed. Only a real community's site, once there is one, is different: there, a drush command that changes state goes to the user as one command. If a permission check refuses a command, don't work around it.
