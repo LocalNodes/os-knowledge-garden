@@ -4,3 +4,16 @@ localnodes_platform.share_page:
   base_route: entity.node.canonical
   title: 'Share with other communities'
   weight: 60
+
+# The last tab on the search page, for members of a site that has a hub.
+localnodes_platform.other_communities:
+  route_name: view.other_communities.page
+  base_route: view.search_all.page
+  title: 'Other communities'
+  weight: 50
+
+localnodes_platform.other_communities_no_value:
+  route_name: view.other_communities.page_no_value
+  base_route: view.search_all.page_no_value
+  title: 'Other communities'
+  weight: 50

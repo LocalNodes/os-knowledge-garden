@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * Results on the search page's "Other communities" tab.
+ *
+ * - state: empty, later, unavailable, nothing or found.
+ * - results: community, title, url, passage, credit.
+ */
+#}
+<div class="card">
+  <div class="card__block">
+    {% if state == 'found' %}
+      <p>{{ 'Pages other communities share with everyone. Each opens on its own site.'|t }}</p>
+      {% for result in results %}
+        <article>
+          <h4><a href="{{ result.url }}" rel="noopener noreferrer">{{ result.title }}</a></h4>
+          <p><strong>{{ 'From @community'|t({'@community': result.community}) }}</strong>{% if result.credit %} · {{ 'originally from @credit'|t({'@credit': result.credit}) }}{% endif %}</p>
+          <p>{{ result.passage|nl2br }}</p>
+        </article>
+      {% endfor %}
+    {% elseif state == 'nothing' %}
+      <p>{{ 'No other community shares a page about this yet. Try fewer or different words.'|t }}</p>
+    {% elseif state == 'unavailable' %}
+      <p>{{ 'Other communities can’t be searched right now. Try again in a few minutes.'|t }}</p>
+    {% elseif state == 'later' %}
+      <p>{{ 'You have searched other communities many times this hour. Try again later.'|t }}</p>
+    {% else %}
+      <p>{{ 'Type a few words in the search box, then open this tab again.'|t }}</p>
+    {% endif %}
+    <p><small>{{ 'Only the words you search for are sent to the LocalNodes hub. Your name isn’t.'|t }}</small></p>
+  </div>
+</div>

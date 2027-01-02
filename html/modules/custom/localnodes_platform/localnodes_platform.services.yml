@@ -62,6 +62,9 @@ services:
   localnodes_platform.shared_pages:
     class: Drupal\localnodes_platform\SharedPages
     arguments: ['@entity_type.manager', '@account_switcher', '@renderer', '@localnodes_platform.site_sharing', '@localnodes_platform.shared_library']
+  localnodes_platform.other_communities:
+    class: Drupal\localnodes_platform\OtherCommunities
+    arguments: ['@config.factory', '@http_client', '@request_stack', '@logger.factory']
   localnodes_platform.join_refused_subscriber:
     class: Drupal\localnodes_platform\EventSubscriber\JoinRefusedSubscriber
     arguments: ['@messenger']

@@ -52,6 +52,7 @@ function localnodes_platform_install() {
   // with its slogan when it has one.
   _localnodes_platform_hide_empty_newest_groups();
   _localnodes_platform_configure_front_title();
+  _localnodes_platform_show_search_box_for_other_communities();
   // The profile's feature hooks have now finished granting their defaults.
   _localnodes_platform_protect_private_groups();
   // The member how-to pages the assistant answers from, on every site.
@@ -105,6 +106,20 @@ function _localnodes_platform_configure_front_title(): void {
     return;
   }
   $front->set('tags.title', '[site:name-and-slogan]')->save();
+}
+
+/**
+ * Shows the search box on the "Other communities" tab too.
+ *
+ * Open Social's block names the paths of its own search tabs, and exists
+ * before this module is enabled. Safe to repeat.
+ */
+function _localnodes_platform_show_search_box_for_other_communities(): void {
+  $block = \Drupal::configFactory()->getEditable('block.block.socialblue_search_block_hero');
+  $pages = $block->get('visibility.request_path.pages');
+  if (is_string($pages) && !str_contains($pages, '/search/communities')) {
+    $block->set('visibility.request_path.pages', $pages . "\r\n/search/communities\r\n/search/communities/*")->save();
+  }
 }
 
 /** Disables the bootstrap account's browser sign-in after fresh site setup. */

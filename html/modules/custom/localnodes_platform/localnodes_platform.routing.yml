@@ -160,3 +160,22 @@ localnodes_platform.share_page:
     parameters:
       node:
         type: entity:node
+
+# The search page's "Other communities" tab, with and without words, as Open
+# Social's own search tabs are. Named as those are too: the search box sends
+# people to "view.<second part>.page" of the page they are on.
+view.other_communities.page:
+  path: '/search/communities/{keys}'
+  defaults:
+    _controller: '\Drupal\localnodes_platform\Controller\OtherCommunitiesController::page'
+    _title: 'Search'
+  requirements:
+    _custom_access: '\Drupal\localnodes_platform\Controller\OtherCommunitiesController::access'
+
+view.other_communities.page_no_value:
+  path: '/search/communities'
+  defaults:
+    _controller: '\Drupal\localnodes_platform\Controller\OtherCommunitiesController::page'
+    _title: 'Search'
+  requirements:
+    _custom_access: '\Drupal\localnodes_platform\Controller\OtherCommunitiesController::access'
