@@ -16,7 +16,8 @@ export default async function EventPage({ params, searchParams }: PageProps<'/ev
   const [{ id }, query] = await Promise.all([params, searchParams])
   const after = startOf(query, 'comments')
   const found = await load((api) => Promise.all([api.event(id), api.comments('events', id, after)]))
-  if (!found) return <SignIn returnTo={`/events/${id}`} />
+  // A site that lets visitors in answers them too, so a session that ran out shows only here.
+  if (!found || found[0].signup.state === 'sign-in') return <SignIn returnTo={`/events/${id}`} />
 
   const [event, comments] = found
   const { day, hours } = when(event)

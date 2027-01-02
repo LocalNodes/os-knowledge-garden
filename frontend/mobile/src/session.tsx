@@ -9,6 +9,7 @@ import {
   joinAs,
   restore,
   signInTo,
+  visit as visitSite,
   type Connection,
   type LendWallet,
 } from '@/connect';
@@ -18,9 +19,17 @@ interface SessionState {
   /** True until the phone's saved session has been read. */
   loading: boolean;
   site: string | null;
+  /** The community to sign in to: the one that is open, or else the one that was chosen last since the app started. */
+  signInSite: string | null;
   api: CommunityApi | null;
+  /** They look around and aren't signed in. */
+  visiting: boolean;
   /** The wallet they signed in with in the app, if they did. */
   account: string | null;
+  /** Right after signing in, when the site would like to know their email address. */
+  emailTicket: string | null;
+  /** Opens a community without signing in. False when it asks everyone to sign in first. */
+  visit: (site: string) => Promise<boolean>;
   /** Uses the wallet in the app when it is lent. False when the person closed the site's page before the end. */
   signIn: (site: string, lend: LendWallet | null) => Promise<boolean>;
   /** Goes on with a sign-in that came back to the app as a link. */
@@ -38,7 +47,7 @@ export function useSession(): SessionState {
   return value;
 }
 
-/** For screens that are only reachable when signed in. */
+/** For screens that are only reachable inside a community. */
 export function useCommunityApi(): CommunityApi {
   const { api } = useSession();
   if (!api) throw new Error('useCommunityApi was used on a signed-out screen');
@@ -48,8 +57,10 @@ export function useCommunityApi(): CommunityApi {
 export function SessionProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(true);
   const [connection, setConnection] = useState<Connection | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
   // The connection in use right now, so that a late answer to an old one can't end it.
   const current = useRef<Connection | null>(null);
+  const signedIn = useCallback(() => current.current !== null && !current.current.visiting, []);
   const connect = useCallback((next: Connection | null) => {
     current.current = next;
     setConnection(next);
@@ -72,28 +83,39 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   // Each waits for signing out, which clears the phone last and must not clear the new session. Someone who is signed in
   // signs out before the next sign-in.
+  const visit = useCallback(
+    async (site: string) => {
+      await leaving.current;
+      if (current.current !== null) return true;
+      const open = await visitSite(site, connect);
+      if (!open) setChosen(site);
+      return open;
+    },
+    [connect],
+  );
+
   const signIn = useCallback(
     async (site: string, lend: LendWallet | null) => {
       await leaving.current;
-      return current.current !== null || signInTo(site, lend, connect);
+      return signedIn() || signInTo(site, lend, connect);
     },
-    [connect],
+    [connect, signedIn],
   );
 
   const finish = useCallback(
     async (url: string) => {
       await leaving.current;
-      if (!current.current) await finishSignIn(url, connect);
+      if (!signedIn()) await finishSignIn(url, connect);
     },
-    [connect],
+    [connect, signedIn],
   );
 
   const join = useCallback(
     async (newHere: NewHere) => {
       await leaving.current;
-      if (!current.current) await joinAs(newHere, connect);
+      if (!signedIn()) await joinAs(newHere, connect);
     },
-    [connect],
+    [connect, signedIn],
   );
 
   const signOut = useCallback(() => {
@@ -108,14 +130,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
     () => ({
       loading,
       site: connection?.site ?? null,
+      signInSite: connection?.site ?? chosen,
       account: connection?.account ?? null,
+      emailTicket: connection?.emailTicket ?? null,
       api: connection?.api ?? null,
+      visiting: connection?.visiting ?? false,
+      visit,
       signIn,
       finish,
       join,
       signOut,
     }),
-    [loading, connection, signIn, finish, join, signOut],
+    [loading, connection, chosen, visit, signIn, finish, join, signOut],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

@@ -31,6 +31,14 @@ export function loadProblem(error: ApiError, thing: string): { title: string; de
   }
 }
 
+/** Why a community couldn't be opened from the list. */
+export function openProblem(error: unknown, site: string): string {
+  if (error instanceof NoAppSignIn) return `${site} isn't open in the app yet. You can still use it in your browser.`;
+  if (error instanceof ApiError && error.kind === 'offline')
+    return `We couldn't reach ${site}. Check the address and your connection.`;
+  return `We couldn't open ${site}. Try again in a moment.`;
+}
+
 export function signInProblem(error: unknown, site = 'your community'): string {
   if (error instanceof NoAppSignIn)
     return `${site} doesn't offer sign-in from this app. You can still use it in your browser.`;
@@ -117,12 +125,13 @@ export function standing(event: EventSummary): string {
       return 'An organizer confirms places';
     case 'members-only':
       return 'For group members';
+    case 'sign-in':
     case 'open':
       return (
         attendance({
           attendeeCount: event.spotsLeft === null ? event.attendeeCount : null,
           spotsLeft: event.spotsLeft,
-        }) ?? 'Open'
+        }) ?? (event.signup.state === 'open' ? 'Open' : 'Sign in to take part')
       );
   }
 }
@@ -188,7 +197,7 @@ export function castProblem({ kind, reason }: ApiError): string {
     case 'refused':
       return 'The site did not take your vote. Try again.';
   }
-  if (kind === 'offline') return "You're offline, so nothing was sent. Try again once you're back.";
+  if (kind === 'offline') return "You're offline, so your vote wasn't submitted. Try again once you're back.";
   return "That didn't work, so your vote was not taken. Try again.";
 }
 

@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import {
   useRef,
   type ComponentProps,
@@ -43,6 +43,7 @@ import {
   standing,
   voteStanding,
 } from '@/messages';
+import { useSession } from '@/session';
 import { formatStart, startDay } from '@/when';
 
 import { Icon } from './icon';
@@ -381,16 +382,28 @@ export function Waiting({ label }: { label: string }) {
   );
 }
 
+/** For a visitor: the way to take part. It leads back to the page they were on. */
+export function SignInButton({ label = 'Sign in' }: { label?: string }) {
+  return <Button label={label} onPress={() => router.navigate('/sign-in')} />;
+}
+
 /** A whole-screen message for when there is nothing to show. */
 export function Problem({ title, detail, onRetry }: { title: string; detail: string; onRetry?: () => void }) {
+  // What only members may see looks the same to a visitor as what isn't there.
+  const maybeHidden = useSession().visiting && !onRetry;
   return (
     <View style={[styles.centered, { gap: space.sm }]}>
       <Type tone="heading" style={{ textAlign: 'center' }}>
         {title}
       </Type>
       <Type tone="muted" style={{ textAlign: 'center' }}>
-        {detail}
+        {maybeHidden ? 'It may be for members only. Sign in to find out.' : detail}
       </Type>
+      {maybeHidden ? (
+        <View style={{ marginTop: space.md }}>
+          <SignInButton />
+        </View>
+      ) : null}
       {onRetry ? (
         <View style={{ marginTop: space.md }}>
           <Button label="Load again" kind="quiet" onPress={onRetry} />

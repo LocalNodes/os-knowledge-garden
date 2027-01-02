@@ -29,10 +29,16 @@ const LOOKS_EMPTY_AFTER = 20_000;
 
 export class WalletClosed extends Error {}
 export class WalletUnreachable extends Error {}
+export const PERSONS_NO = 4001;
+
 /** The person said no, or with a `code` the wallet did by itself. */
 export class WalletRefused extends Error {
   constructor(readonly code: number | null = null) {
     super();
+  }
+
+  get byPerson(): boolean {
+    return this.code === null || this.code === PERSONS_NO;
   }
 }
 
@@ -56,12 +62,11 @@ export interface Wallet {
   signOut: () => void;
 }
 
-const PERSONS_NO = 4001;
 /** The codes for a request that was wrong in itself. */
 const OUR_MISTAKE = [-32600, -32601, -32602];
 /** What to tell someone after a `WalletRefused`, with what that means for what they were doing. */
-export function refusedText({ code }: WalletRefused, so: string): string {
-  if (code === null || code === PERSONS_NO) return `Your wallet didn't approve it, so ${so}.`;
+export function refusedText({ code, byPerson }: WalletRefused, so: string): string {
+  if (code === null || byPerson) return `Your wallet didn't approve it, so ${so}.`;
   const why = `The wallet couldn't do it (error ${code}), so ${so}.`;
   return OUR_MISTAKE.includes(code) ? `${why} That's our mistake, not yours.` : `${why} Try again.`;
 }
@@ -134,13 +139,15 @@ export function WalletProvider({ children }: PropsWithChildren) {
   }, []);
 
   // Whatever was open belongs to the person who just left.
-  const { api, site: where, account: theirs } = useSession();
+  const { api, visiting, site: where, account: theirs } = useSession();
+  // A visitor has no wallet here yet, and signing in mustn't end the one they just used for it.
+  const member = visiting ? null : api;
   useEffect(() => {
-    if (!api) return;
+    if (!member) return;
     // The wallet someone signs in with stays open for what they do next. One left from another attempt doesn't.
     if (!theirs || open.current !== theirs || host.current !== where) end(new WalletClosed());
     return () => end(new WalletClosed());
-  }, [api, where, theirs, end]);
+  }, [member, where, theirs, end]);
 
   const ask = useCallback<Ask>(
     (method, params = [], about = '') =>

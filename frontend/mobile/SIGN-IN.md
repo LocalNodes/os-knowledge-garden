@@ -4,6 +4,21 @@ Two ways in. Where the community takes it, people sign in with their WaaP wallet
 Otherwise, or with another wallet, the community's own page opens in the browser sheet. The site's half of both is the
 module `localnodes_app_sign_in`, off by default.
 
+## Looking around first
+
+The app opens on a list of communities (`https://localnodes.xyz/communities.json`), with typing an address as the smaller
+way. Being in the list gives a site no trust; it only saves typing. `GET /api/app/v1/community` says whether a site lets
+visitors in:
+
+- **`visitors: true`**: the app opens it without a sign-in. It sends no token, asks only for what a site shows visitors,
+  and keeps `{kind: 'visit', site}` on the phone. Hidden things and missing ones both answer 404, so the page says it may
+  be for members and offers to sign in.
+- **Anything else**: the app asks to sign in, or says the community isn't open in the app yet.
+
+Signing in happens from wherever the person is and leads back there. Opening a community ends any sign-in that isn't
+finished, so a late answer can't swap the community on the screen. The sign-in page takes its community from what the
+person opened, never from a link.
+
 ## With the wallet in the app
 
 The app's half is `src/wallet/sign-in.ts`, and `src/connect.ts` picks the way.
@@ -23,7 +38,9 @@ There is no session and no redirect, so no other app can pick the code up. A tok
 - Other reasons: `expired`, `blocked`, `waiting`, `busy`, `refused`. `email-needed` opens the browser sheet.
 - **Voting uses the same wallet.** The phone keeps which address signed in. An open wallet is used only if it is that one;
   any other is signed out first.
-- WaaP tells the app the person's email without proof, so the app never passes it on.
+- **The email address.** With the code, a site can send an `emailTicket`. The app then asks the wallet for the address, which
+  shows its own "Share email", and answers `POST …/sign-in/email` with `{ticket, email}`, once. A no, or a wallet without one,
+  is an empty `email`. WaaP gives no proof of the address, so the site keeps it as unproven.
 
 ### Who the wallet sees
 
@@ -40,7 +57,7 @@ opens the wallet only for sites that LocalNodes runs (`isOurs`). Everywhere else
 The app opens the community's own sign-in page in the phone's secure browser sheet, the person signs in there the way they
 already do, and the site hands the app a token. This is OAuth's authorization code flow with PKCE, the standard for phone apps (RFC 8252).
 
-1. The person types their community's address. The app opens `https://<community>/oauth/authorize`.
+1. The person presses Sign in. The app opens `https://<community>/oauth/authorize`.
 2. The site sends a signed-out person to its sign-in page, then back.
 3. The site returns to the app with a one-time code, which the app swaps at `/oauth/token` for two tokens.
 4. The app keeps them in the iPhone keychain or Android keystore and sends the access token with each request.
@@ -88,7 +105,7 @@ the site what it recorded.
 - **Only the newest sign-in counts.** Starting another one, in either way, or signing out ends all earlier ones, also one
   that waits for an email. What the site still gives an old one is ended there.
 - **A site that doesn't answer** is given up on after 30 seconds, so it can't keep the wallet busy.
-- **The last community's address** is filled in at the next sign-in. It stays on the phone after signing out.
+- **The last community** stands first in the list. Its address stays on the phone after signing out.
 - **Only the refresh token is stored**, in the keychain or keystore. The access token stays in memory.
 - **The site having trouble** (5xx, no connection) never signs anyone out. Only a refusal does.
 

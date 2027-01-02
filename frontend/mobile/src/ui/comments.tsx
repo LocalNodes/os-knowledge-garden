@@ -4,10 +4,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { Comment, Commentable } from '@/api';
 import { byline } from '@/messages';
 import { newId } from '@/phone';
-import { useCommunityApi } from '@/session';
+import { useCommunityApi, useSession } from '@/session';
 import { usePages } from '@/use-pages';
 
-import { Button, Type } from './components';
+import { Button, SignInButton, Type } from './components';
 import { TextField } from './fields';
 import { PagedRows } from './lists';
 import { useSend } from './new-screen';
@@ -17,7 +17,7 @@ import { color, font, space, touchTarget } from './theme';
 export function Comments({
   on,
   id,
-  canComment,
+  canComment: allowed,
   onAdded,
 }: {
   on: Commentable;
@@ -26,6 +26,8 @@ export function Comments({
   onAdded?: () => void;
 }) {
   const api = useCommunityApi();
+  const { visiting } = useSession();
+  const canComment = allowed && !visiting;
   const pages = usePages(useCallback((after?: string) => api.comments(on, id, after), [api, on, id]));
   const [answering, setAnswering] = useState<string | null>(null);
 
@@ -88,7 +90,11 @@ export function Comments({
       {canComment && pages.items && answering === null ? (
         <Writer label="Add a comment" button="Send comment" onSend={(written) => add(written, null)} />
       ) : null}
-      {!canComment && pages.items ? <Type tone="small">You can&apos;t comment here.</Type> : null}
+      {canComment || !pages.items ? null : visiting ? (
+        <SignInButton label="Sign in to comment" />
+      ) : (
+        <Type tone="small">You can&apos;t comment here.</Type>
+      )}
     </View>
   );
 }

@@ -9,6 +9,8 @@ import { Loading, Notice, Problem, StageScreen, Type, Where } from '@/ui/compone
 import { space, stage } from '@/ui/theme';
 import { useLoad } from '@/use-load';
 
+export { Broken as ErrorBoundary } from '@/ui/broken';
+
 export default function TopicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();

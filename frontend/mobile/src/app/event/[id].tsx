@@ -13,6 +13,7 @@ import {
   Loading,
   Notice,
   Problem,
+  SignInButton,
   StageScreen,
   Type,
   Waiting,
@@ -26,10 +27,12 @@ import { Destination, useSeen } from '@/ui/travel';
 import { toApiError, useLoad } from '@/use-load';
 import { formatWhen, startDay } from '@/when';
 
+export { Broken as ErrorBoundary } from '@/ui/broken';
+
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useCommunityApi();
-  const { site, signOut } = useSession();
+  const { site, visiting, signOut } = useSession();
   const { data: loaded, error, refreshing, refresh, replace } = useLoad(useCallback(() => api.event(id), [api, id]));
   // What the list knew fills the page until the rest is here.
   const seen = useSeen('event', id);
@@ -140,6 +143,7 @@ export default function EventScreen() {
                 <SignUp
                   event={loaded}
                   site={site}
+                  visiting={visiting}
                   busy={busy}
                   onSignUp={() => change(signUp)}
                   onCancel={() => change(() => api.cancelSignUp(id))}
@@ -179,16 +183,21 @@ const styles = StyleSheet.create({
 function SignUp({
   event,
   site,
+  visiting,
   busy,
   onSignUp,
   onCancel,
 }: {
   event: Event;
   site: string | null;
+  visiting: boolean;
   busy: boolean;
   onSignUp: () => void;
   onCancel: () => void;
 }) {
+  const { state } = event.signup;
+  if (visiting && (state === 'open' || state === 'going' || state === 'sign-in'))
+    return <SignInButton label="Sign in to take part" />;
   const action = signupAction(event);
   if (action === 'sign-up') return <Button label="Sign up" busy={busy} onPress={onSignUp} />;
   switch (event.signup.state) {
@@ -216,6 +225,9 @@ function SignUp({
           ) : null}
         </>
       );
+    // They just signed in, and what they may do hasn't loaded yet.
+    case 'sign-in':
+      return null;
     case 'open':
     case 'closed':
       return <Notice>Sign-ups are closed.</Notice>;

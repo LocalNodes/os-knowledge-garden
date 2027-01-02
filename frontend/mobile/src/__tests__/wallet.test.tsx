@@ -434,7 +434,7 @@ test('signing out of the community gives up the wallet', async () => {
   expect(mockWallet.props).not.toBeNull();
   await act(async () => router.push('/you'));
   await user.press(await screen.findByRole('button', { name: 'Sign out' }));
-  await screen.findByRole('button', { name: 'Sign in' });
+  await screen.findByText('Choose a community');
   expect(mockWallet.props).toBeNull();
 });
 

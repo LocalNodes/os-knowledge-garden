@@ -12,6 +12,7 @@ import { SessionProvider, useSession } from '@/session';
 import { MotionProvider } from '@/ui/motion';
 import { color, font, space, stage, touchTarget } from '@/ui/theme';
 import { TravelProvider } from '@/ui/travel';
+import { ShareEmail } from '@/wallet/share-email';
 import { WalletProvider } from '@/wallet/wallet';
 
 void SplashScreen.preventAutoHideAsync();
@@ -24,6 +25,7 @@ export default function RootLayout() {
         <TravelProvider>
           <WalletProvider>
             <Screens />
+            <ShareEmail />
           </WalletProvider>
         </TravelProvider>
       </MotionProvider>
@@ -40,7 +42,7 @@ function ToHome() {
 }
 
 function Screens() {
-  const { loading, api } = useSession();
+  const { loading, api, visiting } = useSession();
   const [fontsLoaded, fontError] = useFonts({ Montserrat_400Regular, Montserrat_600SemiBold });
   // A font that fails to load falls back to the phone's own.
   const ready = !loading && (fontsLoaded || fontError !== null);
@@ -69,7 +71,7 @@ function Screens() {
         headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: color.surface },
       }}>
-      <Stack.Protected guard={api !== null}>
+      <Stack.Protected guard={api !== null} redirectTo={{ name: 'communities' }}>
         <Stack.Screen name="(tabs)" options={{ title: 'Home', headerShown: false }} />
         <Stack.Screen name="group/[id]" options={page('Group')} />
         <Stack.Screen name="event/[id]" options={page('Event')} />
@@ -85,7 +87,10 @@ function Screens() {
         <Stack.Screen name="new/group" options={read('New group')} />
       </Stack.Protected>
       <Stack.Protected guard={api === null}>
-        <Stack.Screen name="sign-in" options={{ title: 'Sign in', headerShown: false }} />
+        <Stack.Screen name="communities" options={{ title: 'Communities', headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={api === null || visiting}>
+        <Stack.Screen name="sign-in" options={{ ...read('Sign in'), headerTitle: '' }} />
       </Stack.Protected>
     </Stack>
   );
